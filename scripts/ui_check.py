@@ -112,7 +112,7 @@ def free_port() -> int:
 
 def start_daemon(home: Path) -> tuple[subprocess.Popen[bytes], str]:
     (home / "kdx.yml").write_text(
-        f"core:\n  log:\n    file_enabled: false\n  modules:\n    extra_paths: ['{FIXTURES}']\n",
+        f"core:\n  locale: en\n  log:\n    file_enabled: false\n  modules:\n    extra_paths: ['{FIXTURES}']\n",
         encoding="utf-8",
     )
     port = free_port()
@@ -636,7 +636,14 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
         def slovak(mode: str, scheme: str) -> None:
             # proposal 012: a module's own words (chip values, keys, argument help, routes) in the page language
             where = f"slovak {mode} {scheme}"
-            page = open_page(mode, scheme, locale="sk-SK")
+            # core.locale is en for the whole run: the person's own choice (prefs) must still win
+            page = open_page(mode, scheme)
+            page.goto(url)
+            page.wait_for_selector("#ribbon .ribbon-item", timeout=30000)
+            saved_lang = post(page, "/api/v1/ui/prefs", '{"settings": {"locale": "sk"}}', "PATCH")
+            report.expect(saved_lang == 200, f"{where}: the person chooses Slovak while core.locale is en")
+            page.context.close()
+            page = open_page(mode, scheme)
             asked: list[str] = []
             page.on(
                 "request",
@@ -709,6 +716,11 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 greeting('{"Accept-Language": "de"}', "?locale=sk") == "Dobrý deň",
                 f"{where}: ?locale= wins over the header",
             )
+            report.expect(
+                greeting("{}") == "Good day",
+                f"{where}: a person who sent no language gets core.locale (en)",
+            )
+            post(page, "/api/v1/ui/prefs", '{"settings": {"locale": null}}', "PATCH")
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 

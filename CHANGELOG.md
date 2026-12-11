@@ -5,6 +5,21 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Changed
+
+- **BREAKING: `core.locale` no longer overrides the person's language in module routes; it is the
+  default.** `request_locale()` now answers `?locale=`, then the request's `Accept-Language` matched
+  against the module's catalogues (the shell sends the person's page language), then a set
+  `core.locale`, then the chassis language. Migration: set the language per person in Settings;
+  `core.locale` only sets the default for people who chose nothing.
+- `translate()` reads a module catalogue again when its file changed (no restart); the page's
+  header lookup is the kernel's `accept_language()`, one implementation.
+
+### Fixed
+
+- `from korodexios_core.kernel import translate` (or any name of `request_locale.py`) imported
+  before `request_locale` no longer leaves `request_locale` bound to the module.
+
 ## [0.12.0] - 2026-12-11
 
 The web console is made for people who work a queue: they see only the buttons that apply,

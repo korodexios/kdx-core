@@ -616,12 +616,46 @@ def test_request_locale_order(tmp_path: Path) -> None:
     assert request_locale(plain, _request("sk"), "demo") == "sk"  # the query first
     configured = _page_context(tmp_path, "de")
     assert request_locale(configured, _request("sk", "sk"), "demo") == "sk"
-    assert request_locale(configured, _request("", "sk"), "demo") == "de"  # config beats the header
+    assert request_locale(configured, _request("", "sk"), "demo") == "sk"  # the person beats config
     auto = _page_context(tmp_path, "auto", "en")
     assert request_locale(auto, _request("", "de,sk;q=0.8"), "demo") == "sk"  # the domain's own
     assert request_locale(auto, _request("", "de"), "demo") == "en"  # nobody speaks it: default
     assert request_locale(plain, _request(), "demo") == "en"
     assert request_locale(_page_context(tmp_path, None, "sk"), _request(), "demo") == "sk"
+
+
+def test_request_locale_person_beats_config(tmp_path: Path) -> None:
+    from korodexios_core.kernel import request_locale
+
+    context = _page_context(tmp_path, "en", "en")
+    assert request_locale(context, _request("", "sk-SK,sk;q=0.9"), "demo") == "sk"
+    assert request_locale(context, _request("", "de,sk;q=0.5"), "demo") == "sk"
+    assert request_locale(context, _request("de", "sk"), "demo") == "de"  # ?locale= still first
+
+
+def test_request_locale_config_is_default(tmp_path: Path) -> None:
+    from korodexios_core.kernel import request_locale
+
+    sk = _page_context(tmp_path, "sk", "en")
+    assert request_locale(sk, _request(), "demo") == "sk"  # the person sent nothing
+    assert request_locale(sk, _request("", "de"), "demo") == "sk"  # nobody speaks it
+    assert request_locale(sk, _request("", "en"), "demo") == "en"  # English asked for is English
+    auto = _page_context(tmp_path, "auto", "de")
+    assert request_locale(auto, _request(), "demo") == "de"  # "auto" is no setting
+
+
+def test_translate_reads_changed_catalogue(tmp_path: Path) -> None:
+    import os
+
+    from korodexios_core.kernel import translate
+
+    context = _page_context(tmp_path)
+    assert translate("hello", "demo", "sk", context) == "ahoj"
+    po = next((tmp_path / "locales").rglob("demo.po"))
+    po.write_text(po.read_text(encoding="utf-8").replace("ahoj", "cau"), encoding="utf-8")
+    stat = po.stat()
+    os.utime(po, ns=(stat.st_atime_ns, stat.st_mtime_ns + 5_000_000_000))
+    assert translate("hello", "demo", "sk", context) == "cau"
 
 
 def test_translate_uses_the_domain_in_the_given_locale(tmp_path: Path) -> None:

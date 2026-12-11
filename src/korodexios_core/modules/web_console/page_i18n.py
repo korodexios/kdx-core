@@ -13,18 +13,14 @@ from pathlib import Path
 from typing import Any
 
 from ...config.layered import ConfigSource
+from ...kernel import accept_language
 from ...kernel.context import CoreContext
 from ...kernel.i18n import AUTO_LOCALE, I18n, accepted_locale, normalize_locale, parse_po
-from ...kernel.ipc import IpcRequest
 
 WEB_DOMAIN = "korodexios-web"
 WEB_LOCALES_DIR = Path(__file__).resolve().parent / "locales"
 
-
-def accept_language(request: IpcRequest) -> str:
-    """Return the request's ``Accept-Language`` header, whatever its spelling, or ''."""
-    headers = request.headers or {}
-    return next((str(v) for k, v in headers.items() if k.lower() == "accept-language"), "")
+__all__ = ["WEB_DOMAIN", "WEB_LOCALES_DIR", "accept_language", "page_locale", "page_messages"]
 
 
 def page_locale(context: CoreContext, locale: str | None, accept: str) -> str:

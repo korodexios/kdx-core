@@ -708,9 +708,10 @@ module's manifest entry carries `messages` (`{msgid: msgstr}` of the page langua
 domain has a catalogue for it). The shell reads the module's chip values, the keys of a details
 view and the help of a command argument in that module's forms from it first, then from its own
 catalogue; a word nobody translated stays as written. A module route learns the page's language
-with `request_locale(context, request, domain)` from `korodexios_core.kernel`: `?locale=`, else a
-`core.locale` that someone set, else the request's `Accept-Language` matched against the locales of
-*domain* (the shell sends the page's language on every call), else the chassis language;
+with `request_locale(context, request, domain)` from `korodexios_core.kernel`: `?locale=`, else the
+request's `Accept-Language` matched against the locales of *domain* (the shell sends the person's
+page language on every call), else a `core.locale` that someone set (the default for people who
+chose nothing), else the chassis language;
 `translate(message, domain, locale, context)` answers in it (the source text when missing).
 
 ### 8.2 Settings: `kdx config set|unset|schema` and the `settings` panel
