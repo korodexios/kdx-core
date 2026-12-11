@@ -688,7 +688,7 @@ command is drawn: `choices_from = "/api/v1/models"` with `path`, `value`, `text`
 from a route (`value` and `text` name the keys of each item that give the option's value and its
 visible text; `text` is required, `label` is only the field's caption); `kind = "textarea"` (with `rows`), `"number"`, `"slider"` or `"select"`. A number's
 `min`, `max` and `step` come from the command's own `CliArgument(minimum=, maximum=, step=)`,
-which the parser enforces too, so the terminal and the form refuse the same values. A field without `label` is headed by its argument name in words (`note_text` becomes "Note text"), in the module's messages first; the flag shows only in "Same in a terminal". Password inputs take up to 1024 characters, as the server does. File upload
+which the parser enforces too, so the terminal and the form refuse the same values. A field without `label` is headed by its argument name in words (`note_text` becomes "Note text"), in the module's messages first; the flag shows only in "Same in a terminal". The words come from the argument name, so a module translates them in its own catalogue (`msgid "Note text"`); the console's catalogue only knows the words of the core's own forms. `as_json` is headed "JSON output". Password inputs take up to 1024 characters, as the server does. File upload
 is not part of this release.
 
 **Forms for people (`hidden`, `label`).** Commands are made for terminals and agents; a form is

@@ -2120,3 +2120,23 @@ msgstr "viac"
 #: static/shell.js
 msgid "less"
 msgstr "menej"
+
+#: static/shell-detail.js
+msgid "Role"
+msgstr "Rola"
+
+#: static/shell-detail.js
+msgid "Kind"
+msgstr "Druh"
+
+#: static/shell-detail.js
+msgid "Max attempts"
+msgstr "Najviac pokusov"
+
+#: static/shell-detail.js
+msgid "Delay"
+msgstr "Odklad"
+
+#: static/shell-detail.js
+msgid "JSON output"
+msgstr "Výstup JSON"

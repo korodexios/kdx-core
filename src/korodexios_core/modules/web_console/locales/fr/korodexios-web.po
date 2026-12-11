@@ -2120,3 +2120,23 @@ msgstr "plus"
 #: static/shell.js
 msgid "less"
 msgstr "moins"
+
+#: static/shell-detail.js
+msgid "Role"
+msgstr "Rôle"
+
+#: static/shell-detail.js
+msgid "Kind"
+msgstr "Type"
+
+#: static/shell-detail.js
+msgid "Max attempts"
+msgstr "Nombre maximal d'essais"
+
+#: static/shell-detail.js
+msgid "Delay"
+msgstr "Délai"
+
+#: static/shell-detail.js
+msgid "JSON output"
+msgstr "Sortie JSON"

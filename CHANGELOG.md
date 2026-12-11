@@ -7,12 +7,15 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Changed
 
-- **BREAKING: a `choices_from` field needs `text = <column>`.** Without it the manifest reports an issue
-  (since 0.12.0 `label` is the caption, no longer the option text). Migration: add `text`.
+- A `choices_from` field without `text` is now reported by the manifest (the field is kept and the
+  option text falls back to the value). Since 0.12.0 `label` is the caption, no longer the option
+  text; migration: add `text = <column>`.
 - Form fields are headed by words, not flags: a field without `label` shows its argument name
   ("note_text" -> "Note text", `--actor` -> "Actor"), translated with the module's messages and then the
   console's; the flag stays in "Same in a terminal". "Actor is required." names the field the same way.
-  Password inputs accept the server's 1024 characters (was 256).
+  Password inputs accept the server's 1024 characters (was 256). The `--json` switch is headed
+  "JSON output". The words of the core's own forms (Role, Max attempts, Delay, ...) are in the console's
+  catalogues; a module's own argument words belong in its catalogue.
 - The console's tables become cards below 900 CSS px (phone and tablet): one card per row, the
   first column as its title, the other columns under their labels, the row's buttons wrapped
   inside the card, nothing past the viewport. A card is focusable and Enter opens the inspector.

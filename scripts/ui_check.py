@@ -603,7 +603,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(
                 fold.get_attribute("open") is None
                 and fold.locator("summary").inner_text().strip() == "Technical details (3)"
-                and inside == ["Ticket", "Actor", "As json"],
+                and inside == ["Ticket", "Actor", "JSON output"],
                 f"{where}: row-filled, hidden and --json arguments are in the closed fold, in words {inside}",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-10-reject-form.png"))
@@ -702,6 +702,14 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             labels = [n.inner_text() for n in form.locator(":scope > .field label").all()]
             report.expect(labels == ["Prečo"], f"{where}: the field label still reads in Slovak {labels}")
             page.screenshot(path=str(out / f"{mode}-{scheme}-21-slovak-help.png"))
+            fold = form.locator("details.technical")
+            fold.locator("summary").click()
+            inside = [(n.text_content() or "") for n in fold.locator(".field label").all()]
+            report.expect(
+                inside == ["Tiket", "Vykonávateľ", "Výstup JSON"],
+                f"{where}: the fields in the fold are worded in Slovak, not flags {inside}",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-22-slovak-fold.png"))
 
             def greeting(headers: str, query: str = "") -> str:
                 return str(

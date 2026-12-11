@@ -165,6 +165,7 @@
   // the words for a form field: its argument name ("note_text" -> "Note text"), in the module's words, then the
   // console's; the flag stays in "Same in a terminal" only
   function fieldWords(entry, dest) {
+    if (dest === "as_json") return K.tm(entry, "JSON output"); // the --json switch
     const plain = String(dest).replace(/^-+/, "").replace(/[_-]+/g, " ").trim();
     return K.tm(entry, plain.charAt(0).toUpperCase() + plain.slice(1));
   }

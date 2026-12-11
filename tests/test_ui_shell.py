@@ -1084,6 +1084,7 @@ def test_action_buttons_do_not_inspect_their_row() -> None:
 def test_form_fields_say_words_and_passwords_take_the_servers_length() -> None:
     from korodexios_core.kernel.passwords import MAX_LENGTH
     from korodexios_core.modules.web_console.module import STATIC_DIR
+    from korodexios_core.modules.web_console.sign_in_shared import MAX_FIELD
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     detail = (STATIC_DIR / "shell-detail.js").read_text(encoding="utf-8")
@@ -1095,5 +1096,9 @@ def test_form_fields_say_words_and_passwords_take_the_servers_length() -> None:
     label_line = form.split("const label")[1].split("\n")[0]
     assert "K.rowForm.fieldWords(" in form and "arg.flags[" not in label_line
     assert f"PASSWORD_MAX = {MAX_LENGTH}" in detail
+    assert f"PASSWORD_MAX = {MAX_FIELD}" in detail  # the sign-in route's own limit says the same
+    assert (
+        '"JSON output"' in words and "as_json" in words
+    )  # the --json switch has a word of its own
     assert 'maxlength: "256"' not in shell
     assert "K.PASSWORD_MAX" in form

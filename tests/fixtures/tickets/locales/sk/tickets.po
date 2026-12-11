@@ -20,3 +20,18 @@ msgstr "vlastník"
 
 msgid "Good day"
 msgstr "Dobrý deň"
+
+msgid "Ticket"
+msgstr "Tiket"
+
+msgid "Actor"
+msgstr "Vykonávateľ"
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Note"
+msgstr "Poznámka"
+
+msgid "Etag"
+msgstr "Etag"

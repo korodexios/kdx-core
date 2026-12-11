@@ -18,3 +18,18 @@ msgstr ""
 
 msgid "Good day"
 msgstr ""
+
+msgid "Ticket"
+msgstr ""
+
+msgid "Actor"
+msgstr ""
+
+msgid "Token"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "Etag"
+msgstr ""
