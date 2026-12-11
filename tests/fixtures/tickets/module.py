@@ -40,6 +40,8 @@ QUEUE = {
             "etag": f'W/"{number * 977:04x}"',
             "revision": number,
             "checksum": DIGEST,
+            "size": number * 1536,  # bytes: 3072 is "3.0 KB"
+            "waited": number * 3700,  # seconds: 7400 is "2h 3m"
         }
         for number, (title, state, opened) in enumerate(_ROWS, start=1)
     ]

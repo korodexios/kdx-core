@@ -27,6 +27,8 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Fixed
 
+- "Details" under a table row draws a `time`, `bytes` or `duration` column as the table does (the
+  detail's own `kinds`, `text` or `line`, still win for their keys).
 - A click on a row's action button (or "Details") no longer makes that row the inspected row: with
   row A inspected, "Resolve" on row B leaves A (showing its new state) in the inspector.
 - `from korodexios_core.kernel import translate` (or any name of `request_locale.py`) imported

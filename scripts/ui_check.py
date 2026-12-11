@@ -397,6 +397,8 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             "opened",
             "owner",
             "token",
+            "size",
+            "waited",
         ]  # what stays in view; the rest folds
         EDIT = "/api/v1/ui/config/edit"
 
@@ -502,7 +504,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             details_of(page, "Login loop")
             report.expect(
                 page.locator("#surface .detail details.technical").count() == 0
-                and len(keys(page)) == 9,
+                and len(keys(page)) == 11,
                 "personal switch: 'Always show technical details' keeps every field in view",
             )
             page.locator("#ribbon [data-area=settings]").click()
@@ -1430,7 +1432,9 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 bool(said) and not re.fullmatch(r"\d{6,}", said) and "1764547200" not in said,
                 f"{where}: the inspector shows a date, not epoch seconds ({said!r})",
             )
-            page.evaluate("document.getElementById('app').classList.add('show-inspector')")  # below 1100 px it is a drawer
+            if not page.locator("#inspector").is_visible():
+                page.keyboard.press("Control+Alt+b")  # below 1100 px the inspector is a drawer; the shell's own shortcut opens it
+                page.wait_for_selector("#app.show-inspector #inspector", timeout=3000)
             pane = page.locator("#inspector-body .prose")
             report.expect(
                 pane.locator(".prose-box p").count() == 5 and page.locator("#inspector-body pre.block").count() == 0,
@@ -1448,9 +1452,13 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 "Printer rollers" in (page.locator("#inspector-body").text_content() or ""),
                 f"{where}: reading more does not change the inspected row",
             )
-            pmore.click()
+            pmore.focus()
+            page.keyboard.press("Enter")  # the keyboard, as a person without a mouse would
+            report.expect(pmore.inner_text().strip() == "more", f"{where}: Enter in the inspector clips the text again")
             page.screenshot(path=str(out / f"{mode}-{scheme}-17b-inspector-date-prose.png"))
-            pmore.click()
+            if page.locator("#app.show-inspector").count():
+                page.keyboard.press("Control+Alt+b")  # close the drawer again: the next screenshots are not half covered
+                page.wait_for_selector("#app:not(.show-inspector)", timeout=3000)
             folded = [  # the fold is closed: read the text, not what is visible
                 (d.text_content() or "").strip() for d in page.locator("#inspector-body details.technical dl dt").all()
             ]
@@ -1503,6 +1511,38 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 f"{where}: the open cell jumped to the Cases panel",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-19-open-jumped.png"))
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
+        def kinds_like_table(mode: str, scheme: str) -> None:
+            # the table, the inspector and "Details" draw a time, a size and a length the same way
+            where = f"kinds {mode} {scheme}"
+            page = open_page(mode, scheme)
+            pick_queue(page)
+            row = page.locator("#surface tbody tr", has_text="Login loop")
+            cells = row.inner_text()
+            report.expect("3.0 KB" in cells and "2h 3m" in cells, f"{where}: the table shows a size and a length")
+            row.locator("td").first.click()
+            inspector = page.locator("#inspector-body")
+            shown = inspector.text_content() or ""
+            report.expect(
+                "3.0 KB" in shown and "2h 3m" in shown and "3072" not in shown and "7400" not in shown
+                and "1764979200" not in shown,
+                f"{where}: the inspector shows them formatted ({shown[:120]!r})",
+            )
+            row.get_by_role("button", name="Details").click()
+            page.wait_for_selector("#surface .detail .kv-wrap")
+            seen = page.locator("#surface .detail").inner_text()
+            report.expect(
+                "3.0 KB" in seen and "2h 3m" in seen and "3072" not in seen and "7400" not in seen,
+                f"{where}: Details shows a size and a length formatted ({seen[:120]!r})",
+            )
+            opened = page.locator("#surface .detail dt", has_text="opened").locator("xpath=following-sibling::dd[1]").text_content() or ""
+            report.expect(
+                bool(opened.strip()) and "1764979200" not in opened and not re.fullmatch(r"\s*\d{6,}\s*", opened),
+                f"{where}: Details shows opened as a date ({opened!r})",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-17c-details-kinds.png"))
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
@@ -1741,6 +1781,12 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     inspector_keeps(mode, scheme)
                 except Exception as error:
                     report.expect(False, f"inspector_keeps {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    kinds_like_table(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"kinds_like_table {mode} {scheme} stopped: {str(error).splitlines()[0]}")
         for extra in (other_panel_stays, live_event, personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
             try:
                 extra()

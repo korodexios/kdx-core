@@ -1043,13 +1043,18 @@ def test_inspector_speaks_like_the_table() -> None:
     # the row's column kinds reach the inspector; the same formatters draw them
     table = _function_body(shell, "renderTable")
     assert "kinds: K.rows.kindsOf(columns)" in table
-    value = _function_body(shell, "valueNode")
-    for kind in ("time", "bytes", "duration", "prose"):
-        assert f'"{kind}"' in value
-    for call in ("fmtTime(", "fmtBytes(", "fmtDuration(", "proseBox("):
-        assert call in value
+    assert "K.kindNode(" in _function_body(shell, "valueNode")
+    detail = (STATIC_DIR / "shell-detail.js").read_text(encoding="utf-8")
+    kind = _function_body(detail, "kindNode")
+    words = ("time", "bytes", "duration", "prose", "K.fmtTime", "K.fmtBytes")
+    words += ("K.fmtDuration", "proseBox(")
+    for word in words:
+        assert word in kind
+    assert "function proseBox(" in detail and "K.proseBox = proseBox" in detail
+    assert "function proseBox(" not in shell and "K.proseBox(" in _function_body(shell, "proseNode")
     assert "ctx.kinds" in _function_body(shell, "pairList")
-    assert "function proseBox(" in shell and "proseBox(" in _function_body(shell, "proseNode")
+    # "Details" draws the columns' kinds too; the detail's own kinds (text, line) win
+    assert "Object.assign({}, K.rows.kindsOf(columns), panel.detail.kinds)" in table
     rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
     assert "function kindsOf(columns)" in rows and "kindsOf" in rows.split("K.rows = {")[1]
 

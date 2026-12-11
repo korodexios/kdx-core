@@ -53,6 +53,8 @@ columns = [
   "title",
   { key = "state", kind = "chip", states = { pending = "waiting", failed = "error", slow = "warning", working = "running", resolved = "ok", closed = "done" } },
   { key = "opened", kind = "time" },
+  { key = "size", kind = "bytes" },
+  { key = "waited", kind = "duration" },
 ]
 status = { column = "state", since = "opened", map = { pending = "waiting", failed = "error", slow = "warning", working = "running", resolved = "ok", closed = "done" } }
 

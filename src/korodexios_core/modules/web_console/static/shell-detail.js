@@ -173,6 +173,42 @@
       el("p", { class: "muted", text: note }), ...nodes]);
   }
 
+  // a prose value: paragraphs on blank lines, clipped at six lines (CSS) with a "more"/"less" button that
+  // shows only while the text really is longer than that; a native button, so the keyboard reaches it
+  function proseBox(text) {
+    const box = el("div", { class: "prose-box" });
+    text.split(/\n[ \t]*\n/).filter((part) => part.trim()).forEach((part) => box.append(el("p", { plain: part.trim() })));
+    const more = el("button", { type: "button", class: "plain small", "aria-expanded": "false", plain: t("more") });
+    const wrap = el("div", { class: "prose" }, [box]);
+    let open = false;
+    const sync = () => {
+      const long = open || box.scrollHeight > box.clientHeight + 1;
+      if (long && !more.isConnected) wrap.append(more); else if (!long && more.isConnected) more.remove();
+    };
+    more.addEventListener("click", (event) => {
+      event.stopPropagation(); // reading more is not picking the row
+      open = !open;
+      box.classList.toggle("open", open);
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = t(open ? "less" : "more");
+      sync();
+    });
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(box); else setTimeout(sync, 0);
+    return wrap;
+  }
+
+  // the value of a column of a known kind drawn as the table cell draws it; null when the kind says nothing
+  // (the inspector and the detail views use it, so a date is a date in all three places)
+  function kindNode(value, kind) {
+    if (value === null || value === undefined) return null;
+    const plain = { time: K.fmtTime, bytes: K.fmtBytes, duration: K.fmtDuration }[kind];
+    if (plain) return document.createTextNode(plain(value));
+    const text = kind === "prose" ? K.fmt(value) : "";
+    return text.trim() ? proseBox(text) : null;
+  }
+
+  K.proseBox = proseBox;
+  K.kindNode = kindNode;
   K.labelOf = labelOf;
   K.labelsOf = labelsOf;
   K.technical = { split, view, looksHashed, always };

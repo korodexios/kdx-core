@@ -251,11 +251,9 @@
       const label = Array.isArray(value) ? tf("{count} items", { count: size }) : tf("{count} keys", { count: size });
       return el("details", { class: "fold" }, [el("summary", { plain: label }), el("pre", { class: "block", plain: JSON.stringify(value, null, 2) })]);
     }
-    if (value !== null && value !== undefined && kind === "time") return document.createTextNode(fmtTime(value));
-    if (value !== null && value !== undefined && kind === "bytes") return document.createTextNode(fmtBytes(value));
-    if (value !== null && value !== undefined && kind === "duration") return document.createTextNode(fmtDuration(value));
+    const drawn = K.kindNode(value, kind); // time, bytes, duration, prose: as the table draws them (shell-detail.js)
+    if (drawn) return drawn;
     const text = fmt(value);
-    if (kind === "prose" && text.trim()) return proseBox(text);
     const long = typeof value === "string" && (text.length > LONG_TEXT || text.includes("\n"));
     if (kind === "text" || (long && kind !== "line")) return el("pre", { class: "block", plain: text });
     return document.createTextNode(text);
@@ -1171,29 +1169,7 @@
 
   // a prose cell: paragraphs on blank lines, clipped at six lines (CSS) with a "more"/"less" button that
   // shows only while the text really is longer than that; a native button, so the keyboard reaches it
-  function proseNode(text) { return el("td", { class: "cell-prose" }, [proseBox(text)]); }
-
-  function proseBox(text) {
-    const box = el("div", { class: "prose-box" });
-    text.split(/\n[ \t]*\n/).filter((part) => part.trim()).forEach((part) => box.append(el("p", { plain: part.trim() })));
-    const more = el("button", { type: "button", class: "plain small", "aria-expanded": "false", plain: t("more") });
-    const wrap = el("div", { class: "prose" }, [box]);
-    let open = false;
-    const sync = () => {
-      const long = open || box.scrollHeight > box.clientHeight + 1;
-      if (long && !more.isConnected) wrap.append(more); else if (!long && more.isConnected) more.remove();
-    };
-    more.addEventListener("click", (event) => {
-      event.stopPropagation(); // reading more is not picking the row
-      open = !open;
-      box.classList.toggle("open", open);
-      more.setAttribute("aria-expanded", String(open));
-      more.textContent = t(open ? "less" : "more");
-      sync();
-    });
-    if (window.ResizeObserver) new ResizeObserver(sync).observe(box); else setTimeout(sync, 0);
-    return wrap;
-  }
+  function proseNode(text) { return el("td", { class: "cell-prose" }, [K.proseBox(text)]); }
 
   // an open cell is a button that jumps to a panel: "panel" of this table's area, or "module:panel";
   // a target the shell does not know leaves plain text
@@ -1331,7 +1307,7 @@
           try {
             const value = dig(await api(fillRow(panel.detail.source, row, true)), panel.detail.path);
             const pairs = value && typeof value === "object" ? Object.entries(value) : [["value", value]];
-            detail.replaceChildren(pairList(pairs, panel.detail.kinds, { area, panel, technical: panel.detail.technical, show: panel.detail.show }), el("button", { type: "button", class: "plain", text: "Close", onclick: () => detail.replaceChildren() }));
+            detail.replaceChildren(pairList(pairs, Object.assign({}, K.rows.kindsOf(columns), panel.detail.kinds), { area, panel, technical: panel.detail.technical, show: panel.detail.show }), el("button", { type: "button", class: "plain", text: "Close", onclick: () => detail.replaceChildren() }));
           } catch (error) { toast(error.message, true); }
         } }));
       }
