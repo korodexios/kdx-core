@@ -969,7 +969,7 @@ def test_shell_refreshes_counts_after_a_command() -> None:
     # the inspector follows the reloaded row, or clears; another panel's inspector is left alone
     assert "state.inspected = " in _function_body(shell, "renderInspector")
     table = _function_body(shell, "renderTable")
-    assert "state.inspected.panelId !== panel.id" in table and "K.rows.rowKey(" in table
+    assert "K.rows.sameTable(state.inspected, area, panel)" in table and "K.rows.rowKey(" in table
     rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
     assert "function rowKey(columns, row)" in rows and "rowKey" in rows.split("K.rows = {")[1]
 
@@ -1034,3 +1034,43 @@ def test_builtin_tables_are_cards_too() -> None:
     table = _function_body(builtin, "tableOf")
     assert 'class: "rows"' in table and "data-label" in table and "data-row-key" in table
     assert "K.rows.cardTitle(columns, row)" in table and "tabindex" in table
+
+
+def test_inspector_speaks_like_the_table() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    # the row's column kinds reach the inspector; the same formatters draw them
+    table = _function_body(shell, "renderTable")
+    assert "kinds: K.rows.kindsOf(columns)" in table
+    value = _function_body(shell, "valueNode")
+    for kind in ("time", "bytes", "duration", "prose"):
+        assert f'"{kind}"' in value
+    for call in ("fmtTime(", "fmtBytes(", "fmtDuration(", "proseBox("):
+        assert call in value
+    assert "ctx.kinds" in _function_body(shell, "pairList")
+    assert "function proseBox(" in shell and "proseBox(" in _function_body(shell, "proseNode")
+    rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
+    assert "function kindsOf(columns)" in rows and "kindsOf" in rows.split("K.rows = {")[1]
+
+
+def test_inspected_row_is_keyed_by_area_module_panel_and_key() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    render = _function_body(shell, "renderInspector")
+    for part in ("area:", "module:", "panelId:", "key:"):
+        assert part in render.split("state.inspected = ")[1].split(";")[0]
+    follow = _function_body(shell, "renderTable").split("const followInspector")[1].split("};")[0]
+    assert "K.rows.sameTable(state.inspected, area, panel)" in follow
+    rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
+    same = _function_body(rows, "sameTable")
+    assert "panelId" in same and "area" in same and "module" in same
+
+
+def test_action_buttons_do_not_inspect_their_row() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    cell = _function_body(shell, "renderTable").split("const actionCell")[1].split("const head")[0]
+    assert cell.count("stopPropagation()") >= 2  # the Details button and the action buttons

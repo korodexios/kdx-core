@@ -50,7 +50,8 @@ table is unchanged.
 Other scenarios (each in every mode and scheme): after_action (the "Cases" table above), when_actions (a row
 button shown only when its `when` holds), reject_form (the form for people above), thresholds (cards coloured by
 range keys; the Problems tile names what is wrong; Diagnostics leads to the area; a value that is no number has
-no colour), people (the "Reviews" table above) and slovak (the page and its help in Slovak, formal "vy").
+no colour), people (the "Reviews" table above: the inspector shows a date and wrapped prose with "more"), inspector_keeps
+(a button on row B leaves row A in the inspector) and slovak (the page and its help in Slovak, formal "vy").
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
 Playwright is not a dependency of the package: run this with uv as above. The browser is
@@ -408,6 +409,8 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             )
 
         def details_of(page: Any, title: str) -> None:
+            # a button no longer picks its row: pick it, then open its details
+            page.locator("#surface tbody tr", has_text=title).locator("td").first.click()
             page.locator("#surface tbody tr", has_text=title).get_by_role(
                 "button", name="Details"
             ).click()
@@ -1421,6 +1424,33 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 f"{where}: the inspector names fields by the column label {names}",
             )
             report.expect("opened_at" not in names, f"{where}: the inspector does not show opened_at")
+            # the inspector speaks like the table: a date, not epoch seconds; prose wrapped with "more"
+            said = (page.locator("#inspector-body dt", has_text="Opened").locator("xpath=following-sibling::dd[1]").text_content() or "").strip()
+            report.expect(
+                bool(said) and not re.fullmatch(r"\d{6,}", said) and "1764547200" not in said,
+                f"{where}: the inspector shows a date, not epoch seconds ({said!r})",
+            )
+            page.evaluate("document.getElementById('app').classList.add('show-inspector')")  # below 1100 px it is a drawer
+            pane = page.locator("#inspector-body .prose")
+            report.expect(
+                pane.locator(".prose-box p").count() == 5 and page.locator("#inspector-body pre.block").count() == 0,
+                f"{where}: the inspector's prose is wrapped paragraphs, not a pre block",
+            )
+            page.wait_for_selector("#inspector-body .prose button", timeout=5000)
+            pmore = pane.locator("button")
+            report.expect(pmore.count() == 1 and pmore.inner_text().strip() == "more", f"{where}: the inspector's prose has a 'more' button")
+            pmore.click()
+            report.expect(
+                pmore.inner_text().strip() == "less" and pane.locator(".prose-box.open").count() == 1,
+                f"{where}: 'more' in the inspector shows the whole text",
+            )
+            report.expect(
+                "Printer rollers" in (page.locator("#inspector-body").text_content() or ""),
+                f"{where}: reading more does not change the inspected row",
+            )
+            pmore.click()
+            page.screenshot(path=str(out / f"{mode}-{scheme}-17b-inspector-date-prose.png"))
+            pmore.click()
             folded = [  # the fold is closed: read the text, not what is visible
                 (d.text_content() or "").strip() for d in page.locator("#inspector-body details.technical dl dt").all()
             ]
@@ -1473,6 +1503,41 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 f"{where}: the open cell jumped to the Cases panel",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-19-open-jumped.png"))
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
+        def inspector_keeps(mode: str, scheme: str) -> None:
+            # an action button on row B does not make B the inspected row while A is inspected
+            where = f"inspector keeps {mode} {scheme}"
+            page = open_page(mode, scheme)
+            goto_tickets(page)
+            desk_reset(page)
+            page.reload()
+            page.wait_for_selector("#ribbon [data-area=tickets] .bubble", timeout=10000)
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=cases]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            inspector = page.locator("#inspector-body")
+            page.locator("#surface tbody tr", has_text="Cable request").locator("td").first.click()
+            report.expect("Cable request" in (inspector.text_content() or ""), f"{where}: row A is inspected")
+            page.locator("#surface tbody tr", has_text="Monitor swap").get_by_role("button", name="Resolve").click()
+            for _ in range(30):
+                if page.locator("#surface tbody tr", has_text="Monitor swap").locator(".chip", has_text="resolved").count():
+                    break
+                page.wait_for_timeout(100)
+            page.wait_for_timeout(300)
+            shown = inspector.text_content() or ""
+            report.expect(
+                page.locator("#surface tbody tr", has_text="Monitor swap").locator(".chip", has_text="resolved").count() == 1,
+                f"{where}: the action on row B ran",
+            )
+            report.expect(
+                "Cable request" in shown and "Monitor swap" not in shown,
+                f"{where}: the inspector still shows row A after a button on row B ({shown[:60]!r})",
+            )
+            desk_reset(page)
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
@@ -1670,6 +1735,12 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     people(mode, scheme)
                 except Exception as error:
                     report.expect(False, f"people {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    inspector_keeps(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"inspector_keeps {mode} {scheme} stopped: {str(error).splitlines()[0]}")
         for extra in (other_panel_stays, live_event, personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
             try:
                 extra()

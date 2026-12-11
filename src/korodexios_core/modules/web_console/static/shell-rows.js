@@ -166,6 +166,19 @@
     return value === undefined || value === null ? "" : String(value);
   }
 
+  // the kind of each declared column by key, for the inspector (it draws a time, a size, prose as the table does)
+  function kindsOf(columns) {
+    const out = {};
+    (columns || []).forEach((c) => { if (c.key && c.kind) out[c.key] = c.kind; });
+    return out;
+  }
+
+  // the inspected row belongs to this table: the same area, module and panel (two areas may share a panel id)
+  function sameTable(inspected, area, panel) {
+    return Boolean(inspected) && inspected.panelId === panel.id
+      && inspected.area === (area && area.id) && inspected.module === (area && area.entry ? area.entry.module : "");
+  }
+
   // the title of a card: the text of the row's first column ("" when there is none). The manifest has no
   // "title" key on a column, so the first column is the title (no new key without the owner)
   function cardTitle(columns, row) {
@@ -186,5 +199,5 @@
     });
   }
 
-  K.rows = { applies, rowKey, cardTitle, stateOf, stateWord, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
+  K.rows = { applies, rowKey, kindsOf, sameTable, cardTitle, stateOf, stateWord, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
 });

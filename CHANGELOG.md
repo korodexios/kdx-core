@@ -20,8 +20,15 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 - `translate()` reads a module catalogue again when its file changed (no restart); the page's
   header lookup is the kernel's `accept_language()`, one implementation.
 
+- The console's inspector speaks like the table: a `time`, `bytes` or `duration` column shows as a
+  date, a size or a length (not `1764547200`), and `prose` is wrapped paragraphs with the same
+  "more"/"less" button. `state.inspected` is `{ area, module, panelId, key }`, so two areas with a
+  panel of the same id do not disturb each other's inspector.
+
 ### Fixed
 
+- A click on a row's action button (or "Details") no longer makes that row the inspected row: with
+  row A inspected, "Resolve" on row B leaves A (showing its new state) in the inspector.
 - `from korodexios_core.kernel import translate` (or any name of `request_locale.py`) imported
   before `request_locale` no longer leaves `request_locale` bound to the module.
 

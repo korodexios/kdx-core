@@ -48,7 +48,7 @@
   };
 
   const state = {
-    inspected: null, // { panelId, key } of the table row shown in the inspector
+    inspected: null, // { area, module, panelId, key } of the table row shown in the inspector
     token: "", manifest: null, prefs: null, themes: null, status: null,
     catalog: [], me: null,
     area: "", tabs: [], active: "", activeB: "", focus: "a", selected: null,
@@ -251,7 +251,11 @@
       const label = Array.isArray(value) ? tf("{count} items", { count: size }) : tf("{count} keys", { count: size });
       return el("details", { class: "fold" }, [el("summary", { plain: label }), el("pre", { class: "block", plain: JSON.stringify(value, null, 2) })]);
     }
+    if (value !== null && value !== undefined && kind === "time") return document.createTextNode(fmtTime(value));
+    if (value !== null && value !== undefined && kind === "bytes") return document.createTextNode(fmtBytes(value));
+    if (value !== null && value !== undefined && kind === "duration") return document.createTextNode(fmtDuration(value));
     const text = fmt(value);
+    if (kind === "prose" && text.trim()) return proseBox(text);
     const long = typeof value === "string" && (text.length > LONG_TEXT || text.includes("\n"));
     if (kind === "text" || (long && kind !== "line")) return el("pre", { class: "block", plain: text });
     return document.createTextNode(text);
@@ -259,12 +263,13 @@
 
   // with a context ({area, panel, technical, show}) hashes, ids and the like fold under "Technical details" (shell-detail.js)
   function pairList(pairs, kinds, ctx) {
+    const own = kinds || (ctx && ctx.kinds) || {}; // a detail names its kinds; a table row's come from its columns
     const make = (items) => {
       const list = el("dl", { class: "kv" });
-      items.forEach(([key, value]) => list.append(el("dt", { plain: K.labelOf(ctx, key) }), el("dd", {}, [valueNode(value, (kinds || {})[key])])));
+      items.forEach(([key, value]) => list.append(el("dt", { plain: K.labelOf(ctx, key) }), el("dd", {}, [valueNode(value, own[key])])));
       return list;
     };
-    return ctx && K.technical ? K.technical.view(pairs, kinds, ctx, make) : make(pairs);
+    return ctx && K.technical ? K.technical.view(pairs, own, ctx, make) : make(pairs);
   }
 
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -732,7 +737,8 @@
   function renderInspector(pairs, ctx) {
     const body = $("inspector-body");
     // which row of which table is shown, so a table drawn anew can refresh or clear it (renderTable)
-    state.inspected = pairs.length && ctx && ctx.panel && ctx.key !== undefined ? { panelId: ctx.panel.id, key: ctx.key } : null;
+    state.inspected = pairs.length && ctx && ctx.panel && ctx.key !== undefined
+      ? { area: ctx.area && ctx.area.id, module: ctx.area && ctx.area.entry ? ctx.area.entry.module : "", panelId: ctx.panel.id, key: ctx.key } : null;
     $("app").classList.toggle("no-inspect", !pairs.length); // the inspector opens when something is picked
     if (!pairs.length) { body.replaceChildren(el("div", { class: "side-note", text: "Click a row in a table or an item in the side list: its properties show here." })); return; }
     body.replaceChildren(pairList(pairs, null, ctx));
@@ -1165,7 +1171,9 @@
 
   // a prose cell: paragraphs on blank lines, clipped at six lines (CSS) with a "more"/"less" button that
   // shows only while the text really is longer than that; a native button, so the keyboard reaches it
-  function proseNode(text) {
+  function proseNode(text) { return el("td", { class: "cell-prose" }, [proseBox(text)]); }
+
+  function proseBox(text) {
     const box = el("div", { class: "prose-box" });
     text.split(/\n[ \t]*\n/).filter((part) => part.trim()).forEach((part) => box.append(el("p", { plain: part.trim() })));
     const more = el("button", { type: "button", class: "plain small", "aria-expanded": "false", plain: t("more") });
@@ -1184,7 +1192,7 @@
       sync();
     });
     if (window.ResizeObserver) new ResizeObserver(sync).observe(box); else setTimeout(sync, 0);
-    return el("td", { class: "cell-prose" }, [wrap]);
+    return wrap;
   }
 
   // an open cell is a button that jumps to a panel: "panel" of this table's area, or "module:panel";
@@ -1295,10 +1303,10 @@
     const list = Array.isArray(rows) ? rows : Object.entries(rows).map(([name, value]) => ({ name, value }));
     const declared = (panel.columns && panel.columns.length) ? panel.columns : Object.keys(list[0] || {}).map((key) => ({ key, label: key }));
     const columns = K.rows.withStatus(declared, panel.status); // chip and row read one state (shell-rows.js)
-    const inspect = (row) => ({ area, panel, technical: panel.technical, show: panel.show, key: K.rows.rowKey(columns, row), labels: K.labelsOf(columns) });
+    const inspect = (row) => ({ area, panel, technical: panel.technical, show: panel.show, key: K.rows.rowKey(columns, row), labels: K.labelsOf(columns), kinds: K.rows.kindsOf(columns) });
     // this panel's row is in the inspector: show the row with the same key as it is now, or clear it
     const followInspector = () => {
-      if (!state.inspected || state.inspected.panelId !== panel.id) return; // another panel's row stays
+      if (!K.rows.sameTable(state.inspected, area, panel)) return; // another panel's (or area's) row stays
       const row = list.find((item) => K.rows.rowKey(columns, item) === state.inspected.key);
       if (row) renderInspector(Object.entries(row), inspect(row)); else renderInspector([]);
     };
@@ -1318,7 +1326,8 @@
     const actionCell = (row) => {
       const cell = el("td", { class: "row-actions" });
       if (panel.detail) {
-        cell.append(el("button", { type: "button", class: "plain", text: "Details", onclick: async () => {
+        cell.append(el("button", { type: "button", class: "plain", text: "Details", onclick: async (event) => {
+          event.stopPropagation(); // a row button is not picking the row
           try {
             const value = dig(await api(fillRow(panel.detail.source, row, true)), panel.detail.path);
             const pairs = value && typeof value === "object" ? Object.entries(value) : [["value", value]];
@@ -1330,7 +1339,8 @@
         const command = commandEntry(action.command);
         const button = el("button", { type: "button", class: action.danger ? "plain danger" : "plain", text: action.label });
         if (!command || !command.remote || !can(command.role)) button.disabled = true;
-        button.addEventListener("click", () => {
+        button.addEventListener("click", (event) => {
+          event.stopPropagation(); // the button works on its row; it does not change the row in the inspector
           if (action.form) { openRowForm(action, row); return; }
           if ((action.confirm || action.danger) && !armed(button, "Click again to run")) return;
           if (action.secret) { askSecret(runs, action, row, reload); return; }
