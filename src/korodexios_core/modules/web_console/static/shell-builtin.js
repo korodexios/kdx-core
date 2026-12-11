@@ -68,9 +68,15 @@
   function tableOf(columns, rows, emptyText, rowClass) {
     if (!rows.length) return el("p", { class: "muted", text: emptyText });
     const head = el("tr", {}, columns.map((column) => el("th", { text: column.label })));
-    const body = rows.map((row) => el("tr", { class: rowClass ? rowClass(row) : null, onclick: () => K.renderInspector(Object.entries(row)) },
-      columns.map((column) => K.cellNode(column, column.value ? column.value(row) : row[column.key]))));
-    return el("div", { class: "scroll-x" }, [el("table", {}, [el("thead", {}, [head]), el("tbody", {}, body)])]);
+    const body = rows.map((row) => {
+      const open = () => K.renderInspector(Object.entries(row));
+      const tr = el("tr", { class: rowClass ? rowClass(row) : null, "data-row-key": K.rows.rowKey(columns, row), tabindex: "0", onclick: open,
+        onkeydown: (event) => { if (event.key === "Enter" && event.target === tr) open(); } },
+      columns.map((column) => { const cell = K.cellNode(column, column.value ? column.value(row) : row[column.key]); cell.setAttribute("data-label", t(column.label)); return cell; }));
+      tr.setAttribute("aria-label", K.rows.cardTitle(columns, row)); // cards below 900 px: the same CSS as the manifest tables
+      return tr;
+    });
+    return el("div", { class: "scroll-x" }, [el("table", { class: "rows" }, [el("thead", {}, [head]), el("tbody", {}, body)])]);
   }
 
   // the Problems tile: the counts, then up to three lines naming the worst checks

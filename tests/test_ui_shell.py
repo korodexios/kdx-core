@@ -1025,3 +1025,12 @@ def test_narrow_tables_become_cards() -> None:
     # the switch is at 900 CSS px; the old phone-only scrolling table rule is gone
     assert "@media (max-width: 899px)" in css
     assert ".card .content table { width: max-content" not in css
+
+
+def test_builtin_tables_are_cards_too() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    builtin = (STATIC_DIR / "shell-builtin.js").read_text(encoding="utf-8")
+    table = _function_body(builtin, "tableOf")
+    assert 'class: "rows"' in table and "data-label" in table and "data-row-key" in table
+    assert "K.rows.cardTitle(columns, row)" in table and "tabindex" in table

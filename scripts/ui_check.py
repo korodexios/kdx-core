@@ -857,9 +857,9 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                       const wide = [...document.querySelectorAll('#surface *')].filter(
                         (e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > w + 1
                           && !e.closest('.sr-only') && !e.closest('.prose-box'));
-                      const content = document.querySelector('#surface .content');
+                      const worst = (sel) => Math.max(0, ...[...document.querySelectorAll(sel)].map((e) => e.scrollWidth - e.clientWidth));
                       return { scroll: document.documentElement.scrollWidth - w,
-                        content: content ? content.scrollWidth - content.clientWidth : 0,
+                        content: Math.max(worst('#surface .content'), worst('#surface .scroll-x')),
                         wide: wide.slice(0, 3).map((e) => e.tagName + '.' + e.className) };
                     }"""
                 )
@@ -888,10 +888,77 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 keyed = page.evaluate(
                     "[...document.querySelectorAll('#surface tbody tr')].every((r) => r.hasAttribute('data-row-key') && r.dataset.rowKey === r.querySelector('td').innerText.trim().split('\\n').pop())"
                 )
-                if panel in ("queue", "cases"):
-                    report.expect(keyed, f"{where}: {panel}: every card carries data-row-key")
+                report.expect(keyed, f"{where}: {panel}: every card carries data-row-key")
                 page.screenshot(path=str(out / f"{mode}-{scheme}-20-cards-{panel}.png"))
+            # a real Tab from a card reaches its first button
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=queue]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            page.locator("#surface tbody tr").first.focus()
+            page.keyboard.press("Tab")
+            report.expect(
+                page.evaluate("document.activeElement.tagName === 'BUTTON' && !!document.activeElement.closest('tr')"),
+                f"{where}: Tab from a card reaches its action button",
+            )
+            if narrow:  # a tinted card says its state in words, not by colour alone
+                page.locator("#surface .view-menu > summary").click()
+                page.locator("#surface .view-menu input[type=checkbox]").check()
+                page.wait_for_selector("#surface tbody.tinted")
+                card = page.locator("#surface tbody tr", has_text="Refund asked")
+                report.expect(
+                    "State: Waiting" in card.inner_text() and "pending" in card.inner_text(),
+                    f"{where}: a tinted card names its state in words",
+                )
+                page.screenshot(path=str(out / f"{mode}-{scheme}-21-cards-tinted.png"))
+                page.locator("#surface .view-menu input[type=checkbox]").uncheck()
+                page.wait_for_timeout(1200)  # the choice is saved a moment after it is made
+            # the built-in tables are cards too
+            builtin = [("home", "overview", "modules list"), ("system", "modules", "Modules"), ("system", "config", "Config"),
+                       ("system", "tasks", "Tasks"), ("activity", "events", "Events"), ("activity", "jobs", "Jobs"),
+                       ("activity", "audit", "Audit")]
+            for area, panel, label in builtin:
+                if page.locator("#btn-list").is_visible() and area != "home":
+                    page.click("#btn-list")
+                page.locator(f"#ribbon [data-area={area}]").click()
+                if panel != "overview":
+                    if page.locator("#btn-list").is_visible():
+                        page.click("#btn-list")
+                    page.locator(f"#side-body .tree-node[data-panel={panel}]").click()
+                page.wait_for_timeout(1200)
+                have = page.locator("#surface tbody tr").count()
+                if label in ("Modules", "Config", "modules list"):
+                    report.expect(have > 0, f"{where}: built-in {label} has rows to measure")
+                if not have:
+                    continue
+                over = page.evaluate(
+                    """() => {
+                      const w = document.documentElement.clientWidth;
+                      const worst = (sel) => Math.max(0, ...[...document.querySelectorAll(sel)].map((e) => e.scrollWidth - e.clientWidth));
+                      const out = [...document.querySelectorAll('#surface table, #surface table *')].filter((e) => {
+                        const r = e.getBoundingClientRect();
+                        return r.width > 0 && (r.right > w + 1 || r.left < -1); }).length;
+                      const hid = [...document.querySelectorAll('#surface tbody button')].filter((b) => {
+                        const r = b.getBoundingClientRect();
+                        return r.width === 0 || r.right > w + 1; }).length;
+                      return { scroll: document.documentElement.scrollWidth - w, scrollx: worst('#surface .scroll-x'),
+                        content: worst('#surface .content'), outside: out, hiddenButtons: hid,
+                        thead: getComputedStyle(document.querySelector('#surface thead')).display,
+                        keyed: [...document.querySelectorAll('#surface tbody tr')].every((r) => r.hasAttribute('data-row-key')) };
+                    }"""
+                )
+                if narrow:
+                    report.expect(
+                        over["scroll"] <= 0 and over["scrollx"] <= 0 and over["content"] <= 0
+                        and over["outside"] == 0 and over["hiddenButtons"] == 0 and over["thead"] == "none",
+                        f"{where}: built-in {label} ({have} rows) is cards, nothing past the viewport {over}",
+                    )
+                    report.expect(over["keyed"], f"{where}: built-in {label} cards carry data-row-key")
+                else:
+                    report.expect(over["thead"] != "none", f"{where}: built-in {label} is still a table at 1440")
+                page.screenshot(path=str(out / f"{mode}-{scheme}-22-cards-builtin-{panel}.png"))
             # the inspector opens from a card, by click and by Enter
+            page.locator("#ribbon [data-area=tickets]").click()
             if page.locator("#btn-list").is_visible():
                 page.click("#btn-list")
             page.locator("#side-body .tree-node[data-panel=cases]").click()
