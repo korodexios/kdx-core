@@ -44,6 +44,9 @@ opened_at) and still folds technical fields by the raw key; a prose cell wraps, 
 clipped at six lines with a "more" button that opens and closes from the keyboard, and has no button when the
 text is short; an open cell jumps to the panel it names (also from the keyboard) and draws plain text when
 the target is not there.
+Cards: below 900 CSS px a table row is a card (phone 390, tablet 820): no element past the viewport, no header
+row, every row button in view, a click or Enter on a card opens the inspector, `when` still filters; at 1440 the
+table is unchanged.
 Other scenarios (each in every mode and scheme): after_action (the "Cases" table above), when_actions (a row
 button shown only when its `when` holds), reject_form (the form for people above), thresholds (cards coloured by
 range keys; the Problems tile names what is wrong; Diagnostics leads to the area; a value that is no number has
@@ -830,6 +833,88 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
+        def cards(mode: str, scheme: str) -> None:
+            # below 900 CSS px a table row is a card: nothing past the viewport, every button in view,
+            # the inspector opens from a card by click and by Enter; at 1440 the table is unchanged
+            where = f"cards {mode} {scheme}"
+            narrow = mode != "desktop"
+            page = open_page(mode, scheme)
+            goto_tickets(page)
+            desk_reset(page)
+            page.reload()
+            page.wait_for_selector("#ribbon [data-area=tickets] .bubble", timeout=10000)
+            page.locator("#ribbon [data-area=tickets]").click()
+            inspector = page.locator("#inspector-body")
+            for panel in ("queue", "recent", "intake", "cases", "reviews"):
+                if page.locator("#btn-list").is_visible():
+                    page.click("#btn-list")
+                page.locator(f"#side-body .tree-node[data-panel={panel}]").click()
+                page.wait_for_selector("#surface tbody tr", timeout=10000)
+                page.wait_for_timeout(200)
+                over = page.evaluate(
+                    """() => {
+                      const w = document.documentElement.clientWidth;
+                      const wide = [...document.querySelectorAll('#surface *')].filter(
+                        (e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > w + 1
+                          && !e.closest('.sr-only') && !e.closest('.prose-box'));
+                      const content = document.querySelector('#surface .content');
+                      return { scroll: document.documentElement.scrollWidth - w,
+                        content: content ? content.scrollWidth - content.clientWidth : 0,
+                        wide: wide.slice(0, 3).map((e) => e.tagName + '.' + e.className) };
+                    }"""
+                )
+                if narrow:
+                    report.expect(
+                        over["scroll"] <= 0 and over["content"] <= 0 and not over["wide"],
+                        f"{where}: {panel}: nothing extends past the viewport {over}",
+                    )
+                    report.expect(
+                        page.evaluate("getComputedStyle(document.querySelector('#surface thead')).display") == "none",
+                        f"{where}: {panel}: the header row is gone, rows are cards",
+                    )
+                else:
+                    report.expect(
+                        page.evaluate("getComputedStyle(document.querySelector('#surface thead')).display") != "none"
+                        and page.evaluate("getComputedStyle(document.querySelector('#surface tbody tr')).display") == "table-row",
+                        f"{where}: {panel}: at 1440 the table is unchanged",
+                    )
+                hidden = page.evaluate(
+                    """() => [...document.querySelectorAll('#surface tbody button')].filter((b) => {
+                      const r = b.getBoundingClientRect();
+                      return r.width === 0 || r.left < 0 || r.right > document.documentElement.clientWidth + 1;
+                    }).map((b) => b.textContent)"""
+                )
+                report.expect(not hidden, f"{where}: {panel}: every row button is in view {hidden}")
+                keyed = page.evaluate(
+                    "[...document.querySelectorAll('#surface tbody tr')].every((r) => r.hasAttribute('data-row-key') && r.dataset.rowKey === r.querySelector('td').innerText.trim().split('\\n').pop())"
+                )
+                if panel in ("queue", "cases"):
+                    report.expect(keyed, f"{where}: {panel}: every card carries data-row-key")
+                page.screenshot(path=str(out / f"{mode}-{scheme}-20-cards-{panel}.png"))
+            # the inspector opens from a card, by click and by Enter
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=cases]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            page.locator("#surface tbody tr", has_text="Cable request").locator("td").first.click()
+            report.expect("Cable request" in (inspector.text_content() or ""), f"{where}: a click on a card opens the inspector")
+            card = page.locator("#surface tbody tr", has_text="Monitor swap")
+            card.focus()
+            page.keyboard.press("Enter")
+            report.expect(
+                "Monitor swap" in (inspector.text_content() or "") and "Cable request" not in (inspector.text_content() or ""),
+                f"{where}: Enter on a card opens the inspector",
+            )
+            names = lambda t: [x.strip() for x in page.locator("#surface tbody tr", has_text=t).locator("td.row-actions button").all_inner_texts()]  # noqa: E731
+            report.expect(names("Cable request") == ["Resolve", "Close case"], f"{where}: when still filters {names('Cable request')}")
+            card.get_by_role("button", name="Close case").focus()
+            report.expect(
+                page.evaluate("document.activeElement.textContent") == "Close case",
+                f"{where}: a card's button takes the keyboard focus",
+            )
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
         def other_panel_stays() -> None:
             # the Cases table draws again (a live event) while a row of another panel is inspected
             page = open_page("desktop", "light")
@@ -1506,6 +1591,12 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     thresholds(mode, scheme)
                 except Exception as error:
                     report.expect(False, f"thresholds {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    cards(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"cards {mode} {scheme} stopped: {str(error).splitlines()[0]}")
         for mode in modes:
             for scheme in ("light", "dark"):
                 try:

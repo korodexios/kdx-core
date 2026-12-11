@@ -166,6 +166,14 @@
     return value === undefined || value === null ? "" : String(value);
   }
 
+  // the title of a card: the text of the row's first column ("" when there is none). The manifest has no
+  // "title" key on a column, so the first column is the title (no new key without the owner)
+  function cardTitle(columns, row) {
+    const first = (columns || [])[0];
+    const value = first && first.key ? dig(row, first.key) : undefined;
+    return value === undefined || value === null ? "" : String(value);
+  }
+
   // does a row action apply to this row? `when = { column = [values] }` on the action: every named column
   // must hold one of its values, compared as text (case matters). A column the row lacks (or holds null)
   // never matches, so the button is simply not drawn; an action without `when` applies to every row.
@@ -178,5 +186,5 @@
     });
   }
 
-  K.rows = { applies, rowKey, stateOf, stateWord, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
+  K.rows = { applies, rowKey, cardTitle, stateOf, stateWord, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
 });

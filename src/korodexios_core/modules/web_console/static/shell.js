@@ -1345,13 +1345,18 @@
     const view = panel.status && area ? K.rows.viewOf(area, panel) : null;
     const shown = view ? K.rows.sortRows(list, panel.status, view.sort) : list;
     const body = shown.map((row) => {
-      const tr = el("tr", { onclick: () => renderInspector(Object.entries(row), inspect(row)) },
-        [...columns.map((c) => cellNode(c, c.key ? dig(row, c.key) : row, area)), ...(extra ? [actionCell(row)] : [])]);
+      // below 900 px the CSS makes this row a card: the same DOM, the column label in data-label, focusable
+      const open = () => renderInspector(Object.entries(row), inspect(row));
+      const tr = el("tr", { "data-row-key": K.rows.rowKey(columns, row), tabindex: "0", onclick: open,
+        onkeydown: (event) => { if (event.key === "Enter" && event.target === tr) open(); } },
+      [...columns.map((c) => { const cell = cellNode(c, c.key ? dig(row, c.key) : row, area); cell.setAttribute("data-label", t(c.label || c.key || "")); return cell; }),
+        ...(extra ? [actionCell(row)] : [])]);
+      tr.setAttribute("aria-label", K.rows.cardTitle(columns, row)); // the row's own text, never translated
       if (view && view.highlight) K.rows.markRow(tr, panel.status, row);
       return tr;
     });
     const tools = view ? [el("div", { class: "table-tools" }, [K.rows.viewMenu(area, panel, view, () => renderTable(content, panel, rows, area))])] : [];
-    content.replaceChildren(...tools, el("div", { class: "scroll-x" }, [el("table", {}, [el("thead", {}, [head]), el("tbody", { class: view && view.highlight ? "tinted" : "" }, body)])]), detail, runs);
+    content.replaceChildren(...tools, el("div", { class: "scroll-x" }, [el("table", { class: "rows" }, [el("thead", {}, [head]), el("tbody", { class: view && view.highlight ? "tinted" : "" }, body)])]), detail, runs);
     followInspector();
   }
 

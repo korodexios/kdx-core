@@ -517,8 +517,8 @@ button.undock { margin-left: auto; font-size: 12px; font-weight: 400; }
 @media (max-width: 699px) {
   .tab-item.current .tab, .tab-item.current .tab-close { height: 41px; }
   /* a wide table scrolls inside its card; each cell keeps a readable width instead of one letter */
-  .card .content table { width: max-content; min-width: 100%; }
-  .card .content td { max-width: 16em; }
+  .card .content table:not(.rows) { width: max-content; min-width: 100%; }
+  .card .content table:not(.rows) td { max-width: 16em; }
 }
 .terminal-line { margin: 0; padding: 0 12px 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
 
@@ -545,3 +545,26 @@ td.cell-prose { min-width: 16em; max-width: 42em; }
 .prose-box p { margin: 0 0 0.6em; white-space: pre-line; }
 .prose-box p:last-child { margin-bottom: 0; }
 .open-link { text-decoration: underline; white-space: nowrap; }
+
+/* below 900 CSS px a table row is a card: the same DOM, the column label above each value (shell.js renderTable) */
+@media (max-width: 899px) {
+  table.rows, table.rows tbody { display: block; width: 100%; }
+  table.rows thead { display: none; }
+  table.rows tr { display: block; margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--kdx-line); border-radius: 8px; background: var(--kdx-bg); cursor: pointer; }
+  table.rows tr:focus-visible { outline: 2px solid var(--kdx-accent); outline-offset: 1px; }
+  table.rows td { display: block; max-width: none; min-width: 0; padding: 3px 0; border: 0; overflow-wrap: anywhere; }
+  table.rows td[data-label]::before { content: attr(data-label); display: block; color: var(--kdx-muted); font-size: 12px; }
+  table.rows td:first-child { padding-bottom: 6px; font-weight: 600; }
+  table.rows td:first-child::before { content: none; }
+  table.rows td.row-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; white-space: normal; }
+  table.rows td.row-actions::before, table.rows td.row-actions:empty { display: none; }
+  table.rows td.cell-prose { min-width: 0; max-width: none; }
+  tbody.tinted tr.state-error > td:first-child, tbody.tinted tr.state-waiting > td:first-child, tbody.tinted tr.state-warning > td:first-child,
+  tbody.tinted tr.state-running > td:first-child, tbody.tinted tr.state-ok > td:first-child, tbody.tinted tr.state-done > td:first-child { box-shadow: none; padding-left: 0; }
+  tbody.tinted tr.state-error { box-shadow: inset 4px 0 0 var(--state-error); }
+  tbody.tinted tr.state-waiting { box-shadow: inset 4px 0 0 var(--state-waiting); }
+  tbody.tinted tr.state-warning { box-shadow: inset 4px 0 0 var(--state-warning); }
+  tbody.tinted tr.state-running { box-shadow: inset 4px 0 0 var(--state-running); }
+  tbody.tinted tr.state-ok { box-shadow: inset 4px 0 0 var(--state-ok); }
+  tbody.tinted tr.state-done { box-shadow: inset 4px 0 0 var(--state-done); }
+}

@@ -7,6 +7,11 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Changed
 
+- The console's tables become cards below 900 CSS px (phone and tablet): one card per row, the
+  first column as its title, the other columns under their labels, the row's buttons wrapped
+  inside the card, nothing past the viewport. A card is focusable and Enter opens the inspector.
+  At 900 px and wider the table is unchanged. `K.rows.cardTitle(columns, row)` names the title;
+  rows carry `data-row-key`.
 - **BREAKING: `core.locale` no longer overrides the person's language in module routes; it is the
   default.** `request_locale()` now answers `?locale=`, then the request's `Accept-Language` matched
   against the module's catalogues (the shell sends the person's page language), then a set

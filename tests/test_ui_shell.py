@@ -1006,3 +1006,22 @@ def test_forms_for_people_fold_hidden_arguments_and_name_a_missing_required_one(
     assert "fold.open = true" in form  # a required argument in the fold stays reachable
     assert '"{field} is required."' in form
     assert "fields: action.fields || {}" in shell
+
+
+def test_narrow_tables_become_cards() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
+    css = (STATIC_DIR / "shell.css").read_text(encoding="utf-8")
+    assert "function cardTitle(columns, row)" in rows and "cardTitle" in rows.split("K.rows = {")[1]
+    title = _function_body(rows, "cardTitle")
+    assert "rowKey" not in title and "dig(" in title
+    table = _function_body(shell, "renderTable")
+    assert "K.rows.cardTitle(columns, row)" in table  # the card's accessible name
+    assert "data-row-key" in table and "K.rows.rowKey(columns, row)" in table
+    assert "tabindex" in table and "Enter" in table  # a card opens from the keyboard
+    assert "data-label" in table  # one DOM: the CSS switch shows the column label on a card
+    # the switch is at 900 CSS px; the old phone-only scrolling table rule is gone
+    assert "@media (max-width: 899px)" in css
+    assert ".card .content table { width: max-content" not in css
