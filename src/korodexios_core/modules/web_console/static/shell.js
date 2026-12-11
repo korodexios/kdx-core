@@ -1441,7 +1441,7 @@
   function askSecret(host, action, row, then) {
     host.querySelectorAll(".ask-secret").forEach((old) => old.remove());
     const id = `secret-${action.id}`;
-    const input = el("input", { id, type: "password", autocomplete: "new-password", maxlength: "256", "aria-label": action.label });
+    const input = el("input", { id, type: "password", autocomplete: "new-password", maxlength: String(K.PASSWORD_MAX), "aria-label": action.label });
     const cancel = el("button", { type: "button", class: "plain", text: "Cancel" });
     const box = el("form", { class: "row ask-secret" }, [el("label", { for: id, plain: `${action.label}: ${dig(row, "name") ?? ""}` }), input, el("button", { type: "submit", text: "Save" }), cancel]);
     cancel.addEventListener("click", () => box.remove());
@@ -1513,12 +1513,11 @@
     const fields = command.args.map((arg) => {
       const spec = (panel.fields || {})[arg.dest] || {};
       const secret = spec.kind === "password" || arg.secret === true; // masked, never remembered, sent in the body only
-      const flag = arg.positional ? arg.dest : arg.flags[arg.flags.length - 1];
-      const label = spec.label || (spec.kind === "password" ? t("Password") : flag); // a declared label is already in the person's language
+      const label = spec.label || K.rowForm.fieldWords(area && area.entry, arg.dest); // a declared label is already in the person's language
       let input;
       let extra = null;
       const id = `f-${panel.id}-${arg.dest}`;
-      if (secret) input = el("input", { id, type: "password", autocomplete: "new-password", maxlength: "256" });
+      if (secret) input = el("input", { id, type: "password", autocomplete: "new-password", maxlength: String(K.PASSWORD_MAX) });
       else if (arg.kind === "flag") input = el("input", { type: "checkbox", id });
       else if (spec.choices_from) { input = el("select", { id }, [el("option", { value: "", text: "(default)" })]); later.push({ input, arg, spec }); }
       else if (arg.choices && arg.choices.length) input = el("select", { id }, [el("option", { value: "", text: "(default)" }), ...arg.choices.map((c) => el("option", { value: c, plain: c }))]);

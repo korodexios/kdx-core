@@ -162,6 +162,16 @@
     return Boolean(filled) || own.hidden === true || (dest === "as_json" && own.hidden !== false);
   }
 
+  // the words for a form field: its argument name ("note_text" -> "Note text"), in the module's words, then the
+  // console's; the flag stays in "Same in a terminal" only
+  function fieldWords(entry, dest) {
+    const plain = String(dest).replace(/^-+/, "").replace(/[_-]+/g, " ").trim();
+    return K.tm(entry, plain.charAt(0).toUpperCase() + plain.slice(1));
+  }
+
+  // the longest password the server takes (kernel/passwords.py MAX_LENGTH, pinned by a test)
+  const PASSWORD_MAX = 1024;
+
   // the form's own fold: the fields that were filled from the row or are not for most people
   // *filled* is how many of *nodes* the row filled; the note says only what is true of them all
   function formFold(nodes, filled) {
@@ -212,5 +222,6 @@
   K.labelOf = labelOf;
   K.labelsOf = labelsOf;
   K.technical = { split, view, looksHashed, always };
-  K.rowForm = { plan, formFold, folded };
+  K.PASSWORD_MAX = PASSWORD_MAX;
+  K.rowForm = { plan, formFold, folded, fieldWords };
 });

@@ -10,6 +10,7 @@ tables named after the command's argument (its ``dest``). Every key is optional:
                   for it when the command requires it, and the terminal line still shows it
     choices_from  a control-plane route that fills a select, with
     path, value, text   where the list is, the key of each item's value and of its option text
+                  (text is required: label is only the field's caption)
 
 The ``--json`` argument (``as_json``) is folded in every form unless the panel says
 ``hidden = false``. Nothing here is code: the shell decides how the fold looks.
@@ -61,6 +62,12 @@ def _choices(name: str, spec: Mapping[str, Any], build: Any, ident: str) -> dict
     ):
         build.issue(f"field {name!r}: choices_from must be under {ROUTE_PREFIX}", ident)
         return None
+    if not parts[2]:  # since 0.12.0 label is the field's caption, not the option text
+        build.issue(
+            f"field {name!r}: choices_from needs text = <column> for the option text "
+            "(label is the field's caption)",
+            ident,
+        )
     keys = dict(zip(("path", "value", "text"), parts, strict=True))
     return {"choices_from": source, **keys}
 

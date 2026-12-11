@@ -540,7 +540,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             )
             asked = [n.inner_text() for n in form.locator(":scope > .field label").all()]
             report.expect(
-                asked == ["--token", "--note"],
+                asked == ["Token", "Note"],
                 f"{where}: only what a person must fill is in view {asked}",
             )
             report.expect(
@@ -603,18 +603,18 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(
                 fold.get_attribute("open") is None
                 and fold.locator("summary").inner_text().strip() == "Technical details (3)"
-                and inside == ["--ticket", "--actor", "--json"],
-                f"{where}: row-filled, hidden and --json arguments are in the closed fold {inside}",
+                and inside == ["Ticket", "Actor", "As json"],
+                f"{where}: row-filled, hidden and --json arguments are in the closed fold, in words {inside}",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-10-reject-form.png"))
             sent: list[Any] = []
             page.on("request", lambda r: sent.append(r))
             form.get_by_role("button", name="Run").click()
             report.expect(
-                form.locator("p.error").inner_text() == "--actor is required."
+                form.locator("p.error").inner_text() == "Actor is required."
                 and fold.get_attribute("open") is not None
                 and page.evaluate("document.activeElement.id") == "f-queue-reject-actor",
-                f"{where}: the required hidden --actor is named, its fold opens and it has focus",
+                f"{where}: the required hidden Actor is named, its fold opens and it has focus",
             )
             report.expect(
                 not [r for r in sent if "tickets reject" in (r.post_data or "")],
@@ -1346,7 +1346,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             form = reply(page, "Login loop")
             asked = [n.inner_text() for n in form.locator(":scope > .field label").all()]
             report.expect(
-                "--token" in asked and form.locator("#f-queue-reply-token").input_value() == "",
+                "Token" in asked and form.locator("#f-queue-reply-token").input_value() == "",
                 f"a secret-looking name is never filled from a row, flagged or not {asked}",
             )
             page.context.close()
@@ -1366,7 +1366,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             form = reply(page, "Login loop")
             asked = [n.inner_text() for n in form.locator(":scope > .field label").all()]
             report.expect(
-                asked == ["--etag", "--token", "--note"]
+                asked == ["Etag", "Token", "Note"]
                 and form.locator("#f-queue-reply-etag").input_value() == ""
                 and form.locator("details.technical summary").inner_text().strip()
                 == "Technical details (1)",

@@ -1079,3 +1079,21 @@ def test_action_buttons_do_not_inspect_their_row() -> None:
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     cell = _function_body(shell, "renderTable").split("const actionCell")[1].split("const head")[0]
     assert cell.count("stopPropagation()") >= 2  # the Details button and the action buttons
+
+
+def test_form_fields_say_words_and_passwords_take_the_servers_length() -> None:
+    from korodexios_core.kernel.passwords import MAX_LENGTH
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    detail = (STATIC_DIR / "shell-detail.js").read_text(encoding="utf-8")
+    # "note_text" -> "Note text", then the module's words, then t()
+    words = _function_body(detail, "fieldWords")
+    assert 'replace(/[_-]+/g, " ")' in words and "toUpperCase()" in words and "K.tm(" in words
+    assert "K.rowForm = { plan, formFold, folded, fieldWords }" in detail
+    form = _function_body(shell, "renderForm")
+    label_line = form.split("const label")[1].split("\n")[0]
+    assert "K.rowForm.fieldWords(" in form and "arg.flags[" not in label_line
+    assert f"PASSWORD_MAX = {MAX_LENGTH}" in detail
+    assert 'maxlength: "256"' not in shell
+    assert "K.PASSWORD_MAX" in form

@@ -665,3 +665,34 @@ def test_the_shell_may_frame_embeds_but_the_pages_stay_unframable() -> None:
     shell = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     assert "frame-src 'self'" in shell
     assert "frame-ancestors" not in shell  # a meta CSP ignores it; the header says 'none'
+
+
+def test_choices_from_without_text_is_reported() -> None:
+    # since 0.12.0 label is the field's caption; the option text needs its own `text` column
+    panel, problems = _form_panel(
+        {
+            "model": {
+                "choices_from": "/api/v1/models",
+                "path": "items",
+                "value": "id",
+                "label": "Model",
+            }
+        }
+    )
+    assert any(
+        "field 'model': choices_from needs text = <column> for the option text "
+        "(label is the field's caption)" in problem
+        for problem in problems
+    ), problems
+    assert panel["fields"]["model"]["label"] == "Model"
+    _, quiet = _form_panel(
+        {
+            "model": {
+                "choices_from": "/api/v1/models",
+                "path": "items",
+                "value": "id",
+                "text": "name",
+            }
+        }
+    )
+    assert not quiet
