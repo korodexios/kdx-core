@@ -1512,6 +1512,10 @@ msgstr ""
 msgid "Require the shared token on control-plane reads."
 msgstr ""
 
+#: cli/users_repair.py
+msgid "Rescue a damaged users file: keep every readable record, set the original aside."
+msgstr ""
+
 #: modules/backup_engine/restore.py
 msgid "Restore a backup copy into an empty folder, decrypting it when it was encrypted."
 msgstr ""
@@ -2142,6 +2146,10 @@ msgstr ""
 
 #: cli/proposal.py
 msgid "Write the text to FILE."
+msgstr ""
+
+#: cli/users_repair.py
+msgid "Write the {count} readable record(s) and keep the original as {name}?"
 msgstr ""
 
 #: modules/wiki/module.py
@@ -3072,6 +3080,10 @@ msgstr ""
 msgid "no Python strings to extract under {path}"
 msgstr ""
 
+#: cli/users_repair.py
+msgid "no admin is kept: the console offers first-account setup again; make an admin at once with 'kdx users add NAME --role admin --password'"
+msgstr ""
+
 #: cli/users.py
 msgid "no audit records yet in {path}"
 msgstr ""
@@ -3228,6 +3240,10 @@ msgstr ""
 msgid "not a git repository: keep the internal wiki out of version control yourself"
 msgstr ""
 
+#: cli/users_repair.py
+msgid "not a record"
+msgstr ""
+
 #: modules/backup_engine/module.py
 msgid "nothing copied yet: this was a plan"
 msgstr ""
@@ -3252,6 +3268,10 @@ msgstr ""
 msgid "nothing to remove"
 msgstr ""
 
+#: cli/users_repair.py
+msgid "nothing was changed"
+msgstr ""
+
 #: cli/container_doctor.py
 msgid "nothing was changed; run the commands yourself when ready"
 msgstr ""
@@ -3262,6 +3282,10 @@ msgstr ""
 
 #: cli/proposal.py
 msgid "nothing was sent; read the text, then rerun with --confirm or answer yes"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "nothing was written: run 'kdx users repair --yes' to write"
 msgstr ""
 
 #: cli/commands.py
@@ -3474,6 +3498,10 @@ msgstr ""
 
 #: renderer
 msgid "received"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "record {number}"
 msgstr ""
 
 #: cli/service.py
@@ -3836,6 +3864,18 @@ msgstr ""
 msgid "the event feed ended: {exc}"
 msgstr ""
 
+#: cli/users_repair.py
+msgid "the field {field} is missing"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "the file holds no list of users"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "the file is not readable JSON ({detail})"
+msgstr ""
+
 #: kernel/ui_embed.py
 msgid "the frame accepts only window.parent on location.origin"
 msgstr ""
@@ -3866,6 +3906,10 @@ msgstr ""
 
 #: cli/commands.py
 msgid "the live state of a running daemon: 'kdx status' or 'kdx ui'"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "the name is listed twice; the first record is kept"
 msgstr ""
 
 #: cli/users.py
@@ -3938,6 +3982,10 @@ msgstr ""
 
 #: modules/web_console/users_screen.py
 msgid "there is no user named {name}"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "there is no {path}: nothing to repair"
 msgstr ""
 
 #: cli/agents.py
@@ -4360,6 +4408,14 @@ msgstr ""
 msgid "{path} cannot be read, so it was left alone: {reason}"
 msgstr ""
 
+#: cli/users_repair.py
+msgid "{path} cannot read {count} record(s):"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
+msgstr ""
+
 #: cli/language.py
 msgid "{path} could not be written: {reason}"
 msgstr ""
@@ -4384,12 +4440,24 @@ msgstr ""
 msgid "{path} is up to date"
 msgstr ""
 
+#: cli/users_repair.py
+msgid "{path} keeps {count} record(s):"
+msgstr ""
+
 #: cli/language.py
 msgid "{path} must hold a JSON object"
 msgstr ""
 
 #: modules/wiki/module.py
 msgid "{path} not found"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "{path} now holds {count} record(s); the original is kept as {backup}"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "{path} reads whole: nothing to repair"
 msgstr ""
 
 #: cli/brief.py

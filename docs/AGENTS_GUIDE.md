@@ -993,6 +993,9 @@ recovery steps. A module gets all of it by following these rules:
    with a name and password on the console's sign-in page (`docs/SECURITY.md`).
 5. **One named token per tool, least role:** `kdx users add n8n --role operator`. Rotate with
    `kdx users rotate NAME` (old token keeps working for the grace; `--now` after a leak).
+   A user change refused with "holds N record(s) that cannot be read": never edit or delete
+   `data/users.json` yourself; run `kdx users repair` (it shows what it keeps, asks, keeps the
+   original as `users.json.bad-<UTC time>`) and tell the person what it could not read.
 6. **Pages a module serves follow the browser rules** the daemon sends with every answer:
    scripts only from files on the daemon (`<script src="x.js">`; no inline `<script>`, no
    `onclick=` attributes, no `eval`), no plugins, frames only from the daemon itself. Inline

@@ -103,6 +103,11 @@ kdx users passwd jana                            # a new password; Jana's other 
 - **Passwords are stored as scrypt hashes** (a random salt each, in `data/users.json`), never
   in clear text, and never written to a log, an event, the audit log or an error message. A
   password needs at least 8 characters.
+- **A damaged `data/users.json` is never written over.** While a record cannot be read, every
+  change is refused and first-account setup stays closed (a lost admin record must not look
+  like no admin at all). `kdx users repair` shows what it keeps and what it cannot read, asks
+  (or takes `--yes`), keeps the original as `users.json.bad-<UTC time>` (owner-only) and writes
+  the readable records back; it warns when no admin is left.
 - **A wrong name and a wrong password answer the same way** and take the same time, so the
   page does not tell who has an account.
 - **Guessing slows down, per name and per address.** Five wrong tries cost nothing; after that

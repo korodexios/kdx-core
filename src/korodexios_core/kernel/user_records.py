@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -45,18 +47,38 @@ class UserRecord:
         return payload
 
 
-def parse_records(raw: Any) -> tuple[dict[str, UserRecord], int]:
-    """Return (the usable users by name, how many entries could not be used).
+@dataclass(frozen=True, slots=True)
+class Unreadable:
+    """One entry of the users file the store cannot use, and why (never a hash)."""
 
-    Anything unusable is counted, never dropped silently: a file that lost an admin's record
-    must not look like a file that never had one. A name listed twice counts too.
+    position: int
+    """1 for the first entry of the list; 0 when the file holds no list of users at all."""
+    name: str
+    """The entry's name when it has a text one, else ''."""
+    kind: str
+    """'no-list', 'not-a-record', 'missing' (a field), 'invalid' (a value), 'twice' or
+    'not-json' (the whole file)."""
+    detail: str = ""
+
+
+def read_records(raw: Any) -> tuple[dict[str, UserRecord], list[Unreadable]]:
+    """Return (the usable users by name, every entry that could not be used and why).
+
+    Anything unusable is reported, never dropped silently: a file that lost an admin's record
+    must not look like a file that never had one. A name listed twice counts too (the first
+    record is the one the store uses).
     """
     items = raw.get("users", []) if isinstance(raw, dict) else None
     if not isinstance(items, list):
-        return {}, 1
+        return {}, [Unreadable(0, "", "no-list")]
     users: dict[str, UserRecord] = {}
-    skipped = 0
-    for item in items:
+    bad: list[Unreadable] = []
+    for position, item in enumerate(items, start=1):
+        name = item.get("name") if isinstance(item, dict) else None
+        name = name[:40] if isinstance(name, str) else ""
+        if not isinstance(item, dict):
+            bad.append(Unreadable(position, "", "not-a-record"))
+            continue
         try:
             record = UserRecord(
                 name=validate_name(item["name"]),
@@ -68,21 +90,35 @@ def parse_records(raw: Any) -> tuple[dict[str, UserRecord], int]:
                 old_until=float(item.get("old_until", 0.0)),
                 password_hash=str(item.get("password_scrypt", "")),
             )
-        except (KeyError, TypeError, ValueError, AttributeError):
-            skipped += 1
+        except KeyError as exc:
+            bad.append(Unreadable(position, name, "missing", str(exc.args[0])))
+            continue
+        except (TypeError, ValueError, AttributeError) as exc:
+            bad.append(Unreadable(position, name, "invalid", str(exc)[:120]))
             continue
         if record.name in users:  # a doubled name: the first record wins, the file is damaged
-            skipped += 1
+            bad.append(Unreadable(position, name, "twice"))
             continue
         users[record.name] = record
-    return users, skipped
+    return users, bad
+
+
+def parse_records(raw: Any) -> tuple[dict[str, UserRecord], int]:
+    """Return (the usable users by name, how many entries could not be used); see above."""
+    users, bad = read_records(raw)
+    return users, len(bad)
+
+
+def records_text(users: Iterable[UserRecord]) -> str:
+    """Return the users file's text for *users*, the one format every writer uses."""
+    payload = {"schema": 1, "users": [user.as_dict(secret=True) for user in users]}
+    return json.dumps(payload, indent=2, sort_keys=True) + "\n"
 
 
 def damaged_message(path: Any, skipped: int) -> str:
     """Say which file holds unreadable records and how a person repairs it."""
     return (
         f"{path} holds {skipped} record(s) that cannot be read (a missing or bad field, or a "
-        "name listed twice); nothing is written to it until you repair it by hand: give every "
-        "record a name, a role (viewer, contributor, operator or admin) and token_sha256, list "
-        "each name once, then try again"
+        "name listed twice); nothing is written to it until it is repaired: 'kdx users repair' "
+        "shows what it keeps, keeps the original aside and writes the readable records back"
     )

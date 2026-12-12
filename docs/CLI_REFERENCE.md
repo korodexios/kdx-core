@@ -750,6 +750,8 @@ kdx users remove jana                  # access ends at once
 kdx users add NAME --role ROLE --password   # also a console password, asked twice
 kdx users passwd NAME                  # set or change a console password; their other sessions end
 kdx users passwd NAME --password-stdin  # the password from one line of stdin (scripts)
+kdx users repair                       # a damaged users.json: show what is kept, ask, write
+kdx users repair --yes                 # the same without asking (scripts)
 kdx audit -n 20                        # who did what over the control plane
 kdx audit --user jana --action rpc --json
 ```
@@ -769,6 +771,16 @@ their token exactly like the shared one: `kdx status --target http://HOST:18123 
 token belongs to. A person with a console password signs in on the console's sign-in page
 with their name and password instead (passwords are stored as scrypt hashes; at least 8
 characters). The shared token has no password: give the owner a named admin user.
+
+A `users.json` with a record that cannot be read (a missing or bad field, a name listed twice)
+is never written over: every change is refused with the file's path, because writing it back
+would drop that record, and a dropped admin would open first-account setup again.
+`kdx users repair` lists the records it keeps and the ones it cannot read (with the reason,
+never a hash), asks, then keeps the original as `users.json.bad-<UTC time>` (for example
+`users.json.bad-20261212T101530Z`, owner-only) and writes the readable records in its place in
+one step. Without a terminal it writes only with `--yes`. An undamaged file is left alone
+("nothing to repair", exit 0). When no admin is left among the kept records it says so: make
+one at once with `kdx users add NAME --role admin --password`.
 
 Every action over the control plane - commands, jobs, reloads, stops, and every refused
 attempt (wrong token, role too weak) - is one line in `data/audit.jsonl` (rotates at 5 MiB,

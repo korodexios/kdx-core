@@ -1514,6 +1514,10 @@ msgstr "Exiger le verrou d'instance du châssis (par défaut)."
 msgid "Require the shared token on control-plane reads."
 msgstr "Exiger le jeton partagé pour lire le plan de contrôle."
 
+#: cli/users_repair.py
+msgid "Rescue a damaged users file: keep every readable record, set the original aside."
+msgstr "Sauver un fichier d’utilisateurs abîmé : garder chaque enregistrement lisible, mettre l’original de côté."
+
 #: modules/backup_engine/restore.py
 msgid "Restore a backup copy into an empty folder, decrypting it when it was encrypted."
 msgstr "Restaure une copie de sauvegarde dans un dossier vide, en la déchiffrant si elle était chiffrée."
@@ -2145,6 +2149,10 @@ msgstr "Écrit le guide dans FILE au lieu de l'afficher."
 #: cli/proposal.py
 msgid "Write the text to FILE."
 msgstr "Écrit le texte dans FILE."
+
+#: cli/users_repair.py
+msgid "Write the {count} readable record(s) and keep the original as {name}?"
+msgstr "Écrire les {count} enregistrement(s) lisible(s) et garder l’original sous {name} ?"
 
 #: modules/wiki/module.py
 msgid "Write to the internal (git-ignored) wiki."
@@ -3074,6 +3082,10 @@ msgstr "non"
 msgid "no Python strings to extract under {path}"
 msgstr "Aucune chaîne Python à extraire sous {path}"
 
+#: cli/users_repair.py
+msgid "no admin is kept: the console offers first-account setup again; make an admin at once with 'kdx users add NAME --role admin --password'"
+msgstr "aucun admin n’est gardé : la console propose à nouveau de créer le premier compte ; créez tout de suite un admin avec 'kdx users add NAME --role admin --password'"
+
 #: cli/users.py
 msgid "no audit records yet in {path}"
 msgstr "pas encore d'enregistrements d'audit dans {path}"
@@ -3230,6 +3242,10 @@ msgstr "pas de version {wanted} ; affichage de {language}"
 msgid "not a git repository: keep the internal wiki out of version control yourself"
 msgstr "pas un dépôt git : gardez vous-même le wiki interne hors du contrôle de version"
 
+#: cli/users_repair.py
+msgid "not a record"
+msgstr "pas un enregistrement"
+
 #: modules/backup_engine/module.py
 msgid "nothing copied yet: this was a plan"
 msgstr "rien n'a encore été copié : c'était un plan"
@@ -3254,6 +3270,10 @@ msgstr "rien à récupérer"
 msgid "nothing to remove"
 msgstr "rien à supprimer"
 
+#: cli/users_repair.py
+msgid "nothing was changed"
+msgstr "rien n’a été modifié"
+
 #: cli/container_doctor.py
 msgid "nothing was changed; run the commands yourself when ready"
 msgstr "rien n'a été modifié ; exécutez les commandes vous-même quand vous serez prêt"
@@ -3265,6 +3285,10 @@ msgstr "rien n'a été supprimé"
 #: cli/proposal.py
 msgid "nothing was sent; read the text, then rerun with --confirm or answer yes"
 msgstr "rien n'a été envoyé ; lisez le texte puis relancez avec --confirm ou répondez oui"
+
+#: cli/users_repair.py
+msgid "nothing was written: run 'kdx users repair --yes' to write"
+msgstr "rien n’a été écrit : lancez 'kdx users repair --yes' pour écrire"
 
 #: cli/commands.py
 msgid "nothing written"
@@ -3477,6 +3501,10 @@ msgstr "motif"
 #: renderer
 msgid "received"
 msgstr "reçus"
+
+#: cli/users_repair.py
+msgid "record {number}"
+msgstr "enregistrement {number}"
 
 #: cli/service.py
 msgid "register it with: kdx service install"
@@ -3838,6 +3866,18 @@ msgstr "le démon démarre à l'ouverture de session et démarre maintenant"
 msgid "the event feed ended: {exc}"
 msgstr "le flux d'événements s'est terminé : {exc}"
 
+#: cli/users_repair.py
+msgid "the field {field} is missing"
+msgstr "le champ {field} manque"
+
+#: cli/users_repair.py
+msgid "the file holds no list of users"
+msgstr "le fichier ne contient pas de liste d’utilisateurs"
+
+#: cli/users_repair.py
+msgid "the file is not readable JSON ({detail})"
+msgstr "le fichier n’est pas du JSON lisible ({detail})"
+
 #: kernel/ui_embed.py
 msgid "the frame accepts only window.parent on location.origin"
 msgstr "le cadre n'accepte que window.parent sur location.origin"
@@ -3869,6 +3909,10 @@ msgstr "le wiki interne est exporté : ses notes quittent le projet"
 #: cli/commands.py
 msgid "the live state of a running daemon: 'kdx status' or 'kdx ui'"
 msgstr "l'état en direct d'un démon en cours : 'kdx status' ou 'kdx ui'"
+
+#: cli/users_repair.py
+msgid "the name is listed twice; the first record is kept"
+msgstr "le nom figure deux fois ; le premier enregistrement est gardé"
 
 #: cli/users.py
 msgid "the old token stopped working"
@@ -3941,6 +3985,10 @@ msgstr "thème : {name}"
 #: modules/web_console/users_screen.py
 msgid "there is no user named {name}"
 msgstr "il n'y a pas d'utilisateur nommé {name}"
+
+#: cli/users_repair.py
+msgid "there is no {path}: nothing to repair"
+msgstr "{path} n’existe pas : rien à réparer"
 
 #: cli/agents.py
 msgid "these read AGENTS.md directly: {names}"
@@ -4362,6 +4410,14 @@ msgstr "{path} n'est pas lisible comme JSON : {reason}"
 msgid "{path} cannot be read, so it was left alone: {reason}"
 msgstr "{path} n'est pas lisible, il a donc été laissé intact : {reason}"
 
+#: cli/users_repair.py
+msgid "{path} cannot read {count} record(s):"
+msgstr "{path} : {count} enregistrement(s) illisible(s) :"
+
+#: cli/users_repair.py
+msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
+msgstr "{path} a changé pendant que vous décidiez ; rien n’a été écrit : relancez 'kdx users repair'"
+
 #: cli/language.py
 msgid "{path} could not be written: {reason}"
 msgstr "{path} n'a pas pu être écrit : {reason}"
@@ -4386,6 +4442,10 @@ msgstr "{path} est périmé ; lancez kdx locale extract"
 msgid "{path} is up to date"
 msgstr "{path} est à jour"
 
+#: cli/users_repair.py
+msgid "{path} keeps {count} record(s):"
+msgstr "{path} garde {count} enregistrement(s) :"
+
 #: cli/language.py
 msgid "{path} must hold a JSON object"
 msgstr "{path} doit contenir un objet JSON"
@@ -4393,6 +4453,14 @@ msgstr "{path} doit contenir un objet JSON"
 #: modules/wiki/module.py
 msgid "{path} not found"
 msgstr "{path} introuvable"
+
+#: cli/users_repair.py
+msgid "{path} now holds {count} record(s); the original is kept as {backup}"
+msgstr "{path} contient maintenant {count} enregistrement(s) ; l’original est gardé sous {backup}"
+
+#: cli/users_repair.py
+msgid "{path} reads whole: nothing to repair"
+msgstr "{path} se lit en entier : rien à réparer"
 
 #: cli/brief.py
 msgid "{path} written"

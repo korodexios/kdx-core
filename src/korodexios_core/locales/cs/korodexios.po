@@ -1514,6 +1514,10 @@ msgstr "Vyžadovat zámek instance na úrovni jádra (výchozí)."
 msgid "Require the shared token on control-plane reads."
 msgstr "Vyžadovat sdílený token při čtení řídicí roviny."
 
+#: cli/users_repair.py
+msgid "Rescue a damaged users file: keep every readable record, set the original aside."
+msgstr "Zachrání poškozený soubor uživatelů: ponechá každý čitelný záznam, originál odloží."
+
 #: modules/backup_engine/restore.py
 msgid "Restore a backup copy into an empty folder, decrypting it when it was encrypted."
 msgstr "Obnoví kopii zálohy do prázdné složky a dešifruje ji, pokud byla šifrovaná."
@@ -2145,6 +2149,10 @@ msgstr "Zapiš příručku do FILE místo vypsání."
 #: cli/proposal.py
 msgid "Write the text to FILE."
 msgstr "Zapíše text do FILE."
+
+#: cli/users_repair.py
+msgid "Write the {count} readable record(s) and keep the original as {name}?"
+msgstr "Zapsat {count} čitelných záznamů a ponechat originál jako {name}?"
 
 #: modules/wiki/module.py
 msgid "Write to the internal (git-ignored) wiki."
@@ -3074,6 +3082,10 @@ msgstr "ne"
 msgid "no Python strings to extract under {path}"
 msgstr "v {path} nebyly nalezeny žádné řetězce Pythonu k extrakci"
 
+#: cli/users_repair.py
+msgid "no admin is kept: the console offers first-account setup again; make an admin at once with 'kdx users add NAME --role admin --password'"
+msgstr "nezůstane žádný admin: konzole znovu nabídne vytvoření prvního účtu; hned vytvořte admina příkazem 'kdx users add NAME --role admin --password'"
+
 #: cli/users.py
 msgid "no audit records yet in {path}"
 msgstr "v {path} zatím nejsou žádné záznamy auditu"
@@ -3230,6 +3242,10 @@ msgstr "verze {wanted} neexistuje; zobrazuje se {language}"
 msgid "not a git repository: keep the internal wiki out of version control yourself"
 msgstr "není to git repozitář: interní wiki držte mimo správu verzí sami"
 
+#: cli/users_repair.py
+msgid "not a record"
+msgstr "není to záznam"
+
 #: modules/backup_engine/module.py
 msgid "nothing copied yet: this was a plan"
 msgstr "zatím se nic nezkopírovalo: šlo o plán"
@@ -3254,6 +3270,10 @@ msgstr "není co obnovovat"
 msgid "nothing to remove"
 msgstr "není co odstranit"
 
+#: cli/users_repair.py
+msgid "nothing was changed"
+msgstr "nic se nezměnilo"
+
 #: cli/container_doctor.py
 msgid "nothing was changed; run the commands yourself when ready"
 msgstr "nic se nezměnilo; příkazy spusť sám, až budeš připraven"
@@ -3265,6 +3285,10 @@ msgstr "nic se nesmazalo"
 #: cli/proposal.py
 msgid "nothing was sent; read the text, then rerun with --confirm or answer yes"
 msgstr "nic se neodeslalo; přečtěte si text a spusťte znovu s --confirm nebo odpovězte ano"
+
+#: cli/users_repair.py
+msgid "nothing was written: run 'kdx users repair --yes' to write"
+msgstr "nic se nezapsalo: pro zápis spusťte 'kdx users repair --yes'"
 
 #: cli/commands.py
 msgid "nothing written"
@@ -3477,6 +3501,10 @@ msgstr "důvod"
 #: renderer
 msgid "received"
 msgstr "přijaté"
+
+#: cli/users_repair.py
+msgid "record {number}"
+msgstr "záznam {number}"
 
 #: cli/service.py
 msgid "register it with: kdx service install"
@@ -3838,6 +3866,18 @@ msgstr "démon se spouští při přihlášení a právě se spouští"
 msgid "the event feed ended: {exc}"
 msgstr "přenos událostí skončil: {exc}"
 
+#: cli/users_repair.py
+msgid "the field {field} is missing"
+msgstr "chybí pole {field}"
+
+#: cli/users_repair.py
+msgid "the file holds no list of users"
+msgstr "soubor neobsahuje seznam uživatelů"
+
+#: cli/users_repair.py
+msgid "the file is not readable JSON ({detail})"
+msgstr "soubor není čitelný JSON ({detail})"
+
 #: kernel/ui_embed.py
 msgid "the frame accepts only window.parent on location.origin"
 msgstr "rámec přijímá jen window.parent na location.origin"
@@ -3869,6 +3909,10 @@ msgstr "exportuje se interní wiki: její poznámky opustí projekt"
 #: cli/commands.py
 msgid "the live state of a running daemon: 'kdx status' or 'kdx ui'"
 msgstr "živý stav běžícího démona: 'kdx status' nebo 'kdx ui'"
+
+#: cli/users_repair.py
+msgid "the name is listed twice; the first record is kept"
+msgstr "jméno je uvedeno dvakrát; ponechá se první záznam"
 
 #: cli/users.py
 msgid "the old token stopped working"
@@ -3941,6 +3985,10 @@ msgstr "téma: {name}"
 #: modules/web_console/users_screen.py
 msgid "there is no user named {name}"
 msgstr "uživatel se jménem {name} neexistuje"
+
+#: cli/users_repair.py
+msgid "there is no {path}: nothing to repair"
+msgstr "{path} neexistuje: není co opravit"
 
 #: cli/agents.py
 msgid "these read AGENTS.md directly: {names}"
@@ -4362,6 +4410,14 @@ msgstr "{path} nelze přečíst jako JSON: {reason}"
 msgid "{path} cannot be read, so it was left alone: {reason}"
 msgstr "{path} nelze přečíst, proto jsem ho nechal beze změny: {reason}"
 
+#: cli/users_repair.py
+msgid "{path} cannot read {count} record(s):"
+msgstr "{path}: {count} záznamů nelze přečíst:"
+
+#: cli/users_repair.py
+msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
+msgstr "{path} se změnil, zatímco jste se rozhodovali; nic se nezapsalo: spusťte 'kdx users repair' znovu"
+
 #: cli/language.py
 msgid "{path} could not be written: {reason}"
 msgstr "{path} se nepodařilo zapsat: {reason}"
@@ -4386,6 +4442,10 @@ msgstr "{path} je zastaralý; spusť kdx locale extract"
 msgid "{path} is up to date"
 msgstr "{path} je aktuální"
 
+#: cli/users_repair.py
+msgid "{path} keeps {count} record(s):"
+msgstr "{path}: ponechá se {count} záznamů:"
+
 #: cli/language.py
 msgid "{path} must hold a JSON object"
 msgstr "{path} musí obsahovat objekt JSON"
@@ -4393,6 +4453,14 @@ msgstr "{path} musí obsahovat objekt JSON"
 #: modules/wiki/module.py
 msgid "{path} not found"
 msgstr "{path} nenalezen"
+
+#: cli/users_repair.py
+msgid "{path} now holds {count} record(s); the original is kept as {backup}"
+msgstr "{path} nyní obsahuje {count} záznamů; originál je uložen jako {backup}"
+
+#: cli/users_repair.py
+msgid "{path} reads whole: nothing to repair"
+msgstr "{path} lze přečíst celý: není co opravit"
 
 #: cli/brief.py
 msgid "{path} written"

@@ -5,6 +5,15 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Added
+
+- `kdx users repair [--yes]` rescues a `users.json` that holds unreadable records (the store
+  refuses every write to it): it lists the records it keeps and the ones it cannot read with the
+  reason, asks (or takes `--yes`; without a terminal it writes nothing without it), keeps the
+  original as `users.json.bad-<UTC time>` (owner-only) and writes the readable records in its
+  place in one step. An undamaged file is left alone ("nothing to repair", exit 0). The refusal
+  message names the command.
+
 ### Changed
 
 - TUTORIAL part 3 is one module from the first command to the screen: `kdx modules create

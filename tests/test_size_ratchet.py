@@ -115,7 +115,7 @@ FUNCTIONS: dict[str, int] = {
     "cli/ui_test.py::run_gui_tests": 77,
     "cli/users.py::_list": 63,
     "cli/users.py::act": 60,
-    "cli/users.py::users_command": 56,
+    "cli/users.py::users_command": 54,
     "cli/ux.py::menu": 45,
     "config/layered.py::__init__": 49,
     "config/layered.py::load": 46,

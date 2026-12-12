@@ -26,7 +26,6 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import hmac
-import json
 import secrets
 import threading
 import time
@@ -62,7 +61,7 @@ from .user_names import (
     validate_role as validate_role,
 )
 from .user_records import UserRecord as UserRecord
-from .user_records import damaged_message, parse_records
+from .user_records import damaged_message, parse_records, records_text
 
 AGENT_NAME: Final[str] = "mcp-agent"
 """The name an AI agent is audited under, when it acts through the shared token."""
@@ -325,12 +324,16 @@ class UserStore:
         if not any(u.role == "admin" and u.name != name for u in self._users.values()):
             raise LastAdmin(f"{name!r} is the last admin; make another admin first")
 
+    def file_lock(self) -> NamedLock:
+        """Return the cross-process lock every writer of the file holds ('<file>.lock')."""
+        return NamedLock(self.path.with_name(self.path.name + ".lock"), name="users")
+
     @contextlib.contextmanager
     def _editing(self) -> Iterator[None]:
         """Hold the thread lock and the cross-process file lock, on a fresh read."""
         with self._lock:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            guard = NamedLock(self.path.with_name(self.path.name + ".lock"), name="users")
+            guard = self.file_lock()
             guard.acquire(timeout=WRITE_LOCK_TIMEOUT)
             try:
                 # Another process may have written since the last read; the stamp says so.
@@ -361,12 +364,6 @@ class UserStore:
 
     def _write(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        payload = {
-            "schema": 1,
-            "users": [user.as_dict(secret=True) for user in self._users.values()],
-        }
-        atomic_write_text(
-            self.path, json.dumps(payload, indent=2, sort_keys=True) + "\n", private=True
-        )
+        atomic_write_text(self.path, records_text(self._users.values()), private=True)
         stat = self.path.stat()
         self._stamp = (stat.st_ino, stat.st_mtime_ns, stat.st_size)

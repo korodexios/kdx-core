@@ -23,6 +23,7 @@ from ..security.level import policy_for
 from ..validate import parse_duration
 from .password_prompt import ask_new_password
 from .render import dump_json, print_key_values, print_table, tr, write_line
+from .users_repair import repair_command
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
@@ -36,6 +37,7 @@ GRACE_ARG = CliArgument(
     help="How long the old token keeps working, e.g. 7d, 12h [by level].",
 )
 ROLE_HELP = f"Role: {', '.join(ROLES)}."
+ROLE_ARG = CliArgument(("role",), metavar="ROLE", choices=ROLES, help=ROLE_HELP)
 ROLE_OPTION = CliArgument(("--role",), choices=ROLES, default="operator", help=ROLE_HELP)
 PASSWORD_ARG = CliArgument(
     ("--password",),
@@ -104,11 +106,9 @@ def users_command() -> CliCommand:
                 help="Change a user's role.",
                 handler=_role,
                 group="core",
-                args=(
-                    NAME_ARG,
-                    CliArgument(("role",), metavar="ROLE", choices=ROLES, help=ROLE_HELP),
-                ),
+                args=(NAME_ARG, ROLE_ARG),
             ),
+            repair_command(),
         ),
     )
 
