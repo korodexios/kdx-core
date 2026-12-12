@@ -1,4 +1,8 @@
-"""The owner's lasting session secret: random bytes next to users.json, sealed like session.key.
+"""The owner's lasting session secret: random bytes in ``data/owner.key``, next to users.json.
+
+Like ``data/session.key`` it is a plain owner-only file (0600, in the owner-only ``data/``
+folder), not encrypted: whoever can read files as the daemon's user can mint the owner's
+sessions, exactly as they could read the token itself. The file permissions are the protection.
 
 The shared token may be new on every start (``token_source`` "ephemeral"), so it cannot key
 the owner's sessions: a restart would sign the owner out. The sessions are keyed by this

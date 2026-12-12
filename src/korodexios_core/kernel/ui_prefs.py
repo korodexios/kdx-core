@@ -13,7 +13,8 @@ machine and the terminal (``kdx ui prefs``). One file holds five kinds of choice
     the last values typed into each form, restored next time;
 ``defaults``
     values the person pinned on purpose; a form shows them when nothing is remembered
-    and on "Restore defaults", and they survive a reset of the remembered ones;
+    and on "Restore defaults", and they survive a reset of the remembered ones (in both, a
+    field whose name looks like a secret, ``is_secret_key``, is dropped, also when read);
 ``settings``
     interface settings such as ``locale``, ``theme``, ``start_area`` (an area id, or ``last``)
     and ``tour`` (``done`` once the first-run tour was finished or skipped);
@@ -36,6 +37,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from ..config.layered import is_secret_key
 from .ui_personal import (
     LAYOUT_KEYS,
     MAX_TEXT,
@@ -306,6 +308,8 @@ def _forms(value: Any, section: str) -> dict[str, dict[str, Any]]:
     for raw_key, fields in value.items():
         key = _key(raw_key, f"{section} key")
         scalars = _scalars(fields, f"{section}.{key}")
+        # a secret is never remembered: drop what an older or foreign client saved anyway
+        scalars = {name: item for name, item in scalars.items() if not is_secret_key(name)}
         if scalars:
             result[key] = scalars
     return result

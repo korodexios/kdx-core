@@ -26,6 +26,7 @@ from ...kernel.client_origin import client_address, is_local
 from ...kernel.context import CoreContext
 from ...kernel.ipc import DISCOVERY_NAME, IpcDiscovery, IpcRequest, IpcResponse, IpcRoute
 from ...kernel.passwords import PasswordError
+from ...kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
 from ...kernel.signin_limit import SignInLimiter
 from ...kernel.user_names import AdminExists, UserError, UsersDamaged
 from ...kernel.user_passwords import has_admin
@@ -110,7 +111,7 @@ class SetupCode:
         self.close()
         self._bus = context.bus
         self._watch = context.bus.subscribe(
-            "core.ipc.started", lambda _: announce_setup(context, self), name="web_console.setup"
+            "core.ipc.started", lambda _: _started(context, self), name="web_console.setup"
         )
 
     def close(self) -> None:
@@ -315,6 +316,28 @@ def announce_setup(context: CoreContext, setup: SetupCode) -> None:
         warning = tr("core.ui.setup_code is off: whoever opens the page first becomes admin")
         write_line(f"{TAG_ERROR} {warning}", stream=sys.stderr, raw=True)
         log.warning("setup_code is off on a LAN console: the first visitor becomes admin")
+
+
+def _started(context: CoreContext, setup: SetupCode) -> None:
+    """What the console says when the control plane comes up: the proxy, then the first account."""
+    announce_proxy(context)
+    announce_setup(context, setup)
+
+
+def announce_proxy(context: CoreContext) -> None:
+    """Warn at start-up when a public URL has no trusted proxy (M3; 'kdx doctor' says it too).
+
+    Every visitor then arrives from the proxy's address and shares one sign-in throttle.
+    """
+    config = context.config
+    trusted = config.get("core.ipc.trusted_proxies", [])
+    if not shares_one_address(config.get_str("core.ui.public_url", ""), trusted):
+        return
+    context.logs.get("web_console.sign_in").warning(
+        f"{SHARED_ADDRESS}; {FIX.format(command=FIX_COMMAND)}"
+    )
+    write_line(f"{TAG_ERROR} {tr(SHARED_ADDRESS)}", stream=sys.stderr, raw=True)
+    write_line(f"{TAG_NOTE} {tr(FIX, command=FIX_COMMAND)}", stream=sys.stderr, raw=True)
 
 
 def _setup_code_command(request: CliRequest) -> int:

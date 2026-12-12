@@ -6,6 +6,10 @@ A key is replaced after the level's days (``core.security.level``: basic 90, sta
 strict 7); the one before it is kept while a session it signed may still be alive (the idle
 window plus a day), then dropped. Nobody runs anything: the ring is looked at whenever a
 session is signed or renewed. Deleting the file (then restarting) signs everyone out.
+
+The ring, like ``data/owner.key``, is a plain owner-only file (0600, written atomically), not
+encrypted: its protection is the file permissions. ``use_io`` could route it through other
+storage, but nothing in the core does so today.
 """
 
 from __future__ import annotations
@@ -44,11 +48,11 @@ def _plain_write(path: Path, data: bytes) -> None:
 
 
 _IO: dict[str, Any] = {"read": _plain_read, "write": _plain_write}
-"""How the ring file is read and written; the secret store seals it (security/sealed.py)."""
+"""How the ring file is read and written: plain owner-only files unless ``use_io`` says else."""
 
 
 def use_io(read: Reader, write: Writer) -> None:
-    """Route the ring file through *read* and *write* (sealed at rest from standard up)."""
+    """Route the ring and owner files through *read* and *write* (no caller in the core yet)."""
     with _LOCK:
         _IO["read"], _IO["write"] = read, write
         _RINGS.clear()

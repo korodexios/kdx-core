@@ -19,6 +19,19 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Changed
 
+- `core.ui.public_url` with a query (`?`) or a fragment (`#`) is refused like any malformed value
+  (reported once, read as unset). Migration: give the address alone,
+  `https://console.example.com` or `https://example.com/console`.
+- The daemon warns at start-up when `core.ui.public_url` is set and `core.ipc.trusted_proxies` is
+  empty (every visitor would share the proxy's address and one sign-in throttle), with the fix
+  `kdx config set core.ipc.trusted_proxies 127.0.0.1`; before, only `kdx config set` and
+  `kdx doctor` said so.
+- Saved form values and pinned defaults drop every field whose name looks like a secret
+  (`is_secret_key`: `password`, `token`, `api_key` ...), also in a preferences file written by an
+  older shell, which is cleaned when it is read.
+- `docs/SECURITY.md` and the `owner_secret` / `session_keys` docstrings say what protects
+  `data/owner.key` and `data/session.key`: they are plain owner-only (0600) files, not sealed.
+
 - **BREAKING: `kdx ui users add|passwd` take no password typed on a command line.** `--password`
   is now sent by the console's Users screen only (a named value in the `/api/v1/rpc` body): help
   no longer lists it, a typed `--password VALUE` (terminal, `kdx --remote`, an argv token over

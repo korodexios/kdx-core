@@ -55,6 +55,11 @@ period, so nobody is signed out by a rotation. It is never copied into a backup.
 (the shared token), so a restart with a new token does not sign the owner out. It is never
 copied into a backup either; deleting it (then restarting) signs the owner out.
 
+Both key files are plain owner-only (0600) files, not encrypted: unlike the config secrets
+they are not sealed in the vault at any level. What protects them is the file permissions (and
+the owner-only `data/` folder): anyone who can read files as the daemon's user can mint
+console sessions with them - and could read the token and the vault key as well.
+
 ## What is encrypted, what is not
 
 - **Config secrets** - any key `is_secret_key` names (`token`, `password`, `api_key`, a key a
@@ -158,13 +163,15 @@ kdx ui setup-code        # prints the code again (on the daemon's machine, with 
 - **A reverse proxy** (nginx, Caddy, Traefik) in front of the daemon must be declared. Set
   `core.ui.public_url` to the address people type (`https://console.example.com`) and list the
   proxy's address in `core.ipc.trusted_proxies` (`["127.0.0.1"]` for a proxy on the same
-  machine). Only then are `X-Forwarded-*` headers believed. **A proxy on the same machine that
+  machine). `core.ui.public_url` is the address alone: one with a query (`?`) or a fragment
+  (`#`) is refused. Only then are `X-Forwarded-*` headers believed. **A proxy on the same machine that
   is not declared looks like the daemon's own machine**: a visitor from the internet could
   make the first account without the setup code. Once either key is set, no request counts as
   local, so the owner on that machine needs the code too (`kdx ui setup-code`).
 - **`core.ui.public_url` without `core.ipc.trusted_proxies`** makes every visitor arrive from
   the proxy's address: they all share one sign-in throttle, so a few wrong passwords from
-  anyone make everyone wait. `kdx config set` and `kdx doctor` warn about it. Fix:
+  anyone make everyone wait. The daemon says so when it starts, and `kdx config set` and
+  `kdx doctor` warn about it. Fix:
   `kdx config set core.ipc.trusted_proxies 127.0.0.1` (the proxy's own address when it runs
   on another machine).
 - Add the name people type to `core.ipc.allowed_hosts` too, or the daemon refuses the request

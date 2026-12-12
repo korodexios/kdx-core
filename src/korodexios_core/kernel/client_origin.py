@@ -188,11 +188,18 @@ def clean_trusted_proxies(entries: Sequence[str]) -> tuple[str, ...]:
 
 
 def clean_public_url(value: str) -> str:
-    """Return core.ui.public_url: empty or an http(s) URL with a host, else ValueError."""
+    """Return core.ui.public_url: empty or an http(s) URL with a host, else ValueError.
+
+    A query or a fragment is refused: links are built by appending a path to the address.
+    """
     text = str(value or "").strip()
     if not text:
         return ""
     parts = urllib.parse.urlsplit(text)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise ValueError(f"core.ui.public_url: {text!r} is not an http(s) URL")
+    if "?" in text or "#" in text:
+        raise ValueError(
+            f"core.ui.public_url: {text!r} has a query or fragment; give the address alone"
+        )
     return text.rstrip("/")
