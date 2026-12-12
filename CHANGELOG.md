@@ -74,6 +74,15 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Fixed
 
+- A person whose token was switched off for idleness got a cookie at sign-in and was sent back to
+  the sign-in page by the next request, with no reason. The sign-in now answers `403` with the
+  reason ("switched off after too many days without use") and the hint `kdx users enable NAME`
+  (after the right password only), and audits it.
+- Refused sign-in, setup and password-change attempts (`429`) are now in the audit log, as one
+  line per minute and route with the number refused (`too many wrong tries`), not one per
+  request.
+- The sign-in limiter forgets names and addresses whose quiet hour has passed at the next
+  attempt instead of keeping them until the table is full.
 - "Details" under a table row draws a `time`, `bytes` or `duration` column as the table does (the
   detail's own `kinds`, `text` or `line`, still win for their keys).
 - A click on a row's action button (or "Details") no longer makes that row the inspected row: with

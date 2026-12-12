@@ -9,6 +9,7 @@ from ...kernel.client_origin import is_local, request_secure
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse
 from ...kernel.owner_secret import shared_base
+from ...kernel.signin_limit import SignInLimiter
 from ...kernel.ui_session import (
     cookie_line,
     cookie_name,
@@ -25,6 +26,7 @@ from .token_session import cookie_seconds, token_policy
 
 MAX_FIELD: Final[int] = 1024
 WRONG: Final[str] = "wrong name or password"
+THROTTLED: Final[str] = "too many wrong tries"
 
 
 def request_facts(
@@ -75,10 +77,25 @@ def json_only(request: IpcRequest) -> Any:
     return 415, {"error": "send the body as JSON with Content-Type: application/json"}
 
 
+def throttled(
+    context: CoreContext, limiter: SignInLimiter, route: str, who: tuple[str, str], wait: int
+) -> IpcResponse:
+    """Return the 429 for *route* and audit it, as one summary line per minute (see limiter).
+
+    *who* is (the user name, or "?" for an unknown one; the client address).
+    """
+    count = limiter.refused(route)
+    server = getattr(context.chassis, "ipc", None)
+    if count and server is not None:
+        detail = {"user": who[0], "refused": count}
+        server.audit_event(route, None, THROTTLED, detail=detail, address=who[1])
+    return too_many_tries(wait)
+
+
 def too_many_tries(wait: int) -> IpcResponse:
     """Return the 429 answer that tells the client to wait *wait* seconds."""
     return IpcResponse.text(
-        json.dumps({"error": "too many wrong tries", "retry_after": wait}),
+        json.dumps({"error": THROTTLED, "retry_after": wait}),
         status=429,
         content_type="application/json",
         headers=(("Retry-After", str(wait)),),

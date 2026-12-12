@@ -115,7 +115,11 @@ kdx users passwd jana                            # a new password; Jana's other 
   15 minutes. An hour without a wrong try starts the count again from zero. The limit per name
   has a side effect: anyone who knows a user's name can make that user wait to sign in, for at
   most 15 minutes after the last wrong try. The person can still use a sign-in link
-  (`kdx ui link --user jana`) or a token meanwhile.
+  (`kdx ui link --user jana`) or a token meanwhile. At most 4096 names and addresses are
+  remembered; a waiting one is never forgotten to make room (a flood of new names cannot buy a
+  blocked name new tries), and one whose quiet hour has passed is forgotten. Every wrong try is
+  in the audit log; the refused ones (`429`) are too, as one line per minute and route
+  (`too many wrong tries`, with how many were refused), so a flood cannot flood the log.
 - **Only JSON.** The sign-in, first-account and password-change routes
   (`/api/v1/ui/password-login`, `/api/v1/ui/setup`, `/api/v1/ui/password`) accept only a body
   sent as `Content-Type: application/json` and answer `415` to anything else, so a plain HTML
@@ -180,7 +184,9 @@ kdx users enable n8n                    # wake a token switched off for being un
 - **Last use** (time and address) is kept in memory and written to `data/users.seen.json`
   at most once a minute; a crash can lose up to that minute.
 - **Sleeping tokens**: a token unused for the level's days is refused; `kdx doctor` warns 14
-  days ahead and names the token; `kdx users enable NAME` wakes it.
+  days ahead and names the token; `kdx users enable NAME` wakes it. A person whose token sleeps
+  gets no session from the sign-in page either: after the right password it answers `403` with
+  the reason and `kdx users enable NAME` (a wrong password still gets the plain `401`).
 - **Rotation grace**: after `kdx users rotate` both tokens work until the grace ends, so n8n
   and scripts can be switched without an outage; `kdx users list` and `kdx doctor` show the
   pending old token and when it was last used.

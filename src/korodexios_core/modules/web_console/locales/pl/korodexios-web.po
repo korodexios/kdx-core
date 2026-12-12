@@ -1882,6 +1882,14 @@ msgid "cookie sessions are off"
 msgstr "Sesje przez cookie są wyłączone."
 
 #: static/shell-signin.js
+msgid "this account was switched off after too many days without use"
+msgstr "To konto zostało wyłączone po zbyt wielu dniach bez użycia."
+
+#: static/shell-signin.js
+msgid "an admin switches it on again: kdx users enable NAME"
+msgstr "Admin włączy je ponownie: kdx users enable NAME"
+
+#: static/shell-signin.js
 msgid "sign-in links are off"
 msgstr "Linki logowania są wyłączone."
 

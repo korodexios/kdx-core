@@ -7,9 +7,13 @@ wait min(30 * 2**k, 900) seconds, k being the failures past the free ones minus 
 Success clears the name's record, never the address's: one address cannot reset its
 own count by signing in to an account it owns.
 
-At most 4096 keys are remembered. A new key takes the place of the oldest key that is not
+At most 4096 keys are remembered. A key whose quiet hour has passed (it would start from zero
+anyway) is forgotten at the next attempt. A new key takes the place of the oldest key that is not
 waiting; a waiting key is never forgotten to make room, so a flood of fresh names or addresses
 cannot buy a blocked one new free tries. When every key waits, a new one waits too (429).
+
+``refused`` keeps the audit log readable under a flood of 429s: per route, the first refusal is
+reported at once, later ones as one summary at most once a minute.
 """
 
 from __future__ import annotations
@@ -27,6 +31,8 @@ QUIET_RESET = 3600
 """Seconds without a failure after which a key starts again from zero."""
 _TRACKED = 4096
 _EXPONENT_CAP = 5  # 30 * 2**5 already exceeds MAX_WAIT
+REPORT_EVERY = 60.0
+"""Seconds between two audit lines about refused (429) attempts of one route."""
 
 
 class SignInLimiter:
@@ -37,6 +43,7 @@ class SignInLimiter:
         self._lock = threading.Lock()
         # key -> (failures, blocked until, last failure); "n:" keys are names, "a:" addresses.
         self._table: OrderedDict[str, tuple[int, float, float]] = OrderedDict()
+        self._refused: dict[str, tuple[int, float]] = {}  # route -> (unreported, last report)
 
     def begin(self, name: str, address: str) -> int:
         """Start one attempt atomically: return the wait, or 0 after counting it as a failure.
@@ -46,6 +53,7 @@ class SignInLimiter:
         """
         now = self._clock()
         with self._lock:
+            self._purge(now)
             until = max(
                 (self._table.get(key, (0, 0.0, 0.0))[1] for key in self._keys(name, address)),
                 default=0.0,
@@ -57,6 +65,30 @@ class SignInLimiter:
                 return full
             self._count(name, address, now, 1)
         return 0
+
+    def _purge(self, now: float) -> None:
+        """Forget the keys past their quiet hour; the table is ordered by the last change, so
+        they are at its front (and none of them waits: a wait ends within MAX_WAIT)."""
+        while self._table:
+            key, (_, until, last) = next(iter(self._table.items()))
+            if now - last <= QUIET_RESET or until > now:
+                return
+            del self._table[key]
+
+    def refused(self, route: str) -> int:
+        """Count one refused (429) attempt of *route*; return how many to report now (0: none).
+
+        The first refusal is reported at once; later ones are summed into the next report,
+        which comes at most once every REPORT_EVERY seconds.
+        """
+        now = self._clock()
+        with self._lock:
+            pending, last = self._refused.get(route, (0, -math.inf))
+            if now - last < REPORT_EVERY:
+                self._refused[route] = (pending + 1, last)
+                return 0
+            self._refused[route] = (0, now)
+            return pending + 1
 
     def _make_room(self, keys: tuple[str, ...], now: float) -> int:
         """Free a place for each new key in *keys*; return the wait when every key is waiting."""
@@ -99,6 +131,7 @@ class SignInLimiter:
         """Forget every failure (a new chassis starts clean)."""
         with self._lock:
             self._table.clear()
+            self._refused.clear()
 
     def tracked(self) -> int:
         """Return how many keys are remembered."""

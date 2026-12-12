@@ -9,13 +9,15 @@ password answer alike and do the same work; repeated failures wait (``kernel/sig
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any, Final
+from typing import Any, Final, cast
 
+from ...kernel.caller_check import asleep
 from ...kernel.client_origin import client_address
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse, IpcRoute
 from ...kernel.signin_limit import SignInLimiter
 from ...kernel.user_passwords import check_password
+from ...kernel.users import UserRecord, UserStore
 from .first_account import SetupCode, code_required, first_account_routes, setup_open
 from .login_link import login_routes
 from .password_change import password_change_routes
@@ -27,7 +29,7 @@ from .sign_in_shared import (
     json_only,
     request_facts,
     strict_refusal,
-    too_many_tries,
+    throttled,
 )
 from .token_session import token_policy
 
@@ -38,6 +40,9 @@ __all__ = [
     "password_routes",
     "sign_in_routes",
 ]
+ASLEEP: Final[str] = "switched off: unused too long"
+ASLEEP_ERROR: Final[str] = "this account was switched off after too many days without use"
+ASLEEP_HINT: Final[str] = "an admin switches it on again: kdx users enable NAME"
 SIGN_IN_INFO_PATH: Final[str] = "/api/v1/ui/sign-in"
 PASSWORD_LOGIN_PATH: Final[str] = "/api/v1/ui/password-login"
 
@@ -65,6 +70,19 @@ def _record(context: CoreContext, user: str, address: str, ok: bool) -> None:
     if server is not None:
         outcome = "ok" if ok else "wrong name or password"
         server.audit_event("ui.sign_in", None, outcome, detail={"user": user}, address=address)
+
+
+def _switched_off(context: CoreContext, users: UserStore, user: UserRecord, address: str) -> Any:
+    """Refuse a right password whose token went to sleep, saying why (M4).
+
+    A cookie would be refused on the very next request, which looked like a sign-in loop.
+    """
+    server = getattr(context.chassis, "ipc", None)
+    days = int(getattr(server, "token_sleep_days", 0) or 0)
+    if server is None or not asleep(users, user, days):
+        return None
+    server.audit_event("ui.sign_in", None, ASLEEP, detail={"user": user.name}, address=address)
+    return 403, {"error": ASLEEP_ERROR, "hint": ASLEEP_HINT, "days": days}
 
 
 def _refusal(context: CoreContext, found: SignInSettings, facts: dict[str, Any]) -> Any:
@@ -105,21 +123,20 @@ def _login_route(request: IpcRequest, limiter: SignInLimiter, context: CoreConte
         return 400, {"error": "send name, password and remember (true or false) in the JSON body"}
     name, password, remember = fields
     address = client_address(request.peer, request.headers or {}, found.trusted)
+    users = getattr(getattr(context.chassis, "ipc", None), "users", None)
+    known = name if users is not None and users.get(name) is not None else "?"
     wait = limiter.begin(name, address)
     if wait > 0:
-        return too_many_tries(wait)
-    users = getattr(getattr(context.chassis, "ipc", None), "users", None)
+        return throttled(context, limiter, "ui.sign_in", (known, address), wait)
     user = check_password(users, name, password[:MAX_FIELD]) if users is not None else None
     if user is None or len(password) > MAX_FIELD:
-        _record(
-            context,
-            name if user is not None or (users and users.get(name)) else "?",
-            address,
-            False,
-        )
+        _record(context, known, address, False)
         limiter.settle(name, address, ok=False)
         return 401, {"error": WRONG}
     limiter.settle(name, address, ok=True)
+    switched_off = _switched_off(context, cast(UserStore, users), user, address)
+    if switched_off is not None:
+        return switched_off
     answer = cookie_answer(request, context, user, facts["secure"], remember)
     if isinstance(answer, IpcResponse):
         _record(context, user.name, address, True)

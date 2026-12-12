@@ -1882,6 +1882,14 @@ msgid "cookie sessions are off"
 msgstr "Relace přes cookie jsou vypnuté."
 
 #: static/shell-signin.js
+msgid "this account was switched off after too many days without use"
+msgstr "Tento účet byl vypnut po příliš mnoha dnech bez použití."
+
+#: static/shell-signin.js
+msgid "an admin switches it on again: kdx users enable NAME"
+msgstr "Admin ho znovu zapne: kdx users enable NAME"
+
+#: static/shell-signin.js
 msgid "sign-in links are off"
 msgstr "Přihlašovací odkazy jsou vypnuté."
 

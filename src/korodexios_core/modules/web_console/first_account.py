@@ -41,7 +41,7 @@ from .sign_in_shared import (
     request_facts,
     session_cookie,
     strict_refusal,
-    too_many_tries,
+    throttled,
 )
 from .token_session import token_policy
 
@@ -229,7 +229,7 @@ def _code_refusal(
     """
     wait = limiter.begin(LIMIT_KEY, address)
     if wait > 0:
-        return too_many_tries(wait)
+        return throttled(context, limiter, "ui.setup", ("?", address), wait)
     right = setup.matches(code)
     limiter.settle(LIMIT_KEY, address, ok=right)
     if right:
