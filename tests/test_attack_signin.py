@@ -11,6 +11,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import secrets
 import shutil
 import socket
 import subprocess
@@ -29,9 +30,9 @@ JSON = {"Content-Type": "application/json"}
 SETUP = "/api/v1/ui/setup"
 LOGIN = "/api/v1/ui/password-login"
 CHANGE = "/api/v1/ui/password"
-ADMIN, ADMIN_PASSWORD = "keeper", "Lantern-Orchard-4417"
+ADMIN, ADMIN_PASSWORD = "keeper", f"Lantern-{secrets.token_hex(8)}"  # new on every run
 READER = "reader"
-CURRENT = {READER: "Copper-Meadow-9021"}  # the reader's password as the tests change it
+CURRENT = {READER: f"Copper-{secrets.token_hex(8)}"}  # the reader's password as tests change it
 SECRETS = {ADMIN_PASSWORD, *CURRENT.values()}
 """Every password this file sends; none may be found in anything the daemon writes or sends."""
 
@@ -335,6 +336,7 @@ def test_a_session_ends_when_the_password_changes(admin: Daemon) -> None:
     source = _from(16)
     _, kept = admin.sign_in(READER, CURRENT[READER], source)
     _, asking = admin.sign_in(READER, CURRENT[READER], source)
+    assert admin.status(kept) == 200 and admin.status(asking) == 200, "both work before"
     new = _secret("Orchid-Basalt-6625")
     code, headers, body = admin.request(
         "POST",
@@ -353,6 +355,20 @@ def test_a_session_ends_when_the_password_changes(admin: Daemon) -> None:
     admin.kdx("users", "passwd", READER, "--password-stdin", stdin=terminal + "\n")
     assert admin.status(fresh) == 401, "'kdx users passwd' ends the sessions too"
     CURRENT[READER] = terminal
+
+
+def test_a_password_typed_into_the_argument_list_is_refused(admin: Daemon) -> None:
+    typed = _secret(f"Typed-{secrets.token_hex(8)}")
+    bearer = {"Authorization": f"Bearer {admin.token}"}
+    for argv in (["typed-user", "--password", typed], [READER, f"--password={typed}"]):
+        command = "ui users add" if argv[0] == "typed-user" else "ui users passwd"
+        body = {"command": command, "args": {"argv": argv}}
+        code, _, answer = admin.request("POST", "/api/v1/rpc", body, headers=bearer)
+        assert code >= 400 or json.loads(answer)["result"]["exit_code"] != 0, answer
+        assert typed.encode() not in answer
+    assert "typed-user" not in (admin.root / "data" / "users.json").read_text(encoding="utf-8")
+    assert admin.sign_in(READER, typed)[0] == 401
+    assert admin.sign_in(READER, CURRENT[READER])[0] == 200, "the password is unchanged"
 
 
 # -- what the daemon writes and sends -------------------------------------------------------
@@ -417,3 +433,5 @@ def test_no_password_reaches_logs_events_users_or_a_backup(admin: Daemon, tmp_pa
     copied = list(_unpacked(tmp_path / "copies", tmp_path / "unpacked"))
     assert any(p.name == "users.json" for p in copied), out[-300:]
     assert _found(iter(copied)) == []
+    assert (admin.root / "data" / "owner.key").is_file(), "the daemon made the owner key"
+    assert not [p for p in copied if p.name.startswith(("owner.key", "session.key"))], copied

@@ -41,6 +41,7 @@ def test_the_session_secret_stays_out_of_every_backup(project_root: Path) -> Non
         assert "data/session.key" not in default and "data/owner.key" not in default
         # an own exclude list replaces the defaults, never this rule
         assert "data/session.key" not in _planned(module, exclude=["*.tmp"])
+        assert "data/owner.key" not in _planned(module, exclude=["*.tmp"])
         # nor a backup of the data folder alone
         assert "session.key" not in _planned(module, source=str(project_root / "data"))
         assert "owner.key" not in _planned(module, source=str(project_root / "data"))

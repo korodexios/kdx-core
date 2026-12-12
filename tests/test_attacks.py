@@ -303,6 +303,8 @@ def test_a_backup_does_not_carry_the_session_key(daemon: Daemon, tmp_path: Path)
     out = daemon.kdx("backup", "run", "--dest", str(tmp_path / "copies"), "--yes")
     copies = list((tmp_path / "copies").rglob("session.key*"))
     assert not copies, (copies, out[-300:])
+    owner = list((tmp_path / "copies").rglob("owner.key*"))
+    assert not owner, (owner, out[-300:])
 
 
 # -- WebSocket --------------------------------------------------------------------------------
