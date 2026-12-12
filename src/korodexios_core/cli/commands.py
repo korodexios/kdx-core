@@ -38,7 +38,7 @@ from .render import (
 from .rpc_exit import json_no_daemon
 from .rpc_exit import render_rpc_reply as render_rpc_reply
 from .rpc_exit import rpc_exit_code as rpc_exit_code
-from .status_token import status_token, target_token
+from .status_token import host_address, status_token, target_token
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
@@ -905,9 +905,7 @@ def _status_command(request: CliRequest) -> int:
                 target, default_port=default_port, token=token, cafile=_tls_ca(chassis)
             )
         elif target_host:
-            address = target_host
-            if target_port is not None:
-                address = f"{target_host}:{int(target_port)}"
+            address = host_address(target_host, target_port)
             discovery = IpcDiscovery.remote(
                 address, default_port=default_port, token=token, cafile=_tls_ca(chassis)
             )

@@ -10,6 +10,7 @@ from ..constants import TAG_NOTE
 from ..kernel.cli_contract import CliRequest
 from ..kernel.ipc import DEFAULT_PORT, DISCOVERY_NAME, IpcDiscovery
 from ..kernel.ipc_hosts import is_loopback_host
+from ..kernel.ipc_wire import is_wildcard_host
 from .render import tr, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -40,6 +41,14 @@ def target_token(request: CliRequest, chassis: Chassis, target: str) -> str:
     return ""
 
 
+def host_address(host: str, port: int | None) -> str:
+    """Return 'host:port' as a URL authority: an IPv6 literal gets its brackets."""
+    text = str(host).strip()
+    if ":" in text and not text.startswith("["):
+        text = f"[{text}]"
+    return text if port is None else f"{text}:{int(port)}"
+
+
 def status_token(
     request: CliRequest, chassis: Chassis, target: str, host: str, port: int | None
 ) -> str:
@@ -50,7 +59,7 @@ def status_token(
     host or port never gets it, so a typo or a peer cannot collect the admin token of this
     home's daemon. Everything else keeps the rule of ``target_token``.
     """
-    address = target or (f"{host}:{int(port)}" if host and port else host)
+    address = target or host_address(host, port)
     fallback = target_token(request, chassis, address)
     if str(request.option("target_token") or "").strip() or not address:
         return fallback
@@ -63,6 +72,12 @@ def status_token(
     if not is_loopback_host(parts.hostname or ""):
         return fallback
     found = IpcDiscovery.load(Path(chassis.paths.state_dir) / DISCOVERY_NAME)
-    if found is None or found.port != wanted or not found.token:
+    if found is None or found.port != wanted or not found.token or not found.is_process_alive():
+        return fallback
+    # the daemon must really listen on this machine: a LAN-only bind is not what a loopback
+    # address reaches, and whoever owns that port there is not our daemon
+    if not all(
+        not h or is_wildcard_host(h) or is_loopback_host(h) for h in (found.host, found.bound_host)
+    ):
         return fallback
     return found.token

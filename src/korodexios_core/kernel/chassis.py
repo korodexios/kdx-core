@@ -33,7 +33,7 @@ from ..logging.engine import (
     ensure_utf8_streams,
     resolve_level,
 )
-from ..logging.quiet import QUIET
+from ..logging.quiet import QUIET, console_level, end_quiet
 from ..paths import AppPaths
 from ..security.doctor import security_checks
 from ..version import CORE_API_VERSION, __version__, format_version
@@ -469,11 +469,11 @@ class Chassis:
                 f"cannot start a chassis in state {self.state.value}",
                 hint="Call initialize() before start().",
             )
+        end_quiet(self.context.logs.root_logger)  # a daemon keeps its console
         self._refuse_strict_discovery()
         self.ensure_initialized()
         self._acquire_instance_lock()
-        runtime = self.async_runtime
-        if runtime is not None:
+        if (runtime := self.async_runtime) is not None:
             runtime.start()
         self.registry.start_all(lambda: self.signals.shutdown_requested)
         self._watch_module_workers()
@@ -873,7 +873,7 @@ class Chassis:
         root = self.context.logs.root_logger
         root.setLevel(resolved)
         for handler in root.handlers:
-            handler.setLevel(resolved)
+            handler.setLevel(console_level(handler, resolved))
 
     def register_ipc_route(self, route: IpcRoute) -> bool:
         """Publish *route* on the control plane, before or after it is listening.

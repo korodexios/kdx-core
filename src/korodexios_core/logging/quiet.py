@@ -14,6 +14,8 @@ import argparse
 import logging
 
 QUIET = "quiet"
+QUIET_FLAG = "kdx_quiet_console"
+"""Attribute set on a console handler that a one-shot command keeps at WARNING."""
 """Name of the child logger whose lines reach the log file but not the console."""
 
 
@@ -33,16 +35,29 @@ def quiet_one_shot(logger: logging.Logger, namespace: argparse.Namespace) -> Non
     """Keep INFO off the console of a one-shot command; the log file keeps its level.
 
     A one-shot command answers on stdout; the chassis' INFO chatter (modules stopping, ...)
-    is for the daemon's console and the log file. ``kdx run``, ``-v`` and ``--log-level``
-    leave the console as configured.
+    is for a daemon's console and the log file. ``-v`` and ``--log-level`` leave the console
+    as configured. The chassis ends this quiet when it becomes a daemon (``Chassis.start``),
+    wherever that happens: ``kdx run``, a foreground ``kdx ui``, any future serve path.
     """
-    if getattr(namespace, "command", None) == "run" or any(
-        getattr(namespace, name, None) for name in ("verbose", "log_level")
-    ):
+    if any(getattr(namespace, name, None) for name in ("verbose", "log_level")):
         return
     for handler in logger.handlers:
         if type(handler) is logging.StreamHandler:
             handler.setLevel(max(handler.level, logging.WARNING))
+            setattr(handler, QUIET_FLAG, True)
 
 
-__all__ = ["QUIET", "ConsoleSkipsQuiet", "quiet_one_shot"]
+def console_level(handler: logging.Handler, level: int) -> int:
+    """Return the level *handler* should run at: *level*, but WARNING while it is quiet."""
+    return max(level, logging.WARNING) if getattr(handler, QUIET_FLAG, False) else level
+
+
+def end_quiet(logger: logging.Logger) -> None:
+    """Give the console back its configured level: this process is a daemon now."""
+    for handler in logger.handlers:
+        if getattr(handler, QUIET_FLAG, False):
+            setattr(handler, QUIET_FLAG, False)
+            handler.setLevel(logger.level)
+
+
+__all__ = ["QUIET", "ConsoleSkipsQuiet", "console_level", "end_quiet", "quiet_one_shot"]
