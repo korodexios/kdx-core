@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from ..constants import TAG_NOTE, ExitCode
-from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
+from ..kernel.cli_contract import BODY_ONLY, CliArgument, CliCommand, CliRequest
 from ..validate import require_text
 from .ux import MenuOption, UserExperience
 
@@ -152,7 +152,10 @@ class RootWizard:
         overrides = WIZARD_FLAG_DEFAULTS.get(command.name, {})
         for argument in command.args:
             dest = argument.destination()
-            answers[dest] = self._ask_argument(argument, dest, overrides, path)
+            body_only = argument.action == BODY_ONLY  # a console form's secret: never asked here
+            answers[dest] = (
+                None if body_only else self._ask_argument(argument, dest, overrides, path)
+            )
         return argparse.Namespace(**answers)
 
     def _ask_argument(

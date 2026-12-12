@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+from argparse import SUPPRESS
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
@@ -25,6 +27,11 @@ _FLAG_ACTIONS: tuple[str, ...] = (
     "append_const",
     "none_const",
 )
+BODY_ONLY = "body_only"
+"""An argument ``action`` for a secret the console form sends in the request body: it is hidden
+from help, any value typed on a command line (a terminal, or an argv token over the control
+plane, ``kdx --remote`` and MCP included) is refused with the argument's help as the hint, and
+only a named value of an ``/api/v1/rpc`` body sets it."""
 _TYPE_MAP: dict[str, Callable[[Any], Any]] = {
     "str": str,
     "int": int,
@@ -50,6 +57,17 @@ def _ranged(convert: Callable[[Any], Any], argument: CliArgument) -> Callable[[A
     return check
 
 
+class _BodyOnly(argparse.Action):
+    """Refuse a value typed on a command line; ``_rpc_namespace`` sets it from a body only."""
+
+    def __init__(self, *args: Any, hint: str = "", **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.hint = hint
+
+    def __call__(self, parser: Any, namespace: Any, values: Any, option: Any = None) -> None:
+        raise argparse.ArgumentError(self, f"takes no value typed on a command line; {self.hint}")
+
+
 def add_command_arguments(
     parser: Any,
     arguments: Sequence[CliArgument],
@@ -57,9 +75,8 @@ def add_command_arguments(
 ) -> None:
     """Attach declarative arguments to an argparse parser.
 
-    The surface builds the real CLI this way, and so does the chassis when a
-    one-shot client forwards the tokens it received: one declaration, two
-    consumers, no second parser to keep in sync.
+    The surface builds the real CLI this way, and so does the chassis when a one-shot client
+    forwards its tokens: one declaration, two consumers, no second parser to keep in sync.
     """
     for argument in arguments:
         kwargs: dict[str, Any] = {}
@@ -68,7 +85,9 @@ def add_command_arguments(
             kwargs["help"] = translate(argument.help) if translate else argument.help
         if argument.metavar:
             kwargs["metavar"] = argument.metavar
-        if argument.action:
+        if argument.action == BODY_ONLY:
+            kwargs.update(action=partial(_BodyOnly, hint=kwargs.get("help", "")), help=SUPPRESS)
+        elif argument.action:
             kwargs["action"] = argument.action
         if argument.nargs is not None:
             kwargs["nargs"] = argument.nargs
@@ -79,10 +98,9 @@ def add_command_arguments(
             # (which used to arrive as strings), and 'append' lists of values.
             kwargs["type"] = _ranged(_TYPE_MAP.get(argument.type, str), argument)
         if is_positional:
-            # A positional is mandatory unless its nargs says otherwise, and
-            # argparse refuses 'required' for one; only the default is honoured,
-            # and only when it carries a value. So 'kdx backup create' with
-            # nargs='?' plus a default lands on that default instead of None.
+            # A positional is mandatory unless its nargs says otherwise, and argparse refuses
+            # 'required' for one; only the default is honoured, and only when it carries a
+            # value. So 'kdx backup create' with nargs='?' plus a default lands on that default.
             if argument.default is not None:
                 kwargs["default"] = argument.default
             parser.add_argument(*argument.flags, **kwargs)

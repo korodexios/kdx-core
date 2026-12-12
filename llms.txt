@@ -464,7 +464,10 @@ An argument whose `dest` names a secret (`password`, `token`, `api_key` ... - wh
 `is_secret_key` matches) is a masked field in the console's Commands form: its value travels
 only as a named value in the request body, never in `argv`, the preview, saved form values or
 a Home button. Make such an argument an optional flag (`--password`), not a positional or a
-`required` one, and point people at a `--password-stdin` twin for the terminal.
+`required` one, and point people at a `--password-stdin` twin for the terminal. With
+`action="body_only"` it is hidden from `--help` and a value typed on a command line (a terminal,
+`kdx --remote`, an MCP call) is refused with the argument's `help` as the hint; only the
+console form (a named value in the `/api/v1/rpc` body) sets it.
 
 `CliRequest` gives handlers `context` (the `CoreContext`), `command`, `namespace`,
 `options`, plus `option(name, default=None)` and `flag(name)` readers, and `cancelled()`,

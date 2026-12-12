@@ -4,7 +4,8 @@ The screen is a table (``GET /api/v1/ui/users``), a row action per change and a 
 someone, all declared in this module's ``[ui]`` and run through the ordinary command route as
 ``kdx ui users add|passwd|role|remove``; each needs the admin role. The terminal twins are
 ``kdx users ...``. A password is a named value of the request body (``password``), never part of
-the argument list: it is not echoed, and the audit log masks it like every secret-looking key.
+the argument list: ``--password`` is a ``body_only`` argument, so a value typed on a command line
+is refused and help does not offer it; it is not echoed, and the audit log masks it.
 
 Guard rails: nobody removes themselves, the last named admin stays an admin, and the shared
 owner token is never a row. A new person gets no token printed (the browser would keep it in a
@@ -18,8 +19,9 @@ from typing import Any, Final
 
 from ...cli.render import tr, write_line
 from ...constants import TAG_ERROR, TAG_OK, ExitCode
-from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
+from ...kernel.cli_contract import BODY_ONLY, CliArgument, CliCommand, CliRequest
 from ...kernel.context import CoreContext
+from ...kernel.i18n import N_
 from ...kernel.ipc import IpcRoute
 from ...kernel.passwords import PasswordError
 from ...kernel.user_names import LastAdmin
@@ -38,13 +40,11 @@ from .sign_in_shared import transport_facts
 __all__ = ["USERS_PATH", "users_command", "users_routes", "visible_to"]
 USERS_PATH: Final[str] = "/api/v1/ui/users"
 _NAME = CliArgument(("name",), metavar="NAME", help="User name (a-z, 0-9, '.', '_', '-').")
-_PASSWORD = CliArgument(
-    ("--password",),
-    dest="password",
-    metavar="SECRET",
-    help="The console password, sent in the request body by the console form. On a terminal "
-    "use 'kdx users add NAME --password-stdin' instead: never type it here.",
+_TERMINAL = N_(
+    "the console form sends this password; in a terminal use 'kdx users add NAME --password' "
+    "or 'kdx users passwd NAME' (scripts: --password-stdin)"
 )
+_PASSWORD = CliArgument(("--password",), dest="password", action=BODY_ONLY, help=_TERMINAL)
 
 
 def _store(request: CliRequest) -> UserStore:
@@ -82,6 +82,12 @@ def _over_the_wire(request: CliRequest) -> None:
         )
 
 
+def _from_the_form(request: CliRequest) -> None:
+    """Refuse a terminal run: only the console form's request body carries the password (M8)."""
+    if not request.options.get("rpc"):
+        raise UserError(tr(_TERMINAL))
+
+
 def _attempt(action: Callable[[], str]) -> int:
     try:
         write_line(f"{TAG_OK} {action()}")
@@ -93,6 +99,7 @@ def _attempt(action: Callable[[], str]) -> int:
 
 def _add(request: CliRequest) -> int:
     def act() -> str:
+        _from_the_form(request)
         name = validate_name(request.option("name"))
         role = str(request.option("role") or "viewer")
         password = str(request.option("password") or "")
@@ -109,6 +116,7 @@ def _add(request: CliRequest) -> int:
 
 def _passwd(request: CliRequest) -> int:
     def act() -> str:
+        _from_the_form(request)
         name = str(request.option("name"))
         store = _store(request)
         _existing(store, name)

@@ -1930,10 +1930,6 @@ msgstr "Úroveň GUI, ktorá sa má pridať."
 msgid "The backup copy folder."
 msgstr "Priečinok kópie zálohy."
 
-#: modules/web_console/users_screen.py
-msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
-msgstr "Heslo ku konzole, ktoré formulár konzoly posiela v tele požiadavky. V termináli použite namiesto toho 'kdx users add NAME --password-stdin': nikdy ho sem nepíšte."
-
 #: kernel/ui_tier_data.py
 msgid "The container files are verified with Docker running Linux containers: on Debian and with Docker Desktop on Windows (Linux engine), and with rootless Podman 5.4 on Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container fix'). Podman compose providers were not tried; Windows containers (the Windows engine) are not supported - the image is Linux. The build stage needs network access (package index, and git for the default git chassis source)."
 msgstr "Súbory kontajnera sú overené s Dockerom s Linux kontajnermi: na Debiane a s Docker Desktop na Windows (Linux engine), a s rootless Podman 5.4 na Debiane 13 v LXC (build a beh s --network=host, id z 'kdx container fix'). Podman compose provideri skúšaní neboli; Windows kontajnery (Windows engine) nie sú podporované - obraz je Linux. Fáza buildu potrebuje sieť (index balíkov a git pre predvolený git zdroj jadra)."
@@ -3822,6 +3818,10 @@ msgstr "GitHub CLI (gh) nie je nainštalované; nič sa neodoslalo"
 msgid "the chassis reads these files and never rewrites one"
 msgstr "šasi tieto súbory iba číta a žiadny neprepisuje"
 
+#: modules/web_console/users_screen.py
+msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
+msgstr "toto heslo posiela formulár konzoly; v termináli použite 'kdx users add NAME --password' alebo 'kdx users passwd NAME' (skripty: --password-stdin)"
+
 #: modules/web_console/module.py
 msgid "the control plane is disabled (core.ipc.enabled: false)"
 msgstr "riadiaca rovina je vypnutá (core.ipc.enabled: false)"
@@ -4530,6 +4530,9 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Otvorí jednookienkový shell (ikonový pruh, bočný zoznam, panely) namiesto klasickej konzoly."
+
+#~ msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
+#~ msgstr "Heslo ku konzole, ktoré formulár konzoly posiela v tele požiadavky. V termináli použite namiesto toho 'kdx users add NAME --password-stdin': nikdy ho sem nepíšte."
 
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 #~ msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon alebo --split"

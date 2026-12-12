@@ -13,8 +13,19 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   original as `users.json.bad-<UTC time>` (owner-only) and writes the readable records in its
   place in one step. An undamaged file is left alone ("nothing to repair", exit 0). The refusal
   message names the command.
+- `CliArgument(action="body_only")`: a secret the console form sends in the request body. It is
+  hidden from `--help`, and a value typed on a command line (terminal, `kdx --remote`, MCP) is
+  refused with the argument's help as the hint.
 
 ### Changed
+
+- **BREAKING: `kdx ui users add|passwd` take no password typed on a command line.** `--password`
+  is now sent by the console's Users screen only (a named value in the `/api/v1/rpc` body): help
+  no longer lists it, a typed `--password VALUE` (terminal, `kdx --remote`, an argv token over
+  RPC) is refused, and both commands refuse to run in a terminal. Migration: in a terminal use
+  `kdx users add NAME --role ROLE --password` (asked twice) or `kdx users passwd NAME`, with
+  `--password-stdin` in scripts; a client of `/api/v1/rpc` sends `{"argv": ["NAME"],
+  "password": "..."}`, as the console does.
 
 - TUTORIAL part 3 is one module from the first command to the screen: `kdx modules create
   tickets`, a route, a card and a table; part 4 proves the same module (no more `sampler`,

@@ -843,7 +843,7 @@ prints at start:
 
 ```bash
 kdx ui setup-code                       # the code again; only on the daemon's machine, with the owner token
-kdx ui users add NAME --role ROLE       # the Users screen's commands (admin): add, passwd, role, remove
+kdx ui users role NAME ROLE             # the Users screen's commands (admin): add, passwd, role, remove
 ```
 
 The routes behind it are `GET /api/v1/ui/sign-in`, `POST /api/v1/ui/password-login`,
@@ -852,8 +852,11 @@ routes take only a JSON body (`Content-Type: application/json`) and answer `415`
 else. Five wrong passwords cost nothing; then each wrong one makes the name and the address
 wait longer (`429`, at most 15 minutes). In Settings, **Users** (admins only) adds people, sets
 their passwords and changes roles; everyone can change their own password there. The terminal
-twin of the Users screen is `kdx ui users add|passwd|role|remove` - for a password from a
-terminal use `kdx users ... --password-stdin`, which keeps it out of the process list.
+twin of the Users screen is `kdx ui users add|passwd|role|remove`. Their `--password` is sent
+by the console form only: help does not list it and a value typed on a command line is refused
+(it would stay in the shell history and the process list). In a terminal use
+`kdx users add NAME --password` or `kdx users passwd NAME` (asked twice, `--password-stdin` in
+scripts).
 Plain http from another device shows a warning on the page; `core.security.level: strict`
 refuses it. A reverse proxy must be declared with `core.ui.public_url` and
 `core.ipc.trusted_proxies`; [SECURITY.md](SECURITY.md) says why.
