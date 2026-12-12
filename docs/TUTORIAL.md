@@ -184,6 +184,8 @@ thread to supervision (a thread that dies moves the module to `failed`), `diagno
 line to `kdx doctor`, `config_schema()` declares the keys the module reads so `kdx config check`
 can gate CI, `ipc_routes()` publishes a control-plane path, and `static_dirs()` publishes a
 directory. Declare only what the module actually has - the chassis `getattr`s the rest.
+Scheduled tasks (`context.schedule`), named locks (`acquire_lock`), `static_dirs()` mounts and
+`durable_module_dir` are covered in `docs/AGENTS_GUIDE.md`.
 
 Add a test while you are here: build the smallest chassis root in `tmp_path`, boot a
 `Chassis`, and assert on `health()` - not on log text.

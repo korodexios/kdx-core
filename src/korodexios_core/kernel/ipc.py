@@ -27,7 +27,7 @@ from ..constants import IPC_SCHEMA_VERSION
 from ..fsio import atomic_write_text
 from ..units import page_size
 from ..version import CORE_API_VERSION
-from .audit import AuditLog
+from .audit import AuditLog, mask_command
 from .caller_check import identify as identify_caller
 from .http_files import (
     CONTENT_OCTET_STREAM,
@@ -469,28 +469,28 @@ class IpcServer:
         command = str(payload.get("command") or "").strip()
         if not command:
             return 400, {"ok": False, "error": "rpc body needs a 'command' field"}
-        raw_args = payload.get("args")
-        args: dict[str, Any] = dict(raw_args) if isinstance(raw_args, Mapping) else {}
+        args: dict[str, Any] = dict(a) if isinstance(a := payload.get("args"), Mapping) else {}
         background = bool(payload.get("background"))
         if background and self._submit_fn is None:
             return 501, {"ok": False, "error": "this control plane runs no background jobs"}
+        shown = mask_command(command)  # an answer never repeats a secret typed in the command
         try:
             if background and self._submit_fn is not None:
                 job = dict(self._submit_fn(command, args))
-                return 202, {"ok": True, "command": command, "job": job}
+                return 202, {"ok": True, "command": shown, "job": job}
             result = self._rpc_fn(command, args)
         except PermissionError as exc:
-            return 403, {"ok": False, "command": command, "error": str(exc)}
+            return 403, {"ok": False, "command": shown, "error": str(exc)}
         except LookupError as exc:
-            return 404, {"ok": False, "command": command, "error": str(exc)}
+            return 404, {"ok": False, "command": shown, "error": str(exc)}
         except TypeError as exc:
-            return 400, {"ok": False, "command": command, "error": str(exc)}
+            return 400, {"ok": False, "command": shown, "error": str(exc)}
         except JobLimitError as exc:
-            return 429, {"ok": False, "command": command, "error": str(exc)}
+            return 429, {"ok": False, "command": shown, "error": str(exc)}
         except Exception as exc:
             self.count_error()
-            return 500, {"ok": False, "command": command, "error": f"{type(exc).__name__}: {exc}"}
-        return 200, {"ok": True, "command": command, "result": result}
+            return 500, {"ok": False, "command": shown, "error": f"{type(exc).__name__}: {exc}"}
+        return 200, {"ok": True, "command": shown, "result": result}
 
     def handle_cancel(self, job_id: str) -> tuple[int, Any]:
         """Ask one job to stop; 404 when unknown, 403 when it is someone else's."""

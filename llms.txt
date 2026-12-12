@@ -716,6 +716,9 @@ request's `Accept-Language` matched against the locales of *domain* (the shell s
 page language on every call), else a `core.locale` that someone set (the default for people who
 chose nothing), else the chassis language;
 `translate(message, domain, locale, context)` answers in it (the source text when missing).
+Called outside the shell's `api()` (`fetch`, `curl`), a module route gets the caller's own
+browser `Accept-Language` before `core.locale`; the page routes put `core.locale` above the raw
+header.
 
 ### 8.2 Settings: `kdx config set|unset|schema` and the `settings` panel
 

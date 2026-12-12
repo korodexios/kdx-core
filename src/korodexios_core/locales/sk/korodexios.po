@@ -3084,7 +3084,7 @@ msgstr "v {path} sa nenašli žiadne reťazce Pythonu na extrakciu"
 
 #: cli/users_repair.py
 msgid "no admin is kept: the console offers first-account setup again; make an admin at once with 'kdx users add NAME --role admin --password'"
-msgstr "nezostane žiadny admin: konzola znova ponúkne vytvorenie prvého účtu; hneď vytvorte admina príkazom 'kdx users add NAME --role admin --password'"
+msgstr "nezostane žiadny správca: konzola znova ponúkne vytvorenie prvého účtu; hneď vytvorte správcu príkazom 'kdx users add NAME --role admin --password'"
 
 #: cli/users.py
 msgid "no audit records yet in {path}"

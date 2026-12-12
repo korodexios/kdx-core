@@ -115,14 +115,17 @@ def free_port() -> int:
         return int(probe.getsockname()[1])
 
 
-def start_daemon(home: Path) -> tuple[subprocess.Popen[bytes], str]:
+def start_daemon(
+    home: Path, locale: str = "en", *options: str
+) -> tuple[subprocess.Popen[bytes], str]:
     (home / "kdx.yml").write_text(
-        f"core:\n  locale: en\n  log:\n    file_enabled: false\n  modules:\n    extra_paths: ['{FIXTURES}']\n",
+        f"core:\n  locale: {locale}\n  log:\n    file_enabled: false\n  modules:\n    extra_paths: ['{FIXTURES}']\n",
         encoding="utf-8",
     )
     port = free_port()
     log = (home / "daemon.log").open("wb")
     command = ["uv", "run", "--project", str(REPO), "kdx", "--home", str(home), "--no-log-file"]
+    command += options
     daemon = subprocess.Popen(
         [*command, "-y", "run", "--ipc-port", str(port)],
         stdout=log,
@@ -130,6 +133,34 @@ def start_daemon(home: Path) -> tuple[subprocess.Popen[bytes], str]:
         start_new_session=True,
     )
     return daemon, f"http://127.0.0.1:{port}/ui/"
+
+
+def no_language_gets_core_locale(report: Report) -> None:
+    """A request without any Accept-Language gets core.locale, not the source text.
+
+    core.locale en is the source language and Chromium always sends en-US, so the browser cannot
+    tell. A second daemon runs with core.locale sk; a plain urllib call sends no language at all.
+    """
+    token = "ui-check-token-0123456789"
+    home = Path(tempfile.mkdtemp(prefix="kdx-ui-check-"))
+    daemon, url = start_daemon(home, "sk", "--ipc-token", token)
+    try:
+        if not wait_for(url, 90):
+            report.expect(False, f"no language: the second daemon did not start ({home / 'daemon.log'})")
+            return
+        base = "/".join(url.split("/")[:3]) + "/api/v1/tickets/greeting"
+        asked = urllib.request.Request(base, headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(asked, timeout=10) as answer:
+            said = json.loads(answer.read()).get("greeting")
+        report.expect(said == "Dobrý deň", f"no language: a request with none gets core.locale (sk) {said!r}")
+    finally:
+        os.killpg(daemon.pid, signal.SIGTERM)
+        try:
+            daemon.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            os.killpg(daemon.pid, signal.SIGKILL)
+            daemon.wait(timeout=10)
+        shutil.rmtree(home, ignore_errors=True)
 
 
 def wait_for(url: str, seconds: float) -> bool:
@@ -157,6 +188,8 @@ def run(
 
     report = Report()
     out.mkdir(parents=True, exist_ok=True)
+    if not only:
+        no_language_gets_core_locale(report)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=chromium, args=["--no-sandbox"])
         saved: dict[str, Any] = {}
@@ -734,10 +767,6 @@ def run(
             report.expect(
                 greeting('{"Accept-Language": "de"}', "?locale=sk") == "Dobrý deň",
                 f"{where}: ?locale= wins over the header",
-            )
-            report.expect(
-                greeting("{}") == "Good day",
-                f"{where}: a person who sent no language gets core.locale (en)",
             )
             post(page, "/api/v1/ui/prefs", '{"settings": {"locale": null}}', "PATCH")
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]

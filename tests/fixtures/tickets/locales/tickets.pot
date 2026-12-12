@@ -4,6 +4,9 @@ msgstr ""
 msgid "Why"
 msgstr ""
 
+msgid "Which ticket."
+msgstr ""
+
 msgid "Why it is rejected."
 msgstr ""
 

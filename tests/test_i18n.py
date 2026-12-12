@@ -714,3 +714,42 @@ def test_manifest_without_domain_has_no_messages(tmp_path: Path) -> None:
         [("demo", {"i18n": "demo", "panels": [panel]})], messages=english.messages
     )
     assert "messages" not in declared["modules"][0]  # no catalogue for the page's locale
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        "from korodexios_core.kernel.page_locale import translate",
+        "from korodexios_core.kernel import translate",
+        "import korodexios_core.kernel.page_locale",
+        "import korodexios_core.kernel.page_locale as pl; pl.translate",
+    ],
+)
+def test_request_locale_is_the_function_after_any_import_order(first: str) -> None:
+    import subprocess
+    import sys
+
+    code = (
+        f"{first}\n"
+        "import korodexios_core.kernel as k\n"
+        "from korodexios_core.kernel import request_locale\n"
+        "assert callable(request_locale) and k.request_locale is request_locale\n"
+        "import importlib.util\n"
+        "assert importlib.util.find_spec('korodexios_core.kernel.request_locale') is None\n"
+    )
+    done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+
+
+def test_translate_reads_a_catalogue_edited_within_the_same_tick(tmp_path: Path) -> None:
+    import os
+
+    from korodexios_core.kernel import translate
+
+    context = _page_context(tmp_path)
+    assert translate("hello", "demo", "sk", context) == "ahoj"
+    po = next((tmp_path / "locales").rglob("demo.po"))
+    before = po.stat()
+    po.write_text(po.read_text(encoding="utf-8").replace("ahoj", "ahojte"), encoding="utf-8")
+    os.utime(po, ns=(before.st_atime_ns, before.st_mtime_ns))  # the same mtime, another size
+    assert translate("hello", "demo", "sk", context) == "ahojte"

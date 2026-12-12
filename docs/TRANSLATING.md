@@ -96,5 +96,10 @@ the default or `auto`, the browser's `Accept-Language` picks among the catalogue
 whose browser speaks German sees German. The sign-in page follows the same order, since
 `/api/v1/ui/i18n` needs no token. A text with no translation is shown in English.
 
+A module route differs once: called outside the shell's `api()` (a plain `fetch`, `curl`, a
+script), `request_locale()` reads the caller's own `Accept-Language` before a set `core.locale`,
+while the page routes put `core.locale` above the raw header. Inside the shell `api()` sends the
+person's chosen language, so the order above holds.
+
 State words in tables (`running`, `failed`, `queued` ...) are shown translated; the data and
 `--json` keep the English word.

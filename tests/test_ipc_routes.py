@@ -344,3 +344,25 @@ def test_discovery_client_calls_routes(tmp_path: Path) -> None:
         assert payload["reloaded"] is False
     finally:
         server.stop()
+
+
+def test_rpc_answer_does_not_echo_a_secret_in_the_command(tmp_path: Path) -> None:
+    from korodexios_core.kernel.typed_secrets import declare_flags
+
+    declare_flags(["--password"])
+
+    def refuse(command: str, args: object) -> dict[str, str]:
+        raise PermissionError("no")
+
+    def fine(command: str, args: object) -> dict[str, str]:
+        return {}
+
+    for handler in (fine, refuse, lambda c, a: 1 / 0):
+        server = make_server(tmp_path, rpc_fn=handler)
+        try:
+            for flag in ("--password", "--pass", "--p"):
+                code, body = server.handle_rpc({"command": f"ui users add zed {flag} V4lue"})
+                assert "V4lue" not in json.dumps(body), (flag, code)
+                assert body["command"].startswith("ui users add zed")
+        finally:
+            server.stop()

@@ -68,7 +68,7 @@ _VIEWS_MAX = 64
 
 
 def _stamp(domain: str, locale: str, directory: Path) -> tuple[object, ...]:
-    """Return what identifies the catalogue files of *locale* now: their paths and mtimes."""
+    """Return what identifies the catalogue files of *locale* now: their paths, mtimes and sizes."""
     stamp: list[object] = []
     for code in locale_chain(locale):
         for path in (
@@ -76,7 +76,8 @@ def _stamp(domain: str, locale: str, directory: Path) -> tuple[object, ...]:
             directory / code / "LC_MESSAGES" / f"{domain}.po",
         ):
             try:
-                stamp.append((str(path), path.stat().st_mtime_ns))
+                seen = path.stat()
+                stamp.append((str(path), seen.st_mtime_ns, seen.st_size))
             except OSError:
                 continue
     return tuple(stamp)

@@ -42,8 +42,8 @@ def test_static_page_asks_for_the_sign_in_instead_of_showing_http_401(tmp_path: 
     assert "Sign in to the console first" in script
     assert 'href = "/ui/"' in script
     # the status number is no message for a person; it stays for other failures only
-    first_line = script.split("load().catch", 1)[1]
-    assert "Sign in to the console first" in first_line
+    after_load = script.split("load().catch", 1)[1]
+    assert "Sign in to the console first" in after_load
 
 
 @pytest.mark.parametrize("path", ["vue/src/SignIn.vue", "react/src/App.tsx"])

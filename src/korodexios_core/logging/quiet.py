@@ -14,9 +14,9 @@ import argparse
 import logging
 
 QUIET = "quiet"
+"""Name of the child logger whose lines reach the log file but not the console."""
 QUIET_FLAG = "kdx_quiet_console"
 """Attribute set on a console handler that a one-shot command keeps at WARNING."""
-"""Name of the child logger whose lines reach the log file but not the console."""
 
 
 class ConsoleSkipsQuiet(logging.Filter):

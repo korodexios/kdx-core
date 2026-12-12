@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import re
+import tomllib
+from importlib import import_module
 from typing import Any
 
 import pytest
 
 from korodexios_core.kernel.cli_contract import CliArgument, CliCommand
-from korodexios_core.modules.job_queue.module import JobQueueModule
-from korodexios_core.modules.web_console import users_screen
 from korodexios_core.modules.web_console.module import STATIC_DIR
 
+MODULES = STATIC_DIR.parent.parent
 LOCALES = STATIC_DIR.parent / "locales"
 LANGUAGES = ("sk", "cs", "de", "es", "fr", "pl")
 
@@ -33,14 +34,32 @@ def words_of(argument: CliArgument) -> str:
     return text[:1].upper() + text[1:]
 
 
+def _form_commands(manifest: dict[str, Any]) -> list[str]:
+    """The commands a module's form panels and form-opening row actions run."""
+    found: list[str] = []
+    for panel in manifest.get("ui", {}).get("panels", []):
+        if panel.get("type") == "form":
+            found.append(panel["command"])
+        found += [a["command"] for a in panel.get("actions", []) if a.get("form")]
+    return found
+
+
 def core_form_arguments() -> list[CliArgument]:
-    """The arguments of every form panel the core's own modules declare."""
+    """The arguments of every form the core's own module manifests declare."""
     surface = _Surface()
-    JobQueueModule().register_cli(surface)  # type: ignore[arg-type]
-    queue = surface.commands[0]
-    submit = next(c for c in queue.subcommands if c.name == "submit")
-    add = users_screen._writing_commands("web_console")[0]
-    return [*submit.args, *add.args]
+    wanted: list[str] = []
+    for manifest_path in sorted(MODULES.glob("*/kdx_module.toml")):
+        manifest = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
+        commands = _form_commands(manifest)
+        if not commands:
+            continue
+        wanted += commands
+        module = import_module(f"korodexios_core.modules.{manifest_path.parent.name}.module").MODULE
+        module.register_cli(surface)
+    known = {path: c for top in surface.commands for path, c in top.walk()}
+    missing = [path for path in wanted if path not in known]
+    assert not missing, f"a core form runs a command no module registers: {missing}"
+    return [arg for path in wanted for arg in known[path].args]
 
 
 def _pairs(text: str) -> dict[str, str]:

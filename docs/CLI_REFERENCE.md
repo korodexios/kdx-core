@@ -781,15 +781,17 @@ never a hash), asks, then keeps the original as `users.json.bad-<UTC time>` (for
 one step. Without a terminal it writes only with `--yes`. An undamaged file is left alone
 ("nothing to repair", exit 0). A file with no readable record (empty, cut off, not JSON) is
 never written, not even with `--yes`: it exits 1 and points to a backup or to
-`kdx users add NAME --role admin --password` after moving the file aside. When no admin is left among the kept records it says so: make
-one at once with `kdx users add NAME --role admin --password`.
+`kdx users add NAME --role admin --password` after moving the file aside. When no admin is
+left among the kept records it says so: make one at once with
+`kdx users add NAME --role admin --password`.
 
 Every action over the control plane - commands, jobs, reloads, stops, and every refused
 attempt (wrong token, role too weak) - is one line in `data/audit.jsonl` (rotates at 5 MiB,
 one generation kept). Reads are not recorded. The value after a secret-looking flag is
-masked there (`--token VALUE`, `--password=VALUE`), and so is the value after the start of one
-(`--pass VALUE`), also in the answer to arguments that did not parse. Roles limit what the control plane lets a
-caller ask for; every command still runs under the daemon's operating-system account.
+masked there (`--token VALUE`, `--password=VALUE`), and so is the value after the start of
+one (`--pass VALUE`), also in the answer to arguments that did not parse. Roles limit what
+the control plane lets a caller ask for; every command still runs under the daemon's
+operating-system account.
 
 ## Security level, secrets and encrypted backups
 

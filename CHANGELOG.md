@@ -111,8 +111,20 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   detail's own `kinds`, `text` or `line`, still win for their keys).
 - A click on a row's action button (or "Details") no longer makes that row the inspected row: with
   row A inspected, "Resolve" on row B leaves A (showing its new state) in the inspector.
-- `from korodexios_core.kernel import translate` (or any name of `request_locale.py`) imported
-  before `request_locale` no longer leaves `request_locale` bound to the module.
+- `korodexios_core.kernel.request_locale` is the function after any import order: the submodule
+  `kernel/request_locale.py` shared its name with the function, so importing it first (for
+  example `from korodexios_core.kernel.request_locale import translate`) left the package
+  attribute bound to the module. The submodule is now `kernel/page_locale.py` (BREAKING only for
+  code that imports `korodexios_core.kernel.request_locale` as a module; migration: import
+  the names from `korodexios_core.kernel`, or from `korodexios_core.kernel.page_locale`).
+- A changed module catalogue is read again even when the edit keeps its modification time (the
+  cache stamp includes the file size).
+- The control plane's answer to `rpc` repeats the command with secret values masked
+  (`ui users add zed --pass V` came back with `V`).
+- `docs/CLI_REFERENCE.md`: two over-long lines re-wrapped; `docs/TUTORIAL.md` points to the
+  AGENTS_GUIDE for scheduled tasks, locks, static mounts and the durable module directory;
+  `docs/TRANSLATING.md` and the AGENTS_GUIDE name how a module route treats `Accept-Language`
+  outside the shell; the Slovak `kdx users repair` messages say "správca" throughout.
 - cs, de, es, fr and pl entries added since 0.11.1 read again against the English: one word for
   the same thing within a catalogue ("admin" in the `kdx users repair` messages, Polish "rekord"),
   command descriptions in the catalogue's form (de, fr), French straight apostrophes, a few

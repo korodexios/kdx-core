@@ -6,6 +6,9 @@ msgstr ""
 msgid "Why"
 msgstr "Prečo"
 
+msgid "Which ticket."
+msgstr "Ktorý tiket."
+
 msgid "Why it is rejected."
 msgstr "Prečo ho zamietate (zamietnutie to vyžaduje)."
 

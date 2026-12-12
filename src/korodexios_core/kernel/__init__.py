@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from importlib import import_module
-from types import ModuleType
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -50,9 +49,9 @@ if TYPE_CHECKING:
         guess_content_type,
     )
     from .locks import LockTimeoutError, NamedLock, NamedLockRegistry
+    from .page_locale import accept_language, request_locale, translate
     from .project import ProjectIdentity, project_identity
     from .registry import ModuleRegistry, RegisteredModule, call_with_timeout
-    from .request_locale import accept_language, request_locale, translate
     from .scheduler import ScheduledTask, TaskScheduler
     from .signals import SignalCoordinator, signal_name
     from .supervision import WorkerRecord, WorkerSupervisor
@@ -103,9 +102,9 @@ _LAZY = {
     "aggregate_diagnostics": (".diagnostics", "aggregate_diagnostics"),
     "as_module": (".contract", "as_module"),
     "call_with_timeout": (".registry", "call_with_timeout"),
-    "accept_language": (".request_locale", "accept_language"),
-    "request_locale": (".request_locale", "request_locale"),
-    "translate": (".request_locale", "translate"),
+    "accept_language": (".page_locale", "accept_language"),
+    "request_locale": (".page_locale", "request_locale"),
+    "translate": (".page_locale", "translate"),
     "check_contract": (".contract", "check_contract"),
     "command_path": (".cli_contract", "command_path"),
     "contract_help": (".contract", "contract_help"),
@@ -125,11 +124,6 @@ def __getattr__(name: str) -> Any:
     module, original = _LAZY[name]
     value = getattr(import_module(module, __name__), original)
     globals()[name] = value
-    # importing a submodule binds it on the package; a lazy name equal to a submodule's own name
-    # (``request_locale``) must not stay that module
-    for key in _LAZY:
-        if isinstance(globals().get(key), ModuleType):
-            del globals()[key]
     return value
 
 
