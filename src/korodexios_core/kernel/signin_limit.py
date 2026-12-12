@@ -12,8 +12,8 @@ anyway) is forgotten at the next attempt. A new key takes the place of the oldes
 waiting; a waiting key is never forgotten to make room, so a flood of fresh names or addresses
 cannot buy a blocked one new free tries. When every key waits, a new one waits too (429).
 
-``refused`` keeps the audit log readable under a flood of 429s: per route, the first refusal is
-reported at once, later ones as one summary at most once a minute.
+``refusals`` (``kernel/signin_refusals.py``) counts the refused (429) attempts for the audit
+log; every attempt first reports the summaries whose minute has ended.
 """
 
 from __future__ import annotations
@@ -24,6 +24,8 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable
 
+from .signin_refusals import RefusalLog
+
 FREE_TRIES = 5
 BASE_WAIT = 30
 MAX_WAIT = 900
@@ -31,8 +33,6 @@ QUIET_RESET = 3600
 """Seconds without a failure after which a key starts again from zero."""
 _TRACKED = 4096
 _EXPONENT_CAP = 5  # 30 * 2**5 already exceeds MAX_WAIT
-REPORT_EVERY = 60.0
-"""Seconds between two audit lines about refused (429) attempts of one route."""
 
 
 class SignInLimiter:
@@ -43,7 +43,7 @@ class SignInLimiter:
         self._lock = threading.Lock()
         # key -> (failures, blocked until, last failure); "n:" keys are names, "a:" addresses.
         self._table: OrderedDict[str, tuple[int, float, float]] = OrderedDict()
-        self._refused: dict[str, tuple[int, float]] = {}  # route -> (unreported, last report)
+        self.refusals = RefusalLog(clock)
 
     def begin(self, name: str, address: str) -> int:
         """Start one attempt atomically: return the wait, or 0 after counting it as a failure.
@@ -51,6 +51,7 @@ class SignInLimiter:
         Counting before the password is checked lets no parallel burst slip past the wait;
         ``settle`` takes the count back when the attempt turns out right.
         """
+        self.refusals.flush_due()
         now = self._clock()
         with self._lock:
             self._purge(now)
@@ -74,21 +75,6 @@ class SignInLimiter:
             if now - last <= QUIET_RESET or until > now:
                 return
             del self._table[key]
-
-    def refused(self, route: str) -> int:
-        """Count one refused (429) attempt of *route*; return how many to report now (0: none).
-
-        The first refusal is reported at once; later ones are summed into the next report,
-        which comes at most once every REPORT_EVERY seconds.
-        """
-        now = self._clock()
-        with self._lock:
-            pending, last = self._refused.get(route, (0, -math.inf))
-            if now - last < REPORT_EVERY:
-                self._refused[route] = (pending + 1, last)
-                return 0
-            self._refused[route] = (0, now)
-            return pending + 1
 
     def _make_room(self, keys: tuple[str, ...], now: float) -> int:
         """Free a place for each new key in *keys*; return the wait when every key is waiting."""
@@ -115,7 +101,10 @@ class SignInLimiter:
         self, name: str, address: str, now: float, step: int, *, only_address: bool = False
     ) -> None:
         for key in self._keys(name, address)[1 if only_address else 0 :]:
-            old, until, last = self._table.pop(key, (0, 0.0, 0.0))
+            # a failure moves the key to the end (newest change); a withdrawal keeps its place
+            # and its time, so the table stays ordered by the last failure (``_purge``)
+            take = self._table.pop if step > 0 else self._table.get
+            old, until, last = take(key, (0, 0.0, 0.0))
             count = max(0, (old if now - last <= QUIET_RESET else 0) + step)
             if step > 0:
                 until = 0.0
@@ -126,12 +115,14 @@ class SignInLimiter:
                 until = 0.0
             if count:
                 self._table[key] = (count, until, last if step < 0 else now)
+            else:
+                self._table.pop(key, None)
 
     def clear(self) -> None:
         """Forget every failure (a new chassis starts clean)."""
         with self._lock:
             self._table.clear()
-            self._refused.clear()
+        self.refusals.clear()
 
     def tracked(self) -> int:
         """Return how many keys are remembered."""

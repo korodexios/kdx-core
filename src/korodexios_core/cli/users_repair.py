@@ -21,6 +21,7 @@ from .. import jsonio
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..fsio import atomic_write_bytes, atomic_write_text
 from ..kernel.cli_contract import CliCommand, CliRequest
+from ..kernel.i18n import N_
 from ..kernel.user_records import Unreadable, UserRecord, read_records, records_text
 from ..kernel.users import WRITE_LOCK_TIMEOUT, UserError, UserStore
 from .render import tr, write_line
@@ -61,12 +62,22 @@ def backup_path(path: Path, now: float) -> Path:
     return candidate
 
 
+_NOTHING_KEPT = N_(
+    "no record is readable, so nothing was written and the file stays as it is: put back "
+    "users.json from a backup, or move it aside and make an admin with "
+    "'kdx users add NAME --role admin --password'"
+)
+
+
 def apply_repair(store: UserStore, plan: RepairPlan, now: float) -> Path:
     """Keep the original aside, then write the kept records; return the original's new path.
 
-    UserError when the file changed since *plan* was made: nothing is written then.
+    UserError when *plan* keeps nothing, or the file changed since *plan* was made: nothing
+    is written then.
     """
     path = Path(store.path)
+    if not plan.kept:
+        raise UserError(tr(_NOTHING_KEPT))
     guard = store.file_lock()
     guard.acquire(timeout=WRITE_LOCK_TIMEOUT)
     try:
@@ -92,7 +103,7 @@ def _reason(entry: Unreadable) -> str:
         "no-list": tr("the file holds no list of users"),
         "not-a-record": tr("not a record"),
         "missing": tr("the field {field} is missing", field=entry.detail),
-        "invalid": entry.detail,
+        "invalid": tr("a value is not valid ({detail})", detail=entry.detail),
         "twice": tr("the name is listed twice; the first record is kept"),
     }
     return words.get(entry.kind, entry.kind)
@@ -100,13 +111,13 @@ def _reason(entry: Unreadable) -> str:
 
 def _show(path: Path, plan: RepairPlan) -> None:
     write_line(
-        f"{TAG_NOTE} " + tr("{path} keeps {count} record(s):", path=path, count=len(plan.kept))
+        f"{TAG_NOTE} " + tr("{path}: records kept: {count}", path=path, count=len(plan.kept))
     )
     for user in plan.kept:
         write_line(f"    {user.name} ({user.role})")
     write_line(
         f"{TAG_ERROR} "
-        + tr("{path} cannot read {count} record(s):", path=path, count=len(plan.unreadable))
+        + tr("{path}: unreadable records: {count}", path=path, count=len(plan.unreadable))
     )
     for entry in plan.unreadable:
         where = [tr("record {number}", number=entry.position)] if entry.position else []
@@ -114,7 +125,7 @@ def _show(path: Path, plan: RepairPlan) -> None:
         write_line(
             "    " + ": ".join([" ".join(where), _reason(entry)] if where else [_reason(entry)])
         )
-    if not any(user.role == "admin" for user in plan.kept):
+    if plan.kept and not any(user.role == "admin" for user in plan.kept):
         write_line(
             f"{TAG_ERROR} "
             + tr(
@@ -150,8 +161,11 @@ def _repair(request: CliRequest) -> int:
         write_line(f"{TAG_OK} " + tr("{path} reads whole: nothing to repair", path=path))
         return int(ExitCode.SUCCESS)
     _show(path, plan)
+    if not plan.kept:
+        write_line(f"{TAG_ERROR} " + tr(_NOTHING_KEPT))
+        return int(ExitCode.ERROR)
     question = tr(
-        "Write the {count} readable record(s) and keep the original as {name}?",
+        "Write the readable records (count: {count}) and keep the original as {name}?",
         count=len(plan.kept),
         name=f"{path.name}.bad-<UTC>",
     )
@@ -177,7 +191,8 @@ def _write(store: UserStore, plan: RepairPlan) -> int:
     write_line(
         f"{TAG_OK} "
         + tr(
-            "{path} now holds {count} record(s); the original is kept as {backup}",
+            "{path} now holds the readable records (count: {count}); the original is kept as "
+            "{backup}",
             path=path,
             count=len(plan.kept),
             backup=backup,

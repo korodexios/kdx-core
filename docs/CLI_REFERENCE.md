@@ -779,12 +779,16 @@ would drop that record, and a dropped admin would open first-account setup again
 never a hash), asks, then keeps the original as `users.json.bad-<UTC time>` (for example
 `users.json.bad-20261212T101530Z`, owner-only) and writes the readable records in its place in
 one step. Without a terminal it writes only with `--yes`. An undamaged file is left alone
-("nothing to repair", exit 0). When no admin is left among the kept records it says so: make
+("nothing to repair", exit 0). A file with no readable record (empty, cut off, not JSON) is
+never written, not even with `--yes`: it exits 1 and points to a backup or to
+`kdx users add NAME --role admin --password` after moving the file aside. When no admin is left among the kept records it says so: make
 one at once with `kdx users add NAME --role admin --password`.
 
 Every action over the control plane - commands, jobs, reloads, stops, and every refused
 attempt (wrong token, role too weak) - is one line in `data/audit.jsonl` (rotates at 5 MiB,
-one generation kept). Reads are not recorded. Roles limit what the control plane lets a
+one generation kept). Reads are not recorded. The value after a secret-looking flag is
+masked there (`--token VALUE`, `--password=VALUE`), and so is the value after the start of one
+(`--pass VALUE`), also in the answer to arguments that did not parse. Roles limit what the control plane lets a
 caller ask for; every command still runs under the daemon's operating-system account.
 
 ## Security level, secrets and encrypted backups
@@ -851,12 +855,12 @@ The routes behind it are `GET /api/v1/ui/sign-in`, `POST /api/v1/ui/password-log
 routes take only a JSON body (`Content-Type: application/json`) and answer `415` to anything
 else. Five wrong passwords cost nothing; then each wrong one makes the name and the address
 wait longer (`429`, at most 15 minutes). In Settings, **Users** (admins only) adds people, sets
-their passwords and changes roles; everyone can change their own password there. The terminal
-twin of the Users screen is `kdx ui users add|passwd|role|remove`. Their `--password` is sent
-by the console form only: help does not list it and a value typed on a command line is refused
-(it would stay in the shell history and the process list). In a terminal use
-`kdx users add NAME --password` or `kdx users passwd NAME` (asked twice, `--password-stdin` in
-scripts).
+their passwords and changes roles; everyone can change their own password there. The screen
+runs `kdx ui users add|passwd|role|remove`. `role` and `remove` work in a terminal too; `add`
+and `passwd` take their password from the console form only and refuse in a terminal (help
+does not list `--password`, and a typed value would stay in the shell history and the process
+list). To add a person or set a password in a terminal, use `kdx users add NAME --password` or
+`kdx users passwd NAME` (asked twice, `--password-stdin` in scripts).
 Plain http from another device shows a warning on the page; `core.security.level: strict`
 refuses it. A reverse proxy must be declared with `core.ui.public_url` and
 `core.ipc.trusted_proxies`; [SECURITY.md](SECURITY.md) says why.

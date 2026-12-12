@@ -118,7 +118,7 @@ class WebConsoleModule(Module):
         """Register the page's own message domain with the language service."""
         super().init(context)
         self.sign_limiter.clear()
-        self.setup_code.watch(context)
+        self.setup_code.watch(context, self.sign_limiter.refusals.close)  # last 429 summary
         context.i18n.register(WEB_DOMAIN, WEB_LOCALES_DIR)
 
     def diagnostics(self) -> tuple[Any, ...]:

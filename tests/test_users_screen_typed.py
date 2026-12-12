@@ -9,14 +9,18 @@ is 'kdx users add NAME --password-stdin'.
 from __future__ import annotations
 
 import argparse
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
 from korodexios_core.cli.entry import main
+from korodexios_core.constants import REDACTION
+from korodexios_core.kernel.audit import AUDIT_FILE_NAME, read_audit
 from korodexios_core.kernel.chassis import Chassis
 from korodexios_core.kernel.cli_contract import CliArgument, add_command_arguments
+from korodexios_core.kernel.typed_secrets import declare_flags, mask_tokens, masked_message
 from korodexios_core.kernel.user_passwords import check_password
 from korodexios_core.modules.web_console.describe import describe_argument
 
@@ -92,3 +96,47 @@ def test_a_body_only_argument_parses_no_token_and_still_describes_a_secret_field
     assert parser.parse_args([]).password is None
     described = describe_argument(argument)
     assert described["secret"] is True and described["kind"] == "str"
+
+
+# -- a mistyped or shortened secret flag is not echoed back or written to the audit log
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        ["--pass", TYPED],
+        [f"--pass={TYPED}"],
+        ["--passw", TYPED],
+        [f"--p={TYPED}"],
+        ["--password-typo", TYPED],
+    ],
+)
+def test_a_value_after_a_shortened_secret_flag_is_hidden_in_the_answer_and_the_audit(
+    chassis: Chassis, token: list[str]
+) -> None:
+    who = _tokens(chassis)
+    status, data, _ = _run(chassis, who["boss"], "ui users add", ["anna", *token])
+    assert status >= 400 and "did not parse" in data["error"], data
+    assert TYPED not in json.dumps(data), data
+    audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
+    lines = [e for e in read_audit(audit, limit=1000) if e.get("action") == "rpc"]
+    assert lines and TYPED not in json.dumps(lines), lines
+
+
+def test_a_parse_error_still_names_the_harmless_tokens(chassis: Chassis) -> None:
+    who = _tokens(chassis)
+    status, data, _ = _run(chassis, who["boss"], "ui users add", ["anna", "--colour", "blue"])
+    assert status >= 400 and "--colour blue" in data["error"], data
+
+
+def test_masking_replaces_whole_tokens_only() -> None:
+    declare_flags(("--password",))
+    hidden = REDACTION
+    tokens = ["anna", "--pass", "a", "--pa=b c"]
+    assert mask_tokens(tokens) == ["anna", "--pass", hidden, f"--pa={hidden}"]
+    message = "unrecognized arguments: --pass a --pa=b c"
+    assert (
+        masked_message(message, tokens) == f"unrecognized arguments: --pass {hidden} --pa={hidden}"
+    )
+    plain = ["--", "x", "-p", "y", "--colour", "z"]
+    assert mask_tokens(plain) == plain

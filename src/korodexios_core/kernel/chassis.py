@@ -40,7 +40,7 @@ from ..version import CORE_API_VERSION, __version__, format_version
 from .async_runtime import AsyncRuntime
 from .audit import AUDIT_FILE_NAME, AuditLog, mask_argv
 from .browser_features import requested
-from .cli_contract import CliCommand, CliRequest, CliSurface, add_command_arguments
+from .cli_contract import CliCommand, CliRequest, CliSurface, add_command_arguments, rpc_parse_error
 from .context import CoreContext
 from .contracts import (
     ContractReport,
@@ -1140,10 +1140,8 @@ class Chassis:
         add_command_arguments(parser, target.args)
         try:
             namespace = parser.parse_args(tokens)
-        except _RpcArgumentError as exc:
-            raise LookupError(
-                f"the delegated arguments for {target.name!r} did not parse: {exc}"
-            ) from exc
+        except _RpcArgumentError as exc:  # a mistyped '--pass VALUE' is not echoed
+            raise LookupError(rpc_parse_error(target.name, exc, tokens)) from exc
         # A mapping value gets the same checks a token would: a declared argument only,
         # its type, and its choices. Otherwise '--remote' and the web console could hand a
         # handler what the terminal would have refused.

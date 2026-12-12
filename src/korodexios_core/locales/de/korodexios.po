@@ -2142,13 +2142,13 @@ msgstr "Schreibt die Konventionen in FILE statt sie auszugeben (überschreibt)."
 msgid "Write the playbook to FILE instead of printing it."
 msgstr "Schreibe das Playbook in FILE, statt es auszugeben."
 
+#: cli/users_repair.py
+msgid "Write the readable records (count: {count}) and keep the original as {name}?"
+msgstr "Die lesbaren Einträge (Anzahl: {count}) schreiben und das Original als {name} behalten?"
+
 #: cli/proposal.py
 msgid "Write the text to FILE."
 msgstr "Schreibt den Text nach FILE."
-
-#: cli/users_repair.py
-msgid "Write the {count} readable record(s) and keep the original as {name}?"
-msgstr "Die {count} lesbaren Einträge schreiben und das Original als {name} behalten?"
 
 #: modules/wiki/module.py
 msgid "Write to the internal (git-ignored) wiki."
@@ -2189,6 +2189,10 @@ msgstr "eine Rootless-Engine hat die benötigten IDs"
 #: kernel/ui_tier_data.py
 msgid "a small own page is needed: a status view, a form, a few screens"
 msgstr "eine kleine eigene Seite wird gebraucht: eine Statusansicht, ein Formular, wenige Bildschirme"
+
+#: cli/users_repair.py
+msgid "a value is not valid ({detail})"
+msgstr "ein Wert ist ungültig ({detail})"
 
 #: cli/remote.py
 msgid "action"
@@ -3198,6 +3202,10 @@ msgstr "kein Vorschlag {number}; siehe 'kdx proposal list'"
 msgid "no proposals yet"
 msgstr "noch keine Vorschläge"
 
+#: cli/users_repair.py
+msgid "no record is readable, so nothing was written and the file stays as it is: put back users.json from a backup, or move it aside and make an admin with 'kdx users add NAME --role admin --password'"
+msgstr "kein Eintrag ist lesbar, daher wurde nichts geschrieben und die Datei bleibt unverändert: users.json aus einer Sicherung zurückholen oder beiseitelegen und mit 'kdx users add NAME --role admin --password' einen Admin anlegen"
+
 #: cli/db.py
 msgid "no rows"
 msgstr "keine Zeilen"
@@ -3777,6 +3785,10 @@ msgstr "Tabelle"
 #: modules/wiki/module.py
 msgid "tags"
 msgstr "Schlagwörter"
+
+#: kernel/cli_contract.py
+msgid "takes no value typed on a command line; {hint}"
+msgstr "nimmt keinen auf der Befehlszeile eingegebenen Wert an; {hint}"
 
 #: cli/jobs.py
 msgid "talk to http(s)://host:port instead of the local daemon"
@@ -4411,10 +4423,6 @@ msgid "{path} cannot be read, so it was left alone: {reason}"
 msgstr "{path} kann nicht gelesen werden und blieb unverändert: {reason}"
 
 #: cli/users_repair.py
-msgid "{path} cannot read {count} record(s):"
-msgstr "{path}: {count} Eintrag/Einträge nicht lesbar:"
-
-#: cli/users_repair.py
 msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
 msgstr "{path} hat sich geändert, während Sie entschieden haben; nichts wurde geschrieben: 'kdx users repair' erneut ausführen"
 
@@ -4442,10 +4450,6 @@ msgstr "{path} ist veraltet; führe kdx locale extract aus"
 msgid "{path} is up to date"
 msgstr "{path} ist aktuell"
 
-#: cli/users_repair.py
-msgid "{path} keeps {count} record(s):"
-msgstr "{path} behält {count} Eintrag/Einträge:"
-
 #: cli/language.py
 msgid "{path} must hold a JSON object"
 msgstr "{path} muss ein JSON-Objekt enthalten"
@@ -4455,8 +4459,8 @@ msgid "{path} not found"
 msgstr "{path} nicht gefunden"
 
 #: cli/users_repair.py
-msgid "{path} now holds {count} record(s); the original is kept as {backup}"
-msgstr "{path} enthält jetzt {count} Eintrag/Einträge; das Original liegt unter {backup}"
+msgid "{path} now holds the readable records (count: {count}); the original is kept as {backup}"
+msgstr "{path} enthält jetzt die lesbaren Einträge (Anzahl: {count}); das Original liegt unter {backup}"
 
 #: cli/users_repair.py
 msgid "{path} reads whole: nothing to repair"
@@ -4474,9 +4478,17 @@ msgstr "{path}: deklariert, aber nicht gefunden"
 msgid "{path}: declared {declared}..., read {actual}..."
 msgstr "{path}: deklariert {declared}..., gelesen {actual}..."
 
+#: cli/users_repair.py
+msgid "{path}: records kept: {count}"
+msgstr "{path}: behaltene Einträge, Anzahl: {count}"
+
 #: modules/web_console/tier_commands.py
 msgid "{path}: stale; run without --check to write it"
 msgstr "{path}: veraltet; ohne --check ausführen, um sie zu schreiben"
+
+#: cli/users_repair.py
+msgid "{path}: unreadable records: {count}"
+msgstr "{path}: unlesbare Einträge, Anzahl: {count}"
 
 #: modules/web_console/tier_commands.py
 msgid "{path}: up to date"

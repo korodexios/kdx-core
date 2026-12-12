@@ -12,6 +12,8 @@ import json
 import os
 import stat
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -19,6 +21,7 @@ from korodexios_core.kernel import owner_secret, session_keys
 from korodexios_core.kernel.client_origin import clean_public_url
 from korodexios_core.kernel.ui_prefs import PrefsStore, validate_prefs
 from korodexios_core.kernel.users import UserStore
+from korodexios_core.modules.web_console.first_account import announce_proxy
 
 from .test_console_token import build
 
@@ -65,6 +68,55 @@ def test_no_start_up_warning_once_the_proxy_is_trusted(
         assert "trusted_proxies is empty" not in capsys.readouterr().err
     finally:
         built.shutdown()
+
+
+def test_no_start_up_warning_for_a_public_url_that_is_refused(
+    project_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    built = build(project_root, **{"core.ui.public_url": "https://console.example/?next=/ui"})
+    try:
+        assert "trusted_proxies is empty" not in capsys.readouterr().err
+    finally:
+        built.shutdown()
+
+
+class _Logs:
+    def __init__(self) -> None:
+        self.said: list[str] = []
+
+    def get(self, _name: str) -> Any:
+        return SimpleNamespace(warning=self.said.append)
+
+
+def _context(host: str) -> Any:
+    values = {"core.ui.public_url": "https://console.example", "core.ipc.host": host}
+    config = SimpleNamespace(
+        get=lambda key, default=None: values.get(key, default),
+        get_str=lambda key, default="": str(values.get(key, default)),
+    )
+    return SimpleNamespace(config=config, logs=_Logs())
+
+
+@pytest.mark.parametrize(
+    ("host", "warned"),
+    [
+        ("127.0.0.1", True),
+        ("::1", True),
+        ("localhost", True),
+        ("0.0.0.0", False),
+        ("192.0.2.10", False),
+        ("::", False),
+        ("console.example", False),
+    ],
+)
+def test_the_start_up_warning_needs_a_daemon_bound_to_loopback(
+    capsys: pytest.CaptureFixture[str], host: str, warned: bool
+) -> None:
+    context = _context(host)
+    announce_proxy(context)
+    err = capsys.readouterr().err
+    assert ("trusted_proxies is empty" in err) is warned, (host, err)
+    assert bool(context.logs.said) is warned
 
 
 def test_saved_form_values_and_defaults_drop_secret_looking_names() -> None:

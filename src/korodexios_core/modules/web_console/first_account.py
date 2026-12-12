@@ -25,6 +25,7 @@ from ...kernel.cli_contract import CliCommand, CliRequest
 from ...kernel.client_origin import client_address, is_local
 from ...kernel.context import CoreContext
 from ...kernel.ipc import DISCOVERY_NAME, IpcDiscovery, IpcRequest, IpcResponse, IpcRoute
+from ...kernel.ipc_hosts import is_loopback_host
 from ...kernel.passwords import PasswordError
 from ...kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
 from ...kernel.signin_limit import SignInLimiter
@@ -78,7 +79,7 @@ class SetupCode:
         self._code = ""
         self._wrong = 0
         self._bus: Any = None
-        self._watch: Any = None
+        self._watch: tuple[Any, ...] = ()
 
     def _made(self) -> str:
         if not self._code:
@@ -106,19 +107,23 @@ class SetupCode:
                 self._code, self._wrong = "", 0
             return right
 
-    def watch(self, context: CoreContext) -> None:
-        """Announce the first-account page whenever the control plane comes up."""
+    def watch(self, context: CoreContext, stopping: Callable[[], None]) -> None:
+        """Announce the first-account page whenever the control plane comes up; call
+        *stopping* when the daemon starts to stop, while the audit log is still open."""
         self.close()
         self._bus = context.bus
-        self._watch = context.bus.subscribe(
-            "core.ipc.started", lambda _: _started(context, self), name="web_console.setup"
+        self._watch = (
+            context.bus.subscribe(
+                "core.ipc.started", lambda _: _started(context, self), name="web_console.setup"
+            ),
+            context.bus.subscribe("core.stopping", lambda _: stopping(), name="web_console.stop"),
         )
 
     def close(self) -> None:
-        """Withdraw the start-up listener."""
-        if self._watch is not None:
-            self._watch.unsubscribe(self._bus)
-            self._watch = None
+        """Withdraw the listeners."""
+        for subscription in self._watch:
+            subscription.unsubscribe(self._bus)
+        self._watch = ()
 
 
 def spaced(code: str) -> str:
@@ -230,7 +235,7 @@ def _code_refusal(
     """
     wait = limiter.begin(LIMIT_KEY, address)
     if wait > 0:
-        return throttled(context, limiter, "ui.setup", ("?", address), wait)
+        return throttled(limiter, "ui.setup", ("?", address), wait)
     right = setup.matches(code)
     limiter.settle(LIMIT_KEY, address, ok=right)
     if right:
@@ -327,11 +332,14 @@ def _started(context: CoreContext, setup: SetupCode) -> None:
 def announce_proxy(context: CoreContext) -> None:
     """Warn at start-up when a public URL has no trusted proxy (M3; 'kdx doctor' says it too).
 
-    Every visitor then arrives from the proxy's address and shares one sign-in throttle.
+    Every visitor then arrives from the proxy's address and shares one sign-in throttle. Said
+    only for a daemon bound to loopback, where a proxy on this machine is the one way in, and
+    for the public URL and proxies as the sign-in reads them (a refused URL counts as none).
     """
-    config = context.config
-    trusted = config.get("core.ipc.trusted_proxies", [])
-    if not shares_one_address(config.get_str("core.ui.public_url", ""), trusted):
+    if not is_loopback_host(context.config.get_str("core.ipc.host", "")):
+        return
+    settings = sign_in_settings(context.config, context.logs)
+    if not shares_one_address(settings.public_url, list(settings.trusted)):
         return
     context.logs.get("web_console.sign_in").warning(
         f"{SHARED_ADDRESS}; {FIX.format(command=FIX_COMMAND)}"

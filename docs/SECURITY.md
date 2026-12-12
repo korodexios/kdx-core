@@ -112,7 +112,8 @@ kdx users passwd jana                            # a new password; Jana's other 
   change is refused and first-account setup stays closed (a lost admin record must not look
   like no admin at all). `kdx users repair` shows what it keeps and what it cannot read, asks
   (or takes `--yes`), keeps the original as `users.json.bad-<UTC time>` (owner-only) and writes
-  the readable records back; it warns when no admin is left.
+  the readable records back; it warns when no admin is left. A file with no readable record is
+  never written, not even with `--yes`.
 - **A wrong name and a wrong password answer the same way** and take the same time, so the
   page does not tell who has an account.
 - **Guessing slows down, per name and per address.** Five wrong tries cost nothing; after that
@@ -123,8 +124,9 @@ kdx users passwd jana                            # a new password; Jana's other 
   (`kdx ui link --user jana`) or a token meanwhile. At most 4096 names and addresses are
   remembered; a waiting one is never forgotten to make room (a flood of new names cannot buy a
   blocked name new tries), and one whose quiet hour has passed is forgotten. Every wrong try is
-  in the audit log; the refused ones (`429`) are too, as one line per minute and route
-  (`too many wrong tries`, with how many were refused), so a flood cannot flood the log.
+  in the audit log; the refused ones (`429`) are too (`too many wrong tries`): per route the
+  first at once, then one summary a minute that counts every refusal by user and address (the
+  last one is written when the daemon stops), so a flood cannot flood the log or hide in it.
 - **Only JSON.** The sign-in, first-account and password-change routes
   (`/api/v1/ui/password-login`, `/api/v1/ui/setup`, `/api/v1/ui/password`) accept only a body
   sent as `Content-Type: application/json` and answer `415` to anything else, so a plain HTML
@@ -170,8 +172,8 @@ kdx ui setup-code        # prints the code again (on the daemon's machine, with 
   local, so the owner on that machine needs the code too (`kdx ui setup-code`).
 - **`core.ui.public_url` without `core.ipc.trusted_proxies`** makes every visitor arrive from
   the proxy's address: they all share one sign-in throttle, so a few wrong passwords from
-  anyone make everyone wait. The daemon says so when it starts, and `kdx config set` and
-  `kdx doctor` warn about it. Fix:
+  anyone make everyone wait. A daemon bound to loopback says so when it starts, and
+  `kdx config set` and `kdx doctor` warn about it. Fix:
   `kdx config set core.ipc.trusted_proxies 127.0.0.1` (the proxy's own address when it runs
   on another machine).
 - Add the name people type to `core.ipc.allowed_hosts` too, or the daemon refuses the request

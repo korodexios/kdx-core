@@ -11,18 +11,21 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   refuses every write to it): it lists the records it keeps and the ones it cannot read with the
   reason, asks (or takes `--yes`; without a terminal it writes nothing without it), keeps the
   original as `users.json.bad-<UTC time>` (owner-only) and writes the readable records in its
-  place in one step. An undamaged file is left alone ("nothing to repair", exit 0). The refusal
-  message names the command.
+  place in one step. An undamaged file is left alone ("nothing to repair", exit 0). A file with
+  no readable record at all (empty, cut off, not JSON) is never written, not even with
+  `--yes`: it says so, exits 1 and leaves the file as it is. The refusal message names the
+  command.
 - `CliArgument(action="body_only")`: a secret the console form sends in the request body. It is
   hidden from `--help`, and a value typed on a command line (terminal, `kdx --remote`, MCP) is
-  refused with the argument's help as the hint.
+  refused with the argument's help as the hint (in the surface's language).
 
 ### Changed
 
 - `core.ui.public_url` with a query (`?`) or a fragment (`#`) is refused like any malformed value
   (reported once, read as unset). Migration: give the address alone,
   `https://console.example.com` or `https://example.com/console`.
-- The daemon warns at start-up when `core.ui.public_url` is set and `core.ipc.trusted_proxies` is
+- A daemon bound to loopback (`core.ipc.host` `127.0.0.1`, `::1` or `localhost`) warns at
+  start-up when `core.ui.public_url` is set (and accepted) and `core.ipc.trusted_proxies` is
   empty (every visitor would share the proxy's address and one sign-in throttle), with the fix
   `kdx config set core.ipc.trusted_proxies 127.0.0.1`; before, only `kdx config set` and
   `kdx doctor` said so.
@@ -91,11 +94,19 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   the sign-in page by the next request, with no reason. The sign-in now answers `403` with the
   reason ("switched off after too many days without use") and the hint `kdx users enable NAME`
   (after the right password only), and audits it.
-- Refused sign-in, setup and password-change attempts (`429`) are now in the audit log, as one
-  line per minute and route with the number refused (`too many wrong tries`), not one per
-  request.
+- Refused sign-in, setup and password-change attempts (`429`) are now in the audit log
+  (`too many wrong tries`), not one line per request: per route the first refusal is written at
+  once, the rest of its minute as one summary with `detail` `{"refused": N, "by": [{"user",
+  "address", "refused"}], "others": N}` (at most 10 pairs named). The summary is written by the
+  next attempt after the minute, or when the daemon stops, so no refusal is lost and none is
+  put under someone else's name.
 - The sign-in limiter forgets names and addresses whose quiet hour has passed at the next
-  attempt instead of keeping them until the table is full.
+  attempt instead of keeping them until the table is full; a right password no longer moves an
+  address out of the order of the last failure.
+- An argument list sent over the control plane that does not parse no longer shows a secret
+  typed after a shortened or mistyped flag (`--pass VALUE`, `--pass=VALUE` for `--password`),
+  neither in the error answer nor in `data/audit.jsonl`; the value after any start of a
+  secret-looking or `body_only` flag is masked.
 - "Details" under a table row draws a `time`, `bytes` or `duration` column as the table does (the
   detail's own `kinds`, `text` or `line`, still win for their keys).
 - A click on a row's action button (or "Details") no longer makes that row the inspected row: with

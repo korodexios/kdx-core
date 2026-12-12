@@ -10,7 +10,10 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
+from ..config.layered import is_secret_key
 from ..constants import SIGNAL_EXIT_BASE, ExitCode
+from .i18n import N_
+from .typed_secrets import declare_flags, masked_message
 from .users import ROLES, Caller
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -57,15 +60,37 @@ def _ranged(convert: Callable[[Any], Any], argument: CliArgument) -> Callable[[A
     return check
 
 
+_TYPED_REFUSAL = N_("takes no value typed on a command line; {hint}")
+
+
 class _BodyOnly(argparse.Action):
     """Refuse a value typed on a command line; ``_rpc_namespace`` sets it from a body only."""
 
-    def __init__(self, *args: Any, hint: str = "", **kwargs: Any) -> None:
+    def __init__(self, *args: Any, refusal: str = "", **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.hint = hint
+        self.refusal = refusal
 
     def __call__(self, parser: Any, namespace: Any, values: Any, option: Any = None) -> None:
-        raise argparse.ArgumentError(self, f"takes no value typed on a command line; {self.hint}")
+        raise argparse.ArgumentError(self, self.refusal)
+
+
+def _body_only(hint: str, translate: Callable[[str], str] | None) -> Any:
+    """Return the action for a body_only argument; its refusal is said in the surface's language."""
+    refusal = translate(_TYPED_REFUSAL) if translate else _TYPED_REFUSAL
+    return partial(_BodyOnly, refusal=refusal.replace("{hint}", hint))
+
+
+def _declare_sensitive(argument: CliArgument) -> None:
+    """Tell ``typed_secrets`` this argument's long flags hide their value, when they do."""
+    if argument.action == BODY_ONLY or is_secret_key(argument.destination()):
+        declare_flags(argument.flags)
+
+
+def rpc_parse_error(command: str, exc: Exception, tokens: Sequence[str]) -> str:
+    """Return the message for delegated tokens that did not parse, secret values masked."""
+    return f"the delegated arguments for {command!r} did not parse: " + masked_message(
+        str(exc), tokens
+    )
 
 
 def add_command_arguments(
@@ -79,6 +104,7 @@ def add_command_arguments(
     forwards its tokens: one declaration, two consumers, no second parser to keep in sync.
     """
     for argument in arguments:
+        _declare_sensitive(argument)
         kwargs: dict[str, Any] = {}
         is_positional = all(not str(flag).startswith("-") for flag in argument.flags)
         if argument.help:
@@ -86,7 +112,7 @@ def add_command_arguments(
         if argument.metavar:
             kwargs["metavar"] = argument.metavar
         if argument.action == BODY_ONLY:
-            kwargs.update(action=partial(_BodyOnly, hint=kwargs.get("help", "")), help=SUPPRESS)
+            kwargs.update(action=_body_only(kwargs.get("help", ""), translate), help=SUPPRESS)
         elif argument.action:
             kwargs["action"] = argument.action
         if argument.nargs is not None:
@@ -94,8 +120,7 @@ def add_command_arguments(
         if argument.choices:
             kwargs["choices"] = list(argument.choices)
         if argument.action not in _FLAG_ACTIONS and argument.type != "flag":
-            # The named type is applied everywhere a value is parsed: options, positionals
-            # (which used to arrive as strings), and 'append' lists of values.
+            # The named type applies to options, positionals and 'append' lists of values.
             kwargs["type"] = _ranged(_TYPE_MAP.get(argument.type, str), argument)
         if is_positional:
             # A positional is mandatory unless its nargs says otherwise, and argparse refuses

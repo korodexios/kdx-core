@@ -15,10 +15,11 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel import signin_limit
+from korodexios_core.kernel import signin_limit, signin_refusals
 from korodexios_core.kernel.audit import AUDIT_FILE_NAME, read_audit
 from korodexios_core.kernel.chassis import Chassis
 from korodexios_core.kernel.signin_limit import FREE_TRIES, QUIET_RESET, SignInLimiter
+from korodexios_core.kernel.signin_refusals import RefusalLog, RefusalReport
 from korodexios_core.kernel.user_passwords import set_password
 from korodexios_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
 
@@ -65,15 +66,70 @@ def test_a_full_size_flood_never_frees_a_blocked_name() -> None:
     assert limiter.begin("bob", "10.0.0.1") > 0, "the blocked address is still remembered"
 
 
-def test_refusals_are_reported_once_then_as_a_summary_per_minute() -> None:
+def test_refusals_are_reported_at_once_then_summed_per_person_when_the_minute_ends() -> None:
+    clock = Clock()
+    log = RefusalLog(clock)
+    seen: list[RefusalReport] = []
+    log.reporter = seen.append
+    log.refused("ui.sign_in", "alice", "10.0.0.1")
+    assert [r.detail() for r in seen] == [
+        {"refused": 1, "by": [{"user": "alice", "address": "10.0.0.1", "refused": 1}]}
+    ], "the first refusal is reported at once"
+    for _ in range(50):
+        log.refused("ui.sign_in", "alice", "10.0.0.1")
+    for _ in range(5):
+        log.refused("ui.sign_in", "?", "10.0.0.2")
+    log.refused("ui.setup", "?", "10.0.0.3")
+    assert len(seen) == 2, "quiet inside the minute; each route has its own window"
+    clock.now += signin_refusals.REPORT_EVERY
+    log.flush_due()  # any later call writes what the minute held
+    summary = seen[2]
+    assert summary.route == "ui.sign_in" and summary.refused == 55
+    assert summary.by == (("alice", "10.0.0.1", 50), ("?", "10.0.0.2", 5))
+    assert summary.address() == "", "two addresses: the line names none of its own"
+    log.refused("ui.sign_in", "bob", "10.0.0.4")
+    assert seen[-1].by == (("bob", "10.0.0.4", 1),), "a new window opens with a line at once"
+
+
+def test_closing_writes_every_open_count() -> None:
+    clock = Clock()
+    log = RefusalLog(clock)
+    seen: list[RefusalReport] = []
+    log.reporter = seen.append
+    for _ in range(34):
+        log.refused("ui.sign_in", "dora", "10.0.0.9")
+    log.close()
+    assert sum(r.refused for r in seen) == 34 and {r.by[0][0] for r in seen} == {"dora"}
+    log.close()
+    assert sum(r.refused for r in seen) == 34, "nothing is written twice"
+
+
+def test_a_summary_names_at_most_ten_pairs_and_counts_the_rest() -> None:
+    clock = Clock()
+    log = RefusalLog(clock)
+    seen: list[RefusalReport] = []
+    log.reporter = seen.append
+    log.refused("ui.sign_in", "first", "10.0.0.1")
+    for number in range(30):
+        log.refused("ui.sign_in", "?", f"2001:db8::{number:x}")
+    log.close()
+    summary = seen[-1]
+    assert len(summary.by) == signin_refusals.NAMED and summary.others == 20
+    assert summary.refused == 30 and summary.detail()["others"] == 20
+
+
+def test_a_right_password_keeps_the_table_in_the_order_of_the_last_change() -> None:
     clock = Clock()
     limiter = SignInLimiter(clock)
-    assert limiter.refused("ui.sign_in") == 1, "the first refusal is reported at once"
-    assert [limiter.refused("ui.sign_in") for _ in range(50)] == [0] * 50
-    assert limiter.refused("ui.setup") == 1, "each route keeps its own summary"
-    clock.now += 61
-    assert limiter.refused("ui.sign_in") == 51, "the next line carries the quiet ones"
-    assert limiter.refused("ui.sign_in") == 0
+    _fail(limiter, 2, "ann", "10.0.0.1")
+    clock.now = 2000.0
+    limiter.begin("ann", "10.0.0.1")  # ann's attempt starts (scrypt runs) ...
+    clock.now = 2001.0
+    _fail(limiter, 1, "bob", "10.0.0.2")  # ... bob fails meanwhile ...
+    clock.now = 2002.0
+    limiter.settle("ann", "10.0.0.1", ok=True)  # ... then ann's password turns out right
+    stamps = [last for _, _, last in limiter._table.values()]
+    assert stamps == sorted(stamps), limiter._table
 
 
 # -- through the sign-in route ------------------------------------------------------------
@@ -101,18 +157,32 @@ def _audit(chassis: Chassis, outcome: str) -> list[dict[str, Any]]:
     return [e for e in read_audit(path, limit=1000) if e.get("outcome") == outcome]
 
 
-def test_a_burst_of_429s_is_one_audit_line(
+def test_a_burst_of_429s_is_counted_whole_and_under_the_right_people(
     chassis: Chassis, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     codes = [_login(chassis, "alice", "wrong-password-x")[0] for _ in range(FREE_TRIES + 12)]
     assert codes[FREE_TRIES + 1 :] == [429] * 11, codes
     [line] = _audit(chassis, "too many wrong tries")
-    assert line["action"] == "ui.sign_in" and line["detail"]["user"] == "alice"
-    assert line["detail"]["refused"] == 1 and line["address"]
-    monkeypatch.setattr(signin_limit, "REPORT_EVERY", 0.0)  # as if a minute had passed
+    assert line["action"] == "ui.sign_in" and line["address"]
+    assert line["detail"]["refused"] == 1 and line["detail"]["by"][0]["user"] == "alice"
+    monkeypatch.setattr(signin_refusals, "REPORT_EVERY", 0.0)  # as if the minute had ended
     assert _login(chassis, "nobody-here", "wrong-password-x")[0] == 429
-    second = _audit(chassis, "too many wrong tries")[-1]
-    assert second["detail"] == {"user": "?", "refused": 11}, "the quiet ones, summed"
+    lines = _audit(chassis, "too many wrong tries")
+    by = [(b["user"], b["refused"]) for line in lines[1:] for b in line["detail"]["by"]]
+    assert ("alice", 10) in by and ("?", 1) in by, lines
+    assert sum(line["detail"]["refused"] for line in lines) == 12, "every 429 is counted once"
+
+
+def test_the_last_429s_reach_the_audit_log_when_the_daemon_stops(project_root: Path) -> None:
+    built = build(project_root)
+    assert built.ipc is not None and built.ipc.users is not None
+    built.ipc.users.add("dora", "viewer")
+    set_password(built.ipc.users, "dora", PASSWORD)
+    codes = [_login(built, "dora", "wrong-password-x")[0] for _ in range(40)]
+    built.shutdown()
+    lines = _audit(built, "too many wrong tries")
+    assert sum(line["detail"]["refused"] for line in lines) == codes.count(429) == 34, lines
+    assert {b["user"] for line in lines for b in line["detail"]["by"]} == {"dora"}
 
 
 def test_an_idle_user_is_refused_at_sign_in_with_the_reason(chassis: Chassis) -> None:

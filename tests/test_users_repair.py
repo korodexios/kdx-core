@@ -20,7 +20,7 @@ import pytest
 
 from korodexios_core.cli import users_repair
 from korodexios_core.cli.entry import main
-from korodexios_core.kernel.user_names import UsersDamaged
+from korodexios_core.kernel.user_names import UserError, UsersDamaged
 from korodexios_core.kernel.user_passwords import check_password, has_admin, set_password
 from korodexios_core.kernel.users import UserStore
 from korodexios_core.paths import AppPaths
@@ -92,8 +92,8 @@ def test_yes_keeps_every_readable_record_and_moves_the_original_aside(
     original = path.read_bytes()
     assert main([*base_args(project_root), "users", "repair", "--yes"]) == 0
     out = capsys.readouterr().out
-    assert "keeps 2" in out and "bob" in out and "ann" in out
-    assert "cannot read 4" in out
+    assert "records kept: 2" in out and "bob" in out and "ann" in out
+    assert "unreadable records: 4" in out
     for word in ("listed twice", "'Admin'", "token_sha256", "not a record"):
         assert word in out, word
     hashes = [str(v) for item in readable.values() for v in item.values() if len(str(v)) > 20]
@@ -120,7 +120,7 @@ def test_without_yes_and_without_a_terminal_nothing_is_written(
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     assert main([*base_args(project_root), "users", "repair"]) == 1
     out = capsys.readouterr().out
-    assert "--yes" in out and "keeps 2" in out
+    assert "--yes" in out and "records kept: 2" in out
     assert path.read_bytes() == original and _backups(path) == []
 
 
@@ -161,18 +161,42 @@ def test_a_file_changed_while_asking_is_not_written(
     assert path.read_bytes() == changed and _backups(path) == []
 
 
-def test_a_file_that_is_not_json_keeps_nothing_and_warns_about_the_admin(
-    project_root: Path, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize(
+    "content",
+    [b'{"users": [ {"name": "ann", ', b"", b'{"schema": 1, "users": ["x", 7]}', b"\xff\xfe"],
+    ids=["truncated", "empty", "no-record-readable", "not-text"],
+)
+def test_a_file_with_nothing_readable_is_never_written_even_with_yes(
+    project_root: Path, capsys: pytest.CaptureFixture[str], content: bytes
 ) -> None:
     path = _path(project_root)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text('{"users": [ {"name": "ann", ', encoding="utf-8")
+    path.write_bytes(content)
+    assert main([*base_args(project_root), "users", "repair", "--yes"]) == 1
+    out = capsys.readouterr().out
+    assert "nothing was written" in out and "kdx users add NAME --role admin" in out
+    assert path.read_bytes() == content, "the original stays exactly as it was"
+    assert _backups(path) == []
+
+
+def test_apply_refuses_a_plan_that_keeps_nothing(project_root: Path) -> None:
+    path = _path(project_root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"[")
+    store = UserStore(path)
+    plan = users_repair.plan_repair(b"[")
+    with pytest.raises(UserError):
+        users_repair.apply_repair(store, plan, 0.0)
+    assert path.read_bytes() == b"[" and _backups(path) == []
+
+
+def test_a_value_that_is_not_valid_is_named_as_such(
+    project_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _damaged(project_root)
     assert main([*base_args(project_root), "users", "repair", "--yes"]) == 0
     out = capsys.readouterr().out
-    assert "keeps 0" in out and "no admin" in out
-    [backup] = _backups(path)
-    assert backup.read_text(encoding="utf-8") == '{"users": [ {"name": "ann", '
-    assert UserStore(path).users() == [] and UserStore(path).skipped == 0
+    assert "'cid': a value is not valid (" in out, out
 
 
 @pytest.mark.parametrize("platform", ["linux", "darwin", "win32"])

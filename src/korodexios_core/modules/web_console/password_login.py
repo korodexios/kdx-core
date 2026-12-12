@@ -25,6 +25,7 @@ from .sign_in_settings import SignInSettings, sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
     WRONG,
+    audit_refusals,
     cookie_answer,
     json_only,
     request_facts,
@@ -127,7 +128,7 @@ def _login_route(request: IpcRequest, limiter: SignInLimiter, context: CoreConte
     known = name if users is not None and users.get(name) is not None else "?"
     wait = limiter.begin(name, address)
     if wait > 0:
-        return throttled(context, limiter, "ui.sign_in", (known, address), wait)
+        return throttled(limiter, "ui.sign_in", (known, address), wait)
     user = check_password(users, name, password[:MAX_FIELD]) if users is not None else None
     if user is None or len(password) > MAX_FIELD:
         _record(context, known, address, False)
@@ -176,6 +177,7 @@ def sign_in_routes(
     setup: SetupCode,
 ) -> tuple[IpcRoute, ...]:
     """Return every way into the console: the link, password and first-account routes."""
+    limiter.refusals.reporter = lambda report: audit_refusals(context(), report)
     return (
         *login_routes(module, context, codes),
         *first_account_routes(module, context, setup, limiter),

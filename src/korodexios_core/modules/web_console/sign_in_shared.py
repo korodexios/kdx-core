@@ -10,6 +10,7 @@ from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse
 from ...kernel.owner_secret import shared_base
 from ...kernel.signin_limit import SignInLimiter
+from ...kernel.signin_refusals import RefusalReport
 from ...kernel.ui_session import (
     cookie_line,
     cookie_name,
@@ -77,19 +78,21 @@ def json_only(request: IpcRequest) -> Any:
     return 415, {"error": "send the body as JSON with Content-Type: application/json"}
 
 
-def throttled(
-    context: CoreContext, limiter: SignInLimiter, route: str, who: tuple[str, str], wait: int
-) -> IpcResponse:
-    """Return the 429 for *route* and audit it, as one summary line per minute (see limiter).
+def throttled(limiter: SignInLimiter, route: str, who: tuple[str, str], wait: int) -> IpcResponse:
+    """Return the 429 for *route* and count it for the audit log (``kernel/signin_refusals``).
 
     *who* is (the user name, or "?" for an unknown one; the client address).
     """
-    count = limiter.refused(route)
-    server = getattr(context.chassis, "ipc", None)
-    if count and server is not None:
-        detail = {"user": who[0], "refused": count}
-        server.audit_event(route, None, THROTTLED, detail=detail, address=who[1])
+    limiter.refusals.refused(route, *who)
     return too_many_tries(wait)
+
+
+def audit_refusals(context: CoreContext, report: RefusalReport) -> None:
+    """Write one summary of refused attempts: the total, and who was refused how often."""
+    server = getattr(context.chassis, "ipc", None)
+    if server is not None:
+        detail, address = report.detail(), report.address()
+        server.audit_event(report.route, None, THROTTLED, detail=detail, address=address)
 
 
 def too_many_tries(wait: int) -> IpcResponse:

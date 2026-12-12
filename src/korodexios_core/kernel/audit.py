@@ -27,6 +27,7 @@ from typing import Any, Final
 from .. import jsonio
 from ..config.layered import is_secret_key, mask_url_credentials, redact_value
 from ..paths import restrict_to_owner
+from .typed_secrets import mask_tokens
 from .users import Caller
 
 AUDIT_FILE_NAME: Final[str] = "audit.jsonl"
@@ -136,7 +137,8 @@ def redact_detail(detail: Any) -> Any:
     'api_token' among them must not land in a log any admin can read. Keys are judged by
     the same rule that masks the configuration ('password', 'token', 'secret', ...). In an
     argv list the value of a secret-looking flag ('--token VALUE', '--token=VALUE') is
-    masked as well.
+    masked as well, and so is the value of a shortened sensitive flag ('--pass VALUE' for
+    '--password'; see ``typed_secrets``).
     """
     if isinstance(detail, Mapping):
         return {
@@ -144,22 +146,7 @@ def redact_detail(detail: Any) -> Any:
             for key, value in detail.items()
         }
     if isinstance(detail, list | tuple):
-        masked: list[Any] = []
-        hide_next = False
-        for item in detail:
-            if hide_next:
-                masked.append(redact_value(item))
-                hide_next = False
-                continue
-            text = item if isinstance(item, str) else ""
-            flag, equals, _value = text.partition("=")
-            if text.startswith("-") and is_secret_key(flag.lstrip("-").replace("-", "_")):
-                if equals:
-                    masked.append(f"{flag}={redact_value(_value)}")
-                    continue
-                hide_next = True
-            masked.append(redact_detail(item))
-        return masked
+        return [redact_detail(item) for item in mask_tokens(list(detail))]
     return detail
 
 

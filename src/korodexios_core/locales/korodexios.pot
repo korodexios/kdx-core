@@ -2140,12 +2140,12 @@ msgstr ""
 msgid "Write the playbook to FILE instead of printing it."
 msgstr ""
 
-#: cli/proposal.py
-msgid "Write the text to FILE."
+#: cli/users_repair.py
+msgid "Write the readable records (count: {count}) and keep the original as {name}?"
 msgstr ""
 
-#: cli/users_repair.py
-msgid "Write the {count} readable record(s) and keep the original as {name}?"
+#: cli/proposal.py
+msgid "Write the text to FILE."
 msgstr ""
 
 #: modules/wiki/module.py
@@ -2186,6 +2186,10 @@ msgstr ""
 
 #: kernel/ui_tier_data.py
 msgid "a small own page is needed: a status view, a form, a few screens"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "a value is not valid ({detail})"
 msgstr ""
 
 #: cli/remote.py
@@ -3196,6 +3200,10 @@ msgstr ""
 msgid "no proposals yet"
 msgstr ""
 
+#: cli/users_repair.py
+msgid "no record is readable, so nothing was written and the file stays as it is: put back users.json from a backup, or move it aside and make an admin with 'kdx users add NAME --role admin --password'"
+msgstr ""
+
 #: cli/db.py
 msgid "no rows"
 msgstr ""
@@ -3774,6 +3782,10 @@ msgstr ""
 
 #: modules/wiki/module.py
 msgid "tags"
+msgstr ""
+
+#: kernel/cli_contract.py
+msgid "takes no value typed on a command line; {hint}"
 msgstr ""
 
 #: cli/jobs.py
@@ -4409,10 +4421,6 @@ msgid "{path} cannot be read, so it was left alone: {reason}"
 msgstr ""
 
 #: cli/users_repair.py
-msgid "{path} cannot read {count} record(s):"
-msgstr ""
-
-#: cli/users_repair.py
 msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
 msgstr ""
 
@@ -4440,10 +4448,6 @@ msgstr ""
 msgid "{path} is up to date"
 msgstr ""
 
-#: cli/users_repair.py
-msgid "{path} keeps {count} record(s):"
-msgstr ""
-
 #: cli/language.py
 msgid "{path} must hold a JSON object"
 msgstr ""
@@ -4453,7 +4457,7 @@ msgid "{path} not found"
 msgstr ""
 
 #: cli/users_repair.py
-msgid "{path} now holds {count} record(s); the original is kept as {backup}"
+msgid "{path} now holds the readable records (count: {count}); the original is kept as {backup}"
 msgstr ""
 
 #: cli/users_repair.py
@@ -4472,8 +4476,16 @@ msgstr ""
 msgid "{path}: declared {declared}..., read {actual}..."
 msgstr ""
 
+#: cli/users_repair.py
+msgid "{path}: records kept: {count}"
+msgstr ""
+
 #: modules/web_console/tier_commands.py
 msgid "{path}: stale; run without --check to write it"
+msgstr ""
+
+#: cli/users_repair.py
+msgid "{path}: unreadable records: {count}"
 msgstr ""
 
 #: modules/web_console/tier_commands.py

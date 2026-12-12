@@ -73,7 +73,7 @@ def _change_route(request: IpcRequest, limiter: SignInLimiter, context: CoreCont
     address = client_address(request.peer, request.headers or {}, found.trusted)
     wait = limiter.begin(name, address)
     if wait > 0:
-        return throttled(context, limiter, "ui.password", (name, address), wait)
+        return throttled(limiter, "ui.password", (name, address), wait)
     right = check_password(users, name, old[:MAX_FIELD]) is not None and len(old) <= MAX_FIELD
     limiter.settle(name, address, ok=right)
     if not right:
