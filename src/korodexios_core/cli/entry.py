@@ -17,6 +17,7 @@ from ..exceptions import CliError, KorodexiosError
 from ..kernel.chassis import Chassis, ChassisOptions, stdin_is_tty
 from ..kernel.cli_contract import CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, IpcDiscovery
+from ..logging.quiet import quiet_one_shot
 from ..paths import AppPaths
 from ..version import format_version
 from .agents import agents_command
@@ -629,8 +630,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         chassis = Chassis.create(_options(pre_args))
         context = chassis.context
-        context.registry = chassis.registry
-        context.chassis = chassis
+        context.registry, context.chassis = chassis.registry, chassis
         set_translator(context.translate)
 
         flags = global_flags()
@@ -680,8 +680,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "own guide; 'kdx --help' shows them and 'kdx doctor' lists every collision.",
             )
 
-        module_command_names = {command.name for command in chassis.registry.commands()}
-        if getattr(namespace, "command", None) in module_command_names:
+        quiet_one_shot(context.logs.root_logger, namespace)
+        if getattr(namespace, "command", None) in {c.name for c in chassis.registry.commands()}:
             chassis.ensure_initialized()
         handler = getattr(namespace, HANDLER_ATTR, None)
         if not callable(handler):

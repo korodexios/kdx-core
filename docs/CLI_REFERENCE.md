@@ -72,7 +72,7 @@ manifests it needs. The sdist carries `docs/`, `README.md`, `AGENTS.md`, `llms.t
 | `--locale LOCALE` | language of help and messages (`core.locale`); command and flag names stay English | `en` |
 | `--no-color` | disable coloured output | colour on a TTY |
 | `-q, --quiet` | warnings and errors only | - |
-| `-v, --verbose` | debug logging and tracebacks | - |
+| `-v, --verbose` | debug logging and tracebacks; also shows the INFO lines a one-shot command keeps off the console | - |
 | `-y, --yes` | accept defaults, never prompt (auto-detected for non-TTY) | - |
 
 Two bootstrap keys stay config/env-only: `core.distribution` (packaging metadata) and
@@ -95,14 +95,17 @@ Exit codes: `0` clean or operator stop, `130` SIGINT, `143` SIGTERM.
 kdx status                    # read the local discovery file, print the live report
 kdx status --json             # machine-readable report
 kdx status --target http://192.168.1.50:18123 --token SECRET   # remote daemon
-kdx status --host 127.0.0.1 --port 18123 --token SECRET         # explicit endpoint: give the token
+kdx status --host 127.0.0.1 --port 18123                        # this machine's daemon: no --token
+kdx status --host 192.168.1.50 --port 18123 --token SECRET      # any other host: give the token
 ```
 
 Reports endpoint, auth policy, shutdown policy, the source of the endpoint, chassis
 state, uptime, ticks, and every module's health. A 401 prints a hint to pass `--token`
 or set `KDX_CORE__IPC__TOKEN`. Plain `kdx status` reads the per-boot token from the
-discovery file; `--host`/`--target` do not, so they need `--token` (or a static
-`core.ipc.token`, which only goes to this machine).
+discovery file. So do `--host` and `--target` when the host is a loopback address
+(`127.0.0.1`, `localhost`, `::1`) and the port is the one in this home's discovery file. Any
+other host or port (`127.0.0.2`, a LAN address, another port) neither reads nor sends that
+token and needs `--token` (or a static `core.ipc.token`, which only goes to this machine).
 Since `v0.3.0` the JSON payload carries the project's identity triple - name, version,
 contract directory - under `project`: the same one `kdx doctor` prints.
 

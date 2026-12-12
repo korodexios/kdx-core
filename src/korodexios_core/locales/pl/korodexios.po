@@ -2466,7 +2466,7 @@ msgstr "schładzanie"
 msgid "core api"
 msgstr "API rdzenia"
 
-#: cli/commands.py
+#: cli/status_token.py
 msgid "core.ipc.token is not sent to {host}; pass --token for a remote daemon"
 msgstr "core.ipc.token nie jest wysyłany do {host}; dla zdalnego demona podaj --token"
 

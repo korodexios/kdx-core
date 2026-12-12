@@ -235,6 +235,9 @@ def test_status_command_explains_a_missing_remote_token(capsys, project_root) ->
     try:
         discovery = chassis.ipc.discovery  # type: ignore[union-attr]
         target = f"http://127.0.0.1:{discovery.port}"
+        # a loopback target on the discovery port reads the token from the file (0.13.0);
+        # without the file there is nothing to read and the daemon asks for --token
+        (chassis.paths.state_dir / DISCOVERY_NAME).unlink()
         args = [*base_args(project_root), "status", "--target", target]
         assert main(args) == int(ExitCode.ERROR)
         captured = capsys.readouterr()

@@ -7,6 +7,14 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Changed
 
+- A one-shot command (every `kdx` command except `kdx run`) prints only warnings and errors from
+  the logging system on the console; its INFO lines (modules stopping, ...) stay in the log file
+  and appear with `-v` or `--log-level`. The daemon's own console output is unchanged. Migration for
+  a script that read those INFO lines from stderr: pass `-v`.
+- `kdx status --host H --port P` (and `--target`) takes the token from this home's discovery file
+  when `H` is a loopback address (`127.0.0.1`, `localhost`, `::1`) and `P` is that file's port, so
+  the local example needs no `--token`. Any other host or port neither reads nor sends the
+  discovery token and still needs `--token`.
 - A `choices_from` field without `text` is now reported by the manifest (the field is kept and the
   option text falls back to the value). Since 0.12.0 `label` is the caption, no longer the option
   text; migration: add `text = <column>`.

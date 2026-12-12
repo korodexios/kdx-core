@@ -5,10 +5,12 @@ lines belong in the log file, but on the console of 'kdx status' or 'kdx init --
 are noise. Such a line goes to the ``<name>.quiet`` child logger; the console handler skips
 it unless the log level is DEBUG (``-v``). The daemon logs 'chassis started' and 'chassis
 stopped' on its ordinary logger, so the console of 'kdx run' still shows both.
+``quiet_console`` goes further for every one-shot command: only warnings and errors.
 """
 
 from __future__ import annotations
 
+import argparse
 import logging
 
 QUIET = "quiet"
@@ -27,4 +29,20 @@ class ConsoleSkipsQuiet(logging.Filter):
         return not quiet or self._root.level <= logging.DEBUG
 
 
-__all__ = ["QUIET", "ConsoleSkipsQuiet"]
+def quiet_one_shot(logger: logging.Logger, namespace: argparse.Namespace) -> None:
+    """Keep INFO off the console of a one-shot command; the log file keeps its level.
+
+    A one-shot command answers on stdout; the chassis' INFO chatter (modules stopping, ...)
+    is for the daemon's console and the log file. ``kdx run``, ``-v`` and ``--log-level``
+    leave the console as configured.
+    """
+    if getattr(namespace, "command", None) == "run" or any(
+        getattr(namespace, name, None) for name in ("verbose", "log_level")
+    ):
+        return
+    for handler in logger.handlers:
+        if type(handler) is logging.StreamHandler:
+            handler.setLevel(max(handler.level, logging.WARNING))
+
+
+__all__ = ["QUIET", "ConsoleSkipsQuiet", "quiet_one_shot"]

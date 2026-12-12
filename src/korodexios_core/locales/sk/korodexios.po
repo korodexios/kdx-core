@@ -2466,7 +2466,7 @@ msgstr "cooldown"
 msgid "core api"
 msgstr "core api"
 
-#: cli/commands.py
+#: cli/status_token.py
 msgid "core.ipc.token is not sent to {host}; pass --token for a remote daemon"
 msgstr "core.ipc.token sa na {host} neposiela; pre vzdialeného démona zadajte --token"
 

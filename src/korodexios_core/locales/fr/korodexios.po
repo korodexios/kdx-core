@@ -2466,7 +2466,7 @@ msgstr "refroidissement"
 msgid "core api"
 msgstr "API du cœur"
 
-#: cli/commands.py
+#: cli/status_token.py
 msgid "core.ipc.token is not sent to {host}; pass --token for a remote daemon"
 msgstr "core.ipc.token n'est pas envoyé à {host} ; passez --token pour un démon distant"
 
