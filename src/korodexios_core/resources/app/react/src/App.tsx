@@ -99,7 +99,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="card signin">
-      <h2>{t("Sign in")}</h2>
+      <h2>{setup ? t("Welcome") : t("Sign in")}</h2>
       {plain && (
         <p className="muted" role="note">
           {t("This connection is not encrypted")}. {t("Others on the network could read your password.")}

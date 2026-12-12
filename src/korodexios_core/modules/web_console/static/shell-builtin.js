@@ -136,7 +136,7 @@
         if (state) { node.classList.add(`state-${state}`); node.append(K.rows.stateWord(state)); }
       }).catch((error) => { node.querySelector("strong").textContent = "-"; node.title = error.message; });
     }));
-    return [el("h2", { text: "Your modules" }), row];
+    return [el("h2", { text: "Your modules", "data-tour-clear": "" }), row];
   }
 
   // what this person pinned (layout.favorites) and their own buttons (prefs.buttons), first

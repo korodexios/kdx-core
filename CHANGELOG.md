@@ -7,6 +7,16 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Changed
 
+- TUTORIAL part 3 is one module from the first command to the screen: `kdx modules create
+  tickets`, a route, a card and a table; part 4 proves the same module (no more `sampler`,
+  `greeter` and `metrics` mixed together). Its commands pass `scripts/cli-walkthrough.sh`.
+- The `static` template page (`web/`) says "Sign in to the console first" with a link to the
+  console when the daemon answers 401, instead of "chassis: answered HTTP 401".
+- The Vue and React sign-in is headed "Welcome" while it makes the first account (as the console
+  is); the Area type of the templates and `declaredAreas()` carry `counts`; the templates'
+  `state-done` uses the console's grey (`--state-done`) instead of the line colour.
+- The first-run tour bubble on a phone sits below the "Your modules" heading instead of covering
+  it. `scripts/ui_check.py --only tour` runs that check alone.
 - A one-shot command (every `kdx` command except `kdx run`) prints only warnings and errors from
   the logging system on the console; its INFO lines (modules stopping, ...) stay in the log file
   and appear with `-v` or `--log-level`. The daemon's own console output is unchanged. Migration for

@@ -116,6 +116,14 @@
     let top = rect.top + 8;
     if (left + width > window.innerWidth - 8) { left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)); top = rect.bottom + 8; }
     const height = box.offsetHeight || 120;
+    // never over the heading that names the cards ("Your modules"); on a phone always below it
+    const heading = document.querySelector("[data-tour-clear]");
+    if (visible(heading)) {
+      const at = heading.getBoundingClientRect();
+      const phone = window.innerWidth < 700;
+      const crossing = top < at.bottom && top + height > at.top && left < at.right && left + width > at.left;
+      if (crossing || (phone && top < at.bottom + 8)) top = at.bottom + 8;
+    }
     top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
     box.style.left = `${left}px`;
     box.style.top = `${top}px`;

@@ -29,6 +29,8 @@ RESERVED_NAMES = frozenset(
     {"build", "dist", "docs", "kdx", "korodexios", "korodexios_core", "src", "tests", "tools"}
 )
 DEFAULT_AUTHOR = "Korodexios"
+SEED_WEB_ROOT = Path(__file__).resolve().parent.parent / "resources" / "seed" / "web"
+"""The static page's script as a real file (no placeholders)."""
 SEED_APP_ROOT = Path(__file__).resolve().parent.parent / "resources" / "seed" / "app"
 """The seeded app module as real files; @TITLE@, @PACKAGE@ and @SCRIPT@ are filled in."""
 EXAMPLE_MODULES = ("heartbeat", "backup_engine")
@@ -1592,45 +1594,7 @@ def _web_index(project: ProjectTemplate) -> str:
 
 
 def _web_main(project: ProjectTemplate) -> str:
-    return "\n".join(
-        [
-            "// Served at /app/ by modules/web_app; calls the control plane on its own origin and",
-            "// reuses the console's sign-in (cookie or kept token). '#token=' works once, too.",
-            'const KEY = "kdx-console-token";',
-            'const report = document.querySelector("#report");',
-            "",
-            "function keptToken() {",
-            "  try {",
-            '    const kept = JSON.parse(localStorage.getItem(KEY) || "null");',
-            "    if (kept?.token && (!kept.exp || kept.exp > Date.now())) return kept.token;",
-            '    return sessionStorage.getItem(KEY) || "";',
-            '  } catch (error) { return ""; }',
-            "}",
-            "",
-            "function addressToken() {",
-            '  const token = new URLSearchParams(location.hash.slice(1)).get("token") || "";',
-            '  if (token) history.replaceState(null, "", location.pathname + location.search);',
-            "  return token;",
-            "}",
-            "",
-            "const token = addressToken() || keptToken();",
-            "",
-            "async function load() {",
-            '  const headers = token ? { "X-Kdx-Token": token } : {};',
-            '  const response = await fetch("/api/v1/status", { headers });',
-            '  if (!response.ok) throw new Error("answered HTTP " + response.status);',
-            "  const data = await response.json();",
-            "  const uptime = Math.round(data.app.uptime_seconds);",
-            "  report.textContent =",
-            '    data.app.state + " - " + data.modules.total + " modules, up " + uptime + "s";',
-            "}",
-            "",
-            "load().catch((error) => {",
-            '  report.textContent = "chassis: " + error.message;',
-            "});",
-            "",
-        ]
-    )
+    return (SEED_WEB_ROOT / "main.js.template").read_text(encoding="utf-8")
 
 
 def _web_styles(project: ProjectTemplate) -> str:

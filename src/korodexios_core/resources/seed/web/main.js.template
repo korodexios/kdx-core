@@ -1,0 +1,45 @@
+// Served at /app/ by modules/web_app; calls the control plane on its own origin and
+// reuses the console's sign-in (cookie or kept token). '#token=' works once, too.
+const KEY = "kdx-console-token";
+const report = document.querySelector("#report");
+
+function keptToken() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (kept?.token && (!kept.exp || kept.exp > Date.now())) return kept.token;
+    return sessionStorage.getItem(KEY) || "";
+  } catch (error) { return ""; }
+}
+
+function addressToken() {
+  const token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
+  if (token) history.replaceState(null, "", location.pathname + location.search);
+  return token;
+}
+
+const token = addressToken() || keptToken();
+
+class SignedOut extends Error {}
+
+async function load() {
+  const headers = token ? { "X-Kdx-Token": token } : {};
+  const response = await fetch("/api/v1/status", { headers });
+  if (response.status === 401) throw new SignedOut();
+  if (!response.ok) throw new Error("answered HTTP " + response.status);
+  const data = await response.json();
+  const uptime = Math.round(data.app.uptime_seconds);
+  report.textContent =
+    data.app.state + " - " + data.modules.total + " modules, up " + uptime + "s";
+}
+
+load().catch((error) => {
+  if (error instanceof SignedOut) {
+    const link = document.createElement("a");
+    link.href = "/ui/";
+    link.textContent = "the console";
+    report.textContent = "Sign in to the console first: ";
+    report.append(link);
+    return;
+  }
+  report.textContent = "chassis: " + error.message;
+});

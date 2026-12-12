@@ -72,7 +72,7 @@ const withToken = () => attempt(async () => { await signIn(token.value); token.v
 
 <template>
   <div class="card signin">
-    <h2>{{ t("Sign in") }}</h2>
+    <h2>{{ setup ? t("Welcome") : t("Sign in") }}</h2>
     <p v-if="plain" class="muted" role="note">
       {{ t("This connection is not encrypted") }}. {{ t("Others on the network could read your password.") }}
     </p>

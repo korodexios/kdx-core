@@ -18,6 +18,8 @@ export interface Area {
   panels: PanelSpec[];
   help?: string;
   cards?: CardSpec[];
+  /** A route that answers a count per state: the area's bubble on the ribbon. */
+  counts?: string;
 }
 
 /** A panel the app draws itself (Home, Appearance, Menu); `type` names the component. */
@@ -34,7 +36,7 @@ export function declaredAreas(modules: ModuleSpec[], t: (text: string) => string
     .forEach((entry) =>
       list.push({
         id: entry.module, title: entry.title, icon: entry.icon || "module", position: entry.position ?? "top",
-        builtin: false, panels: entry.panels, help: entry.help, cards: entry.cards,
+        builtin: false, panels: entry.panels, help: entry.help, cards: entry.cards, counts: entry.counts,
       }),
     );
   // the bottom of the ribbon: modules placed there, then Settings

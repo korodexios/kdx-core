@@ -2,7 +2,7 @@
 """Look at the shell's bubbles in a headless browser: phone, tablet and desktop, light and dark.
 
     uv run --no-project --with playwright python scripts/ui_check.py [URL] [--home DIR]
-        [--out DIR] [--modes phone,tablet,desktop] [--chromium PATH]
+        [--out DIR] [--modes phone,tablet,desktop] [--only tour] [--chromium PATH]
 
 Without URL the script makes a temporary project with the invented "tickets" area from
 tests/fixtures (counts: waiting 3, error 1, done 9 on the area; its panels add a running and a
@@ -52,6 +52,7 @@ button shown only when its `when` holds), reject_form (the form for people above
 range keys; the Problems tile names what is wrong; Diagnostics leads to the area; a value that is no number has
 no colour), people (the "Reviews" table above: the inspector shows a date and wrapped prose with "more"), inspector_keeps
 (a button on row B leaves row A in the inspector) and slovak (the page and its help in Slovak, formal "vy").
+The tour: the first-run bubble leaves the "Your modules" heading free, and on a phone sits below it.
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
 Playwright is not a dependency of the package: run this with uv as above. The browser is
@@ -149,7 +150,9 @@ def link_code(home: Path | None) -> str:
     return found.group(1) if found else ""
 
 
-def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str]) -> list[str]:
+def run(
+    url: str, home: Path | None, out: Path, chromium: str, modes: list[str], only: str = ""
+) -> list[str]:
     from playwright.sync_api import sync_playwright
 
     report = Report()
@@ -1723,10 +1726,59 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             )
             page.context.close()
 
+        def tour(mode: str, scheme: str) -> None:
+            # the first-run bubble never covers the "Your modules" heading; on a phone it sits below it
+            where = f"tour {mode} {scheme}"
+            page = open_page(mode, scheme)
+            goto_tickets(page)
+            post(page, "/api/v1/ui/prefs", '{"settings": {"tour": null}}', "PATCH")  # the first run again
+            page.reload()
+            page.wait_for_selector(".tour", timeout=10000)
+            heading = page.locator("#surface h2:has-text('Your modules')")
+            heading.wait_for(timeout=10000)
+            steps = 0
+            while page.locator(".tour").count() and steps < 8:
+                steps += 1
+                box = page.locator(".tour").bounding_box()
+                head = heading.bounding_box()
+                if head is None or box is None:
+                    break
+                apart = (
+                    box["y"] >= head["y"] + head["height"] - 1
+                    or box["y"] + box["height"] <= head["y"] + 1
+                    or box["x"] + box["width"] <= head["x"] + 1
+                    or box["x"] >= head["x"] + head["width"] - 1
+                )
+                report.expect(apart, f"{where}: step {steps}: the bubble leaves the heading free")
+                if mode == "phone":
+                    report.expect(
+                        box["y"] >= head["y"] + head["height"] - 1,
+                        f"{where}: step {steps}: on a phone the bubble sits below the heading",
+                    )
+                if steps == 1:
+                    page.screenshot(path=str(out / f"tour-{mode}-{scheme}.png"))
+                done = page.locator(".tour button:has-text('Done')")
+                if done.count():
+                    done.click()
+                else:
+                    page.locator(".tour button:has-text('Next')").click()
+                page.wait_for_timeout(150)
+            report.expect(steps >= 1, f"{where}: the tour ran")
+            page.context.close()
+
         try:
             sign_in()
         except Exception as error:  # nothing else can run without a page
             report.expect(False, f"signing in stopped: {str(error).splitlines()[0]}")
+            browser.close()
+            return report.problems
+        if only == "tour":
+            for mode in modes:
+                for scheme in ("light", "dark"):
+                    try:
+                        tour(mode, scheme)
+                    except Exception as error:
+                        report.expect(False, f"tour {mode} {scheme} stopped: {str(error).splitlines()[0]}")
             browser.close()
             return report.problems
         for mode in modes:
@@ -1795,6 +1847,12 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     kinds_like_table(mode, scheme)
                 except Exception as error:
                     report.expect(False, f"kinds_like_table {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    tour(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"tour {mode} {scheme} stopped: {str(error).splitlines()[0]}")
         for extra in (other_panel_stays, live_event, personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
             try:
                 extra()
@@ -1823,6 +1881,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--home", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=Path("ui-check-out"))
     parser.add_argument("--modes", default=",".join(MODES))
+    parser.add_argument("--only", default="", choices=("", "tour"), help="run one scenario only")
     parser.add_argument("--chromium", default=os.environ.get("KDX_CHROMIUM", "/usr/bin/chromium"))
     args = parser.parse_args(argv)
     modes = [mode.strip() for mode in args.modes.split(",") if mode.strip()]
@@ -1841,7 +1900,7 @@ def main(argv: list[str]) -> int:
             if not wait_for(url, 90):
                 print(f"[!] the daemon did not start; see {temp / 'daemon.log'}", file=sys.stderr)
                 return 2
-        problems = run(url, home, args.out, args.chromium, modes)
+        problems = run(url, home, args.out, args.chromium, modes, args.only)
     finally:
         if daemon is not None:
             os.killpg(daemon.pid, signal.SIGTERM)

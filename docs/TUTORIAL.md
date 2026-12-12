@@ -78,124 +78,112 @@ booting a chassis of its own.
 
 ## 3. Write your own module (90 seconds)
 
-Scaffold it, then replace the body with the blueprint from
-[`docs/AGENTS_GUIDE.md`](AGENTS_GUIDE.md):
+One small module, from the first command to the screen: tickets that wait for a person.
+Scaffold it inside the project:
 
 ```bash
-kdx modules create sampler --path src/demo_app/modules --title "Samples a counter"
+kdx modules create tickets --path src/demo_app/modules --title "Tickets that wait for a person"
 ```
 
-Three files, no stubs:
+Three files and a test, no stubs:
 
 ```text
-src/demo_app/modules/sampler/
-  kdx_module.toml   # [module] name, description, version, entrypoint = "MODULE"
-  module.py             # class MetricsModule(Module): ... ; MODULE = MetricsModule()
-  __init__.py           # re-export MODULE and the class
+src/demo_app/modules/tickets/
+  kdx_module.toml   # [module] name, description, version, entrypoint = "module.MODULE"
+  module.py         # class TicketsModule(Module): ... ; MODULE = TicketsModule()
+  __init__.py       # re-export MODULE and the class
+tests/test_tickets.py
 ```
 
-The minimum contract is seven members - `name`, `description`, `version`,
-`init(context)`, `register_cli(surface)`, `start()`, `stop()`. Everything else is
-yours. The shortest honest module:
-
-```python
-from korodexios_core import CliCommand, CoreContext, Module
-
-
-class GreeterModule(Module):
-    name = "greeter"
-    description = "Greets on demand and proves the contract end to end."
-    version = "0.1.0"
-
-    def init(self, context: CoreContext) -> None:
-        super().init(context)
-        self.logger.debug("greeter configured")
-
-    def register_cli(self, surface) -> None:
-        surface.add_command(
-            CliCommand(
-                name="greeter",
-                help="Greeter module utilities.",
-                module_name=self.name,
-                handler=lambda request: self._greet(request),
-            )
-        )
-
-    def _greet(self, request) -> int:
-        who = request.option("who", "korodexios")
-        self.logger.info("greeting", who=who)
-        return 0
-```
-
-Read configuration through the scoped view (`self.config.get_float("interval", 5.0)`
-means `modules.sampler.interval`), log through `self.logger`, and talk to other
+`module.py` already holds the minimum contract: `name`, `description`, `version`,
+`init(context)`, `register_cli(surface)`, `start()`, `stop()`, and a `ping` command. Everything
+else is yours. Read configuration through the scoped view (`self.config.get_str("greeting",
+"alive")` means `modules.tickets.greeting`), log through `self.logger`, and talk to other
 modules only through `self.bus`.
 
-The chassis hands over three primitives, so a module declares instead of managing:
+Give the module some data to show. Add this to `module.py`: the import and the list under the
+existing imports, the two methods inside `TicketsModule`:
 
 ```python
-    def start(self) -> None:
-        context = self.require_context()
-        context.schedule(30.0, self.sample, name="sample", module=self.name)
-        self.lock = context.acquire_lock("greeter", timeout=0.5)
+from korodexios_core.kernel.ipc import IpcRequest, IpcRoute
 
-    def static_dirs(self):
-        from korodexios_core import IpcStaticMount
+WAITING = [
+    {"id": 1, "title": "Printer is out of paper", "state": "new"},
+    {"id": 2, "title": "Badge does not open the door", "state": "new"},
+    {"id": 3, "title": "Wi-Fi drops in room 4", "state": "answered"},
+]
 
-        return (IpcStaticMount("/greeter", self.assets_dir, module=self.name),)
+
+class TicketsModule(Module):
+    ...
+
+    def ipc_routes(self) -> tuple[IpcRoute, ...]:
+        """Answer GET /api/v1/tickets/open: what the console's card and table show."""
+        return (
+            IpcRoute(
+                path="/api/v1/tickets/open",
+                handler=self._open_route,
+                module=self.name,
+                summary="the tickets that wait for a person",
+            ),
+        )
+
+    def _open_route(self, request: IpcRequest) -> dict[str, Any]:
+        return {"count": len(WAITING), "tickets": WAITING}
 ```
-
-The task runs on the chassis clock and stops with the chassis; the named lock is released at
-shutdown even when the block raises; the directory is served on the control plane port with
-each file's own media type. Files that must outlive a moved `var/` belong under
-`context.paths.durable_dir` (default `data/`), reachable per module as
-`context.durable_module_dir("greeter")`.
 
 Give it a screen while you are here - data, not HTML. Add to `kdx_module.toml`:
 
 ```toml
 [ui]
-title = "Sampler"
-icon = "chart"
-help = "Samples a counter every few seconds."
+title = "Tickets"
+icon = "task"
+help = "Tickets that wait for a person."
 
 [[ui.cards]]                 # a tile on Home; a click opens the panel below
-id = "samples"
-label = "Samples taken"
-source = "/api/v1/sampler/status"   # a route your ipc_routes() serves
-path = "samples"
+id = "open"
+label = "Open tickets"
+source = "/api/v1/tickets/open"   # the route above
+path = "count"
 kind = "number"
-opens = "status"
+opens = "open"
 
 [[ui.panels]]
-id = "status"
-type = "keyvalue"
-source = "/api/v1/sampler/status"
-terminal = "kdx sampler status --json"   # shown under the panel
+id = "open"
+type = "table"
+title = "Open tickets"
+source = "/api/v1/tickets/open"
+path = "tickets"
+columns = [
+  "title",
+  { key = "state", kind = "chip", states = { new = "waiting", answered = "ok" } },
+]
+terminal = "kdx tickets ping --json"   # shown under the panel
 ```
 
-`kdx ui` now shows a Sampler area with an icon, and Home shows the card. `kdx ui manifest`
-lists any mistake with its fix (a typo such as `titel` gets "did you mean 'title'?").
+`kdx ui` now shows a Tickets area with an icon, the card on Home, and the table with a chip
+(a word and an icon, not only a colour) for each state. `kdx ui manifest` lists any mistake with
+its fix (a typo such as `titel` gets "did you mean 'title'?").
 
 ## 4. Prove it (60 seconds)
 
 ```bash
-kdx --home . modules list            # sampler appears with origin 'project'
-kdx --home . modules show sampler    # spec + live health
-kdx --home . run --duration 3        # the sampler thread runs and stops cleanly
-kdx --home . sampler ping            # your CLI command, wired by register_cli
+kdx --home . modules list            # tickets appears with origin 'external' (a project module)
+kdx --home . modules show tickets    # spec + live health
+kdx --home . tickets ping            # your CLI command, wired by register_cli
+kdx --home . ui manifest             # the Tickets area, its card and its table
 kdx --home . config check            # unknown keys and your schema, enforced
-kdx --home . rpc sampler ping        # the same command inside a running daemon (kdx run)
+kdx --home . run --duration 3        # the module starts and stops cleanly
+kdx --home . rpc tickets ping        # the same command inside a running daemon (kdx run)
 kdx --home . doctor                  # modules, scheduled tasks, named locks, static mounts
 make check                           # still green
 ```
 
-Every capability past the seven contract members is an optional hook: `workers()` hands
-the sampler thread to supervision (a thread that dies moves the module to `failed`),
-`diagnostics()` adds a line to `kdx doctor`, `config_schema()` declares the keys the module
-reads so `kdx config check` can gate CI, `ipc_routes()` publishes a control-plane path, and
-`static_dirs()` publishes a directory. Declare only what the module actually has - the
-chassis `getattr`s the rest.
+Every capability past the seven contract members is an optional hook: `workers()` hands a
+thread to supervision (a thread that dies moves the module to `failed`), `diagnostics()` adds a
+line to `kdx doctor`, `config_schema()` declares the keys the module reads so `kdx config check`
+can gate CI, `ipc_routes()` publishes a control-plane path, and `static_dirs()` publishes a
+directory. Declare only what the module actually has - the chassis `getattr`s the rest.
 
 Add a test while you are here: build the smallest chassis root in `tmp_path`, boot a
 `Chassis`, and assert on `health()` - not on log text.
