@@ -1516,7 +1516,7 @@ msgstr "Exiger le jeton partagé pour lire le plan de contrôle."
 
 #: cli/users_repair.py
 msgid "Rescue a damaged users file: keep every readable record, set the original aside."
-msgstr "Sauver un fichier d’utilisateurs abîmé : garder chaque enregistrement lisible, mettre l’original de côté."
+msgstr "Récupère un fichier d'utilisateurs endommagé : garde chaque enregistrement lisible, met l'original de côté."
 
 #: modules/backup_engine/restore.py
 msgid "Restore a backup copy into an empty folder, decrypting it when it was encrypted."
@@ -3084,7 +3084,7 @@ msgstr "Aucune chaîne Python à extraire sous {path}"
 
 #: cli/users_repair.py
 msgid "no admin is kept: the console offers first-account setup again; make an admin at once with 'kdx users add NAME --role admin --password'"
-msgstr "aucun admin n’est gardé : la console propose à nouveau de créer le premier compte ; créez tout de suite un admin avec 'kdx users add NAME --role admin --password'"
+msgstr "il ne reste aucun admin : la console propose à nouveau de créer le premier compte ; créez tout de suite un admin avec 'kdx users add NAME --role admin --password'"
 
 #: cli/users.py
 msgid "no audit records yet in {path}"
@@ -3276,7 +3276,7 @@ msgstr "rien à supprimer"
 
 #: cli/users_repair.py
 msgid "nothing was changed"
-msgstr "rien n’a été modifié"
+msgstr "rien n'a été modifié"
 
 #: cli/container_doctor.py
 msgid "nothing was changed; run the commands yourself when ready"
@@ -3292,7 +3292,7 @@ msgstr "rien n'a été envoyé ; lisez le texte puis relancez avec --confirm ou 
 
 #: cli/users_repair.py
 msgid "nothing was written: run 'kdx users repair --yes' to write"
-msgstr "rien n’a été écrit : lancez 'kdx users repair --yes' pour écrire"
+msgstr "rien n'a été écrit : lancez 'kdx users repair --yes' pour écrire"
 
 #: cli/commands.py
 msgid "nothing written"
@@ -3884,11 +3884,11 @@ msgstr "le champ {field} manque"
 
 #: cli/users_repair.py
 msgid "the file holds no list of users"
-msgstr "le fichier ne contient pas de liste d’utilisateurs"
+msgstr "le fichier ne contient pas de liste d'utilisateurs"
 
 #: cli/users_repair.py
 msgid "the file is not readable JSON ({detail})"
-msgstr "le fichier n’est pas du JSON lisible ({detail})"
+msgstr "le fichier n'est pas du JSON lisible ({detail})"
 
 #: kernel/ui_embed.py
 msgid "the frame accepts only window.parent on location.origin"
@@ -4000,7 +4000,7 @@ msgstr "il n'y a pas d'utilisateur nommé {name}"
 
 #: cli/users_repair.py
 msgid "there is no {path}: nothing to repair"
-msgstr "{path} n’existe pas : rien à réparer"
+msgstr "{path} n'existe pas : rien à réparer"
 
 #: cli/agents.py
 msgid "these read AGENTS.md directly: {names}"
@@ -4424,7 +4424,7 @@ msgstr "{path} n'est pas lisible, il a donc été laissé intact : {reason}"
 
 #: cli/users_repair.py
 msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
-msgstr "{path} a changé pendant que vous décidiez ; rien n’a été écrit : relancez 'kdx users repair'"
+msgstr "{path} a changé pendant que vous décidiez ; rien n'a été écrit : relancez 'kdx users repair'"
 
 #: cli/language.py
 msgid "{path} could not be written: {reason}"

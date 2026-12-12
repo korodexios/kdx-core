@@ -113,6 +113,10 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   row A inspected, "Resolve" on row B leaves A (showing its new state) in the inspector.
 - `from korodexios_core.kernel import translate` (or any name of `request_locale.py`) imported
   before `request_locale` no longer leaves `request_locale` bound to the module.
+- cs, de, es, fr and pl entries added since 0.11.1 read again against the English: one word for
+  the same thing within a catalogue ("admin" in the `kdx users repair` messages, Polish "rekord"),
+  command descriptions in the catalogue's form (de, fr), French straight apostrophes, a few
+  awkward or wrong phrasings (de, fr, cs, es).
 
 ## [0.12.0] - 2026-12-11
 

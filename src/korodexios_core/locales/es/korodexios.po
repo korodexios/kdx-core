@@ -3204,7 +3204,7 @@ msgstr "aún no hay propuestas"
 
 #: cli/users_repair.py
 msgid "no record is readable, so nothing was written and the file stays as it is: put back users.json from a backup, or move it aside and make an admin with 'kdx users add NAME --role admin --password'"
-msgstr "ningún registro es legible, así que no se escribió nada y el archivo queda igual: recupere users.json de una copia de seguridad, o apártelo y cree un administrador con 'kdx users add NAME --role admin --password'"
+msgstr "ningún registro es legible, así que no se escribió nada y el archivo queda igual: recupere users.json de una copia de seguridad, o apártelo y cree un admin con 'kdx users add NAME --role admin --password'"
 
 #: cli/db.py
 msgid "no rows"
@@ -3832,7 +3832,7 @@ msgstr "el chasis lee estos archivos y nunca reescribe ninguno"
 
 #: modules/web_console/users_screen.py
 msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
-msgstr "esta contraseña la envía el formulario de la consola; en una terminal use 'kdx users add NAME --password' o 'kdx users passwd NAME' (scripts: --password-stdin)"
+msgstr "esta contraseña la envía el formulario de la consola; en un terminal use 'kdx users add NAME --password' o 'kdx users passwd NAME' (scripts: --password-stdin)"
 
 #: modules/web_console/module.py
 msgid "the control plane is disabled (core.ipc.enabled: false)"

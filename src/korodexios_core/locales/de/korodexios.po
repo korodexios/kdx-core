@@ -1516,7 +1516,7 @@ msgstr "Das gemeinsame Token beim Lesen der Steuerebene verlangen."
 
 #: cli/users_repair.py
 msgid "Rescue a damaged users file: keep every readable record, set the original aside."
-msgstr "Eine beschädigte Benutzerdatei retten: jeden lesbaren Eintrag behalten, das Original beiseitelegen."
+msgstr "Rettet eine beschädigte Benutzerdatei: behält jeden lesbaren Eintrag, legt das Original beiseite."
 
 #: modules/backup_engine/restore.py
 msgid "Restore a backup copy into an empty folder, decrypting it when it was encrypted."
@@ -3924,7 +3924,7 @@ msgstr "der Live-Zustand eines laufenden Daemons: 'kdx status' oder 'kdx ui'"
 
 #: cli/users_repair.py
 msgid "the name is listed twice; the first record is kept"
-msgstr "der Name steht zweimal da; der erste Eintrag bleibt"
+msgstr "der Name kommt zweimal vor; der erste Eintrag wird behalten"
 
 #: cli/users.py
 msgid "the old token stopped working"
@@ -3956,7 +3956,7 @@ msgstr "das Projekt ist ein Daemon, eine CLI oder eine API und die Leute nutzen 
 
 #: cli/proposal_paths.py
 msgid "the proposal folder {folder} is inside the project ({project}); proposals are handed to the owner and never kept in the project - set core.proposals.dir (or XDG_DATA_HOME) to a folder outside it"
-msgstr "Der Vorschlagsordner {folder} liegt innerhalb des Projekts ({project}); Vorschläge werden dem Eigentümer übergeben und nie im Projekt aufbewahrt - setzen Sie core.proposals.dir (oder XDG_DATA_HOME) auf einen Ordner außerhalb"
+msgstr "der Vorschlagsordner {folder} liegt innerhalb des Projekts ({project}); Vorschläge werden dem Eigentümer übergeben und nie im Projekt aufbewahrt - setzen Sie core.proposals.dir (oder XDG_DATA_HOME) auf einen Ordner außerhalb"
 
 #: modules/job_queue/module.py
 msgid "the queue is empty"
@@ -4424,7 +4424,7 @@ msgstr "{path} kann nicht gelesen werden und blieb unverändert: {reason}"
 
 #: cli/users_repair.py
 msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
-msgstr "{path} hat sich geändert, während Sie entschieden haben; nichts wurde geschrieben: 'kdx users repair' erneut ausführen"
+msgstr "{path} hat sich geändert, während Sie sich entschieden haben; nichts wurde geschrieben: 'kdx users repair' erneut ausführen"
 
 #: cli/language.py
 msgid "{path} could not be written: {reason}"

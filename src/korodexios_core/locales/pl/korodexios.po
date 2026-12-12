@@ -1516,7 +1516,7 @@ msgstr "Wymagać wspólnego tokenu przy odczycie płaszczyzny sterowania."
 
 #: cli/users_repair.py
 msgid "Rescue a damaged users file: keep every readable record, set the original aside."
-msgstr "Ratuje uszkodzony plik użytkowników: zachowuje każdy czytelny wpis, odkłada oryginał."
+msgstr "Ratuje uszkodzony plik użytkowników: zachowuje każdy czytelny rekord, odkłada oryginał."
 
 #: modules/backup_engine/restore.py
 msgid "Restore a backup copy into an empty folder, decrypting it when it was encrypted."
@@ -3204,7 +3204,7 @@ msgstr "na razie brak propozycji"
 
 #: cli/users_repair.py
 msgid "no record is readable, so nothing was written and the file stays as it is: put back users.json from a backup, or move it aside and make an admin with 'kdx users add NAME --role admin --password'"
-msgstr "żaden rekord nie jest czytelny, więc nic nie zapisano i plik pozostaje bez zmian: przywróć users.json z kopii zapasowej albo odłóż go i utwórz administratora poleceniem 'kdx users add NAME --role admin --password'"
+msgstr "żaden rekord nie jest czytelny, więc nic nie zapisano i plik pozostaje bez zmian: przywróć users.json z kopii zapasowej albo odłóż go i utwórz admina poleceniem 'kdx users add NAME --role admin --password'"
 
 #: cli/db.py
 msgid "no rows"
@@ -3248,7 +3248,7 @@ msgstr "to nie jest repozytorium git: sam trzymaj wewnętrzne wiki poza kontrol�
 
 #: cli/users_repair.py
 msgid "not a record"
-msgstr "to nie jest wpis"
+msgstr "to nie jest rekord"
 
 #: modules/backup_engine/module.py
 msgid "nothing copied yet: this was a plan"
@@ -3508,7 +3508,7 @@ msgstr "odebrane"
 
 #: cli/users_repair.py
 msgid "record {number}"
-msgstr "wpis {number}"
+msgstr "rekord {number}"
 
 #: cli/service.py
 msgid "register it with: kdx service install"
@@ -3924,7 +3924,7 @@ msgstr "stan działającego demona: 'kdx status' lub 'kdx ui'"
 
 #: cli/users_repair.py
 msgid "the name is listed twice; the first record is kept"
-msgstr "nazwa występuje dwa razy; zachowany zostaje pierwszy wpis"
+msgstr "nazwa występuje dwa razy; zachowany zostaje pierwszy rekord"
 
 #: cli/users.py
 msgid "the old token stopped working"

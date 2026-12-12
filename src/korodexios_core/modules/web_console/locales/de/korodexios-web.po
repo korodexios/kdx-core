@@ -2139,7 +2139,7 @@ msgstr "Art"
 
 #: static/shell-detail.js
 msgid "Max attempts"
-msgstr "Maximale Versuche"
+msgstr "Maximale Anzahl Versuche"
 
 #: static/shell-detail.js
 msgid "Delay"

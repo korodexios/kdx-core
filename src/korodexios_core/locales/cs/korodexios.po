@@ -3204,7 +3204,7 @@ msgstr "zatím žádné návrhy"
 
 #: cli/users_repair.py
 msgid "no record is readable, so nothing was written and the file stays as it is: put back users.json from a backup, or move it aside and make an admin with 'kdx users add NAME --role admin --password'"
-msgstr "žádný záznam není čitelný, proto se nic nezapsalo a soubor zůstává beze změny: obnovte users.json ze zálohy nebo jej přesuňte stranou a vytvořte správce příkazem 'kdx users add NAME --role admin --password'"
+msgstr "žádný záznam není čitelný, proto se nic nezapsalo a soubor zůstává beze změny: obnovte users.json ze zálohy nebo jej přesuňte stranou a vytvořte admina příkazem 'kdx users add NAME --role admin --password'"
 
 #: cli/db.py
 msgid "no rows"

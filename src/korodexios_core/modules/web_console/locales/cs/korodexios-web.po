@@ -2139,7 +2139,7 @@ msgstr "Druh"
 
 #: static/shell-detail.js
 msgid "Max attempts"
-msgstr "Nejvýše pokusů"
+msgstr "Nejvyšší počet pokusů"
 
 #: static/shell-detail.js
 msgid "Delay"
