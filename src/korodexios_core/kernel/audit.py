@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import threading
 import time
 from collections import deque
@@ -64,7 +65,7 @@ class AuditLog:
             "user": caller.name if caller is not None else None,
             "role": caller.role if caller is not None else None,
         }
-        failed = outcome.startswith("refused")  # not run: a secret command's tokens all go
+        failed = failed_outcome(outcome)  # not run: a secret command's tokens all go
         if command:
             entry["command"] = mask_command(command, failed)
         if detail is not None:
@@ -115,6 +116,22 @@ class AuditLog:
 
     def as_dict(self) -> dict[str, Any]:
         return {"path": str(self.path), "records": self.records, "failures": self.failures}
+
+
+_STATUS = re.compile(r"status (\d+)")
+
+
+def failed_outcome(outcome: str) -> bool:
+    """Return True when *outcome* says the call was refused or failed (it did not run to the end).
+
+    Recognised in one place for every route: 'refused ...' (rpc, MCP), 'failed: ...' and
+    'status N' with N from 400 (WebSocket rpc). An outcome nobody knows counts as a success.
+    """
+    text = str(outcome)
+    found = _STATUS.fullmatch(text)
+    if found is not None:
+        return int(found.group(1)) >= 400
+    return text.startswith(("refused", "failed"))
 
 
 def mask_command(command: str, failed: bool = False) -> str:

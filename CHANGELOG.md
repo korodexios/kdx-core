@@ -13,14 +13,18 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 ### Fixed
 
 - When a command with a secret or body_only argument (`ui users add`, ...) is refused or does not
-  parse, over `/api/v1/rpc` (argv, inline command, background, or split between the two, as
-  `kdx --remote` sends it) or over MCP (its argv goes to `audit.jsonl` as a list): the answer is a generic message that quotes no token (argparse's own text
-  carries values); the echoed command and `audit.jsonl` keep only the command's path words and the names
-  of its declared options (`--role`, `--password`); every other token is replaced by the marker, wherever
-  it sits: the value of any option (a harmless one too), unknown or mistyped options (`-p`,
-  `--passwrod`), a bare word such as the name, a value that looks like an option (`-p --V`), and
-  everything after a literal `--`. A command that ran is audited as before. Commands without a secret
-  argument keep their values readable in an error.
+  parse, over `/api/v1/rpc` (argv, inline command, background, `args` as a mapping or as a list,
+  or split between the two, as `kdx --remote` sends it), over the WebSocket `rpc` message, or over
+  MCP (its argv goes to `audit.jsonl` as a list): the answer is a generic message that quotes no
+  token (argparse's own text carries values); the echoed command and `audit.jsonl` keep only the
+  command's path words and the names of its declared options (`--role`, `--password`); every
+  other token is replaced by the marker, wherever it sits: the value of any option (a harmless
+  one too), unknown or mistyped options (`-p`, `--passwrod`), a bare word such as the name, a
+  value that looks like an option (`-p --V`), and everything after a literal `--`. The audit
+  recognises a failed call in one place, whatever route recorded it (`refused ...`, `failed: ...`,
+  `status 4xx/5xx`). A command that ran is audited as before. Commands without a secret argument
+  keep their values readable in an error. A dotted word after the first (`ui users.add`) is not
+  resolved to the command, as before, so it is not masked as one.
 - Times in tables, cards, the inspector and Details follow the person's page language (a Slovak person
   sees "6. 12. 2025 1:00:00"), not the browser's default.
 - At 1440 px with the inspector open a size, a length and a time stay on one line, and the long-text

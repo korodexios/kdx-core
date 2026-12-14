@@ -96,3 +96,51 @@ def test_a_refused_list_detail_keeps_only_option_names(tmp_path: Path) -> None:
     )
     assert first["detail"] == [REDACTION, "--role", *[REDACTION] * 3]  # -p: not declared
     assert split["detail"] == ["users", "add", REDACTION, "--role", *[REDACTION] * 3]
+
+
+WSV = "WSV9"
+
+
+@pytest.mark.parametrize(
+    ("outcome", "hidden"),
+    [
+        ("status 404", True),
+        ("status 400", True),
+        ("status 500", True),
+        ("status 200", False),
+        ("status 202", False),
+        ("failed: boom", True),
+        ("exit 0", False),
+    ],
+)
+def test_a_websocket_outcome_gets_the_strict_rule_when_it_failed(
+    tmp_path: Path, outcome: str, hidden: bool
+) -> None:
+    """The realtime route records 'status N'; a failed call hides every undeclared token."""
+    declare_command(("ui", "users", "add"), ("--role", "--password"))
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    argv = ["anna", "-p", WSV]
+    detail = {"argv": argv}
+    audit.record("ws-rpc", caller=None, outcome=outcome, command="ui users add", detail=detail)
+    entry = json.loads((tmp_path / "audit.jsonl").read_text(encoding="utf-8"))
+    assert entry["detail"]["argv"] == ([REDACTION] * 3 if hidden else argv)
+
+
+def test_a_failed_secret_command_over_the_websocket_leaks_no_token(live: object) -> None:
+    chassis = live
+    port = chassis.ipc.discovery.port  # type: ignore[attr-defined]
+    client = Client(port, upgrade_headers(chassis.ipc.discovery_token))  # type: ignore[attr-defined]
+    try:
+        client.until("hello")
+        args = {"argv": ["anna", "-p", WSV]}
+        sent = {"type": "rpc", "id": 1, "command": "ui users add", "args": args}
+        client.send(sent)
+        answer = client.until("result")
+        client.send({**sent, "id": 2, "command": "ui users add anna -p " + WSV, "args": {}})
+        second = client.until("result")
+    finally:
+        client.close()
+    assert answer["status"] >= 400 and second["status"] >= 400
+    assert WSV not in json.dumps([answer, second])  # as generic as /api/v1/rpc
+    text = chassis.audit.path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
+    assert "ws-rpc" in text and WSV not in text
