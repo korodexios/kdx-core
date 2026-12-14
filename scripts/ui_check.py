@@ -152,6 +152,18 @@ CUT_LINES_JS = (
     "e => {" + _TEXT_RECTS + "const edge = e.getBoundingClientRect().bottom;"
     "return rects.filter((q) => q.top < edge - 1 && q.bottom > edge + 1).length; }"
 )
+# the row's buttons that a scrolling or clipping ancestor cuts off, even in part
+CLIPPED_BUTTONS_JS = (
+    "e => [...e.querySelectorAll('button')].filter((b) => {"
+    "  const r = b.getBoundingClientRect(); if (!r.width) return false;"
+    "  for (let p = b.parentElement; p; p = p.parentElement) {"
+    "    const o = getComputedStyle(p).overflowX;"
+    "    if (o === 'visible') continue;"
+    "    const q = p.getBoundingClientRect();"
+    "    if (r.left < q.left - 1 || r.right > q.right + 1) return true;"
+    "  }"
+    "  return false; }).map((b) => b.textContent.trim())"
+)
 SK_DATE = re.compile(r"^\d{1,2}\.\s\d{1,2}\.\s\d{4}")  # 6. 12. 2025, 1:00:00
 
 
@@ -1785,6 +1797,12 @@ def run(
                     len(tight) >= 3 and all(lines == 1 for _, lines in tight),
                     f"{where}: a size, a length and a time do not wrap with the inspector open {tight}",
                 )
+                cut_off = [
+                    names
+                    for line in page.locator("#surface tbody tr").all()
+                    if (names := line.evaluate(CLIPPED_BUTTONS_JS))
+                ]
+                report.expect(not cut_off, f"{where}: no row button is cut off with the inspector open {cut_off}")
                 page.screenshot(path=str(out / f"{mode}-{scheme}-17d-queue-inspector.png"))
             shown = inspector.text_content() or ""
             report.expect(

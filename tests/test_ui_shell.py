@@ -1114,4 +1114,5 @@ def test_a_time_is_drawn_in_the_page_language_and_a_cell_of_a_kind_stays_on_one_
     assert "function timeText(" in rows and "toLocaleString(locale" in rows
     assert "timeText" in rows.split("K.rows = {")[1]
     assert shell.count('class: "cell-fit"') == 3 and "td.cell-fit { white-space: nowrap; }" in css
+    assert ".row-actions { white-space: normal; }" in css  # the buttons wrap, none is cut off
     assert ".prose-box p { margin: 0 0 1.45em;" in css  # a blank line is a whole line of the clip

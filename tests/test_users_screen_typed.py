@@ -20,11 +20,11 @@ from korodexios_core.constants import REDACTION
 from korodexios_core.kernel.audit import AUDIT_FILE_NAME, read_audit
 from korodexios_core.kernel.chassis import Chassis
 from korodexios_core.kernel.cli_contract import CliArgument, add_command_arguments
-from korodexios_core.kernel.typed_secrets import declare_flags, mask_tokens, masked_message
+from korodexios_core.kernel.typed_secrets import Strict, mask_tokens, masked_message
 from korodexios_core.kernel.user_passwords import check_password
 from korodexios_core.modules.web_console.describe import describe_argument
 
-from .test_console_token import build
+from .test_console_token import build, call
 from .test_ipc import base_args
 from .test_users_panel import SECRET, _run, _tokens
 
@@ -177,12 +177,12 @@ def test_a_known_harmless_option_stays_visible_in_a_secret_command(chassis: Chas
 
 
 def test_strict_masking_hides_the_value_of_every_unknown_option() -> None:
-    known = frozenset({"--role", "--password", "--limit"})
+    known = Strict(frozenset({"--role", "--password", "--limit"}), 1)
     hidden = REDACTION
-    tokens = ["anna", "--role", "viewer", "-p", "a", "-q=b", "-zc", "--oops", "d", "--", "-p", "e"]
+    tokens = ["anna", "--role", "viewer", "-p", "a", "-q=b", "-zc", "--oops", "d"]
     assert mask_tokens(tokens, known) == [
         "anna", "--role", "viewer", "-p", hidden, f"-q={hidden}", f"-z{hidden}",
-        "--oops", hidden, "--", "-p", "e",
+        "--oops", hidden,
     ]  # fmt: skip
     assert mask_tokens(["--limit", "-5", "-p", "a"], known) == ["--limit", "-5", "-p", hidden]
     assert mask_tokens(["-p", "--role", "viewer"], known) == ["-p", "--role", "viewer"]
@@ -193,14 +193,58 @@ def test_strict_masking_hides_the_value_of_every_unknown_option() -> None:
     )
 
 
-def test_masking_replaces_whole_tokens_only() -> None:
-    declare_flags(("--password",))
+def test_strict_masking_hides_every_token_that_is_not_declared() -> None:
+    known = Strict(frozenset({"--role", "--password"}), 1)
     hidden = REDACTION
-    tokens = ["anna", "--pass", "a", "--pa=b c"]
-    assert mask_tokens(tokens) == ["anna", "--pass", hidden, f"--pa={hidden}"]
-    message = "unrecognized arguments: --pass a --pa=b c"
-    assert (
-        masked_message(message, tokens) == f"unrecognized arguments: --pass {hidden} --pa={hidden}"
-    )
-    plain = ["--", "x", "-p", "y", "--colour", "z"]
-    assert mask_tokens(plain) == plain
+    cases = {  # an option that follows an unknown option does not hide the real value
+        ("anna", "-v", "-p", "V"): ["anna", "-v", "-p", hidden],
+        ("anna", "--pass", "-p", "V"): ["anna", "--pass", "-p", hidden],
+        ("anna", "--passwrod", "--oops", "V"): ["anna", "--passwrod", "--oops", hidden],
+        ("anna", "--", "-p", "V"): ["anna", "--", hidden, hidden],
+        ("anna", "--", "V"): ["anna", "--", hidden],
+        ("anna", "V"): ["anna", hidden],  # an extra positional
+        ("anna", "--role", "viewer", "V"): ["anna", "--role", "viewer", hidden],
+        ("anna", "-v", "--role", "viewer", "-p", "V"): [
+            *("anna", "-v", "--role", "viewer", "-p", hidden)
+        ],
+        ("anna", "--password", "-p", "V"): ["anna", "--password", "-p", hidden],
+    }  # fmt: skip
+    for given, wanted in cases.items():
+        assert mask_tokens(list(given), known) == wanted, given
+    assert mask_tokens(["users", "add", "anna", "V"], known._replace(skip=2)) == [
+        "users", "add", "anna", hidden,
+    ]  # fmt: skip
+    many = Strict(frozenset(), None)  # a command with a list of bare words keeps them
+    assert mask_tokens(["a", "b", "c"], many) == ["a", "b", "c"]
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        ["-v", "-p", TYPED],
+        ["--pass", "-p", TYPED],
+        ["--passwrod", "--oops", TYPED],
+        ["--", "-p", TYPED],
+        ["--", TYPED],
+        [TYPED],
+        ["--role", "viewer", TYPED],
+    ],
+)
+@pytest.mark.parametrize("shape", ["argv", "inline", "split", "background"])
+def test_no_token_of_a_failed_secret_command_shows_the_value(
+    chassis: Chassis, token: list[str], shape: str
+) -> None:
+    who = _tokens(chassis)
+    body: dict[str, object] = {"command": "ui users add", "args": {"argv": ["anna", *token]}}
+    if shape == "inline":
+        body = {"command": " ".join(["ui users add anna", *token]), "args": {}}
+    elif shape == "split":
+        body = {"command": "ui", "args": {"argv": ["users", "add", "anna", *token]}}
+    elif shape == "background":
+        body["background"] = True
+    status, data, _ = call(chassis, "POST", "/api/v1/rpc", who["boss"], body)
+    assert status >= 400 and "did not parse" in data["error"], data
+    assert TYPED not in json.dumps(data), data
+    audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
+    lines = [e for e in read_audit(audit, limit=1000) if e.get("action") in ("rpc", "job")]
+    assert lines and TYPED not in json.dumps(lines), lines

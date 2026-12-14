@@ -27,7 +27,7 @@ from typing import Any, Final
 from .. import jsonio
 from ..config.layered import is_secret_key, mask_url_credentials, redact_value
 from ..paths import restrict_to_owner
-from .typed_secrets import known_flags, mask_tokens
+from .typed_secrets import Strict, known_flags, mask_tokens
 from .users import Caller
 
 AUDIT_FILE_NAME: Final[str] = "audit.jsonl"
@@ -139,20 +139,23 @@ def rpc_answer(command: str) -> Callable[..., tuple[int, dict[str, Any]]]:
     return answer
 
 
-def mask_argv(argv: Iterable[str], known: frozenset[str] | None = None) -> list[str]:
+def mask_argv(argv: Iterable[str], strict: Strict | None = None) -> list[str]:
     """Return *argv* with the values of secret flags and the passwords in URLs masked."""
-    return [str(mask_url_credentials(word)) for word in redact_detail(list(argv), known)]
+    return [str(mask_url_credentials(word)) for word in redact_detail(list(argv), strict)]
 
 
-def _known_flags(command: str, detail: Any) -> frozenset[str] | None:
+def _known_flags(command: str, detail: Any) -> Strict | None:
     """Return the flags of the secret command a record names, its argv words included."""
     words = str(command).split()
     if isinstance(detail, Mapping) and isinstance(detail.get("argv"), list):
         words.extend(str(word) for word in detail["argv"])
-    return known_flags(words)
+    found = known_flags(words)
+    if found is None or not isinstance(detail, Mapping):
+        return found
+    return found._replace(skip=max(0, found.skip - len(str(command).split())))  # path words in argv
 
 
-def redact_detail(detail: Any, known: frozenset[str] | None = None) -> Any:
+def redact_detail(detail: Any, strict: Strict | None = None) -> Any:
     """Return *detail* with every value under a secret-looking key masked.
 
     The audit records the arguments a command was sent with; a '--password' or
@@ -160,16 +163,16 @@ def redact_detail(detail: Any, known: frozenset[str] | None = None) -> Any:
     the same rule that masks the configuration ('password', 'token', 'secret', ...). In an
     argv list the value of a secret-looking flag ('--token VALUE', '--token=VALUE') is
     masked as well, and so is the value of a shortened sensitive flag ('--pass VALUE' for
-    '--password'; see ``typed_secrets``). *known* names the flags of a command that has a secret
+    '--password'; see ``typed_secrets``). *strict* holds the rules of a command that has a secret
     argument: an option outside them hides its value too.
     """
     if isinstance(detail, Mapping):
         return {
-            key: redact_value(value) if is_secret_key(str(key)) else redact_detail(value, known)
+            key: redact_value(value) if is_secret_key(str(key)) else redact_detail(value, strict)
             for key, value in detail.items()
         }
     if isinstance(detail, list | tuple):
-        return [redact_detail(item) for item in mask_tokens(list(detail), known)]
+        return [redact_detail(item) for item in mask_tokens(list(detail), strict)]
     return detail
 
 

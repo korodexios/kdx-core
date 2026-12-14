@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from ..config.layered import is_secret_key
 from ..constants import SIGNAL_EXIT_BASE, ExitCode
 from .i18n import N_
-from .typed_secrets import declare_command, declare_flags, masked_message
+from .typed_secrets import Strict, declare_command, declare_flags, masked_message
 from .users import ROLES, Caller
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -90,6 +90,20 @@ def _declare_sensitive(argument: CliArgument) -> None:
         declare_flags(argument.flags)
 
 
+def _strict_rules(command: CliCommand) -> Strict:
+    """Return the flags and the number of bare words *command* declares."""
+    flags: list[str] = []
+    positionals: int | None = 0
+    for argument in command.args:
+        if any(str(flag).startswith("-") for flag in argument.flags):
+            flags.extend(argument.flags)
+        elif argument.nargs in ("*", "+") or positionals is None:
+            positionals = None
+        else:
+            positionals += argument.nargs if isinstance(argument.nargs, int) else 1
+    return Strict(frozenset(flags), positionals)
+
+
 def declare_secret_commands(command: CliCommand, parent: Sequence[str] = ()) -> None:
     """Tell ``typed_secrets`` which commands below *command* have a secret argument.
 
@@ -98,18 +112,17 @@ def declare_secret_commands(command: CliCommand, parent: Sequence[str] = ()) -> 
     """
     path = (*parent, command.name)
     if any(_is_sensitive(argument) for argument in command.args):
-        declare_command(path, (flag for argument in command.args for flag in argument.flags))
+        rules = _strict_rules(command)
+        declare_command(path, rules.flags, rules.positionals)
     for child in command.subcommands:
         declare_secret_commands(child, path)
 
 
 def rpc_parse_error(command: CliCommand, exc: Exception, tokens: Sequence[str]) -> str:
     """Return the message for delegated tokens that did not parse, secret values masked."""
-    known = None
-    if any(_is_sensitive(argument) for argument in command.args):
-        known = frozenset(flag for argument in command.args for flag in argument.flags)
+    strict = _strict_rules(command) if any(map(_is_sensitive, command.args)) else None
     return f"the delegated arguments for {command.name!r} did not parse: " + masked_message(
-        str(exc), tokens, known
+        str(exc), tokens, strict
     )
 
 

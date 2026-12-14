@@ -12,14 +12,18 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Fixed
 
-- A value typed after an option a secret command does not know ('-p VALUE', '-p=VALUE', '-pVALUE',
-  '--passwrod VALUE') is hidden in the error answer, in the echoed command and in `audit.jsonl`, over
-  `/api/v1/rpc` and `kdx --remote`, not only after prefixes of a secret flag. Commands without a
-  secret argument keep their values readable in an error.
+- When the argv of a command with a secret or body_only argument (`ui users add`, ...) does not parse,
+  every token that is not one of its declared harmless options, that option's value or one of its
+  declared bare words is hidden in the error answer, in the echoed command and in `audit.jsonl`, over
+  `/api/v1/rpc` (argv, inline command, background) and `kdx --remote`: the value after an unknown
+  option (`-p V`, `-p=V`, `-pV`, `--passwrod V`, also when another option follows it: `-v -p V`), every
+  token after a literal `--`, and an extra bare word (`NAME V`). Commands without a secret argument keep
+  their values readable in an error.
 - Times in tables, cards, the inspector and Details follow the person's page language (a Slovak person
   sees "6. 12. 2025 1:00:00"), not the browser's default.
 - At 1440 px with the inspector open a size, a length and a time stay on one line, and the long-text
-  box clips between two lines, never through one.
+  box clips between two lines, never through one. A row's buttons wrap inside their cell, so none is
+  cut off at that width.
 
 ## [0.13.0] - 2026-12-14
 

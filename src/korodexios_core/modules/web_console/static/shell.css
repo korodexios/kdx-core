@@ -355,7 +355,7 @@ input[type="text"], input[type="number"], textarea, select {
 textarea { width: 100%; font-family: var(--mono); font-size: 13px; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.danger { color: var(--kdx-error); border-color: var(--kdx-error); }
-.row-actions { white-space: nowrap; }
+.row-actions { white-space: normal; } /* the buttons wrap before any of them is cut off */
 .runs { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .run { border: 1px solid var(--kdx-line); border-radius: 6px; background: var(--kdx-bg); padding: 6px 10px; }
 .run.failed { border-color: var(--kdx-error); }
