@@ -5,6 +5,11 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Slovak: the admin role reads "admin" everywhere ("Admin" as a label), never "správca"; the package
+  manager and the service manager keep their English names in Slovak. A test guards the catalogues.
+
 ## [0.13.0] - 2026-12-14
 
 The console finished for people (cards on narrow screens, the inspector and forms in words and in

@@ -753,3 +753,18 @@ def test_translate_reads_a_catalogue_edited_within_the_same_tick(tmp_path: Path)
     po.write_text(po.read_text(encoding="utf-8").replace("ahoj", "ahojte"), encoding="utf-8")
     os.utime(po, ns=(before.st_atime_ns, before.st_mtime_ns))  # the same mtime, another size
     assert translate("hello", "demo", "sk", context) == "ahojte"
+
+
+def test_slovak_catalogues_never_say_spravca() -> None:
+    """The admin role is "admin" in Slovak (owner decision 2026-12-14), never "správca"."""
+    root = Path(__file__).resolve().parent.parent
+    catalogues = sorted(root.glob("src/**/locales/sk/*.po"))
+    catalogues += sorted((root / "tests" / "fixtures").glob("**/locales/sk/*.po"))
+    assert len(catalogues) >= 3
+    found = [
+        f"{path.relative_to(root)}:{number}"
+        for path in catalogues
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if "správc" in line.lower()
+    ]
+    assert not found, found

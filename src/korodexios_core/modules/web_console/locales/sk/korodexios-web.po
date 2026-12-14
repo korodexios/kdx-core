@@ -1679,7 +1679,7 @@ msgstr "Vitajte"
 
 #: static/shell-signin.js
 msgid "Create the first account. It is the admin: it can add other people later."
-msgstr "Vytvorte prvý účet. Bude správcom: neskôr môže pridať ďalších ľudí."
+msgstr "Vytvorte prvý účet. Bude adminom: neskôr môže pridať ďalších ľudí."
 
 #: static/shell-signin.js
 msgid "Your name"
@@ -1751,7 +1751,7 @@ msgstr "Zapamätať si ma"
 
 #: static/shell-signin.js
 msgid "No password yet? The admin runs:"
-msgstr "Ešte nemáte heslo? Správca spustí:"
+msgstr "Ešte nemáte heslo? Admin spustí:"
 
 #: static/shell-signin.js
 msgid "Other ways to sign in"
@@ -1779,7 +1779,7 @@ msgstr "Token"
 
 #: static/shell-signin.js
 msgid "An admin makes a token for a new person:"
-msgstr "Správca vytvorí token pre nového človeka:"
+msgstr "Admin vytvorí token pre nového človeka:"
 
 #: static/shell-signin.js
 msgid "The daemon does not answer. Check that it runs, then try again."
