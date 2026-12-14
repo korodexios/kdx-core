@@ -10,9 +10,10 @@ declares those flags as it builds a parser, so the rule knows every flag of ever
 that was parsed in this process.
 
 A command that has such an argument is stricter still: ``declare_command`` records its path and
-its flags, and its argv (as a command string or as a list) hides the value after every option the
-command does not declare ('-p VALUE', '-p=VALUE', '-pVALUE', '--passwrod VALUE'), because a
-mistyped flag may be the secret's own. Commands without a secret keep their values readable.
+its option names. When a call of it is refused or fails to parse, its echoed command and its audit
+record keep only the path words and the names of its declared options (``hide_undeclared``);
+every other token is hidden, wherever it sits (command string or argv), and so is the whole text of
+the parse error. Commands without a secret keep their values readable.
 """
 
 from __future__ import annotations
@@ -27,20 +28,15 @@ from ..constants import REDACTION
 
 
 class Strict(NamedTuple):
-    """What a command with a secret declares: the rest of its argv is hidden.
-
-    *flags* are its options, *positionals* how many bare words it takes (None: any number),
-    *skip* how many leading tokens are the command's own path words, which are left alone.
-    """
+    """What a command with a secret declares: *flags* are its option names, *skip* how many
+    leading tokens are the command's own path words (they are left alone)."""
 
     flags: frozenset[str]
-    positionals: int | None
     skip: int = 0
 
 
 _DECLARED: set[str] = set()
 _COMMANDS: dict[tuple[str, ...], Strict] = {}
-_NUMBER = re.compile(r"-\d")
 _PATH_SPLIT = re.compile(r"[./]+")
 _LOCK = threading.Lock()
 
@@ -52,28 +48,29 @@ def declare_flags(flags: Iterable[str]) -> None:
         _DECLARED.update(long_flags)
 
 
-def declare_command(path: Sequence[str], flags: Iterable[str], positionals: int | None) -> None:
+def declare_command(path: Sequence[str], flags: Iterable[str]) -> None:
     """Record a command that has a secret argument: *path* is its names from the top."""
-    rules = Strict(frozenset(str(flag) for flag in flags), positionals)
     with _LOCK:
-        _COMMANDS[tuple(path)] = rules
+        _COMMANDS[tuple(path)] = Strict(frozenset(str(flag) for flag in flags))
 
 
 def known_flags(words: Sequence[object]) -> Strict | None:
     """Return the rules of the secret command *words* name, or None for any other.
 
     The first word may spell the path with dots or slashes, as the chassis reads it; the
-    longest recorded path that starts the words wins, and its length is the rules' ``skip``.
+    longest recorded path that starts the words wins, and the words it takes are the rules'
+    ``skip``.
     """
     texts = [str(word) for word in words]
     if not texts:
         return None
-    seq = [part for part in _PATH_SPLIT.split(texts[0]) if part] + texts[1:]
+    first = [part for part in _PATH_SPLIT.split(texts[0]) if part]
+    seq = first + texts[1:]
     with _LOCK:
         for size in range(len(seq), 0, -1):
             found = _COMMANDS.get(tuple(seq[:size]))
             if found is not None:
-                return found._replace(skip=size)
+                return found._replace(skip=max(1, size - len(first) + 1))
     return None
 
 
@@ -90,17 +87,8 @@ def hides_value(flag: str) -> bool:
         return any(known.startswith(flag) for known in _DECLARED)
 
 
-def mask_tokens(tokens: Sequence[object], strict: Strict | None = None) -> list[object]:
-    """Return *tokens* with every value after a hiding flag replaced by the marker.
-
-    With *strict* (the rules of a command that has a secret, whose argv did not parse or may
-    not have) everything that is not a declared harmless option, that option's value or an
-    expected positional is hidden: the value of an unknown option (also when another option
-    follows it), the part after '=', what is stuck to a short option ('-pVALUE'), every
-    token after a literal '--' and every positional beyond the declared ones.
-    """
-    if strict is not None:
-        return _mask_strict(tokens, strict)
+def mask_tokens(tokens: Sequence[object]) -> list[object]:
+    """Return *tokens* with every value after a hiding flag replaced by the marker."""
     masked: list[object] = []
     hide_next = False
     for item in tokens:
@@ -119,52 +107,34 @@ def mask_tokens(tokens: Sequence[object], strict: Strict | None = None) -> list[
     return masked
 
 
-def _mask_strict(tokens: Sequence[object], strict: Strict) -> list[object]:
+def hide_undeclared(tokens: Sequence[object], strict: Strict) -> list[object]:
+    """Return *tokens* of a failed secret command with all but its path and option names hidden.
+
+    The first ``strict.skip`` tokens (the path) and a token that is exactly a declared option
+    name stay. Everything else goes: the value of any option (a harmless one too), unknown
+    options, bare words, '--option=value' (its name stays) and every token after a literal '--'.
+    """
     masked: list[object] = list(tokens[: strict.skip])
-    hide_next = after_dashes = False
-    takes_value = False
-    positionals = 0
+    dashes = False
     for item in tokens[strict.skip :]:
         text = item if isinstance(item, str) else ""
         flag, equals, _value = text.partition("=")
-        is_option = flag.startswith("-") and len(flag) > 1 and not _NUMBER.match(flag)
-        if after_dashes or (hide_next and not is_option):
+        if text == "--":
+            dashes = True
+        if dashes or flag not in strict.flags:
             masked.append(redact_value(item))
-            hide_next = takes_value = False
-        elif text == "--":
-            masked.append(item)
-            after_dashes = True
-            hide_next = takes_value = False
-        elif not is_option:
-            if takes_value:
-                masked.append(item)
-            else:
-                positionals += 1
-                over = strict.positionals is not None and positionals > strict.positionals
-                masked.append(redact_value(item) if over else item)
-            takes_value = False
-        elif hides_value(flag) or flag not in strict.flags:
-            hide_next, takes_value = not equals, False
-            if equals:
-                masked.append(f"{flag}={REDACTION}")
-            elif not hides_value(flag) and not flag.startswith("--") and len(flag) > 2:
-                masked.append(f"{flag[:2]}{REDACTION}")  # '-pVALUE': the value is in the token
-                hide_next = False
-            else:
-                masked.append(item)
-        else:  # a declared harmless option; its value (if any) is the next non-option token
-            hide_next, takes_value = False, not equals
-            masked.append(item)
+        else:
+            masked.append(f"{flag}={REDACTION}" if equals else item)
     return masked
 
 
-def masked_message(message: str, tokens: Sequence[str], strict: Strict | None = None) -> str:
+def masked_message(message: str, tokens: Sequence[str]) -> str:
     """Return *message* (an argparse error quoting *tokens*) with the hidden values masked.
 
     Only whole tokens are replaced, as a word on its own or in quotes, so a short value
     such as 'a' does not garble the words around it.
     """
-    for original, masked in zip(tokens, mask_tokens(tokens, strict), strict=True):
+    for original, masked in zip(tokens, mask_tokens(tokens), strict=True):
         if original == masked or not original:
             continue
         edge = r"(?<![^\s'\"]){}(?![^\s'\"])"

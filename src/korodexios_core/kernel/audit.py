@@ -27,7 +27,7 @@ from typing import Any, Final
 from .. import jsonio
 from ..config.layered import is_secret_key, mask_url_credentials, redact_value
 from ..paths import restrict_to_owner
-from .typed_secrets import Strict, known_flags, mask_tokens
+from .typed_secrets import Strict, hide_undeclared, known_flags, mask_tokens
 from .users import Caller
 
 AUDIT_FILE_NAME: Final[str] = "audit.jsonl"
@@ -64,10 +64,11 @@ class AuditLog:
             "user": caller.name if caller is not None else None,
             "role": caller.role if caller is not None else None,
         }
+        failed = outcome.startswith("refused")  # not run: a secret command's tokens all go
         if command:
-            entry["command"] = mask_command(command)
+            entry["command"] = mask_command(command, failed)
         if detail is not None:
-            entry["detail"] = redact_detail(detail, _known_flags(command, detail))
+            entry["detail"] = redact_detail(detail, _known_flags(command, detail, failed))
         if address:
             entry["address"] = address
         line = json.dumps(entry, default=str, sort_keys=True) + "\n"
@@ -116,14 +117,16 @@ class AuditLog:
         return {"path": str(self.path), "records": self.records, "failures": self.failures}
 
 
-def mask_command(command: str) -> str:
+def mask_command(command: str, failed: bool = False) -> str:
     """Return a command string with secret flags and URL passwords masked, word by word.
 
     A command may carry its arguments inline ('deploy push --token VALUE'), not only in
-    'args', so the recorded string gets the same masking as an argv list.
+    'args', so the recorded string gets the same masking as an argv list. When the command was
+    refused or did not parse (*failed*) and has a secret argument, only its path and the names
+    of its declared options stay (see ``typed_secrets.hide_undeclared``).
     """
     words = str(command).split()
-    return " ".join(mask_argv(words, known_flags(words)))
+    return " ".join(mask_argv(words, known_flags(words) if failed else None))
 
 
 def rpc_answer(command: str) -> Callable[..., tuple[int, dict[str, Any]]]:
@@ -134,7 +137,8 @@ def rpc_answer(command: str) -> Callable[..., tuple[int, dict[str, Any]]]:
     """
 
     def answer(status: int, **fields: Any) -> tuple[int, dict[str, Any]]:
-        return status, {"ok": status < 400, "command": mask_command(command), **fields}
+        failed = status not in (200, 202)
+        return status, {"ok": status < 400, "command": mask_command(command, failed), **fields}
 
     return answer
 
@@ -144,12 +148,12 @@ def mask_argv(argv: Iterable[str], strict: Strict | None = None) -> list[str]:
     return [str(mask_url_credentials(word)) for word in redact_detail(list(argv), strict)]
 
 
-def _known_flags(command: str, detail: Any) -> Strict | None:
+def _known_flags(command: str, detail: Any, failed: bool) -> Strict | None:
     """Return the flags of the secret command a record names, its argv words included."""
     words = str(command).split()
     if isinstance(detail, Mapping) and isinstance(detail.get("argv"), list):
         words.extend(str(word) for word in detail["argv"])
-    found = known_flags(words)
+    found = known_flags(words) if failed else None
     if found is None or not isinstance(detail, Mapping):
         return found
     return found._replace(skip=max(0, found.skip - len(str(command).split())))  # path words in argv
@@ -163,8 +167,8 @@ def redact_detail(detail: Any, strict: Strict | None = None) -> Any:
     the same rule that masks the configuration ('password', 'token', 'secret', ...). In an
     argv list the value of a secret-looking flag ('--token VALUE', '--token=VALUE') is
     masked as well, and so is the value of a shortened sensitive flag ('--pass VALUE' for
-    '--password'; see ``typed_secrets``). *strict* holds the rules of a command that has a secret
-    argument: an option outside them hides its value too.
+    '--password'; see ``typed_secrets``). *strict* holds the rules of a refused command that has a
+    secret argument: all but its path and option names is hidden (see ``typed_secrets``).
     """
     if isinstance(detail, Mapping):
         return {
@@ -172,7 +176,8 @@ def redact_detail(detail: Any, strict: Strict | None = None) -> Any:
             for key, value in detail.items()
         }
     if isinstance(detail, list | tuple):
-        return [redact_detail(item) for item in mask_tokens(list(detail), strict)]
+        tokens = hide_undeclared(detail, strict) if strict else mask_tokens(list(detail))
+        return [redact_detail(item) for item in tokens]
     return detail
 
 

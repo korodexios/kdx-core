@@ -363,6 +363,8 @@ def test_rpc_answer_does_not_echo_a_secret_in_the_command(tmp_path: Path) -> Non
             for flag in ("--password", "--pass", "--p"):
                 code, body = server.handle_rpc({"command": f"ui users add zed {flag} V4lue"})
                 assert "V4lue" not in json.dumps(body), (flag, code)
-                assert body["command"].startswith("ui users add zed")
+                assert body["command"].startswith(
+                    "ui users add"
+                )  # a refused one names its path only
         finally:
             server.stop()

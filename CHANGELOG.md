@@ -12,13 +12,15 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Fixed
 
-- When the argv of a command with a secret or body_only argument (`ui users add`, ...) does not parse,
-  every token that is not one of its declared harmless options, that option's value or one of its
-  declared bare words is hidden in the error answer, in the echoed command and in `audit.jsonl`, over
-  `/api/v1/rpc` (argv, inline command, background) and `kdx --remote`: the value after an unknown
-  option (`-p V`, `-p=V`, `-pV`, `--passwrod V`, also when another option follows it: `-v -p V`), every
-  token after a literal `--`, and an extra bare word (`NAME V`). Commands without a secret argument keep
-  their values readable in an error.
+- When a command with a secret or body_only argument (`ui users add`, ...) is refused or does not
+  parse, over `/api/v1/rpc` (argv, inline command, background, or split between the two, as
+  `kdx --remote` sends it): the answer is a generic message that quotes no token (argparse's own text
+  carries values); the echoed command and `audit.jsonl` keep only the command's path words and the names
+  of its declared options (`--role`, `--password`); every other token is replaced by the marker, wherever
+  it sits: the value of any option (a harmless one too), unknown or mistyped options (`-p`,
+  `--passwrod`), a bare word such as the name, a value that looks like an option (`-p --V`), and
+  everything after a literal `--`. A command that ran is audited as before. Commands without a secret
+  argument keep their values readable in an error.
 - Times in tables, cards, the inspector and Details follow the person's page language (a Slovak person
   sees "6. 12. 2025 1:00:00"), not the browser's default.
 - At 1440 px with the inspector open a size, a length and a time stay on one line, and the long-text

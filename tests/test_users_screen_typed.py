@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -20,7 +21,12 @@ from korodexios_core.constants import REDACTION
 from korodexios_core.kernel.audit import AUDIT_FILE_NAME, read_audit
 from korodexios_core.kernel.chassis import Chassis
 from korodexios_core.kernel.cli_contract import CliArgument, add_command_arguments
-from korodexios_core.kernel.typed_secrets import Strict, mask_tokens, masked_message
+from korodexios_core.kernel.typed_secrets import (
+    Strict,
+    declare_command,
+    hide_undeclared,
+    known_flags,
+)
 from korodexios_core.kernel.user_passwords import check_password
 from korodexios_core.modules.web_console.describe import describe_argument
 
@@ -131,7 +137,22 @@ def test_a_parse_error_still_names_the_harmless_tokens(chassis: Chassis) -> None
     assert "blue" in json.dumps(read_audit(audit, limit=1000)), "an ordinary command stays readable"
 
 
-# -- 0.13.1: the value after ANY unrecognized option of a secret command is hidden
+# -- 0.13.1: a failed secret command shows its path and its declared option names, nothing else
+
+ALLOWED = re.compile(
+    rf"ui|users|add|--role|--password|--password-stdin|--[a-z-]+={re.escape(REDACTION)}|{re.escape(REDACTION)}"
+)
+
+
+def _only_path_and_names(lines: list[dict[str, object]]) -> None:
+    """Every word of a refused secret command's record is its path, an option name or the marker."""
+    assert lines, "the refusal is audited"
+    for entry in lines:
+        words = str(entry.get("command", "")).split()
+        detail = entry.get("detail") or {}
+        assert isinstance(detail, dict)
+        words += [str(word) for word in detail.get("argv", [])]
+        assert all(ALLOWED.fullmatch(word) for word in words), (words, entry)
 
 
 @pytest.mark.parametrize(
@@ -145,93 +166,22 @@ def test_a_parse_error_still_names_the_harmless_tokens(chassis: Chassis) -> None
         ["--pass", TYPED],
         [f"--pa={TYPED}"],
         ["-x", "--role", "viewer", "-q", TYPED],
-    ],
-)
-@pytest.mark.parametrize("shape", ["argv", "inline", "split"])
-def test_a_value_after_an_unrecognized_option_is_hidden_everywhere(
-    chassis: Chassis, token: list[str], shape: str
-) -> None:
-    who = _tokens(chassis)
-    if shape == "argv":
-        status, data, _ = _run(chassis, who["boss"], "ui users add", ["anna", *token])
-    elif shape == "inline":
-        status, data, _ = _run(chassis, who["boss"], " ".join(["ui users add anna", *token]), [])
-    else:
-        status, data, _ = _run(chassis, who["boss"], "ui", ["users", "add", "anna", *token])
-    assert status >= 400 and "did not parse" in data["error"], data
-    assert TYPED not in json.dumps(data), data
-    audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
-    lines = [e for e in read_audit(audit, limit=1000) if e.get("action") == "rpc"]
-    assert lines and TYPED not in json.dumps(lines), lines
-
-
-def test_a_known_harmless_option_stays_visible_in_a_secret_command(chassis: Chassis) -> None:
-    who = _tokens(chassis)
-    status, data, _ = _run(
-        chassis, who["boss"], "ui users add", ["anna", "--role", "viewer", "-p", "S"]
-    )
-    assert status >= 400 and data["error"].endswith("unrecognized arguments: -p " + REDACTION), data
-    audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
-    shown = json.dumps([e for e in read_audit(audit, limit=1000) if e.get("action") == "rpc"])
-    assert "viewer" in shown and '"S"' not in shown, shown
-
-
-def test_strict_masking_hides_the_value_of_every_unknown_option() -> None:
-    known = Strict(frozenset({"--role", "--password", "--limit"}), 1)
-    hidden = REDACTION
-    tokens = ["anna", "--role", "viewer", "-p", "a", "-q=b", "-zc", "--oops", "d"]
-    assert mask_tokens(tokens, known) == [
-        "anna", "--role", "viewer", "-p", hidden, f"-q={hidden}", f"-z{hidden}",
-        "--oops", hidden,
-    ]  # fmt: skip
-    assert mask_tokens(["--limit", "-5", "-p", "a"], known) == ["--limit", "-5", "-p", hidden]
-    assert mask_tokens(["-p", "--role", "viewer"], known) == ["-p", "--role", "viewer"]
-    message = "unrecognized arguments: -p secret -q=zz"
-    assert (
-        masked_message(message, ["-p", "secret", "-q=zz"], known)
-        == f"unrecognized arguments: -p {hidden} -q={hidden}"
-    )
-
-
-def test_strict_masking_hides_every_token_that_is_not_declared() -> None:
-    known = Strict(frozenset({"--role", "--password"}), 1)
-    hidden = REDACTION
-    cases = {  # an option that follows an unknown option does not hide the real value
-        ("anna", "-v", "-p", "V"): ["anna", "-v", "-p", hidden],
-        ("anna", "--pass", "-p", "V"): ["anna", "--pass", "-p", hidden],
-        ("anna", "--passwrod", "--oops", "V"): ["anna", "--passwrod", "--oops", hidden],
-        ("anna", "--", "-p", "V"): ["anna", "--", hidden, hidden],
-        ("anna", "--", "V"): ["anna", "--", hidden],
-        ("anna", "V"): ["anna", hidden],  # an extra positional
-        ("anna", "--role", "viewer", "V"): ["anna", "--role", "viewer", hidden],
-        ("anna", "-v", "--role", "viewer", "-p", "V"): [
-            *("anna", "-v", "--role", "viewer", "-p", hidden)
-        ],
-        ("anna", "--password", "-p", "V"): ["anna", "--password", "-p", hidden],
-    }  # fmt: skip
-    for given, wanted in cases.items():
-        assert mask_tokens(list(given), known) == wanted, given
-    assert mask_tokens(["users", "add", "anna", "V"], known._replace(skip=2)) == [
-        "users", "add", "anna", hidden,
-    ]  # fmt: skip
-    many = Strict(frozenset(), None)  # a command with a list of bare words keeps them
-    assert mask_tokens(["a", "b", "c"], many) == ["a", "b", "c"]
-
-
-@pytest.mark.parametrize(
-    "token",
-    [
         ["-v", "-p", TYPED],
         ["--pass", "-p", TYPED],
         ["--passwrod", "--oops", TYPED],
         ["--", "-p", TYPED],
         ["--", TYPED],
         [TYPED],
+        ["--role", TYPED, "x"],
         ["--role", "viewer", TYPED],
+        ["-p", f"--{TYPED}"],
+        ["--password", f"--{TYPED}"],
+        ["-p", f"-{TYPED}"],
+        ["--pass", f"-{TYPED}"],
     ],
 )
-@pytest.mark.parametrize("shape", ["argv", "inline", "split", "background"])
-def test_no_token_of_a_failed_secret_command_shows_the_value(
+@pytest.mark.parametrize("shape", ["argv", "inline", "split", "background", "mixed"])
+def test_a_failed_secret_command_shows_only_its_path_and_option_names(
     chassis: Chassis, token: list[str], shape: str
 ) -> None:
     who = _tokens(chassis)
@@ -240,11 +190,55 @@ def test_no_token_of_a_failed_secret_command_shows_the_value(
         body = {"command": " ".join(["ui users add anna", *token]), "args": {}}
     elif shape == "split":
         body = {"command": "ui", "args": {"argv": ["users", "add", "anna", *token]}}
+    elif shape == "mixed":  # what 'kdx --remote' sends: the name in the command, the rest in argv
+        body = {"command": "ui users add anna", "args": {"argv": token}}
     elif shape == "background":
         body["background"] = True
     status, data, _ = call(chassis, "POST", "/api/v1/rpc", who["boss"], body)
     assert status >= 400 and "did not parse" in data["error"], data
+    assert "anna" not in json.dumps(data) or shape in ("argv", "background", "split"), data
     assert TYPED not in json.dumps(data), data
+    shown = json.dumps(data)
+    assert "unrecognized" not in shown and "invalid choice" not in shown, data
     audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
     lines = [e for e in read_audit(audit, limit=1000) if e.get("action") in ("rpc", "job")]
-    assert lines and TYPED not in json.dumps(lines), lines
+    assert TYPED not in json.dumps(lines), lines
+    _only_path_and_names(lines)
+
+
+def test_a_command_that_ran_keeps_its_words_in_the_audit(chassis: Chassis) -> None:
+    who = _tokens(chassis)
+    status, data, _ = _run(chassis, who["boss"], "ui users add", ["tess", "--role", "viewer"])
+    assert status in (200, 202) or "did not parse" not in str(data), data
+    audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
+    assert "tess" in json.dumps(read_audit(audit, limit=1000))
+
+
+def test_hide_undeclared_keeps_only_the_path_and_declared_option_names() -> None:
+    rules = Strict(frozenset({"--role", "--password"}), 0)
+    hidden = REDACTION
+    cases = {
+        ("anna", "-v", "-p", "V"): [hidden] * 4,
+        ("--password", "-p", "V"): ["--password", hidden, hidden],
+        ("--password", "--V"): ["--password", hidden],
+        ("-p", "-Secret"): [hidden, hidden],
+        ("--role", "V", "x"): ["--role", hidden, hidden],
+        ("--role=V",): [f"--role={hidden}"],
+        ("--", "--role", "V"): [hidden] * 3,
+        ("anna", "--role", "viewer", "V"): [hidden, "--role", hidden, hidden],
+    }
+    for given, wanted in cases.items():
+        assert hide_undeclared(list(given), rules) == wanted, given
+    path = rules._replace(skip=3)
+    assert hide_undeclared(["ui", "users", "add", "anna", "-p", "V"], path) == [
+        *("ui", "users", "add", hidden, hidden, hidden)
+    ]
+    assert hide_undeclared(["ui", "users", "add"], path) == ["ui", "users", "add"]
+    assert hide_undeclared([5, "x"], rules) == [hidden, hidden]
+
+
+def test_known_flags_counts_the_path_words_of_a_dotted_command() -> None:
+    declare_command(("zz", "put"), ("--token", "--note"))
+    assert known_flags(["zz", "put", "x"]).skip == 2  # type: ignore[union-attr]
+    assert known_flags(["zz.put", "x"]).skip == 1  # type: ignore[union-attr]
+    assert known_flags(["zz", "other"]) is None
