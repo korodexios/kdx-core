@@ -74,6 +74,15 @@
     return Date.parse(value);
   }
 
+  // a time cell's text in the person's page language (the i18n locale), not the browser's default:
+  // a JSON number below 1e11 is epoch seconds, above it milliseconds, anything else a date text
+  function timeText(value, locale) {
+    const n = Number(value);
+    const date = Number.isFinite(n) && String(value).trim() !== "" ? new Date(n < 1e11 ? n * 1000 : n) : new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    try { return date.toLocaleString(locale || undefined); } catch (e) { return date.toLocaleString(); }
+  }
+
   // A new array; the rows are never changed. Stable: ties keep their original order.
   //   waiting_first: most severe state first (error, waiting, warning, running, ok, done), a row of
   //                  unknown state after them all
@@ -199,5 +208,5 @@
     });
   }
 
-  K.rows = { applies, rowKey, kindsOf, sameTable, cardTitle, stateOf, stateWord, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
+  K.rows = { timeText, applies, rowKey, kindsOf, sameTable, cardTitle, stateOf, stateWord, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
 });

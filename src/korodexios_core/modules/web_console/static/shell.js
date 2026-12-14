@@ -1155,11 +1155,7 @@
     return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : m ? `${m}m ${s}s` : `${s}s`;
   }
 
-  function fmtTime(value) {
-    const n = Number(value);
-    const date = Number.isFinite(n) && String(value).trim() !== "" ? new Date(n < 1e11 ? n * 1000 : n) : new Date(value);
-    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
-  }
+  const fmtTime = (value) => K.rows.timeText(value, i18n.locale); // the person's language, in every place a time is drawn
 
   // a link is followed only when it is a web address or a path of this host
   function safeHref(value) {
@@ -1192,9 +1188,9 @@
         const state = K.rows.stateOf(value, column.states, column.ranges);
         return el("td", {}, [el("span", { class: `chip${state ? ` state-${state}` : ""}`, plain: tm(area && area.entry, text) })]);
       }
-      case "bytes": return el("td", { plain: fmtBytes(value) });
-      case "duration": return el("td", { plain: fmtDuration(value) });
-      case "time": return el("td", { plain: fmtTime(value) });
+      case "bytes": return el("td", { class: "cell-fit", plain: fmtBytes(value) });
+      case "duration": return el("td", { class: "cell-fit", plain: fmtDuration(value) });
+      case "time": return el("td", { class: "cell-fit", plain: fmtTime(value) });
       // several lines (a config to paste) keep their lines in a block; one line stays inline
       case "code": return el("td", {}, [text.includes("\n") ? el("pre", { class: "block", plain: text }) : el("code", { plain: text })]);
       case "media": return el("td", {}, [mediaNode(value)]);

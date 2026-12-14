@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from ..config.layered import is_secret_key
 from ..constants import SIGNAL_EXIT_BASE, ExitCode
 from .i18n import N_
-from .typed_secrets import declare_flags, masked_message
+from .typed_secrets import declare_command, declare_flags, masked_message
 from .users import ROLES, Caller
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -80,16 +80,36 @@ def _body_only(hint: str, translate: Callable[[str], str] | None) -> Any:
     return partial(_BodyOnly, refusal=refusal.replace("{hint}", hint))
 
 
+def _is_sensitive(argument: CliArgument) -> bool:
+    return argument.action == BODY_ONLY or is_secret_key(argument.destination())
+
+
 def _declare_sensitive(argument: CliArgument) -> None:
     """Tell ``typed_secrets`` this argument's long flags hide their value, when they do."""
-    if argument.action == BODY_ONLY or is_secret_key(argument.destination()):
+    if _is_sensitive(argument):
         declare_flags(argument.flags)
 
 
-def rpc_parse_error(command: str, exc: Exception, tokens: Sequence[str]) -> str:
+def declare_secret_commands(command: CliCommand, parent: Sequence[str] = ()) -> None:
+    """Tell ``typed_secrets`` which commands below *command* have a secret argument.
+
+    Their argv is masked more strictly (every option they do not declare hides its value),
+    in an error answer, in the echoed command and in the audit log.
+    """
+    path = (*parent, command.name)
+    if any(_is_sensitive(argument) for argument in command.args):
+        declare_command(path, (flag for argument in command.args for flag in argument.flags))
+    for child in command.subcommands:
+        declare_secret_commands(child, path)
+
+
+def rpc_parse_error(command: CliCommand, exc: Exception, tokens: Sequence[str]) -> str:
     """Return the message for delegated tokens that did not parse, secret values masked."""
-    return f"the delegated arguments for {command!r} did not parse: " + masked_message(
-        str(exc), tokens
+    known = None
+    if any(_is_sensitive(argument) for argument in command.args):
+        known = frozenset(flag for argument in command.args for flag in argument.flags)
+    return f"the delegated arguments for {command.name!r} did not parse: " + masked_message(
+        str(exc), tokens, known
     )
 
 
@@ -271,6 +291,10 @@ class CliCommand:
     def is_group(self) -> bool:
         """Return True when this command only groups subcommands."""
         return self.handler is None and bool(self.subcommands)
+
+    def declare_secrets(self) -> None:
+        """Tell ``typed_secrets`` which of this command's descendants have a secret argument."""
+        declare_secret_commands(self)
 
     def find(self, name: str) -> CliCommand | None:
         """Return the direct child named *name*, or None."""

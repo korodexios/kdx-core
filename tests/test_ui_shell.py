@@ -1102,3 +1102,16 @@ def test_form_fields_say_words_and_passwords_take_the_servers_length() -> None:
     )  # the --json switch has a word of its own
     assert 'maxlength: "256"' not in shell
     assert "K.PASSWORD_MAX" in form
+
+
+def test_a_time_is_drawn_in_the_page_language_and_a_cell_of_a_kind_stays_on_one_line() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
+    css = (STATIC_DIR / "shell.css").read_text(encoding="utf-8")
+    assert "toLocaleString(" not in shell and "K.rows.timeText(value, i18n.locale)" in shell
+    assert "function timeText(" in rows and "toLocaleString(locale" in rows
+    assert "timeText" in rows.split("K.rows = {")[1]
+    assert shell.count('class: "cell-fit"') == 3 and "td.cell-fit { white-space: nowrap; }" in css
+    assert ".prose-box p { margin: 0 0 1.45em;" in css  # a blank line is a whole line of the clip

@@ -542,7 +542,8 @@ button.plain.small { height: 24px; padding: 0 8px; font-size: 12px; }
 td.cell-prose { min-width: 16em; max-width: 42em; }
 .prose-box { line-height: 1.45; max-height: calc(1.45em * 6); overflow: hidden; overflow-wrap: anywhere; }
 .prose-box.open { max-height: none; }
-.prose-box p { margin: 0 0 0.6em; white-space: pre-line; }
+.prose-box p { margin: 0 0 1.45em; white-space: pre-line; } /* a blank line is one whole line, so the clip falls between lines */
+td.cell-fit { white-space: nowrap; } /* a size, a length, a time: one line */
 .prose-box p:last-child { margin-bottom: 0; }
 .open-link { text-decoration: underline; white-space: nowrap; }
 
@@ -559,6 +560,7 @@ td.cell-prose { min-width: 16em; max-width: 42em; }
   table.rows td.row-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; white-space: normal; }
   table.rows td.row-actions::before, table.rows td.row-actions:empty { display: none; }
   table.rows td.cell-prose { min-width: 0; max-width: none; }
+  table.rows td.cell-fit { white-space: normal; }
   tbody.tinted tr.state-error > td:first-child, tbody.tinted tr.state-waiting > td:first-child, tbody.tinted tr.state-warning > td:first-child,
   tbody.tinted tr.state-running > td:first-child, tbody.tinted tr.state-ok > td:first-child, tbody.tinted tr.state-done > td:first-child { box-shadow: none; padding-left: 0; }
   tbody.tinted tr.state-error { box-shadow: inset 4px 0 0 var(--state-error); }

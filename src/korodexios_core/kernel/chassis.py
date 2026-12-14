@@ -1055,8 +1055,8 @@ class Chassis:
             raise LookupError(
                 f"no module command named {name!r}; run 'kdx modules list' to see them"
             )
-        top = candidates[0]
-        target = top
+        target = top = candidates[0]
+        top.declare_secrets()  # before any parse, so an error and the audit can mask
         walked = [name]
         local_only = not top.remote
         required = _required_role(top)
@@ -1141,7 +1141,7 @@ class Chassis:
         try:
             namespace = parser.parse_args(tokens)
         except _RpcArgumentError as exc:  # a mistyped '--pass VALUE' is not echoed
-            raise LookupError(rpc_parse_error(target.name, exc, tokens)) from exc
+            raise LookupError(rpc_parse_error(target, exc, tokens)) from exc
         # A mapping value gets the same checks a token would: a declared argument only,
         # its type, and its choices. Otherwise '--remote' and the web console could hand a
         # handler what the terminal would have refused.

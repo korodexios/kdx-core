@@ -135,6 +135,26 @@ def start_daemon(
     return daemon, f"http://127.0.0.1:{port}/ui/"
 
 
+# v0.13.1: layout probes. Both walk the text nodes of an element and read the line boxes the browser drew.
+_TEXT_RECTS = (
+    "const rects = [];"
+    "const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);"
+    "for (let n = walk.nextNode(); n; n = walk.nextNode()) {"
+    "  if (!n.textContent.trim()) continue;"
+    "  const r = document.createRange(); r.selectNodeContents(n);"
+    "  for (const q of r.getClientRects()) if (q.width > 0 && q.height > 0) rects.push(q);"
+    "}"
+)
+# how many lines a cell's text takes (a size, a length, a date must take one)
+LINES_JS = "e => {" + _TEXT_RECTS + "return new Set(rects.map((q) => Math.round(q.top))).size; }"
+# lines the clip of a box cuts through: none when it clips on whole lines
+CUT_LINES_JS = (
+    "e => {" + _TEXT_RECTS + "const edge = e.getBoundingClientRect().bottom;"
+    "return rects.filter((q) => q.top < edge - 1 && q.bottom > edge + 1).length; }"
+)
+SK_DATE = re.compile(r"^\d{1,2}\.\s\d{1,2}\.\s\d{4}")  # 6. 12. 2025, 1:00:00
+
+
 def no_language_gets_core_locale(report: Report) -> None:
     """A request without any Accept-Language gets core.locale, not the source text.
 
@@ -146,13 +166,17 @@ def no_language_gets_core_locale(report: Report) -> None:
     daemon, url = start_daemon(home, "sk", "--ipc-token", token)
     try:
         if not wait_for(url, 90):
-            report.expect(False, f"no language: the second daemon did not start ({home / 'daemon.log'})")
+            report.expect(
+                False, f"no language: the second daemon did not start ({home / 'daemon.log'})"
+            )
             return
         base = "/".join(url.split("/")[:3]) + "/api/v1/tickets/greeting"
         asked = urllib.request.Request(base, headers={"Authorization": f"Bearer {token}"})
         with urllib.request.urlopen(asked, timeout=10) as answer:
             said = json.loads(answer.read()).get("greeting")
-        report.expect(said == "Dobrý deň", f"no language: a request with none gets core.locale (sk) {said!r}")
+        report.expect(
+            said == "Dobrý deň", f"no language: a request with none gets core.locale (sk) {said!r}"
+        )
     finally:
         os.killpg(daemon.pid, signal.SIGTERM)
         try:
@@ -685,15 +709,19 @@ def run(
             page.goto(url)
             page.wait_for_selector("#ribbon .ribbon-item", timeout=30000)
             saved_lang = post(page, "/api/v1/ui/prefs", '{"settings": {"locale": "sk"}}', "PATCH")
-            report.expect(saved_lang == 200, f"{where}: the person chooses Slovak while core.locale is en")
+            report.expect(
+                saved_lang == 200, f"{where}: the person chooses Slovak while core.locale is en"
+            )
             page.context.close()
             page = open_page(mode, scheme)
             asked: list[str] = []
             page.on(
                 "request",
-                lambda r: asked.append(r.headers.get("accept-language", ""))
-                if r.url.endswith("/api/v1/tickets/cases")
-                else None,
+                lambda r: (
+                    asked.append(r.headers.get("accept-language", ""))
+                    if r.url.endswith("/api/v1/tickets/cases")
+                    else None
+                ),
             )
             goto_tickets(page)
             desk_reset(page)
@@ -716,6 +744,15 @@ def run(
                 page.click("#btn-list")
             page.locator("#side-body .tree-node[data-panel=queue]").click()
             page.wait_for_selector("#surface tbody tr:has-text('Login loop')", timeout=10000)
+            cells = (
+                page.locator("#surface tbody tr", has_text="Login loop")
+                .locator("td")
+                .all_inner_texts()
+            )
+            report.expect(
+                any(SK_DATE.match(cell.strip()) for cell in cells),
+                f"{where}: a time cell of the table is a Slovak date {cells}",
+            )
             page.locator("#surface tbody tr", has_text="Login loop").get_by_role(
                 "button", name=re.compile("Details|Podrobnosti")
             ).click()
@@ -724,6 +761,16 @@ def run(
             report.expect(
                 "vlastník" in names and "owner" not in names,
                 f"{where}: a key of the details reads in Slovak {names}",
+            )
+            opened_sk = (
+                page.locator("#surface .detail dt", has_text="opened")
+                .locator("xpath=following-sibling::dd[1]")
+                .text_content()
+                or ""
+            ).strip()
+            report.expect(
+                bool(SK_DATE.match(opened_sk)),
+                f"{where}: Details shows a date in the Slovak format, not the browser's {opened_sk!r}",
             )
             page.locator("#surface tbody tr", has_text="Login loop").get_by_role(
                 "button", name=re.compile("Reject|Zamietnuť")
@@ -736,7 +783,9 @@ def run(
                 f"{where}: the help of a module argument reads in Slovak {helps}",
             )
             labels = [n.inner_text() for n in form.locator(":scope > .field label").all()]
-            report.expect(labels == ["Prečo"], f"{where}: the field label still reads in Slovak {labels}")
+            report.expect(
+                labels == ["Prečo"], f"{where}: the field label still reads in Slovak {labels}"
+            )
             page.screenshot(path=str(out / f"{mode}-{scheme}-21-slovak-help.png"))
             fold = form.locator("details.technical")
             fold.locator("summary").click()
@@ -774,7 +823,9 @@ def run(
 
         def desk_reset(page: Any) -> None:
             body = '{"command": "tickets reset", "args": {"argv": []}, "background": false}'
-            report.expect(post(page, "/api/v1/rpc", body) == 200, "cases: reset to the two pending cases")
+            report.expect(
+                post(page, "/api/v1/rpc", body) == 200, "cases: reset to the two pending cases"
+            )
 
         def waiting_in_label(page: Any) -> int:
             label = page.locator("#ribbon [data-area=tickets]").get_attribute("aria-label") or ""
@@ -794,29 +845,47 @@ def run(
                 page.click("#btn-list")
             page.locator("#side-body .tree-node[data-panel=cases]").click()
             page.wait_for_selector("#surface tbody tr", timeout=10000)
-            report.expect(waiting_in_label(page) == 3, f"{where}: the area starts with 3 waiting ({waiting_in_label(page)})")
+            report.expect(
+                waiting_in_label(page) == 3,
+                f"{where}: the area starts with 3 waiting ({waiting_in_label(page)})",
+            )
             inspector = page.locator("#inspector-body")
             page.locator("#surface tbody tr", has_text="Cable request").locator("td").first.click()
-            report.expect("pending" in inspector.inner_text(), f"{where}: the inspector shows the row as it is")
-            page.locator("#surface tbody tr", has_text="Cable request").get_by_role("button", name="Resolve").click()
+            report.expect(
+                "pending" in inspector.inner_text(),
+                f"{where}: the inspector shows the row as it is",
+            )
+            page.locator("#surface tbody tr", has_text="Cable request").get_by_role(
+                "button", name="Resolve"
+            ).click()
             for _ in range(20):  # 2 s in all, the real clock: the 15 s round cannot be what did it
                 if waiting_in_label(page) == 2 and "resolved" in inspector.inner_text():
                     break
                 page.wait_for_timeout(100)
-            report.expect(waiting_in_label(page) == 2, f"{where}: the waiting count dropped by one within 2 s ({waiting_in_label(page)})")
+            report.expect(
+                waiting_in_label(page) == 2,
+                f"{where}: the waiting count dropped by one within 2 s ({waiting_in_label(page)})",
+            )
             report.expect(
                 "resolved" in inspector.inner_text() and "pending" not in inspector.inner_text(),
                 f"{where}: the inspector follows the reloaded row (now resolved)",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-15-after-resolve.png"))
             page.locator("#surface tbody tr", has_text="Monitor swap").locator("td").first.click()
-            report.expect("Monitor swap" in inspector.inner_text(), f"{where}: the second row is inspected")
-            page.locator("#surface tbody tr", has_text="Monitor swap").get_by_role("button", name="Close case").click()
+            report.expect(
+                "Monitor swap" in inspector.inner_text(), f"{where}: the second row is inspected"
+            )
+            page.locator("#surface tbody tr", has_text="Monitor swap").get_by_role(
+                "button", name="Close case"
+            ).click()
             for _ in range(20):
                 if waiting_in_label(page) == 1 and page.locator("#app.no-inspect").count():
                     break
                 page.wait_for_timeout(100)
-            report.expect(waiting_in_label(page) == 1, f"{where}: the count dropped again after the row left ({waiting_in_label(page)})")
+            report.expect(
+                waiting_in_label(page) == 1,
+                f"{where}: the count dropped again after the row left ({waiting_in_label(page)})",
+            )
             report.expect(
                 page.locator("#surface tbody tr", has_text="Monitor swap").count() == 0
                 and page.locator("#app.no-inspect").count() == 1
@@ -844,13 +913,17 @@ def run(
 
             def buttons(title: str) -> list[str]:
                 row = page.locator("#surface tbody tr", has_text=title)
-                return [text.strip() for text in row.locator("td.row-actions button").all_inner_texts()]
+                return [
+                    text.strip() for text in row.locator("td.row-actions button").all_inner_texts()
+                ]
 
             report.expect(
                 buttons("Cable request") == ["Resolve", "Close case"],
                 f"{where}: a pending case gets Resolve and Close case only ({buttons('Cable request')})",
             )
-            page.locator("#surface tbody tr", has_text="Cable request").get_by_role("button", name="Resolve").click()
+            page.locator("#surface tbody tr", has_text="Cable request").get_by_role(
+                "button", name="Resolve"
+            ).click()
             for _ in range(20):
                 if buttons("Cable request") == ["Archive", "Close case"]:
                     break
@@ -868,9 +941,12 @@ def run(
                 f"{where}: a when on a column no row has draws no button (and raises no error)",
             )
             heads = page.locator("#surface thead th").count()
-            cells = [page.locator("#surface tbody tr").nth(i).locator("td").count() for i in range(2)]
+            cells = [
+                page.locator("#surface tbody tr").nth(i).locator("td").count() for i in range(2)
+            ]
             report.expect(
-                cells == [heads, heads] and page.locator("#surface tbody td.row-actions").count() == 2,
+                cells == [heads, heads]
+                and page.locator("#surface tbody td.row-actions").count() == 2,
                 f"{where}: every row keeps its actions cell, no gap in the columns ({cells} of {heads})",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-17-when-actions.png"))
@@ -914,13 +990,22 @@ def run(
                         f"{where}: {panel}: nothing extends past the viewport {over}",
                     )
                     report.expect(
-                        page.evaluate("getComputedStyle(document.querySelector('#surface thead')).display") == "none",
+                        page.evaluate(
+                            "getComputedStyle(document.querySelector('#surface thead')).display"
+                        )
+                        == "none",
                         f"{where}: {panel}: the header row is gone, rows are cards",
                     )
                 else:
                     report.expect(
-                        page.evaluate("getComputedStyle(document.querySelector('#surface thead')).display") != "none"
-                        and page.evaluate("getComputedStyle(document.querySelector('#surface tbody tr')).display") == "table-row",
+                        page.evaluate(
+                            "getComputedStyle(document.querySelector('#surface thead')).display"
+                        )
+                        != "none"
+                        and page.evaluate(
+                            "getComputedStyle(document.querySelector('#surface tbody tr')).display"
+                        )
+                        == "table-row",
                         f"{where}: {panel}: at 1440 the table is unchanged",
                     )
                 hidden = page.evaluate(
@@ -943,7 +1028,9 @@ def run(
             page.locator("#surface tbody tr").first.focus()
             page.keyboard.press("Tab")
             report.expect(
-                page.evaluate("document.activeElement.tagName === 'BUTTON' && !!document.activeElement.closest('tr')"),
+                page.evaluate(
+                    "document.activeElement.tagName === 'BUTTON' && !!document.activeElement.closest('tr')"
+                ),
                 f"{where}: Tab from a card reaches its action button",
             )
             if narrow:  # a tinted card says its state in words, not by colour alone
@@ -959,9 +1046,15 @@ def run(
                 page.locator("#surface .view-menu input[type=checkbox]").uncheck()
                 page.wait_for_timeout(1200)  # the choice is saved a moment after it is made
             # the built-in tables are cards too
-            builtin = [("home", "overview", "modules list"), ("system", "modules", "Modules"), ("system", "config", "Config"),
-                       ("system", "tasks", "Tasks"), ("activity", "events", "Events"), ("activity", "jobs", "Jobs"),
-                       ("activity", "audit", "Audit")]
+            builtin = [
+                ("home", "overview", "modules list"),
+                ("system", "modules", "Modules"),
+                ("system", "config", "Config"),
+                ("system", "tasks", "Tasks"),
+                ("activity", "events", "Events"),
+                ("activity", "jobs", "Jobs"),
+                ("activity", "audit", "Audit"),
+            ]
             for area, panel, label in builtin:
                 if page.locator("#btn-list").is_visible() and area != "home":
                     page.click("#btn-list")
@@ -994,13 +1087,22 @@ def run(
                 )
                 if narrow:
                     report.expect(
-                        over["scroll"] <= 0 and over["scrollx"] <= 0 and over["content"] <= 0
-                        and over["outside"] == 0 and over["hiddenButtons"] == 0 and over["thead"] == "none",
+                        over["scroll"] <= 0
+                        and over["scrollx"] <= 0
+                        and over["content"] <= 0
+                        and over["outside"] == 0
+                        and over["hiddenButtons"] == 0
+                        and over["thead"] == "none",
                         f"{where}: built-in {label} ({have} rows) is cards, nothing past the viewport {over}",
                     )
-                    report.expect(over["keyed"], f"{where}: built-in {label} cards carry data-row-key")
+                    report.expect(
+                        over["keyed"], f"{where}: built-in {label} cards carry data-row-key"
+                    )
                 else:
-                    report.expect(over["thead"] != "none", f"{where}: built-in {label} is still a table at 1440")
+                    report.expect(
+                        over["thead"] != "none",
+                        f"{where}: built-in {label} is still a table at 1440",
+                    )
                 page.screenshot(path=str(out / f"{mode}-{scheme}-22-cards-builtin-{panel}.png"))
             # the inspector opens from a card, by click and by Enter
             page.locator("#ribbon [data-area=tickets]").click()
@@ -1009,16 +1111,28 @@ def run(
             page.locator("#side-body .tree-node[data-panel=cases]").click()
             page.wait_for_selector("#surface tbody tr", timeout=10000)
             page.locator("#surface tbody tr", has_text="Cable request").locator("td").first.click()
-            report.expect("Cable request" in (inspector.text_content() or ""), f"{where}: a click on a card opens the inspector")
+            report.expect(
+                "Cable request" in (inspector.text_content() or ""),
+                f"{where}: a click on a card opens the inspector",
+            )
             card = page.locator("#surface tbody tr", has_text="Monitor swap")
             card.focus()
             page.keyboard.press("Enter")
             report.expect(
-                "Monitor swap" in (inspector.text_content() or "") and "Cable request" not in (inspector.text_content() or ""),
+                "Monitor swap" in (inspector.text_content() or "")
+                and "Cable request" not in (inspector.text_content() or ""),
                 f"{where}: Enter on a card opens the inspector",
             )
-            names = lambda t: [x.strip() for x in page.locator("#surface tbody tr", has_text=t).locator("td.row-actions button").all_inner_texts()]  # noqa: E731
-            report.expect(names("Cable request") == ["Resolve", "Close case"], f"{where}: when still filters {names('Cable request')}")
+            names = lambda t: [
+                x.strip()
+                for x in page.locator("#surface tbody tr", has_text=t)
+                .locator("td.row-actions button")
+                .all_inner_texts()
+            ]  # noqa: E731
+            report.expect(
+                names("Cable request") == ["Resolve", "Close case"],
+                f"{where}: when still filters {names('Cable request')}",
+            )
             card.get_by_role("button", name="Close case").focus()
             report.expect(
                 page.evaluate("document.activeElement.textContent") == "Close case",
@@ -1054,13 +1168,22 @@ def run(
             page.wait_for_selector("#surface-b tbody tr", timeout=10000)
             inspector = page.locator("#inspector-body")
             page.locator("#surface tbody tr", has_text="Login loop").locator("td").first.click()
-            report.expect("Login loop" in inspector.inner_text(), "split: a row of Recent is inspected")
-            redraws: list[int] = []
-            page.on("request", lambda r: redraws.append(1) if r.url.endswith("/api/v1/tickets/cases") else None)
-            page.wait_for_timeout(4000)  # the stream repeats its event every 3 s: Cases draws again
-            report.expect(len(redraws) >= 1, f"split: the Cases table was drawn again meanwhile ({len(redraws)})")
             report.expect(
-                "Login loop" in inspector.inner_text() and page.locator("#app.no-inspect").count() == 0,
+                "Login loop" in inspector.inner_text(), "split: a row of Recent is inspected"
+            )
+            redraws: list[int] = []
+            page.on(
+                "request",
+                lambda r: redraws.append(1) if r.url.endswith("/api/v1/tickets/cases") else None,
+            )
+            page.wait_for_timeout(4000)  # the stream repeats its event every 3 s: Cases draws again
+            report.expect(
+                len(redraws) >= 1,
+                f"split: the Cases table was drawn again meanwhile ({len(redraws)})",
+            )
+            report.expect(
+                "Login loop" in inspector.inner_text()
+                and page.locator("#app.no-inspect").count() == 0,
                 "split: the inspector of the other panel is left alone",
             )
             desk_reset(page)
@@ -1083,9 +1206,17 @@ def run(
             page.locator("#ribbon [data-area=tickets]").click()
             page.locator("#side-body .tree-node[data-panel=cases]").click()
             page.wait_for_selector("#surface tbody tr", timeout=10000)
-            page.on("request", lambda r: asked.append(1) if r.url.endswith("/api/v1/tickets/counts") else None)
-            page.wait_for_timeout(2500)  # the stream repeats every 3 s; each event is one debounced ask
-            report.expect(1 <= len(asked) <= 2, f"live event: the area counts were asked at once, not by the clock ({len(asked)})")
+            page.on(
+                "request",
+                lambda r: asked.append(1) if r.url.endswith("/api/v1/tickets/counts") else None,
+            )
+            page.wait_for_timeout(
+                2500
+            )  # the stream repeats every 3 s; each event is one debounced ask
+            report.expect(
+                1 <= len(asked) <= 2,
+                f"live event: the area counts were asked at once, not by the clock ({len(asked)})",
+            )
             page.context.close()
 
         def mapped() -> None:
@@ -1287,23 +1418,37 @@ def run(
             )
             # a pale colour for a dark-theme person; a theme switch falls back to the default
             warn = "#side-body .tree-node[data-panel=open] .bubble.state-warning"
-            patch = '{"settings": {"theme": "graphite", "states": {"colors": {"warning": "#ffff00"}}}}'
-            report.expect(post(page, "/api/v1/ui/prefs", patch, "PATCH") == 200, f"{where}: pale yellow is accepted on a dark theme")
+            patch = (
+                '{"settings": {"theme": "graphite", "states": {"colors": {"warning": "#ffff00"}}}}'
+            )
+            report.expect(
+                post(page, "/api/v1/ui/prefs", patch, "PATCH") == 200,
+                f"{where}: pale yellow is accepted on a dark theme",
+            )
             page.reload()
             page.locator("#ribbon [data-area=tickets]").click()
             if page.locator("#btn-list").is_visible():
                 page.click("#btn-list")
             page.wait_for_selector(warn, timeout=10000)
             fill = page.locator(warn).evaluate("(e) => getComputedStyle(e).backgroundColor")
-            report.expect(rgb(fill) == (255, 255, 0), f"{where}: the pale colour shows on the dark theme ({fill})")
-            report.expect(post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "light"}}', "PATCH") == 200, f"{where}: switching theme is not refused")
+            report.expect(
+                rgb(fill) == (255, 255, 0),
+                f"{where}: the pale colour shows on the dark theme ({fill})",
+            )
+            report.expect(
+                post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "light"}}', "PATCH") == 200,
+                f"{where}: switching theme is not refused",
+            )
             page.reload()
             page.locator("#ribbon [data-area=tickets]").click()
             if page.locator("#btn-list").is_visible():
                 page.click("#btn-list")
             page.wait_for_selector(warn, timeout=10000)
             fill = page.locator(warn).evaluate("(e) => getComputedStyle(e).backgroundColor")
-            report.expect(rgb(fill) != (255, 255, 0), f"{where}: on the light theme the default shows, not the faint colour ({fill})")
+            report.expect(
+                rgb(fill) != (255, 255, 0),
+                f"{where}: on the light theme the default shows, not the faint colour ({fill})",
+            )
             bubbles_ok(page, where)
             open_settings_look(page)
             report.expect(
@@ -1311,19 +1456,38 @@ def run(
                 f"{where}: Settings says the saved colour is too faint on this theme",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-14-states-faint.png"))
-            if home is not None:  # a custom theme counts with its own panel, an unknown one as the system
+            if (
+                home is not None
+            ):  # a custom theme counts with its own panel, an unknown one as the system
                 (home / "themes").mkdir(exist_ok=True)
-                (home / "themes" / "night.json").write_text('{"panel": "#050505"}', encoding="utf-8")
+                (home / "themes" / "night.json").write_text(
+                    '{"panel": "#050505"}', encoding="utf-8"
+                )
                 yellow = '"states": {"colors": {"error": "#ffff00"}}'
-                night = post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "night", ' + yellow + "}}", "PATCH")
-                unknown = post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "nope", ' + yellow + "}}", "PATCH")
+                night = post(
+                    page,
+                    "/api/v1/ui/prefs",
+                    '{"settings": {"theme": "night", ' + yellow + "}}",
+                    "PATCH",
+                )
+                unknown = post(
+                    page,
+                    "/api/v1/ui/prefs",
+                    '{"settings": {"theme": "nope", ' + yellow + "}}",
+                    "PATCH",
+                )
                 report.expect(
                     (night, unknown) == (200, 400),
                     f"{where}: the daemon accepts pale yellow on a custom dark theme and refuses it on an unknown one ({night}, {unknown})",
                 )
                 page.problems[:] = [m for m in page.problems if "400" not in m]  # type: ignore[attr-defined]  # the refusal above
                 for theme, faint in (("night", False), ("nope", True)):
-                    post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "' + theme + '", "states": null}}', "PATCH")
+                    post(
+                        page,
+                        "/api/v1/ui/prefs",
+                        '{"settings": {"theme": "' + theme + '", "states": null}}',
+                        "PATCH",
+                    )
                     page.reload()
                     open_settings_look(page)
                     set_colour(page, "error", "#ffff00")
@@ -1465,27 +1629,41 @@ def run(
                 "Opened" in names and "Proposed text" in names and "Case" in names,
                 f"{where}: the inspector names fields by the column label {names}",
             )
-            report.expect("opened_at" not in names, f"{where}: the inspector does not show opened_at")
+            report.expect(
+                "opened_at" not in names, f"{where}: the inspector does not show opened_at"
+            )
             # the inspector speaks like the table: a date, not epoch seconds; prose wrapped with "more"
-            said = (page.locator("#inspector-body dt", has_text="Opened").locator("xpath=following-sibling::dd[1]").text_content() or "").strip()
+            said = (
+                page.locator("#inspector-body dt", has_text="Opened")
+                .locator("xpath=following-sibling::dd[1]")
+                .text_content()
+                or ""
+            ).strip()
             report.expect(
                 bool(said) and not re.fullmatch(r"\d{6,}", said) and "1764547200" not in said,
                 f"{where}: the inspector shows a date, not epoch seconds ({said!r})",
             )
             if not page.locator("#inspector").is_visible():
-                page.keyboard.press("Control+Alt+b")  # below 1100 px the inspector is a drawer; the shell's own shortcut opens it
+                page.keyboard.press(
+                    "Control+Alt+b"
+                )  # below 1100 px the inspector is a drawer; the shell's own shortcut opens it
                 page.wait_for_selector("#app.show-inspector #inspector", timeout=3000)
             pane = page.locator("#inspector-body .prose")
             report.expect(
-                pane.locator(".prose-box p").count() == 5 and page.locator("#inspector-body pre.block").count() == 0,
+                pane.locator(".prose-box p").count() == 5
+                and page.locator("#inspector-body pre.block").count() == 0,
                 f"{where}: the inspector's prose is wrapped paragraphs, not a pre block",
             )
             page.wait_for_selector("#inspector-body .prose button", timeout=5000)
             pmore = pane.locator("button")
-            report.expect(pmore.count() == 1 and pmore.inner_text().strip() == "more", f"{where}: the inspector's prose has a 'more' button")
+            report.expect(
+                pmore.count() == 1 and pmore.inner_text().strip() == "more",
+                f"{where}: the inspector's prose has a 'more' button",
+            )
             pmore.click()
             report.expect(
-                pmore.inner_text().strip() == "less" and pane.locator(".prose-box.open").count() == 1,
+                pmore.inner_text().strip() == "less"
+                and pane.locator(".prose-box.open").count() == 1,
                 f"{where}: 'more' in the inspector shows the whole text",
             )
             report.expect(
@@ -1494,27 +1672,51 @@ def run(
             )
             pmore.focus()
             page.keyboard.press("Enter")  # the keyboard, as a person without a mouse would
-            report.expect(pmore.inner_text().strip() == "more", f"{where}: Enter in the inspector clips the text again")
+            report.expect(
+                pmore.inner_text().strip() == "more",
+                f"{where}: Enter in the inspector clips the text again",
+            )
             page.screenshot(path=str(out / f"{mode}-{scheme}-17b-inspector-date-prose.png"))
             if page.locator("#app.show-inspector").count():
-                page.keyboard.press("Control+Alt+b")  # close the drawer again: the next screenshots are not half covered
+                page.keyboard.press(
+                    "Control+Alt+b"
+                )  # close the drawer again: the next screenshots are not half covered
                 page.wait_for_selector("#app:not(.show-inspector)", timeout=3000)
             folded = [  # the fold is closed: read the text, not what is visible
-                (d.text_content() or "").strip() for d in page.locator("#inspector-body details.technical dl dt").all()
+                (d.text_content() or "").strip()
+                for d in page.locator("#inspector-body details.technical dl dt").all()
             ]
-            report.expect("id" in folded, f"{where}: the technical fold names a field by its raw key {folded}")
+            report.expect(
+                "id" in folded, f"{where}: the technical fold names a field by its raw key {folded}"
+            )
             box = row.locator(".prose-box")
             more = row.locator(".prose button")
-            report.expect(box.locator("p").count() == 5, f"{where}: the paragraphs of the text are kept ({box.locator('p').count()})")
+            report.expect(
+                box.locator("p").count() == 5,
+                f"{where}: the paragraphs of the text are kept ({box.locator('p').count()})",
+            )
             clipped = box.evaluate("e => e.scrollHeight > e.clientHeight + 1")
             lines = box.evaluate("e => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight)")
-            report.expect(clipped and lines <= 6.2, f"{where}: a long text is clipped at six lines ({lines})")
-            report.expect(more.count() == 1 and more.inner_text().strip() == "more", f"{where}: a 'more' button shows")
-            report.expect(more.get_attribute("aria-expanded") == "false", f"{where}: the button says it is closed")
+            report.expect(
+                clipped and lines <= 6.2, f"{where}: a long text is clipped at six lines ({lines})"
+            )
+            cut = box.evaluate(CUT_LINES_JS)
+            report.expect(
+                cut == 0, f"{where}: the clip falls between two lines ({cut} lines cut through)"
+            )
+            report.expect(
+                more.count() == 1 and more.inner_text().strip() == "more",
+                f"{where}: a 'more' button shows",
+            )
+            report.expect(
+                more.get_attribute("aria-expanded") == "false",
+                f"{where}: the button says it is closed",
+            )
             page.screenshot(path=str(out / f"{mode}-{scheme}-17-prose-clipped.png"))
             more.focus()
             report.expect(
-                page.evaluate("document.activeElement && document.activeElement.textContent") == "more",
+                page.evaluate("document.activeElement && document.activeElement.textContent")
+                == "more",
                 f"{where}: 'more' takes the keyboard focus",
             )
             page.keyboard.press("Enter")
@@ -1527,16 +1729,19 @@ def run(
             page.screenshot(path=str(out / f"{mode}-{scheme}-18-prose-open.png"))
             page.keyboard.press("Enter")
             report.expect(
-                box.evaluate("e => e.scrollHeight > e.clientHeight + 1") and more.inner_text().strip() == "more",
+                box.evaluate("e => e.scrollHeight > e.clientHeight + 1")
+                and more.inner_text().strip() == "more",
                 f"{where}: Enter again clips it",
             )
             short = page.locator("#surface tbody tr", has_text="Short note")
             report.expect(
-                short.locator(".prose button").count() == 0 and short.locator(".prose p").count() == 1,
+                short.locator(".prose button").count() == 0
+                and short.locator(".prose p").count() == 1,
                 f"{where}: a short text has no 'more' button",
             )
             report.expect(
-                row.locator("td.cell-open button").count() == 1 and short.locator("td.cell-open button").count() == 1,
+                row.locator("td.cell-open button").count() == 1
+                and short.locator("td.cell-open button").count() == 1,
                 f"{where}: an open cell is a button",
             )
             report.expect(
@@ -1561,12 +1766,32 @@ def run(
             pick_queue(page)
             row = page.locator("#surface tbody tr", has_text="Login loop")
             cells = row.inner_text()
-            report.expect("3.0 KB" in cells and "2h 3m" in cells, f"{where}: the table shows a size and a length")
+            report.expect(
+                "3.0 KB" in cells and "2h 3m" in cells,
+                f"{where}: the table shows a size and a length",
+            )
             row.locator("td").first.click()
             inspector = page.locator("#inspector-body")
+            if (
+                mode == "desktop"
+            ):  # the inspector is open beside the table: a value stays on one line
+                kinds = re.compile(r"^(\d+(\.\d)? [KMGT]?B|\d+[dhms]( \d+[hms])?|.*\d:\d\d.*)$")
+                tight = [
+                    (cell.inner_text().strip(), cell.evaluate(LINES_JS))
+                    for cell in row.locator("td").all()
+                    if kinds.match(cell.inner_text().strip())
+                ]
+                report.expect(
+                    len(tight) >= 3 and all(lines == 1 for _, lines in tight),
+                    f"{where}: a size, a length and a time do not wrap with the inspector open {tight}",
+                )
+                page.screenshot(path=str(out / f"{mode}-{scheme}-17d-queue-inspector.png"))
             shown = inspector.text_content() or ""
             report.expect(
-                "3.0 KB" in shown and "2h 3m" in shown and "3072" not in shown and "7400" not in shown
+                "3.0 KB" in shown
+                and "2h 3m" in shown
+                and "3072" not in shown
+                and "7400" not in shown
                 and "1764979200" not in shown,
                 f"{where}: the inspector shows them formatted ({shown[:120]!r})",
             )
@@ -1577,9 +1802,16 @@ def run(
                 "3.0 KB" in seen and "2h 3m" in seen and "3072" not in seen and "7400" not in seen,
                 f"{where}: Details shows a size and a length formatted ({seen[:120]!r})",
             )
-            opened = page.locator("#surface .detail dt", has_text="opened").locator("xpath=following-sibling::dd[1]").text_content() or ""
+            opened = (
+                page.locator("#surface .detail dt", has_text="opened")
+                .locator("xpath=following-sibling::dd[1]")
+                .text_content()
+                or ""
+            )
             report.expect(
-                bool(opened.strip()) and "1764979200" not in opened and not re.fullmatch(r"\s*\d{6,}\s*", opened),
+                bool(opened.strip())
+                and "1764979200" not in opened
+                and not re.fullmatch(r"\s*\d{6,}\s*", opened),
                 f"{where}: Details shows opened as a date ({opened!r})",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-17c-details-kinds.png"))
@@ -1601,16 +1833,27 @@ def run(
             page.wait_for_selector("#surface tbody tr", timeout=10000)
             inspector = page.locator("#inspector-body")
             page.locator("#surface tbody tr", has_text="Cable request").locator("td").first.click()
-            report.expect("Cable request" in (inspector.text_content() or ""), f"{where}: row A is inspected")
-            page.locator("#surface tbody tr", has_text="Monitor swap").get_by_role("button", name="Resolve").click()
+            report.expect(
+                "Cable request" in (inspector.text_content() or ""), f"{where}: row A is inspected"
+            )
+            page.locator("#surface tbody tr", has_text="Monitor swap").get_by_role(
+                "button", name="Resolve"
+            ).click()
             for _ in range(30):
-                if page.locator("#surface tbody tr", has_text="Monitor swap").locator(".chip", has_text="resolved").count():
+                if (
+                    page.locator("#surface tbody tr", has_text="Monitor swap")
+                    .locator(".chip", has_text="resolved")
+                    .count()
+                ):
                     break
                 page.wait_for_timeout(100)
             page.wait_for_timeout(300)
             shown = inspector.text_content() or ""
             report.expect(
-                page.locator("#surface tbody tr", has_text="Monitor swap").locator(".chip", has_text="resolved").count() == 1,
+                page.locator("#surface tbody tr", has_text="Monitor swap")
+                .locator(".chip", has_text="resolved")
+                .count()
+                == 1,
                 f"{where}: the action on row B ran",
             )
             report.expect(
@@ -1628,14 +1871,18 @@ def run(
             page = open_page(mode, scheme)
             goto_tickets(page)
             page.locator("#ribbon [data-area=home]").click()
-            page.wait_for_selector("[data-card='tickets.big'] strong:not(:has-text('…'))", timeout=10000)
+            page.wait_for_selector(
+                "[data-card='tickets.big'] strong:not(:has-text('…'))", timeout=10000
+            )
             card = lambda name: page.locator(f"[data-card='tickets.{name}']")  # noqa: E731
 
             def look_of(name: str) -> tuple[str, str]:
                 found = (card(name).get_attribute("class") or "").split()
                 return (
                     next((c for c in found if c.startswith("state-")), ""),
-                    card(name).locator(".state-word").inner_text() if card(name).locator(".state-word").count() else "",
+                    card(name).locator(".state-word").inner_text()
+                    if card(name).locator(".state-word").count()
+                    else "",
                 )
 
             expected = {
@@ -1649,7 +1896,9 @@ def run(
                 "size": ("", ""),  # "12 GB" is not a number
             }
             for name, want in expected.items():
-                report.expect(look_of(name) == want, f"{where}: card {name} looks {want} ({look_of(name)})")
+                report.expect(
+                    look_of(name) == want, f"{where}: card {name} looks {want} ({look_of(name)})"
+                )
             report.expect(
                 card("missing").locator("strong").inner_text() == "-",
                 f"{where}: a missing value is drawn as a dash",
@@ -1760,7 +2009,9 @@ def run(
             where = f"tour {mode} {scheme}"
             page = open_page(mode, scheme)
             goto_tickets(page)
-            post(page, "/api/v1/ui/prefs", '{"settings": {"tour": null}}', "PATCH")  # the first run again
+            post(
+                page, "/api/v1/ui/prefs", '{"settings": {"tour": null}}', "PATCH"
+            )  # the first run again
             page.reload()
             page.wait_for_selector(".tour", timeout=10000)
             heading = page.locator("#surface h2:has-text('Your modules')")
@@ -1807,7 +2058,9 @@ def run(
                     try:
                         tour(mode, scheme)
                     except Exception as error:
-                        report.expect(False, f"tour {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                        report.expect(
+                            False, f"tour {mode} {scheme} stopped: {str(error).splitlines()[0]}"
+                        )
             browser.close()
             return report.problems
         for mode in modes:
@@ -1839,50 +2092,77 @@ def run(
                 try:
                     after_action(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"after_action {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                    report.expect(
+                        False, f"after_action {mode} {scheme} stopped: {str(error).splitlines()[0]}"
+                    )
         for mode in modes:
             for scheme in ("light", "dark"):
                 try:
                     when_actions(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"when_actions {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                    report.expect(
+                        False, f"when_actions {mode} {scheme} stopped: {str(error).splitlines()[0]}"
+                    )
         for mode in modes:
             for scheme in ("light", "dark"):
                 try:
                     thresholds(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"thresholds {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                    report.expect(
+                        False, f"thresholds {mode} {scheme} stopped: {str(error).splitlines()[0]}"
+                    )
         for mode in modes:
             for scheme in ("light", "dark"):
                 try:
                     cards(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"cards {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                    report.expect(
+                        False, f"cards {mode} {scheme} stopped: {str(error).splitlines()[0]}"
+                    )
         for mode in modes:
             for scheme in ("light", "dark"):
                 try:
                     people(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"people {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                    report.expect(
+                        False, f"people {mode} {scheme} stopped: {str(error).splitlines()[0]}"
+                    )
         for mode in modes:
             for scheme in ("light", "dark"):
                 try:
                     inspector_keeps(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"inspector_keeps {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                    report.expect(
+                        False,
+                        f"inspector_keeps {mode} {scheme} stopped: {str(error).splitlines()[0]}",
+                    )
         for mode in modes:
             for scheme in ("light", "dark"):
                 try:
                     kinds_like_table(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"kinds_like_table {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                    report.expect(
+                        False,
+                        f"kinds_like_table {mode} {scheme} stopped: {str(error).splitlines()[0]}",
+                    )
         for mode in modes:
             for scheme in ("light", "dark"):
                 try:
                     tour(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"tour {mode} {scheme} stopped: {str(error).splitlines()[0]}")
-        for extra in (other_panel_stays, live_event, personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
+                    report.expect(
+                        False, f"tour {mode} {scheme} stopped: {str(error).splitlines()[0]}"
+                    )
+        for extra in (
+            other_panel_stays,
+            live_event,
+            personal,
+            row_without_column,
+            escalate,
+            heuristic,
+            secret_by_name,
+            mapped,
+        ):
             try:
                 extra()
             except Exception as error:

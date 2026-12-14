@@ -10,6 +10,17 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 - Slovak: the admin role reads "admin" everywhere ("Admin" as a label), never "správca"; the package
   manager and the service manager keep their English names in Slovak. A test guards the catalogues.
 
+### Fixed
+
+- A value typed after an option a secret command does not know ('-p VALUE', '-p=VALUE', '-pVALUE',
+  '--passwrod VALUE') is hidden in the error answer, in the echoed command and in `audit.jsonl`, over
+  `/api/v1/rpc` and `kdx --remote`, not only after prefixes of a secret flag. Commands without a
+  secret argument keep their values readable in an error.
+- Times in tables, cards, the inspector and Details follow the person's page language (a Slovak person
+  sees "6. 12. 2025 1:00:00"), not the browser's default.
+- At 1440 px with the inspector open a size, a length and a time stay on one line, and the long-text
+  box clips between two lines, never through one.
+
 ## [0.13.0] - 2026-12-14
 
 The console finished for people (cards on narrow screens, the inspector and forms in words and in

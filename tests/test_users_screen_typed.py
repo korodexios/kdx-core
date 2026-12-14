@@ -125,8 +125,72 @@ def test_a_value_after_a_shortened_secret_flag_is_hidden_in_the_answer_and_the_a
 
 def test_a_parse_error_still_names_the_harmless_tokens(chassis: Chassis) -> None:
     who = _tokens(chassis)
-    status, data, _ = _run(chassis, who["boss"], "ui users add", ["anna", "--colour", "blue"])
+    status, data, _ = _run(chassis, who["boss"], "ui manifest", ["--colour", "blue"])
     assert status >= 400 and "--colour blue" in data["error"], data
+    audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
+    assert "blue" in json.dumps(read_audit(audit, limit=1000)), "an ordinary command stays readable"
+
+
+# -- 0.13.1: the value after ANY unrecognized option of a secret command is hidden
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        ["-p", TYPED],
+        [f"-p={TYPED}"],
+        [f"-p{TYPED}"],
+        ["--passwrod", TYPED],
+        [f"--passwrod={TYPED}"],
+        ["--pass", TYPED],
+        [f"--pa={TYPED}"],
+        ["-x", "--role", "viewer", "-q", TYPED],
+    ],
+)
+@pytest.mark.parametrize("shape", ["argv", "inline", "split"])
+def test_a_value_after_an_unrecognized_option_is_hidden_everywhere(
+    chassis: Chassis, token: list[str], shape: str
+) -> None:
+    who = _tokens(chassis)
+    if shape == "argv":
+        status, data, _ = _run(chassis, who["boss"], "ui users add", ["anna", *token])
+    elif shape == "inline":
+        status, data, _ = _run(chassis, who["boss"], " ".join(["ui users add anna", *token]), [])
+    else:
+        status, data, _ = _run(chassis, who["boss"], "ui", ["users", "add", "anna", *token])
+    assert status >= 400 and "did not parse" in data["error"], data
+    assert TYPED not in json.dumps(data), data
+    audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
+    lines = [e for e in read_audit(audit, limit=1000) if e.get("action") == "rpc"]
+    assert lines and TYPED not in json.dumps(lines), lines
+
+
+def test_a_known_harmless_option_stays_visible_in_a_secret_command(chassis: Chassis) -> None:
+    who = _tokens(chassis)
+    status, data, _ = _run(
+        chassis, who["boss"], "ui users add", ["anna", "--role", "viewer", "-p", "S"]
+    )
+    assert status >= 400 and data["error"].endswith("unrecognized arguments: -p " + REDACTION), data
+    audit = Path(chassis.paths.durable_dir) / AUDIT_FILE_NAME
+    shown = json.dumps([e for e in read_audit(audit, limit=1000) if e.get("action") == "rpc"])
+    assert "viewer" in shown and '"S"' not in shown, shown
+
+
+def test_strict_masking_hides_the_value_of_every_unknown_option() -> None:
+    known = frozenset({"--role", "--password", "--limit"})
+    hidden = REDACTION
+    tokens = ["anna", "--role", "viewer", "-p", "a", "-q=b", "-zc", "--oops", "d", "--", "-p", "e"]
+    assert mask_tokens(tokens, known) == [
+        "anna", "--role", "viewer", "-p", hidden, f"-q={hidden}", f"-z{hidden}",
+        "--oops", hidden, "--", "-p", "e",
+    ]  # fmt: skip
+    assert mask_tokens(["--limit", "-5", "-p", "a"], known) == ["--limit", "-5", "-p", hidden]
+    assert mask_tokens(["-p", "--role", "viewer"], known) == ["-p", "--role", "viewer"]
+    message = "unrecognized arguments: -p secret -q=zz"
+    assert (
+        masked_message(message, ["-p", "secret", "-q=zz"], known)
+        == f"unrecognized arguments: -p {hidden} -q={hidden}"
+    )
 
 
 def test_masking_replaces_whole_tokens_only() -> None:
