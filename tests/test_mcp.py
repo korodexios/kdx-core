@@ -14,6 +14,7 @@ import pytest
 
 from korodexios_core.cli import proposal_paths
 from korodexios_core.cli.entry import main
+from korodexios_core.constants import REDACTION
 from korodexios_core.kernel.chassis import Chassis, _required_role
 from korodexios_core.kernel.cli_contract import CliArgument, CliCommand
 from korodexios_core.kernel.mcp import (
@@ -28,7 +29,8 @@ from korodexios_core.kernel.mcp import (
     input_schema,
     tool_name,
 )
-from korodexios_core.kernel.users import role_rank
+from korodexios_core.kernel.typed_secrets import declare_command
+from korodexios_core.kernel.users import Caller, role_rank
 from korodexios_core.modules.mcp_server.module import (
     MCP_PATH,
     McpServerModule,
@@ -592,3 +594,25 @@ def test_proposal_draft_tool_refuses_a_folder_inside_the_project(
     assert reply["result"]["isError"] is True
     assert "core.proposals.dir" in reply["result"]["content"][0]["text"]
     assert not (root / "share").exists()
+
+
+def test_a_refused_mcp_call_of_a_secret_command_keeps_no_value_in_the_audit(
+    live: Chassis,
+) -> None:
+    """The MCP route audits 'detail=argv'; a refused secret command keeps only option names."""
+    declare_command(("deploy", "push"), ("--token", "--env"))  # as a downstream module would
+    module = live.registry.get("mcp").module  # type: ignore[union-attr]
+    assert isinstance(module, McpServerModule)
+    argv = ["--token", "TOKV1-secret", "--env", "prod"]
+    assert module._run_in_chassis(live, "deploy push", argv, None)[2] is True
+    viewer = Caller("vera", "viewer", "user")
+    added = ["anna", "--role", "VALV", "-p", "W"]
+    assert module._run_in_chassis(live, "ui users add", added, viewer)[2] is True
+    text = live.audit.path.read_text(encoding="utf-8")  # type: ignore[union-attr]
+    entries = [json.loads(line) for line in text.splitlines()]
+    mcp = [entry for entry in entries if entry["action"] == "mcp"]
+    assert [entry["outcome"].startswith("refused") for entry in mcp] == [True, True], mcp
+    for value in ("TOKV1-secret", "prod", "anna", "VALV", '"W"'):
+        assert value not in text, value
+    assert mcp[0]["detail"] == ["--token", REDACTION, "--env", REDACTION]
+    assert mcp[1]["detail"] == [REDACTION, "--role", *[REDACTION] * 3]  # -p is no option of it

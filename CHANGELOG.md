@@ -14,7 +14,7 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - When a command with a secret or body_only argument (`ui users add`, ...) is refused or does not
   parse, over `/api/v1/rpc` (argv, inline command, background, or split between the two, as
-  `kdx --remote` sends it): the answer is a generic message that quotes no token (argparse's own text
+  `kdx --remote` sends it) or over MCP (its argv goes to `audit.jsonl` as a list): the answer is a generic message that quotes no token (argparse's own text
   carries values); the echoed command and `audit.jsonl` keep only the command's path words and the names
   of its declared options (`--role`, `--password`); every other token is replaced by the marker, wherever
   it sits: the value of any option (a harmless one too), unknown or mistyped options (`-p`,

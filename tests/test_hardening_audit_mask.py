@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from korodexios_core.constants import REDACTION
 from korodexios_core.kernel.audit import AuditLog, mask_command
+from korodexios_core.kernel.typed_secrets import declare_command
 from korodexios_core.kernel.users import Caller
 
 from .test_realtime_webhooks import Client, live, upgrade_headers
@@ -58,3 +60,39 @@ def test_a_websocket_command_is_masked_in_the_audit(live: object) -> None:
         client.close()
     text = chassis.audit.path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
     assert "ws-rpc" in text and SECRET not in text
+
+
+TOKV = "TOKV1-secret"
+
+
+@pytest.mark.parametrize("outcome", ["refused: needs admin", "ok"])
+def test_an_argv_list_detail_is_masked_like_the_argv_of_a_mapping(
+    tmp_path: Path, outcome: str
+) -> None:
+    """The MCP route records 'detail=argv' (a list) with the path as the command."""
+    declare_command(("deploy", "push"), ("--token", "--env"))
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    argv = ["--token", TOKV, "--env", "prod"]
+    audit.record("mcp", caller=None, outcome=outcome, command="deploy push", detail=argv)
+    audit.record("rpc", caller=None, outcome=outcome, command="deploy push", detail={"argv": argv})
+    lines = (tmp_path / "audit.jsonl").read_text(encoding="utf-8")
+    assert TOKV not in lines
+    listed, mapped = (json.loads(line)["detail"] for line in lines.splitlines())
+    assert listed == mapped["argv"]
+    kept = "prod" if outcome == "ok" else REDACTION  # a command that ran keeps harmless values
+    assert listed == ["--token", REDACTION, "--env", kept]
+
+
+def test_a_refused_list_detail_keeps_only_option_names(tmp_path: Path) -> None:
+    declare_command(("ui", "users", "add"), ("--role", "--password"))  # as the chassis does
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    argv = ["anna", "--role", "VALV", "-p", "W"]
+    audit.record("mcp", caller=None, outcome="refused: no", command="ui users add", detail=argv)
+    audit.record(
+        "mcp", caller=None, outcome="refused: no", command="ui", detail=["users", "add", *argv]
+    )
+    first, split = (
+        json.loads(line) for line in (tmp_path / "audit.jsonl").read_text().splitlines()
+    )
+    assert first["detail"] == [REDACTION, "--role", *[REDACTION] * 3]  # -p: not declared
+    assert split["detail"] == ["users", "add", REDACTION, "--role", *[REDACTION] * 3]

@@ -149,12 +149,17 @@ def mask_argv(argv: Iterable[str], strict: Strict | None = None) -> list[str]:
 
 
 def _known_flags(command: str, detail: Any, failed: bool) -> Strict | None:
-    """Return the flags of the secret command a record names, its argv words included."""
+    """Return the flags of the secret command a record names, its argv words included.
+
+    The argv is the 'argv' of a mapping detail, or the detail itself when it is a list (as
+    MCP records it); either way the path words in the command string are not in it.
+    """
     words = str(command).split()
-    if isinstance(detail, Mapping) and isinstance(detail.get("argv"), list):
-        words.extend(str(word) for word in detail["argv"])
+    argv = detail.get("argv") if isinstance(detail, Mapping) else detail
+    if isinstance(argv, list | tuple):
+        words.extend(str(word) for word in argv)
     found = known_flags(words) if failed else None
-    if found is None or not isinstance(detail, Mapping):
+    if found is None or not isinstance(detail, Mapping | list | tuple):
         return found
     return found._replace(skip=max(0, found.skip - len(str(command).split())))  # path words in argv
 
