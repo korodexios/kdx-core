@@ -5,47 +5,102 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-14
+
+The console finished for people (cards on narrow screens, the inspector and forms in words and in
+the person's language), a quiet terminal for newcomers, and the sign-in and users loose ends left
+from 0.11.0.
+
+### Breaking
+
+- **`core.locale` no longer overrides the person's language in module routes; it is the
+  default.** `request_locale()` now answers `?locale=`, then the request's `Accept-Language`
+  matched against the module's catalogues (the shell sends the person's page language), then a
+  set `core.locale`, then the chassis language. Migration: set the language per person in
+  Settings; `core.locale` only sets the default for people who chose nothing.
+- **`kdx ui users add|passwd` take no password typed on a command line.** `--password` is now
+  sent by the console's Users screen only (a named value in the `/api/v1/rpc` body): help no
+  longer lists it, a typed `--password VALUE` (terminal, `kdx --remote`, an argv token over RPC)
+  is refused, and both commands refuse to run in a terminal. Migration: in a terminal use
+  `kdx users add NAME --role ROLE --password` (asked twice) or `kdx users passwd NAME`, with
+  `--password-stdin` in scripts; a client of `/api/v1/rpc` sends `{"argv": ["NAME"],
+  "password": "..."}`, as the console does.
+- **The submodule `korodexios_core.kernel.request_locale` is now `kernel/page_locale.py`.** It
+  shared its name with the function, so importing it first left the package attribute
+  `korodexios_core.kernel.request_locale` bound to the module; now it is the function after any
+  import order. Migration: import the names from `korodexios_core.kernel`, or from
+  `korodexios_core.kernel.page_locale`.
+- **`core.ui.public_url` with a query (`?`) or a fragment (`#`) is refused** like any malformed
+  value (reported once, read as unset). Migration: give the address alone,
+  `https://console.example.com` or `https://example.com/console`.
+- **One-shot commands are quiet.** Every `kdx` command that does not start a daemon prints only
+  warnings and errors from the logging system on the console; its INFO lines stay in the log
+  file and appear with `-v` or `--log-level`. A daemon (`kdx run`, or `kdx ui` starting one in
+  the foreground) keeps its console output unchanged. Migration for a script that read those
+  INFO lines from stderr: pass `-v`.
+
 ### Added
 
+- The console's tables become cards below 900 CSS px (phone and tablet), module tables and the
+  built-in ones alike: one card per row, the first column as its title, the other columns under
+  their labels, the row's buttons wrapped inside the card, nothing past the viewport. A card is
+  focusable and Enter opens the inspector. At 900 px and wider the table is unchanged.
+  `K.rows.cardTitle(columns, row)` names the title; rows carry `data-row-key`.
+- The inspector and "Details" speak like the table: a `time`, `bytes` or `duration` column shows
+  as a date, a size or a length (not `1764547200`), and `prose` is wrapped paragraphs with the
+  same "more"/"less" button (the detail's own `kinds`, `text` or `line`, still win for their keys).
+- Form fields are headed by words, not flags: a field without `label` shows its argument name
+  ("note_text" -> "Note text", `--actor` -> "Actor"), translated with the module's messages and
+  then the console's; the flag stays in "Same in a terminal". "Actor is required." names the
+  field the same way; the `--json` switch is headed "JSON output". The words of the core's own
+  forms (Role, Max attempts, Delay, ...) are in the console's catalogues; a module's own argument
+  words belong in its catalogue.
 - `kdx users repair [--yes]` rescues a `users.json` that holds unreadable records (the store
   refuses every write to it): it lists the records it keeps and the ones it cannot read with the
   reason, asks (or takes `--yes`; without a terminal it writes nothing without it), keeps the
   original as `users.json.bad-<UTC time>` (owner-only) and writes the readable records in its
   place in one step. An undamaged file is left alone ("nothing to repair", exit 0). A file with
-  no readable record at all (empty, cut off, not JSON) is never written, not even with
-  `--yes`: it says so, exits 1 and leaves the file as it is. The refusal message names the
-  command.
+  no readable record at all (empty, cut off, not JSON) is never written, not even with `--yes`:
+  it says so, exits 1 and leaves the file as it is.
 - `CliArgument(action="body_only")`: a secret the console form sends in the request body. It is
   hidden from `--help`, and a value typed on a command line (terminal, `kdx --remote`, MCP) is
   refused with the argument's help as the hint (in the surface's language).
-
-### Changed
-
-- `core.ui.public_url` with a query (`?`) or a fragment (`#`) is refused like any malformed value
-  (reported once, read as unset). Migration: give the address alone,
-  `https://console.example.com` or `https://example.com/console`.
+- `kdx status --host H --port P` (and `--target`) takes the token from this home's discovery file
+  when `H` is a loopback address (`127.0.0.1`, `localhost`, `::1`), `P` is that file's port, the
+  file's daemon is alive and the file's own host is loopback or all interfaces, so the local
+  example needs no `--token`. Any other host or port neither reads nor sends the discovery token
+  and still needs `--token`. `--host ::1` works (the address is bracketed).
+- A `choices_from` field without `text` is reported by the manifest (the field is kept and the
+  option text falls back to the value). Since 0.12.0 `label` is the caption, no longer the option
+  text; migration: add `text = <column>`.
+- Refused sign-in, setup and password-change attempts (`429`) are in the audit log
+  (`too many wrong tries`), not one line per request: per route the first refusal is written at
+  once, the rest of its minute as one summary with `detail` `{"refused": N, "by": [{"user",
+  "address", "refused"}], "others": N}` (at most 10 pairs named). The summary is written by the
+  next attempt after the minute, or when the daemon stops, so no refusal is lost and none is put
+  under someone else's name.
 - A daemon bound to loopback (`core.ipc.host` `127.0.0.1`, `::1` or `localhost`) warns at
   start-up when `core.ui.public_url` is set (and accepted) and `core.ipc.trusted_proxies` is
   empty (every visitor would share the proxy's address and one sign-in throttle), with the fix
-  `kdx config set core.ipc.trusted_proxies 127.0.0.1`; before, only `kdx config set` and
-  `kdx doctor` said so.
+  `kdx config set core.ipc.trusted_proxies 127.0.0.1`.
+
+### Changed
+
+- `translate()` reads a module catalogue again when its file changed (modification time and
+  size; no restart); the page's header lookup is the kernel's `accept_language()`, one
+  implementation. `docs/TRANSLATING.md` and the AGENTS_GUIDE say how a module route treats
+  `Accept-Language` outside the shell.
+- `state.inspected` is `{ area, module, panelId, key }`, so two areas with a panel of the same id
+  do not disturb each other's inspector.
+- Password inputs in the console accept the server's 1024 characters (was 256).
 - Saved form values and pinned defaults drop every field whose name looks like a secret
   (`is_secret_key`: `password`, `token`, `api_key` ...), also in a preferences file written by an
   older shell, which is cleaned when it is read.
-- `docs/SECURITY.md` and the `owner_secret` / `session_keys` docstrings say what protects
-  `data/owner.key` and `data/session.key`: they are plain owner-only (0600) files, not sealed.
-
-- **BREAKING: `kdx ui users add|passwd` take no password typed on a command line.** `--password`
-  is now sent by the console's Users screen only (a named value in the `/api/v1/rpc` body): help
-  no longer lists it, a typed `--password VALUE` (terminal, `kdx --remote`, an argv token over
-  RPC) is refused, and both commands refuse to run in a terminal. Migration: in a terminal use
-  `kdx users add NAME --role ROLE --password` (asked twice) or `kdx users passwd NAME`, with
-  `--password-stdin` in scripts; a client of `/api/v1/rpc` sends `{"argv": ["NAME"],
-  "password": "..."}`, as the console does.
-
 - TUTORIAL part 3 is one module from the first command to the screen: `kdx modules create
   tickets`, a route, a card and a table; part 4 proves the same module (no more `sampler`,
-  `greeter` and `metrics` mixed together). Its commands pass `scripts/cli-walkthrough.sh`.
+  `greeter` and `metrics` mixed together). Its commands pass `scripts/cli-walkthrough.sh`. It
+  points to the AGENTS_GUIDE for scheduled tasks, locks, static mounts and the durable module
+  directory.
 - The `static` template page (`web/`) says "Sign in to the console first" with a link to the
   console when the daemon answers 401, instead of "chassis: answered HTTP 401".
 - The Vue and React sign-in is headed "Welcome" while it makes the first account (as the console
@@ -53,40 +108,12 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   `state-done` uses the console's grey (`--state-done`) instead of the line colour.
 - The first-run tour bubble on a phone sits below the "Your modules" heading instead of covering
   it. `scripts/ui_check.py --only tour` runs that check alone.
-- A one-shot command (every `kdx` command except `kdx run`) prints only warnings and errors from
-  the logging system on the console; its INFO lines (modules stopping, ...) stay in the log file
-  and appear with `-v` or `--log-level`. The daemon's own console output is unchanged. Migration for
-  a script that read those INFO lines from stderr: pass `-v`.
-- `kdx status --host H --port P` (and `--target`) takes the token from this home's discovery file
-  when `H` is a loopback address (`127.0.0.1`, `localhost`, `::1`) and `P` is that file's port, so
-  the local example needs no `--token`. Any other host or port neither reads nor sends the
-  discovery token and still needs `--token`.
-- A `choices_from` field without `text` is now reported by the manifest (the field is kept and the
-  option text falls back to the value). Since 0.12.0 `label` is the caption, no longer the option
-  text; migration: add `text = <column>`.
-- Form fields are headed by words, not flags: a field without `label` shows its argument name
-  ("note_text" -> "Note text", `--actor` -> "Actor"), translated with the module's messages and then the
-  console's; the flag stays in "Same in a terminal". "Actor is required." names the field the same way.
-  Password inputs accept the server's 1024 characters (was 256). The `--json` switch is headed
-  "JSON output". The words of the core's own forms (Role, Max attempts, Delay, ...) are in the console's
-  catalogues; a module's own argument words belong in its catalogue.
-- The console's tables become cards below 900 CSS px (phone and tablet): one card per row, the
-  first column as its title, the other columns under their labels, the row's buttons wrapped
-  inside the card, nothing past the viewport. A card is focusable and Enter opens the inspector.
-  At 900 px and wider the table is unchanged. `K.rows.cardTitle(columns, row)` names the title;
-  rows carry `data-row-key`.
-- **BREAKING: `core.locale` no longer overrides the person's language in module routes; it is the
-  default.** `request_locale()` now answers `?locale=`, then the request's `Accept-Language` matched
-  against the module's catalogues (the shell sends the person's page language), then a set
-  `core.locale`, then the chassis language. Migration: set the language per person in Settings;
-  `core.locale` only sets the default for people who chose nothing.
-- `translate()` reads a module catalogue again when its file changed (no restart); the page's
-  header lookup is the kernel's `accept_language()`, one implementation.
-
-- The console's inspector speaks like the table: a `time`, `bytes` or `duration` column shows as a
-  date, a size or a length (not `1764547200`), and `prose` is wrapped paragraphs with the same
-  "more"/"less" button. `state.inspected` is `{ area, module, panelId, key }`, so two areas with a
-  panel of the same id do not disturb each other's inspector.
+- `docs/SECURITY.md` and the `owner_secret` / `session_keys` docstrings say what protects
+  `data/owner.key` and `data/session.key`: they are plain owner-only (0600) files, not sealed.
+- cs, de, es, fr and pl entries added since 0.11.1 read again against the English: one word for
+  the same thing within a catalogue, command descriptions in the catalogue's form (de, fr),
+  French straight apostrophes, a few awkward or wrong phrasings; the Slovak `kdx users repair`
+  messages say "správca" throughout.
 
 ### Fixed
 
@@ -94,41 +121,16 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   the sign-in page by the next request, with no reason. The sign-in now answers `403` with the
   reason ("switched off after too many days without use") and the hint `kdx users enable NAME`
   (after the right password only), and audits it.
-- Refused sign-in, setup and password-change attempts (`429`) are now in the audit log
-  (`too many wrong tries`), not one line per request: per route the first refusal is written at
-  once, the rest of its minute as one summary with `detail` `{"refused": N, "by": [{"user",
-  "address", "refused"}], "others": N}` (at most 10 pairs named). The summary is written by the
-  next attempt after the minute, or when the daemon stops, so no refusal is lost and none is
-  put under someone else's name.
 - The sign-in limiter forgets names and addresses whose quiet hour has passed at the next
   attempt instead of keeping them until the table is full; a right password no longer moves an
   address out of the order of the last failure.
 - An argument list sent over the control plane that does not parse no longer shows a secret
-  typed after a shortened or mistyped flag (`--pass VALUE`, `--pass=VALUE` for `--password`),
-  neither in the error answer nor in `data/audit.jsonl`; the value after any start of a
-  secret-looking or `body_only` flag is masked.
-- "Details" under a table row draws a `time`, `bytes` or `duration` column as the table does (the
-  detail's own `kinds`, `text` or `line`, still win for their keys).
-- A click on a row's action button (or "Details") no longer makes that row the inspected row: with
-  row A inspected, "Resolve" on row B leaves A (showing its new state) in the inspector.
-- `korodexios_core.kernel.request_locale` is the function after any import order: the submodule
-  `kernel/request_locale.py` shared its name with the function, so importing it first (for
-  example `from korodexios_core.kernel.request_locale import translate`) left the package
-  attribute bound to the module. The submodule is now `kernel/page_locale.py` (BREAKING only for
-  code that imports `korodexios_core.kernel.request_locale` as a module; migration: import
-  the names from `korodexios_core.kernel`, or from `korodexios_core.kernel.page_locale`).
-- A changed module catalogue is read again even when the edit keeps its modification time (the
-  cache stamp includes the file size).
-- The control plane's answer to `rpc` repeats the command with secret values masked
-  (`ui users add zed --pass V` came back with `V`).
-- `docs/CLI_REFERENCE.md`: two over-long lines re-wrapped; `docs/TUTORIAL.md` points to the
-  AGENTS_GUIDE for scheduled tasks, locks, static mounts and the durable module directory;
-  `docs/TRANSLATING.md` and the AGENTS_GUIDE name how a module route treats `Accept-Language`
-  outside the shell; the Slovak `kdx users repair` messages say "správca" throughout.
-- cs, de, es, fr and pl entries added since 0.11.1 read again against the English: one word for
-  the same thing within a catalogue ("admin" in the `kdx users repair` messages, Polish "rekord"),
-  command descriptions in the catalogue's form (de, fr), French straight apostrophes, a few
-  awkward or wrong phrasings (de, fr, cs, es).
+  typed after a shortened flag (`--pass VALUE`, `--pass=VALUE` for `--password`),
+  neither in the error answer nor in `data/audit.jsonl`; the control plane's answer to `rpc`
+  repeats the command with secret values masked.
+- A click on a row's action button (or "Details") no longer makes that row the inspected row:
+  with row A inspected, "Resolve" on row B leaves A (showing its new state) in the inspector.
+- `docs/CLI_REFERENCE.md`: two over-long lines re-wrapped.
 
 ## [0.12.0] - 2026-12-11
 
