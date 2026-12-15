@@ -5,6 +5,35 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-15
+
+A daemon that other services need at boot gets a systemd system unit; Czech says "admin".
+
+### Added
+
+- `kdx service install --system` (Linux, root only): a systemd system unit in
+  `/etc/systemd/system` that starts at boot with nobody logged in, runs as root and is wanted by
+  `multi-user.target`. `kdx service uninstall --system` and `kdx service status --system` work on
+  the same unit; `--print` and `status` need no rights. Without `--system` nothing changes.
+- `kdx service install --after|--before|--wants UNIT` (repeatable) order the unit against other
+  units (`--before pve-guests.service` on a Proxmox host), and `--timeout-stop SECONDS` sets
+  `TimeoutStopSec=` [30]. A user unit takes them too. A name systemd would not accept, `--system`
+  without root, and any of these on Windows or macOS are refused with exit 2.
+
+### Changed
+
+- Czech: the admin role reads "admin" everywhere ("Admin" as a label), never "správce"; the
+  package manager and the service manager keep their English names, as in Slovak. The catalogue
+  test covers both languages.
+
+### Fixed
+
+- Masking of a refused secret command (`ui users add`, ...), two cases left after 0.13.1: in
+  `args` as a mapping every value becomes the marker and only the keys stay (an `argv` list in it
+  follows the argv rule), so a mistyped key (`pasword`) hides its value too; and a path word with
+  whitespace around it (`" add"` in argv, which the daemon runs as `add`) is read as the secret
+  command it names.
+
 ## [0.13.1] - 2026-12-15
 
 Fixes from the 0.13.0 final review: no typed secret in an answer or the audit, whatever way a
@@ -26,17 +55,14 @@ command reaches the daemon; times in the person's language; one wrap fixed at 14
   command's path words and the names of its declared options (`--role`, `--password`); every
   other token becomes the marker, wherever it sits: the value of any option (a harmless one too),
   unknown or mistyped options (`-p`, `--passwrod`), a bare word such as the name, a value that
-  looks like an option (`-p --V`), and everything after a literal `--`. In `args` as a mapping
-  every other value becomes the marker and only the keys stay (an `argv` list in it follows the
-  rule above), so a mistyped key (`pasword`) hides its value too.
+  looks like an option (`-p --V`), and everything after a literal `--`.
 - The audit decides this in one place, for every route: only a known success (`ok`, `exit N`,
   `started ID`, `finished exit N`, `status 2xx`) keeps values readable. Every other outcome
   (`refused`, `denied: needs operator`, `failed`, `status 4xx/5xx`, any new wording) gets the
   strict masking, and so does a viewer refused at the route before anything is parsed, also as
   the first caller of a freshly started daemon. A command that ran is audited as before. Commands
   without a secret argument keep their values readable in an error.
-- A dotted or slashed word after the first (`ui users.add`, `ui users/add`), or a path word with
-  whitespace around it (`" add"` in argv, which the daemon runs as `add`), is read as the secret
+- A dotted or slashed word after the first (`ui users.add`, `ui users/add`) is read as the secret
   command it names, and any text glued to its end (`ui users.add.NAME`) is a token and is masked.
 - Times in tables, cards, the inspector and Details follow the person's page language (a Slovak
   person sees "6. 12. 2025 1:00:00"), not the browser's default.
