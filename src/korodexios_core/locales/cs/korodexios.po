@@ -140,7 +140,7 @@ msgstr "Přidá osobu s heslem."
 
 #: modules/web_console/users_screen.py
 msgid "Add people and change their password or role (admin; the Users screen)."
-msgstr "Přidejte lidi a měňte jejich heslo nebo roli (správce; obrazovka Uživatelé)."
+msgstr "Přidejte lidi a měňte jejich heslo nebo roli (admin; obrazovka Uživatelé)."
 
 #: modules/web_console/kdx_module.toml
 msgid "Add people, set their password and change what they may do."
@@ -992,7 +992,7 @@ msgstr "Hlavní plocha v jednom panelu (off) nebo ve dvou vedle sebe nebo pod se
 
 #: modules/web_console/kdx_module.toml
 msgid "Make admin"
-msgstr "Udělat správcem"
+msgstr "Udělat adminem"
 
 #: modules/web_console/kdx_module.toml
 msgid "Make operator"
@@ -1064,7 +1064,7 @@ msgstr "Přejděte na 'static' pro jednu malou vlastní stránku, nebo na 'react
 
 #: cli/first_account_prompt.py
 msgid "Name of the first administrator"
-msgstr "Jméno prvního správce"
+msgstr "Jméno prvního admina"
 
 #: modules/web_console/module.py
 msgid "Need"
@@ -1176,7 +1176,7 @@ msgstr "Odchozí webhooky pro události sběrnice (n8n, Zapier, Make, Slack, ...
 
 #: modules/web_console/tier_commands.py
 msgid "Package manager of an app tier's web/ [npm]."
-msgstr "Správce balíčků pro web/ aplikační úrovně [npm]."
+msgstr "Package manager pro web/ aplikační úrovně [npm]."
 
 #: modules/wiki/module.py
 msgid "Page name [from the file name]."
@@ -1592,7 +1592,7 @@ msgstr "Spustí zálohu (kopíruje soubory, pokud není --dry-run)."
 
 #: modules/web_console/tier_commands.py
 msgid "Run the package manager's install if node_modules is missing."
-msgstr "Spustit install správce balíčků, pokud chybí node_modules."
+msgstr "Spustit install package manageru, pokud chybí node_modules."
 
 #: cli/container_doctor.py
 msgid "Run these commands now?"
@@ -1988,7 +1988,7 @@ msgstr "Název motivu, viz 'kdx ui theme list'."
 
 #: modules/web_console/kdx_module.toml
 msgid "They sign in with the name and the password you set here. viewer reads, operator also runs commands, admin also manages people."
-msgstr "Přihlašují se jménem a heslem, které zde nastavíte. Pozorovatel (viewer) čte, operátor (operator) navíc spouští příkazy, správce (admin) navíc spravuje lidi."
+msgstr "Přihlašují se jménem a heslem, které zde nastavíte. Pozorovatel (viewer) čte, operátor (operator) navíc spouští příkazy, admin navíc spravuje lidi."
 
 #: modules/mcp_server/kdx_module.toml
 msgid "Tool"
@@ -2488,7 +2488,7 @@ msgstr "core.ui.public_url je nastaveno, ale core.ipc.trusted_proxies je prázdn
 
 #: modules/web_console/first_account.py
 msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
-msgstr "core.ui.setup_code je vypnuto: kdo stránku otevře první, stane se správcem"
+msgstr "core.ui.setup_code je vypnuto: kdo stránku otevře první, stane se adminem"
 
 #: renderer
 msgid "count"
@@ -2968,7 +2968,7 @@ msgstr "hledal jsem {path}"
 
 #: cli/service.py
 msgid "manager says"
-msgstr "správce hlásí"
+msgstr "service manager hlásí"
 
 #: kernel/ui_tier_data.py
 msgid "many interactive screens share state (a framework earns its weight there)"
@@ -3216,7 +3216,7 @@ msgstr "bezpečná automatická změna není možná; viz 'kdx container doctor'
 
 #: modules/web_console/first_account.py
 msgid "no setup needed: an admin exists"
-msgstr "nastavení není potřeba: administrátor již existuje"
+msgstr "nastavení není potřeba: admin již existuje"
 
 #: modules/job_queue/module.py
 msgid "no such task"
@@ -3364,7 +3364,7 @@ msgstr "balíček"
 
 #: cli/init_command.py
 msgid "package manager of an app tier (react, vue): npm | bun | pnpm [npm]"
-msgstr "správce balíčků aplikační úrovně (react, vue): npm | bun | pnpm [npm]"
+msgstr "package manager aplikační úrovně (react, vue): npm | bun | pnpm [npm]"
 
 #: modules/wiki/module.py
 msgid "page"
@@ -3492,7 +3492,7 @@ msgstr "úloha {id} ({kind}) zařazena do fronty"
 
 #: cli/init_command.py
 msgid "read the first admin's password from one line of stdin."
-msgstr "přečte heslo prvního správce z jednoho řádku stdin."
+msgstr "přečte heslo prvního admina z jednoho řádku stdin."
 
 #: cli/reset.py
 msgid "really delete (without it the command only lists what it would remove)"
@@ -4164,7 +4164,7 @@ msgstr "proč sudo: /etc/subuid a /etc/subgid vlastní root a určují, která i
 
 #: cli/init_command.py
 msgid "with a network address: create this first admin (needs --password-stdin)."
-msgstr "se síťovou adresou: vytvoří tohoto prvního správce (vyžaduje --password-stdin)."
+msgstr "se síťovou adresou: vytvoří tohoto prvního admina (vyžaduje --password-stdin)."
 
 #: cli/init_command.py
 msgid "without uv: pip install -e '.[dev]' && {script} run"
@@ -4204,7 +4204,7 @@ msgstr "ano"
 
 #: modules/web_console/users_screen.py
 msgid "you cannot remove yourself; ask another admin"
-msgstr "nemůžete odebrat sami sebe; požádejte jiného správce"
+msgstr "nemůžete odebrat sami sebe; požádejte jiného admina"
 
 #: kernel/ui_tier_data.py
 msgid "you want component tests (Vitest + @vue/test-utils) and end-to-end tests (Playwright)"
@@ -4372,7 +4372,7 @@ msgstr "{name} má nyní roli {role}"
 
 #: modules/web_console/users_screen.py
 msgid "{name} is the last admin; make another admin first"
-msgstr "{name} je poslední správce; nejdřív udělejte správcem někoho jiného"
+msgstr "{name} je poslední admin; nejdřív udělejte adminem někoho jiného"
 
 #: cli/service.py
 msgid "{name} removed; the daemon no longer starts at logon"
@@ -4556,4 +4556,4 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 #~ msgstr "otevři tuto adresu; obsahuje token relace:"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
-#~ msgstr "správce balíčků úrovně react: npm | bun | pnpm [npm]"
+#~ msgstr "package manager úrovně react: npm | bun | pnpm [npm]"

@@ -755,12 +755,17 @@ def test_translate_reads_a_catalogue_edited_within_the_same_tick(tmp_path: Path)
     assert translate("hello", "demo", "sk", context) == "ahojte"
 
 
-def test_slovak_catalogues_never_say_spravca() -> None:
-    """The admin role is "admin" in Slovak (owner decision 2026-12-14), never "správca"."""
+@pytest.mark.parametrize("language", ["sk", "cs"])
+def test_catalogues_name_the_admin_role_admin(language: str) -> None:
+    """The admin role is "admin" in Slovak and Czech (owner decisions 2026-12-14, 2026-12-15).
+
+    Neither says "správca" / "správce"; the package manager and the service manager keep
+    their English names, so the word never appears at all.
+    """
     root = Path(__file__).resolve().parent.parent
-    catalogues = sorted(root.glob("src/**/locales/sk/*.po"))
-    catalogues += sorted((root / "tests" / "fixtures").glob("**/locales/sk/*.po"))
-    assert len(catalogues) >= 3
+    catalogues = sorted(root.glob(f"src/**/locales/{language}/*.po"))
+    catalogues += sorted((root / "tests" / "fixtures").glob(f"**/locales/{language}/*.po"))
+    assert len(catalogues) >= 2
     found = [
         f"{path.relative_to(root)}:{number}"
         for path in catalogues
