@@ -217,6 +217,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 80 | `v0.13.0`: the console finished for people - tables as cards on phone and tablet, inspector and Details in the column's kind, form fields in words and in the person's language (the person's language beats `core.locale`), a quiet terminal and `kdx status` without `--token` locally; `kdx users repair` and the sign-in loose ends of 0.11.0 | done |
 | 81 | `v0.13.1`: fixes from the 0.13.0 final review - no typed secret in an answer or the audit over rpc, `--remote`, WebSocket or MCP (only a known success keeps values), times in the person's language, the 1440 px wrap; Slovak says "admin" | done |
 | 82 | `v0.14.0`: `kdx service install --system` - a systemd system unit that starts at boot, ordered with `--after`/`--before`/`--wants`, with `--timeout-stop`; Czech says "admin" | done |
+| 83 | `v0.15.0`: `kdx service install --kill-mode` writes `KillMode=` (a child in flight finishes with `process`); each unit listed once in `After=`/`Wants=`/`Before=` | done |
 
 ## Next
 

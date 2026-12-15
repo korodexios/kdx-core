@@ -5,6 +5,23 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-15
+
+`kdx service install` sets how systemd stops the daemon.
+
+### Added
+
+- `kdx service install --kill-mode control-group|process|mixed|none` writes `KillMode=` into the
+  systemd unit, system or user. With `process` only the daemon gets SIGTERM, so a short command
+  it started and waits on finishes. Without the option nothing is written (systemd's default,
+  `control-group`). Refused with exit 2 on Windows and macOS, like the other unit options.
+
+### Fixed
+
+- A unit named by `--after`, `--before` or `--wants` is written once, also one the unit already
+  lists: `--after network-online.target` no longer gives
+  `After=network-online.target network-online.target`.
+
 ## [0.14.0] - 2026-12-15
 
 A daemon that other services need at boot gets a systemd system unit; Czech says "admin".
