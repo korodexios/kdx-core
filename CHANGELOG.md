@@ -27,8 +27,8 @@ command reaches the daemon; times in the person's language; one wrap fixed at 14
   other token becomes the marker, wherever it sits: the value of any option (a harmless one too),
   unknown or mistyped options (`-p`, `--passwrod`), a bare word such as the name, a value that
   looks like an option (`-p --V`), and everything after a literal `--`. In `args` as a mapping
-  every value becomes the marker and only the keys stay, so a mistyped key (`pasword`) hides its
-  value too.
+  every other value becomes the marker and only the keys stay (an `argv` list in it follows the
+  rule above), so a mistyped key (`pasword`) hides its value too.
 - The audit decides this in one place, for every route: only a known success (`ok`, `exit N`,
   `started ID`, `finished exit N`, `status 2xx`) keeps values readable. Every other outcome
   (`refused`, `denied: needs operator`, `failed`, `status 4xx/5xx`, any new wording) gets the
