@@ -20,8 +20,8 @@ docs. `kdx --help` lists every command, including the ones modules contributed.
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
 | uv tool | `uv tool install korodexios-core` | a global `kdx` on PATH, no project involved |
-| git pin, the consumer path | `uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.13.1"` | the documented pin before an index publish; needs network |
-| git bootstrap, ssh form | `pip install "korodexios-core @ git+ssh://git@github.com/korodexios/korodexios-core.git@v0.13.1"` | what `kdx init --chassis-source git` writes into the seed |
+| git pin, the consumer path | `uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.14.0"` | the documented pin before an index publish; needs network |
+| git bootstrap, ssh form | `pip install "korodexios-core @ git+ssh://git@github.com/korodexios/korodexios-core.git@v0.14.0"` | what `kdx init --chassis-source git` writes into the seed |
 | pipx, or venv + pip | `pipx install korodexios-core`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
 | from an index | `uv pip install korodexios-core`, or `pip install korodexios-core` | once published; a consumer pins it with `uv lock` |
 
@@ -385,7 +385,7 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 smoke tests. It passes `make check` on arrival.
 
 The chassis dependency is pinned to the repository by default
-(`korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.13.1`), so a fresh
+(`korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.14.0`), so a fresh
 venv can `pip install -e .` the seeded project before any index publish. Pass
 `--chassis-source index` once the package is on an index; an unknown choice is refused
 with a hint. A git pin needs network and uv at install time - `uv venv`,
@@ -577,7 +577,7 @@ control plane speaks plain HTTP unless `core.ipc.tls` is on (`kdx tls init`): on
 without TLS the token travels in clear, so reach a remote daemon over TLS, a VPN (WireGuard, Tailscale), an SSH tunnel
 (`ssh -L 18123:127.0.0.1:18123 host`), or a TLS reverse proxy rather than an open network.
 
-## Start at logon (`kdx service`)
+## Start at logon or at boot (`kdx service`)
 
 ```bash
 kdx service install --print     # show exactly what would be registered; change nothing
@@ -598,6 +598,34 @@ administrator rights:
 The daemon runs as `<python> -m korodexios_core --home <root> run`, so it keeps working when
 the `kdx` shim is not on `PATH`; its output goes to the rotating log (`kdx logs`).
 `--service NAME` picks another name, for several projects on one machine.
+
+### A system unit on Linux (`--system`)
+
+A daemon that other system services need at boot, with nobody logged in, gets a systemd
+system unit instead of a user unit:
+
+```bash
+sudo kdx service install --system --before pve-guests.service   # start before the guests
+sudo kdx service install --system --after zfs-mount.service --wants zfs-mount.service
+kdx service install --system --print     # any user: show the unit; change nothing
+kdx service status --system              # any user
+sudo kdx service uninstall --system
+```
+
+- Only root installs or removes one; anyone else is refused (exit 2) before anything is
+  written. `--print` and `status` need no rights.
+- The unit goes to `/etc/systemd/system/<name>.service`, runs as root, is enabled with
+  `systemctl enable --now` and is wanted by `multi-user.target`. It always comes
+  `After=` and `Wants=` `network-online.target`.
+- `--after`, `--before` and `--wants UNIT` are repeatable and become the unit's `After=`,
+  `Before=` and `Wants=` (a user unit takes them too, against other user units).
+  `--timeout-stop SECONDS` sets `TimeoutStopSec=` [30]. A name systemd would not accept is
+  refused (exit 2).
+- Both kinds of unit stop the daemon with SIGTERM and count 130 and 143 (SIGINT, SIGTERM) as a
+  clean stop (`SuccessExitStatus=130 143`).
+- `--system` and the unit options are refused on Windows and macOS (exit 2).
+- Without `--system` nothing changes: the user unit, the Task Scheduler task and the
+  LaunchAgent stay as above.
 
 ## Jobs, live events, and stop (`kdx jobs`, `kdx events`, `kdx stop`)
 

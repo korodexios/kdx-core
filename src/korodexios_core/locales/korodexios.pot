@@ -88,6 +88,14 @@ msgstr ""
 msgid "--rotate and --clear are mutually exclusive"
 msgstr ""
 
+#: cli/service.py
+msgid "--system and the unit options need systemd (Linux)"
+msgstr ""
+
+#: cli/service.py
+msgid "--system changes /etc/systemd/system: run it as root"
+msgstr ""
+
 #: cli/reset.py
 msgid "... and {count} more"
 msgstr ""
@@ -166,6 +174,10 @@ msgstr ""
 
 #: modules/web_console/tier_commands.py
 msgid "Also run the e2e tests with a visible browser window (needs a display)."
+msgstr ""
+
+#: cli/systemd_unit.py
+msgid "Also start this systemd unit (repeatable)."
 msgstr ""
 
 #: kernel/ui_tier_data.py
@@ -886,6 +898,10 @@ msgstr ""
 
 #: modules/wiki/module.py
 msgid "Lint: links, sources, orphans, raw files, translations, size."
+msgstr ""
+
+#: cli/systemd_unit.py
+msgid "Linux, as root: a system unit that starts at boot, not a user unit."
 msgstr ""
 
 #: cli/jobs.py
@@ -1628,6 +1644,10 @@ msgstr ""
 msgid "Scaffold a new project from the chassis template."
 msgstr ""
 
+#: cli/systemd_unit.py
+msgid "Seconds systemd waits for a clean stop [30]."
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "Seconds to wait."
 msgstr ""
@@ -1826,6 +1846,14 @@ msgstr ""
 
 #: cli/language.py
 msgid "Start a new language: an empty catalogue built from the template."
+msgstr ""
+
+#: cli/systemd_unit.py
+msgid "Start after this systemd unit (repeatable)."
+msgstr ""
+
+#: cli/systemd_unit.py
+msgid "Start before this systemd unit (repeatable)."
 msgstr ""
 
 #: kernel/ui_tiers.py
@@ -2378,6 +2406,10 @@ msgstr ""
 
 #: cli/service.py
 msgid "check it: kdx service status   remove it: kdx service uninstall"
+msgstr ""
+
+#: cli/service.py
+msgid "check it: kdx service status --system"
 msgstr ""
 
 #: cli/language.py
@@ -3513,6 +3545,10 @@ msgid "register it with: kdx service install"
 msgstr ""
 
 #: cli/service.py
+msgid "register it with: kdx service install --system"
+msgstr ""
+
+#: cli/service.py
 msgid "registered"
 msgstr ""
 
@@ -3866,6 +3902,10 @@ msgstr ""
 
 #: cli/commands.py
 msgid "the daemon rejected this client ({endpoint} requires a token)"
+msgstr ""
+
+#: cli/service.py
+msgid "the daemon starts at boot and is starting now"
 msgstr ""
 
 #: cli/service.py
@@ -4364,12 +4404,20 @@ msgstr ""
 msgid "{name} cooling down until {when}"
 msgstr ""
 
+#: cli/systemd_unit.py
+msgid "{name} is not a systemd unit name"
+msgstr ""
+
 #: cli/users.py
 msgid "{name} is now {role}"
 msgstr ""
 
 #: modules/web_console/users_screen.py
 msgid "{name} is the last admin; make another admin first"
+msgstr ""
+
+#: cli/service.py
+msgid "{name} removed; it no longer starts at boot"
 msgstr ""
 
 #: cli/service.py

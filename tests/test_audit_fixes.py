@@ -12,7 +12,8 @@ from typing import Any
 import pytest
 
 from korodexios_core.cli import commands as core_commands
-from korodexios_core.cli.service import _systemd_unit, _task_xml
+from korodexios_core.cli.service import _task_xml
+from korodexios_core.cli.systemd_unit import UnitOptions, unit_text
 from korodexios_core.config.layered import (
     declare_secret_keys,
     is_secret_key,
@@ -235,7 +236,7 @@ def test_a_file_that_vanishes_before_a_dry_run_is_an_error_not_a_crash(tmp_path:
 
 def test_systemd_unit_escapes_specifiers(tmp_path: Path) -> None:
     root = tmp_path / "100%done"
-    unit = _systemd_unit("demo", ["/usr/bin/python3", "--home", str(root)], root)
+    unit = unit_text("demo", ["/usr/bin/python3", "--home", str(root)], root, UnitOptions())
     assert "100%%done" in unit and "100%done" not in unit.replace("100%%done", "")
 
 

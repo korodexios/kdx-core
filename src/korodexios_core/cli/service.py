@@ -6,13 +6,14 @@ rather than shipping a supervisor of its own:
 - Windows: a Task Scheduler task that runs at logon, defined by XML (no 261-character
   command limit), started through pythonw.exe so no console window stays open, and
   restarted by Task Scheduler if it fails;
-- Linux: a systemd user unit ('systemctl --user'), restarted on failure;
+- Linux: a systemd user unit ('systemctl --user'), restarted on failure; with '--system',
+  run as root, a system unit that starts at boot (see systemd_unit.py);
 - macOS: a launchd LaunchAgent, restarted on failure.
 
 All of them run '<python> -m korodexios_core --home <root> run' as the current user, with
-no administrator rights. 'kdx service install --print' shows the definition and the
-commands and changes nothing; 'uninstall' first stops the daemon cleanly over its
-control plane, then removes the definition.
+no administrator rights unless '--system' asks for a system unit. 'kdx service install
+--print' shows the definition and the commands and changes nothing; 'uninstall' first
+stops the daemon cleanly over its control plane, then removes the definition.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, SHUTDOWN_PATH, IpcDiscovery
 from ..system_tools import windows_tool
+from . import systemd_unit as units
 from .render import print_key_values, tr, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -59,6 +61,15 @@ class ServicePlan:
     status: tuple[str, ...]
     encoding: str = "utf-8"
     note: str = ""
+    system: bool = False
+
+
+PRINT_ARG = CliArgument(
+    ("--print",),
+    dest="print_only",
+    action="store_true",
+    help="Show the definition and commands; change nothing.",
+)
 
 
 def service_command() -> CliCommand:
@@ -79,29 +90,21 @@ def service_command() -> CliCommand:
                 help="Register the daemon to start at logon, and start it now.",
                 handler=_install,
                 group="core",
-                args=(
-                    name_arg,
-                    CliArgument(
-                        ("--print",),
-                        dest="print_only",
-                        action="store_true",
-                        help="Show the definition and commands; change nothing.",
-                    ),
-                ),
+                args=(name_arg, PRINT_ARG, units.scope_argument(), *units.unit_arguments()),
             ),
             CliCommand(
                 name="uninstall",
                 help="Stop the daemon cleanly and remove the logon registration.",
                 handler=_uninstall,
                 group="core",
-                args=(name_arg,),
+                args=(name_arg, units.scope_argument()),
             ),
             CliCommand(
                 name="status",
                 help="Say whether the service is registered and the daemon answers.",
                 handler=_status,
                 group="core",
-                args=(name_arg,),
+                args=(name_arg, units.scope_argument()),
             ),
         ),
     )
@@ -131,7 +134,12 @@ def daemon_arguments(root: Path) -> list[str]:
 
 
 def build_plan(
-    chassis: Chassis, name: str, *, platform: str | None = None, home: Path | None = None
+    chassis: Chassis,
+    name: str,
+    *,
+    platform: str | None = None,
+    home: Path | None = None,
+    unit: units.UnitOptions | None = None,
 ) -> ServicePlan:
     """Describe the service for *platform* (default: this host) without touching anything."""
     system = platform or _platform()
@@ -172,23 +180,18 @@ def build_plan(
             status=("launchctl", "print", f"{domain}/{label}"),
             note="a LaunchAgent: starts at login, restarted if it fails",
         )
-    unit = f"{name}.service"
-    unit_path = user_home / ".config" / "systemd" / "user" / unit
+    options = unit or units.UnitOptions()
+    unit_name, ctl = f"{name}.service", units.systemctl(options)
     return ServicePlan(
         platform="linux",
-        name=unit,
-        definition_path=unit_path,
-        definition=_systemd_unit(name, [python, *arguments], root),
-        install=(
-            ("systemctl", "--user", "daemon-reload"),
-            ("systemctl", "--user", "enable", "--now", unit),
-        ),
-        uninstall=(
-            ("systemctl", "--user", "disable", "--now", unit),
-            ("systemctl", "--user", "daemon-reload"),
-        ),
-        status=("systemctl", "--user", "is-active", unit),
-        note="to start at boot without logging in: loginctl enable-linger " + _user(),
+        name=unit_name,
+        definition_path=units.unit_dir(options, user_home) / unit_name,
+        definition=units.unit_text(name, [python, *arguments], root, options),
+        install=((*ctl, "daemon-reload"), (*ctl, "enable", "--now", unit_name)),
+        uninstall=((*ctl, "disable", "--now", unit_name), (*ctl, "daemon-reload")),
+        status=(*ctl, "is-active", unit_name),
+        note=units.unit_note(options, _user()),
+        system=options.system,
     )
 
 
@@ -258,42 +261,6 @@ def _task_xml(python: str, arguments: Sequence[str], root: Path, name: str) -> s
 """
 
 
-def _systemd_quote(part: str) -> str:
-    # '%' starts a systemd specifier ('%h', '%u'); a literal one is written '%%'.
-    escaped = part.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
-    return '"' + escaped + '"'
-
-
-def _systemd_value(text: str) -> str:
-    """Return *text* safe for a plain systemd setting: specifiers escaped, one line."""
-    return str(text).replace("%", "%%").replace("\n", " ")
-
-
-def _systemd_unit(name: str, command: Sequence[str], root: Path) -> str:
-    exec_start = " ".join(_systemd_quote(part) for part in command)
-    return "\n".join(
-        [
-            "[Unit]",
-            f"Description={_systemd_value(f'korodexios daemon {name} ({root})')}",
-            "After=network-online.target",
-            "",
-            "[Service]",
-            "Type=simple",
-            f"WorkingDirectory={_systemd_value(str(root))}",
-            f"ExecStart={exec_start}",
-            "Restart=on-failure",
-            "RestartSec=5",
-            "KillSignal=SIGTERM",
-            "TimeoutStopSec=30",
-            "SuccessExitStatus=130 143",
-            "",
-            "[Install]",
-            "WantedBy=default.target",
-            "",
-        ]
-    )
-
-
 def _launchd_plist(
     label: str, command: Sequence[str], root: Path, log_dir: Path | None = None
 ) -> str:
@@ -331,9 +298,23 @@ def _chassis(request: CliRequest) -> Chassis:
     return cast("Chassis", request.options.get("chassis") or request.context.chassis)
 
 
-def _plan(request: CliRequest) -> ServicePlan:
+def _plan(request: CliRequest, *, changes: bool = True) -> ServicePlan | None:
+    """Return the plan, or None after saying why it is refused (a usage error)."""
     chassis = _chassis(request)
-    return build_plan(chassis, service_name(chassis, request.option("service_name")))
+    try:
+        unit = units.read_unit_options(request)
+    except ValueError as exc:
+        return _refuse(str(exc))
+    if (unit.system or unit.customised) and _platform() != "linux":
+        return _refuse(tr("--system and the unit options need systemd (Linux)"))
+    if unit.system and changes and not units.is_root() and not request.flag("print_only"):
+        return _refuse(tr("--system changes /etc/systemd/system: run it as root"))
+    return build_plan(chassis, service_name(chassis, request.option("service_name")), unit=unit)
+
+
+def _refuse(message: str) -> ServicePlan | None:
+    write_line(f"{TAG_ERROR} {message}")
+    return None
 
 
 def _runner(request: CliRequest) -> Runner:
@@ -345,21 +326,23 @@ def _shown(command: Sequence[str]) -> str:
     return " ".join(f'"{part}"' if " " in part else part for part in command)
 
 
+def _print_plan(plan: ServicePlan) -> int:
+    print_key_values(
+        [("platform", plan.platform), ("service", plan.name), ("definition", plan.definition_path)]
+    )
+    write_line(plan.definition.rstrip("\n"))
+    for command in plan.install:
+        write_line(f"$ {_shown(command)}")
+    write_line(f"{TAG_NOTE} --print changed nothing")
+    return int(ExitCode.SUCCESS)
+
+
 def _install(request: CliRequest) -> int:
     plan = _plan(request)
+    if plan is None:
+        return int(ExitCode.USAGE_ERROR)
     if request.flag("print_only"):
-        print_key_values(
-            [
-                ("platform", plan.platform),
-                ("service", plan.name),
-                ("definition", plan.definition_path),
-            ]
-        )
-        write_line(plan.definition.rstrip("\n"))
-        for command in plan.install:
-            write_line(f"$ {_shown(command)}")
-        write_line(f"{TAG_NOTE} --print changed nothing")
-        return int(ExitCode.SUCCESS)
+        return _print_plan(plan)
     plan.definition_path.parent.mkdir(parents=True, exist_ok=True)
     plan.definition_path.write_text(plan.definition, encoding=plan.encoding)
     run = _runner(request)
@@ -383,9 +366,13 @@ def _install(request: CliRequest) -> int:
             )
             return int(ExitCode.ERROR)
     print_key_values([("service", plan.name), ("definition", plan.definition_path)])
-    write_line(f"{TAG_OK} the daemon starts at logon and is starting now")
+    if plan.system:
+        write_line(f"{TAG_OK} the daemon starts at boot and is starting now")
+        write_line(f"{TAG_NOTE} check it: kdx service status --system")
+    else:
+        write_line(f"{TAG_OK} the daemon starts at logon and is starting now")
+        write_line(f"{TAG_NOTE} check it: kdx service status   remove it: kdx service uninstall")
     write_line(f"{TAG_NOTE} {plan.note}")
-    write_line(f"{TAG_NOTE} check it: kdx service status   remove it: kdx service uninstall")
     return int(ExitCode.SUCCESS)
 
 
@@ -403,6 +390,8 @@ def _stop_daemon(chassis: Chassis) -> bool:
 
 def _uninstall(request: CliRequest) -> int:
     plan = _plan(request)
+    if plan is None:
+        return int(ExitCode.USAGE_ERROR)
     if _stop_daemon(_chassis(request)):
         write_line(f"{TAG_OK} asked the running daemon to stop cleanly")
     run = _runner(request)
@@ -426,6 +415,9 @@ def _uninstall(request: CliRequest) -> int:
             f"{TAG_NOTE} " + tr("{name} was not registered; nothing to remove", name=plan.name)
         )
         return int(ExitCode.SUCCESS)
+    if plan.system:
+        write_line(f"{TAG_OK} " + tr("{name} removed; it no longer starts at boot", name=plan.name))
+        return int(ExitCode.SUCCESS)
     write_line(
         f"{TAG_OK} " + tr("{name} removed; the daemon no longer starts at logon", name=plan.name)
     )
@@ -433,7 +425,9 @@ def _uninstall(request: CliRequest) -> int:
 
 
 def _status(request: CliRequest) -> int:
-    plan = _plan(request)
+    plan = _plan(request, changes=False)
+    if plan is None:
+        return int(ExitCode.USAGE_ERROR)
     chassis = _chassis(request)
     try:
         completed = _runner(request)(plan.status)
@@ -453,7 +447,9 @@ def _status(request: CliRequest) -> int:
             ("daemon", daemon),
         ]
     )
-    if not registered:
+    if not registered and plan.system:
+        write_line(f"{TAG_NOTE} register it with: kdx service install --system")
+    elif not registered:
         write_line(f"{TAG_NOTE} register it with: kdx service install")
     return int(ExitCode.SUCCESS)
 

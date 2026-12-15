@@ -90,6 +90,14 @@ msgstr "--repo musi mieć postać OWNER/NAME, podano {repo}"
 msgid "--rotate and --clear are mutually exclusive"
 msgstr "--rotate i --clear wzajemnie się wykluczają"
 
+#: cli/service.py
+msgid "--system and the unit options need systemd (Linux)"
+msgstr "--system i opcje jednostki wymagają systemd (Linux)"
+
+#: cli/service.py
+msgid "--system changes /etc/systemd/system: run it as root"
+msgstr "--system zmienia /etc/systemd/system: uruchom jako root"
+
 #: cli/reset.py
 msgid "... and {count} more"
 msgstr "... i {count} więcej"
@@ -169,6 +177,10 @@ msgstr "Nadpisuje także plik reguł napisany przez człowieka."
 #: modules/web_console/tier_commands.py
 msgid "Also run the e2e tests with a visible browser window (needs a display)."
 msgstr "Uruchom testy e2e także z widocznym oknem przeglądarki (wymaga wyświetlacza)."
+
+#: cli/systemd_unit.py
+msgid "Also start this systemd unit (repeatable)."
+msgstr "Uruchom też tę jednostkę systemd (można powtarzać)."
 
 #: kernel/ui_tier_data.py
 msgid "An app tier (react, vue) draws the same frame as the built-in shell (areas, side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings change theme, accent, density, text size, language and the areas' names, order and visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or with 'kdx ui menu'; the app shows them."
@@ -889,6 +901,10 @@ msgstr "Ograniczenia: platformy, języki, dane, bezpieczeństwo (opcjonalnie)"
 #: modules/wiki/module.py
 msgid "Lint: links, sources, orphans, raw files, translations, size."
 msgstr "Lint: linki, źródła, sieroty, pliki raw, tłumaczenia, rozmiar."
+
+#: cli/systemd_unit.py
+msgid "Linux, as root: a system unit that starts at boot, not a user unit."
+msgstr "Linux, jako root: jednostka systemowa uruchamiana przy starcie systemu, nie użytkownika."
 
 #: cli/jobs.py
 msgid "List background jobs, newest first."
@@ -1630,6 +1646,10 @@ msgstr "Utwórz szkielet nowego pakietu modułu (zapyta o nazwę, jeśli jej bra
 msgid "Scaffold a new project from the chassis template."
 msgstr "Utwórz szkielet nowego projektu z szablonu szkieletu."
 
+#: cli/systemd_unit.py
+msgid "Seconds systemd waits for a clean stop [30]."
+msgstr "Sekundy, przez które systemd czeka na czyste zatrzymanie [30]."
+
 #: modules/job_queue/module.py
 msgid "Seconds to wait."
 msgstr "Sekundy oczekiwania."
@@ -1829,6 +1849,14 @@ msgstr "Mówi MCP przez stdin/stdout (to, co uruchamia agent)."
 #: cli/language.py
 msgid "Start a new language: an empty catalogue built from the template."
 msgstr "Zacznij nowy język: pusty katalog zbudowany z szablonu."
+
+#: cli/systemd_unit.py
+msgid "Start after this systemd unit (repeatable)."
+msgstr "Uruchom po tej jednostce systemd (można powtarzać)."
+
+#: cli/systemd_unit.py
+msgid "Start before this systemd unit (repeatable)."
+msgstr "Uruchom przed tą jednostką systemd (można powtarzać)."
 
 #: kernel/ui_tiers.py
 msgid "Start from 'none': give each module a [ui] table and look at 'kdx ui'."
@@ -2381,6 +2409,10 @@ msgstr "zależność szkieletu"
 #: cli/service.py
 msgid "check it: kdx service status   remove it: kdx service uninstall"
 msgstr "sprawdź: kdx service status   usuń: kdx service uninstall"
+
+#: cli/service.py
+msgid "check it: kdx service status --system"
+msgstr "sprawdź: kdx service status --system"
 
 #: cli/language.py
 msgid "chosen by"
@@ -3515,6 +3547,10 @@ msgid "register it with: kdx service install"
 msgstr "zarejestruj go poleceniem: kdx service install"
 
 #: cli/service.py
+msgid "register it with: kdx service install --system"
+msgstr "zarejestruj poleceniem: kdx service install --system"
+
+#: cli/service.py
 msgid "registered"
 msgstr "zarejestrowany"
 
@@ -3869,6 +3905,10 @@ msgstr "demon odrzucił tego klienta (wymagany token)"
 #: cli/commands.py
 msgid "the daemon rejected this client ({endpoint} requires a token)"
 msgstr "demon odrzucił tego klienta ({endpoint} wymaga tokenu)"
+
+#: cli/service.py
+msgid "the daemon starts at boot and is starting now"
+msgstr "demon uruchamia się przy starcie systemu i właśnie się uruchamia"
 
 #: cli/service.py
 msgid "the daemon starts at logon and is starting now"
@@ -4366,6 +4406,10 @@ msgstr "schładzanie {name} zakończone"
 msgid "{name} cooling down until {when}"
 msgstr "{name} schładza się do {when}"
 
+#: cli/systemd_unit.py
+msgid "{name} is not a systemd unit name"
+msgstr "{name} nie jest nazwą jednostki systemd"
+
 #: cli/users.py
 msgid "{name} is now {role}"
 msgstr "{name} ma teraz rolę {role}"
@@ -4373,6 +4417,10 @@ msgstr "{name} ma teraz rolę {role}"
 #: modules/web_console/users_screen.py
 msgid "{name} is the last admin; make another admin first"
 msgstr "{name} jest ostatnim adminem; najpierw ustanów admina kogoś innego"
+
+#: cli/service.py
+msgid "{name} removed; it no longer starts at boot"
+msgstr "{name} usunięto; nie uruchamia się już przy starcie systemu"
 
 #: cli/service.py
 msgid "{name} removed; the daemon no longer starts at logon"

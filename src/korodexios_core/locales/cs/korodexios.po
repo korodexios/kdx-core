@@ -90,6 +90,14 @@ msgstr "--repo musí být OWNER/NAME, zadáno {repo}"
 msgid "--rotate and --clear are mutually exclusive"
 msgstr "--rotate a --clear se navzájem vylučují"
 
+#: cli/service.py
+msgid "--system and the unit options need systemd (Linux)"
+msgstr "--system a volby unitu vyžadují systemd (Linux)"
+
+#: cli/service.py
+msgid "--system changes /etc/systemd/system: run it as root"
+msgstr "--system mění /etc/systemd/system: spusťte jej jako root"
+
 #: cli/reset.py
 msgid "... and {count} more"
 msgstr "... a dalších {count}"
@@ -169,6 +177,10 @@ msgstr "Přepíše i soubor s pravidly, který napsal člověk."
 #: modules/web_console/tier_commands.py
 msgid "Also run the e2e tests with a visible browser window (needs a display)."
 msgstr "Spustit e2e testy i s viditelným oknem prohlížeče (vyžaduje displej)."
+
+#: cli/systemd_unit.py
+msgid "Also start this systemd unit (repeatable)."
+msgstr "Spustí i tento systemd unit (opakovatelné)."
 
 #: kernel/ui_tier_data.py
 msgid "An app tier (react, vue) draws the same frame as the built-in shell (areas, side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings change theme, accent, density, text size, language and the areas' names, order and visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or with 'kdx ui menu'; the app shows them."
@@ -889,6 +901,10 @@ msgstr "Omezení: platformy, jazyky, data, bezpečnost (volitelné)"
 #: modules/wiki/module.py
 msgid "Lint: links, sources, orphans, raw files, translations, size."
 msgstr "Lint: odkazy, zdroje, sirotci, raw soubory, překlady, velikost."
+
+#: cli/systemd_unit.py
+msgid "Linux, as root: a system unit that starts at boot, not a user unit."
+msgstr "Linux, jako root: systémový unit, který startuje při zavedení systému, ne uživatelský."
 
 #: cli/jobs.py
 msgid "List background jobs, newest first."
@@ -1630,6 +1646,10 @@ msgstr "Vytvoří kostru nového modulu (bez názvu se na něj zeptá)."
 msgid "Scaffold a new project from the chassis template."
 msgstr "Vytvoří kostru nového projektu ze šablony šasi."
 
+#: cli/systemd_unit.py
+msgid "Seconds systemd waits for a clean stop [30]."
+msgstr "Sekundy, které systemd čeká na čisté zastavení [30]."
+
 #: modules/job_queue/module.py
 msgid "Seconds to wait."
 msgstr "Sekundy čekání."
@@ -1829,6 +1849,14 @@ msgstr "Mluví MCP přes stdin/stdout (to, co agent spouští)."
 #: cli/language.py
 msgid "Start a new language: an empty catalogue built from the template."
 msgstr "Založí nový jazyk: prázdný katalog vytvořený ze šablony."
+
+#: cli/systemd_unit.py
+msgid "Start after this systemd unit (repeatable)."
+msgstr "Startovat po tomto systemd unitu (opakovatelné)."
+
+#: cli/systemd_unit.py
+msgid "Start before this systemd unit (repeatable)."
+msgstr "Startovat před tímto systemd unitem (opakovatelné)."
 
 #: kernel/ui_tiers.py
 msgid "Start from 'none': give each module a [ui] table and look at 'kdx ui'."
@@ -2381,6 +2409,10 @@ msgstr "závislost na šasi"
 #: cli/service.py
 msgid "check it: kdx service status   remove it: kdx service uninstall"
 msgstr "ověř: kdx service status   odstraň: kdx service uninstall"
+
+#: cli/service.py
+msgid "check it: kdx service status --system"
+msgstr "ověřte to: kdx service status --system"
 
 #: cli/language.py
 msgid "chosen by"
@@ -3515,6 +3547,10 @@ msgid "register it with: kdx service install"
 msgstr "zaregistruj ji přes: kdx service install"
 
 #: cli/service.py
+msgid "register it with: kdx service install --system"
+msgstr "zaregistrujte jej příkazem: kdx service install --system"
+
+#: cli/service.py
 msgid "registered"
 msgstr "registrováno"
 
@@ -3869,6 +3905,10 @@ msgstr "démon tohoto klienta odmítl (vyžaduje token)"
 #: cli/commands.py
 msgid "the daemon rejected this client ({endpoint} requires a token)"
 msgstr "démon tohoto klienta odmítl ({endpoint} vyžaduje token)"
+
+#: cli/service.py
+msgid "the daemon starts at boot and is starting now"
+msgstr "démon se spouští při zavedení systému a právě se spouští"
 
 #: cli/service.py
 msgid "the daemon starts at logon and is starting now"
@@ -4366,6 +4406,10 @@ msgstr "cooldown {name} skončil"
 msgid "{name} cooling down until {when}"
 msgstr "{name} je v cooldownu do {when}"
 
+#: cli/systemd_unit.py
+msgid "{name} is not a systemd unit name"
+msgstr "{name} není název systemd unitu"
+
 #: cli/users.py
 msgid "{name} is now {role}"
 msgstr "{name} má nyní roli {role}"
@@ -4373,6 +4417,10 @@ msgstr "{name} má nyní roli {role}"
 #: modules/web_console/users_screen.py
 msgid "{name} is the last admin; make another admin first"
 msgstr "{name} je poslední admin; nejdřív udělejte adminem někoho jiného"
+
+#: cli/service.py
+msgid "{name} removed; it no longer starts at boot"
+msgstr "{name} odebrán; už se nespouští při zavedení systému"
 
 #: cli/service.py
 msgid "{name} removed; the daemon no longer starts at logon"
