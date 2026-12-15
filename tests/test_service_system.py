@@ -139,3 +139,59 @@ def test_a_bad_unit_name_is_refused(
     assert code == int(ExitCode.USAGE_ERROR)
     assert "is not a systemd unit name" in capsys.readouterr().out
     assert fake.calls == []
+
+
+@pytest.mark.parametrize("mode", ["control-group", "process", "mixed", "none"])
+def test_kill_mode_is_written_when_asked(chassis, tmp_path: Path, mode: str) -> None:
+    for system in (True, False):
+        options = UnitOptions(system=system, kill_mode=mode)
+        plan = build_plan(chassis, "demo", platform="linux", home=tmp_path, unit=options)
+        assert f"KillSignal=SIGTERM\nKillMode={mode}\n" in plan.definition
+
+
+def test_no_kill_mode_keeps_systemds_default(chassis, tmp_path: Path) -> None:
+    plan = build_plan(chassis, "demo", platform="linux", home=tmp_path, unit=UnitOptions(True))
+    assert "KillMode=" not in plan.definition
+
+
+def test_kill_mode_from_the_command_line(
+    chassis, project_root, linux_root: Path, capsys, monkeypatch
+) -> None:
+    monkeypatch.setattr(service_module, "run_command", FakeManager())
+    args = [*base_args(project_root), "service", "install", "--system", "--service", "demo"]
+    assert main([*args, "--kill-mode", "process"]) == 0
+    assert "KillMode=process\n" in (linux_root / "demo.service").read_text(encoding="utf-8")
+    capsys.readouterr()
+    assert main([*args, "--kill-mode", "gentle"]) == int(ExitCode.USAGE_ERROR)
+
+
+def test_kill_mode_needs_linux(chassis, project_root, capsys, monkeypatch) -> None:
+    monkeypatch.setattr(service_module, "run_command", FakeManager())
+    monkeypatch.setattr(service_module, "_platform", lambda: "macos")
+    code = main([*base_args(project_root), "service", "install", "--kill-mode", "process"])
+    assert code == int(ExitCode.USAGE_ERROR)
+    assert "need systemd (Linux)" in capsys.readouterr().out
+
+
+def test_each_unit_is_listed_once(chassis, tmp_path: Path) -> None:
+    options = UnitOptions(
+        system=True,
+        after=("network-online.target", "pve-cluster.service", "lxc.service", "lxc.service"),
+        wants=("network-online.target", "pve-cluster.service"),
+        before=("pve-guests.service", "pve-guests.service"),
+    )
+    text = build_plan(chassis, "demo", platform="linux", home=tmp_path, unit=options).definition
+    assert "After=network-online.target pve-cluster.service lxc.service\n" in text
+    assert "Wants=network-online.target pve-cluster.service\n" in text
+    assert "Before=pve-guests.service\n" in text
+
+
+@pytest.mark.parametrize("bad", ["gentle", "process\nExecStartPre=/bin/sh"])
+def test_a_kill_mode_that_skips_the_parser_is_refused(bad: str) -> None:
+    """A caller that hands the handler its options directly cannot write any other line."""
+    from korodexios_core.cli.systemd_unit import read_unit_options
+    from korodexios_core.kernel.cli_contract import CliRequest
+
+    request = CliRequest(context=None, command="service install", options={"kill_mode": bad})  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="is not a kill mode"):
+        read_unit_options(request)

@@ -4,7 +4,9 @@ A user unit ('systemctl --user', ~/.config/systemd/user) starts at logon and nee
 rights. A system unit ('systemctl', /etc/systemd/system) starts at boot with nobody logged
 in, can be ordered against other system services ('--before pve-guests.service'), and
 runs as root: only root installs or removes one. Both stop the daemon with SIGTERM and count
-its exit codes for SIGINT and SIGTERM (130, 143) as a clean stop.
+its exit codes for SIGINT and SIGTERM (130, 143) as a clean stop. '--kill-mode process' lets
+a child the daemon is waiting on finish when the daemon is stopped; without it systemd's
+default (control-group) ends every process of the unit.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ SYSTEM_UNIT_DIR = Path("/etc/systemd/system")
 DEFAULT_STOP_TIMEOUT = 30
 UNIT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9:_.@\\-]{0,254}$")
 ORDERING = ("after", "before", "wants")
+KILL_MODES = ("control-group", "process", "mixed", "none")
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,11 +36,12 @@ class UnitOptions:
     before: tuple[str, ...] = ()
     wants: tuple[str, ...] = ()
     stop_timeout: int = DEFAULT_STOP_TIMEOUT
+    kill_mode: str = ""
 
     @property
     def customised(self) -> bool:
         """True when an option that only systemd understands was given."""
-        return bool(self.after or self.before or self.wants) or (
+        return bool(self.after or self.before or self.wants or self.kill_mode) or (
             self.stop_timeout != DEFAULT_STOP_TIMEOUT
         )
 
@@ -53,7 +57,7 @@ def scope_argument() -> CliArgument:
 
 
 def unit_arguments() -> tuple[CliArgument, ...]:
-    """Return the systemd ordering and stop options of 'kdx service install'."""
+    """Return the systemd options of 'kdx service install': ordering, then stopping."""
     # Each help is a literal, so 'kdx locale extract' finds it.
     return (
         CliArgument(
@@ -77,6 +81,13 @@ def unit_arguments() -> tuple[CliArgument, ...]:
             action="append",
             help="Also start this systemd unit (repeatable).",
         ),
+        *stop_arguments(),
+    )
+
+
+def stop_arguments() -> tuple[CliArgument, ...]:
+    """Return the options that say how systemd stops the daemon."""
+    return (
         CliArgument(
             ("--timeout-stop",),
             dest="timeout_stop",
@@ -85,6 +96,14 @@ def unit_arguments() -> tuple[CliArgument, ...]:
             minimum=1,
             maximum=3600,
             help="Seconds systemd waits for a clean stop [30].",
+        ),
+        CliArgument(
+            ("--kill-mode",),
+            dest="kill_mode",
+            metavar="MODE",
+            choices=KILL_MODES,
+            help="Which processes systemd stops: control-group | process | mixed | none "
+            "[systemd's default, control-group].",
         ),
     )
 
@@ -98,12 +117,21 @@ def read_unit_options(request: CliRequest) -> UnitOptions:
             if not UNIT_NAME.match(name):
                 raise ValueError(tr("{name} is not a systemd unit name", name=repr(name)))
         lists[word] = names
+    kill_mode = str(request.option("kill_mode", "") or "").strip()
+    if kill_mode and kill_mode not in KILL_MODES:
+        raise ValueError(
+            tr(
+                "{mode} is not a kill mode: control-group | process | mixed | none",
+                mode=repr(kill_mode),
+            )
+        )
     return UnitOptions(
         system=request.flag("system"),
         after=lists["after"],
         before=lists["before"],
         wants=lists["wants"],
         stop_timeout=int(request.option("timeout_stop", DEFAULT_STOP_TIMEOUT)),
+        kill_mode=kill_mode,
     )
 
 
@@ -135,6 +163,11 @@ def _quote(part: str) -> str:
     return '"' + escaped + '"'
 
 
+def _once(names: Sequence[str]) -> tuple[str, ...]:
+    """Return *names* with each listed once, in the order first given."""
+    return tuple(dict.fromkeys(names))
+
+
 def _value(text: str) -> str:
     """Return *text* safe for a plain systemd setting: specifiers escaped, one line."""
     return str(text).replace("%", "%%").replace("\n", " ")
@@ -142,12 +175,14 @@ def _value(text: str) -> str:
 
 def unit_text(name: str, command: Sequence[str], root: Path, options: UnitOptions) -> str:
     """Return the unit file that runs *command* in *root*."""
-    after = ("network-online.target", *options.after)
+    after = _once(("network-online.target", *options.after))
     # A system unit may pull the network in; a user unit cannot start a system target.
-    wants = (("network-online.target",) if options.system else ()) + options.wants
+    wants = _once((("network-online.target",) if options.system else ()) + options.wants)
+    before = _once(options.before)
     ordering = [f"After={' '.join(after)}"]
     ordering += [f"Wants={' '.join(wants)}"] if wants else []
-    ordering += [f"Before={' '.join(options.before)}"] if options.before else []
+    ordering += [f"Before={' '.join(before)}"] if before else []
+    kill = [f"KillMode={options.kill_mode}"] if options.kill_mode else []
     return "\n".join(
         [
             "[Unit]",
@@ -161,6 +196,7 @@ def unit_text(name: str, command: Sequence[str], root: Path, options: UnitOption
             "Restart=on-failure",
             "RestartSec=5",
             "KillSignal=SIGTERM",
+            *kill,
             f"TimeoutStopSec={options.stop_timeout}",
             "SuccessExitStatus=130 143",
             "",

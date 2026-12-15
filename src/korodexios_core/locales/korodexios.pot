@@ -2104,6 +2104,10 @@ msgstr ""
 msgid "Which client to configure [all]."
 msgstr ""
 
+#: cli/systemd_unit.py
+msgid "Which processes systemd stops: control-group | process | mixed | none [systemd's default, control-group]."
+msgstr ""
+
 #: modules/wiki/module.py
 msgid "Which wiki [all]."
 msgstr ""
@@ -4386,6 +4390,10 @@ msgstr ""
 
 #: cli/language.py
 msgid "{locale}: {count} obsolete removed"
+msgstr ""
+
+#: cli/systemd_unit.py
+msgid "{mode} is not a kill mode: control-group | process | mixed | none"
 msgstr ""
 
 #: modules/web_console/users_screen.py

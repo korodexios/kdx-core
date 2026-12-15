@@ -2106,6 +2106,10 @@ msgstr "Co má tato aplikace dělat a proč? (jedna věta)"
 msgid "Which client to configure [all]."
 msgstr "Kterého klienta nastavit [all]."
 
+#: cli/systemd_unit.py
+msgid "Which processes systemd stops: control-group | process | mixed | none [systemd's default, control-group]."
+msgstr "Které procesy systemd zastaví: control-group | process | mixed | none [výchozí v systemd, control-group]."
+
 #: modules/wiki/module.py
 msgid "Which wiki [all]."
 msgstr "Která wiki [all]."
@@ -4389,6 +4393,10 @@ msgstr "{locale}: {added} nových, {stale} zastaralých"
 #: cli/language.py
 msgid "{locale}: {count} obsolete removed"
 msgstr "{locale}: odstraněno zastaralých: {count}"
+
+#: cli/systemd_unit.py
+msgid "{mode} is not a kill mode: control-group | process | mixed | none"
+msgstr "{mode} není kill mode: control-group | process | mixed | none"
 
 #: modules/web_console/users_screen.py
 msgid "{name} added as {role}; they can sign in with the password"

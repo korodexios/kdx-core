@@ -2106,6 +2106,10 @@ msgstr "¿Qué debe hacer esta aplicación y por qué? (una frase)"
 msgid "Which client to configure [all]."
 msgstr "Qué cliente configurar [all]."
 
+#: cli/systemd_unit.py
+msgid "Which processes systemd stops: control-group | process | mixed | none [systemd's default, control-group]."
+msgstr "Qué procesos detiene systemd: control-group | process | mixed | none [el predeterminado de systemd, control-group]."
+
 #: modules/wiki/module.py
 msgid "Which wiki [all]."
 msgstr "Qué wiki [all]."
@@ -4389,6 +4393,10 @@ msgstr "{locale}: {added} nuevos, {stale} obsoletos"
 #: cli/language.py
 msgid "{locale}: {count} obsolete removed"
 msgstr "{locale}: {count} obsoletas eliminadas"
+
+#: cli/systemd_unit.py
+msgid "{mode} is not a kill mode: control-group | process | mixed | none"
+msgstr "{mode} no es un kill mode: control-group | process | mixed | none"
 
 #: modules/web_console/users_screen.py
 msgid "{name} added as {role}; they can sign in with the password"
