@@ -246,7 +246,17 @@ def test_tokens_glued_to_a_dotted_path_word_are_masked(
     assert mask_command(command, True).count(PATHV) == 0
 
 
-def test_a_viewer_refused_at_the_route_leaves_no_token_in_the_audit(live: object) -> None:
+@pytest.fixture
+def no_declared_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Forget what earlier tests declared, so only the booting chassis declares secrets."""
+    from korodexios_core.kernel import typed_secrets
+
+    monkeypatch.setattr(typed_secrets, "_COMMANDS", {})
+
+
+def test_a_viewer_refused_at_the_route_leaves_no_token_in_the_audit(
+    no_declared_secrets: None, live: object
+) -> None:
     """A fresh daemon, the viewer is the first caller: 'denied' is recorded before any parse."""
     import urllib.error
     import urllib.request

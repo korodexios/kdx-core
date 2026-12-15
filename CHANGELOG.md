@@ -5,34 +5,41 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-15
+
+Fixes from the 0.13.0 final review: no typed secret in an answer or the audit, whatever way a
+command reaches the daemon; times in the person's language; one wrap fixed at 1440 px.
+
 ### Changed
 
-- Slovak: the admin role reads "admin" everywhere ("Admin" as a label), never "správca"; the package
-  manager and the service manager keep their English names in Slovak. A test guards the catalogues.
+- Slovak: the admin role reads "admin" everywhere ("Admin" as a label), never "správca"; the
+  package manager and the service manager keep their English names in Slovak. A test guards the
+  catalogues.
 
 ### Fixed
 
-- When a command with a secret or body_only argument (`ui users add`, ...) is refused or does not
-  parse, over `/api/v1/rpc` (argv, inline command, background, `args` as a mapping or as a list,
-  or split between the two, as `kdx --remote` sends it), over the WebSocket `rpc` message, or over
-  MCP (its argv goes to `audit.jsonl` as a list): the answer is a generic message that quotes no
-  token (argparse's own text carries values); the echoed command and `audit.jsonl` keep only the
+- A command with a secret or body_only argument (`ui users add`, ...) that is refused or does not
+  parse shows no token. This holds over `/api/v1/rpc` (argv, inline command, background, `args` as
+  a mapping or as a list, or split between the two, as `kdx --remote` sends it), over the
+  WebSocket `rpc` message and over MCP. The answer is a generic message that quotes no token
+  (argparse's own text carries values). The echoed command and `audit.jsonl` keep only the
   command's path words and the names of its declared options (`--role`, `--password`); every
-  other token is replaced by the marker, wherever it sits: the value of any option (a harmless
-  one too), unknown or mistyped options (`-p`, `--passwrod`), a bare word such as the name, a
-  value that looks like an option (`-p --V`), and everything after a literal `--`. The audit
-  decides this in one place, for every route: only a known success (`ok`, `exit N`, `started ID`,
-  `finished exit N`, `status 2xx`) keeps values readable; every other outcome (`refused`,
-  `denied: needs operator`, `failed`, `status 4xx/5xx`, any new wording) gets the strict masking, and
-  so does a viewer refused at the route before anything is parsed. A command that ran is audited as
-  before. Commands without a secret argument keep their values readable in an error. A dotted
-  or slashed word after the first (`ui users.add`, `ui users/add`) is read as the secret command it
-  names, and any text glued to its end (`ui users.add.NAME`) is a token and is masked.
-- Times in tables, cards, the inspector and Details follow the person's page language (a Slovak person
-  sees "6. 12. 2025 1:00:00"), not the browser's default.
-- At 1440 px with the inspector open a size, a length and a time stay on one line, and the long-text
-  box clips between two lines, never through one. A row's buttons wrap inside their cell, so none is
-  cut off at that width.
+  other token becomes the marker, wherever it sits: the value of any option (a harmless one too),
+  unknown or mistyped options (`-p`, `--passwrod`), a bare word such as the name, a value that
+  looks like an option (`-p --V`), and everything after a literal `--`.
+- The audit decides this in one place, for every route: only a known success (`ok`, `exit N`,
+  `started ID`, `finished exit N`, `status 2xx`) keeps values readable. Every other outcome
+  (`refused`, `denied: needs operator`, `failed`, `status 4xx/5xx`, any new wording) gets the
+  strict masking, and so does a viewer refused at the route before anything is parsed, also as
+  the first caller of a freshly started daemon. A command that ran is audited as before. Commands
+  without a secret argument keep their values readable in an error.
+- A dotted or slashed word after the first (`ui users.add`, `ui users/add`) is read as the secret
+  command it names, and any text glued to its end (`ui users.add.NAME`) is a token and is masked.
+- Times in tables, cards, the inspector and Details follow the person's page language (a Slovak
+  person sees "6. 12. 2025 1:00:00"), not the browser's default.
+- At 1440 px with the inspector open a size, a length and a time stay on one line, and the
+  long-text box clips between two lines, never through one. A row's buttons wrap inside their
+  cell, so none is cut off at that width.
 
 ## [0.13.0] - 2026-12-14
 
