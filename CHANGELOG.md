@@ -23,8 +23,8 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   value that looks like an option (`-p --V`), and everything after a literal `--`. The audit
   recognises a failed call in one place, whatever route recorded it (`refused ...`, `failed: ...`,
   `status 4xx/5xx`). A command that ran is audited as before. Commands without a secret argument
-  keep their values readable in an error. A dotted word after the first (`ui users.add`) is not
-  resolved to the command, as before, so it is not masked as one.
+  keep their values readable in an error. A dotted word after the first (`ui users.add`) is
+  masked as the secret command it names too.
 - Times in tables, cards, the inspector and Details follow the person's page language (a Slovak person
   sees "6. 12. 2025 1:00:00"), not the browser's default.
 - At 1440 px with the inspector open a size, a length and a time stay on one line, and the long-text

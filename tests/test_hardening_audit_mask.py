@@ -144,3 +144,51 @@ def test_a_failed_secret_command_over_the_websocket_leaks_no_token(live: object)
     assert WSV not in json.dumps([answer, second])  # as generic as /api/v1/rpc
     text = chassis.audit.path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
     assert "ws-rpc" in text and WSV not in text
+
+
+DOTV = "DOTV7"
+
+
+@pytest.mark.parametrize(
+    ("command", "argv"),
+    [
+        ("ui users.add", ["anna", "-p", DOTV]),
+        ("ui.users.add", ["anna", "-p", DOTV]),
+        ("ui users/add", ["anna", "-p", DOTV]),
+        ("ui", ["users.add", "anna", "-p", DOTV]),
+    ],
+)
+def test_a_dotted_path_word_is_masked_as_the_secret_command(
+    tmp_path: Path, command: str, argv: list[str]
+) -> None:
+    declare_command(("ui", "users", "add"), ("--role", "--password"))
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    audit.record("mcp", caller=None, outcome="refused: no", command=command, detail=argv)
+    audit.record(
+        "rpc", caller=None, outcome="refused 404: x", command=command, detail={"argv": argv}
+    )
+    audit.record(
+        "ws-rpc", caller=None, outcome="status 400", command=command, detail={"argv": argv}
+    )
+    text = (tmp_path / "audit.jsonl").read_text(encoding="utf-8")
+    assert DOTV not in text and "anna" not in text
+
+
+def test_a_dotted_word_over_the_websocket_and_rpc_shows_no_token(live: object) -> None:
+    chassis = live
+    port = chassis.ipc.discovery.port  # type: ignore[attr-defined]
+    client = Client(port, upgrade_headers(chassis.ipc.discovery_token))  # type: ignore[attr-defined]
+    try:
+        client.until("hello")
+        args = {"argv": ["anna", "-p", DOTV]}
+        client.send({"type": "rpc", "id": 1, "command": "ui users.add", "args": args})
+        answer = client.until("result")
+    finally:
+        client.close()
+    status, body = chassis.ipc.handle_rpc(  # type: ignore[attr-defined]
+        {"command": "ui users.add", "args": {"argv": ["anna", "-p", DOTV]}}
+    )
+    assert answer["status"] >= 400 and status >= 400
+    assert DOTV not in json.dumps([answer, body]) and "anna" not in json.dumps([answer, body])
+    text = chassis.audit.path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
+    assert "ws-rpc" in text and DOTV not in text

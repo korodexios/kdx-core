@@ -1094,7 +1094,7 @@ class Chassis:
         refusal = rpc_refusal(caller, required, " ".join(walked))
         if refusal:
             raise PermissionError(refusal)
-        namespace = self._rpc_namespace(target, args, trailing)
+        namespace = self._rpc_namespace(target, args, trailing, words)
         request = CliRequest(
             context=self.context,
             command=cleaned,
@@ -1123,14 +1123,13 @@ class Chassis:
         target: CliCommand,
         args: Mapping[str, Any] | None,
         trailing: Sequence[str] = (),
+        words: Sequence[str] = (),
     ) -> Any:
         """Turn delegated args into the namespace the handler expects.
 
-        A client may send declared options directly (a mapping such as
-        '{"lines": 5}') or the raw tokens it received after a double dash
-        ({"argv": ["-n", "5"]}); the second form is parsed against the command's
-        own declarative arguments, so the daemon sees what the operator would
-        have seen locally.
+        A client may send declared options directly (a mapping such as '{"lines": 5}') or the
+        raw tokens it received after a double dash ({"argv": ["-n", "5"]}); the second form is
+        parsed against the command's own declarative arguments, as the operator would see them.
         """
         payload = dict(args or {})
         argv = payload.pop("argv", None)
@@ -1141,7 +1140,7 @@ class Chassis:
         try:
             namespace = parser.parse_args(tokens)
         except _RpcArgumentError as exc:  # a mistyped '--pass VALUE' is not echoed
-            raise LookupError(rpc_parse_error(target, exc, tokens)) from exc
+            raise LookupError(rpc_parse_error(target, exc, tokens, words)) from exc
         # A mapping value gets the same checks a token would: a declared argument only,
         # its type, and its choices. Otherwise '--remote' and the web console could hand a
         # handler what the terminal would have refused.

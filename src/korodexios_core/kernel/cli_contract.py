@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from ..config.layered import is_secret_key
 from ..constants import SIGNAL_EXIT_BASE, ExitCode
 from .i18n import N_
-from .typed_secrets import declare_command, declare_flags, masked_message
+from .typed_secrets import declare_command, declare_flags, known_flags, masked_message
 from .users import ROLES, Caller
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -103,14 +103,17 @@ def declare_secret_commands(command: CliCommand, parent: Sequence[str] = ()) -> 
         declare_secret_commands(child, path)
 
 
-def rpc_parse_error(command: CliCommand, exc: Exception, tokens: Sequence[str]) -> str:
+def rpc_parse_error(
+    command: CliCommand, exc: Exception, tokens: Sequence[str], words: Sequence[str] = ()
+) -> str:
     """Return the message for delegated tokens that did not parse, secret values masked.
 
     A command with a secret or body_only argument gets a message that quotes no token at all:
     argparse's own text ("invalid choice: 'V'") carries the values.
     """
     head = f"the delegated arguments for {command.name!r} did not parse"
-    if any(_is_sensitive(argument) for argument in command.args):
+    secret = known_flags([*words, *tokens]) is not None  # a dotted word names it too
+    if secret or any(_is_sensitive(argument) for argument in command.args):
         return f"{head}; no value is shown for this command, see its help ('kdx ... --help')"
     return f"{head}: " + masked_message(str(exc), tokens)
 

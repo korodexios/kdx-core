@@ -57,20 +57,25 @@ def declare_command(path: Sequence[str], flags: Iterable[str]) -> None:
 def known_flags(words: Sequence[object]) -> Strict | None:
     """Return the rules of the secret command *words* name, or None for any other.
 
-    The first word may spell the path with dots or slashes, as the chassis reads it; the
+    Any word may spell part of the path with dots or slashes ('ui users.add'): the chassis
+    runs only the first that way, but the masking must not be dodged by the others. The
     longest recorded path that starts the words wins, and the words it takes are the rules'
     ``skip``.
     """
     texts = [str(word) for word in words]
     if not texts:
         return None
-    first = [part for part in _PATH_SPLIT.split(texts[0]) if part]
-    seq = first + texts[1:]
+    seq: list[str] = []
+    ends: list[int] = []  # how many parts the words up to and including word i hold
+    for text in texts:
+        seq.extend(part for part in _PATH_SPLIT.split(text) if part)
+        ends.append(len(seq))
     with _LOCK:
         for size in range(len(seq), 0, -1):
             found = _COMMANDS.get(tuple(seq[:size]))
             if found is not None:
-                return found._replace(skip=max(1, size - len(first) + 1))
+                taken = next((i + 1 for i, end in enumerate(ends) if end >= size), len(texts))
+                return found._replace(skip=max(1, taken))
     return None
 
 
