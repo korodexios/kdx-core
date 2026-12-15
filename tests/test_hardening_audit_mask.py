@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from korodexios_core.constants import REDACTION
-from korodexios_core.kernel.audit import AuditLog, mask_command
+from korodexios_core.kernel.audit import AuditLog, failed_outcome, mask_command
 from korodexios_core.kernel.typed_secrets import declare_command
 from korodexios_core.kernel.users import Caller
 
@@ -192,3 +192,82 @@ def test_a_dotted_word_over_the_websocket_and_rpc_shows_no_token(live: object) -
     assert DOTV not in json.dumps([answer, body]) and "anna" not in json.dumps([answer, body])
     text = chassis.audit.path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
     assert "ws-rpc" in text and DOTV not in text
+
+
+@pytest.mark.parametrize(
+    ("outcome", "failed"),
+    [
+        ("ok", False),
+        ("exit 0", False),
+        ("exit 1", False),
+        ("started 4f2a", False),
+        ("finished exit 0", False),
+        ("cancelled exit 1", False),
+        ("status 200", False),
+        ("status 202", False),
+        ("denied: needs operator", True),
+        ("refused 404: no", True),
+        ("refused: no", True),
+        ("failed: boom", True),
+        ("status 403", True),
+        ("unauthenticated", True),
+        ("some new outcome", True),
+        ("", True),
+    ],
+)
+def test_only_a_known_success_is_not_failed(outcome: str, failed: bool) -> None:
+    assert failed_outcome(outcome) is failed
+
+
+PATHV = "PATHV3"
+
+
+@pytest.mark.parametrize(
+    ("command", "argv"),
+    [
+        (f"ui users.add.{PATHV}N -p {PATHV}", []),
+        ("ui", [f"users.add.{PATHV}N", "-p", PATHV]),
+        (f"ui.users.passwd.{PATHV}N.{PATHV}", []),
+        (f"ui users add {PATHV}N -v -p {PATHV}", []),
+    ],
+)
+def test_tokens_glued_to_a_dotted_path_word_are_masked(
+    tmp_path: Path, command: str, argv: list[str]
+) -> None:
+    declare_command(("ui", "users", "add"), ("--role", "--password"))
+    declare_command(("ui", "users", "passwd"), ("--password",))
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    detail = {"argv": argv} if argv else None
+    audit.record(
+        "rpc", caller=None, outcome="denied: needs operator", command=command, detail=detail
+    )
+    text = (tmp_path / "audit.jsonl").read_text(encoding="utf-8")
+    assert PATHV not in text
+    assert mask_command(command, True).count(PATHV) == 0
+
+
+def test_a_viewer_refused_at_the_route_leaves_no_token_in_the_audit(live: object) -> None:
+    """A fresh daemon, the viewer is the first caller: 'denied' is recorded before any parse."""
+    import urllib.error
+    import urllib.request
+
+    chassis = live
+    port = chassis.ipc.discovery.port  # type: ignore[attr-defined]
+    token = chassis.users.add("watcher", "viewer")  # type: ignore[attr-defined]
+    bodies = [
+        {"command": f"ui users add {PATHV}N -v -p {PATHV}"},
+        {"command": "ui users add", "args": {"argv": [f"{PATHV}N", "-p", PATHV]}},
+        {"command": f"ui users.add {PATHV}N -p {PATHV}"},
+    ]
+    for body in bodies:
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/v1/rpc",
+            data=json.dumps(body).encode(),
+            headers={"X-Kdx-Token": token, "Content-Type": "application/json"},
+        )
+        with pytest.raises(urllib.error.HTTPError) as refused:
+            urllib.request.urlopen(request, timeout=10)
+        assert refused.value.code == 403
+        assert PATHV not in refused.value.read().decode()
+    text = chassis.audit.path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
+    assert "denied" in text and PATHV not in text

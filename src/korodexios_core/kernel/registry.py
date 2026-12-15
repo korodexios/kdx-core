@@ -159,15 +159,15 @@ class HeadlessSurface:
 
 
 class _RecordingSurface:
-    """Surface decorator capturing which commands a module contributed."""
+    """Surface decorator capturing the commands a module contributed and what they keep secret."""
 
     def __init__(self, inner: CliSurface, sink: list[CliCommand]) -> None:
         self._inner = inner
         self._sink = sink
 
     def add_command(self, command: CliCommand) -> None:
-        """Forward to the real surface and remember the command."""
         self._sink.append(command)
+        command.declare_secrets()  # before any call, so even a refusal can mask
         self._inner.add_command(command)
 
 

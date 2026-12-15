@@ -74,8 +74,10 @@ def known_flags(words: Sequence[object]) -> Strict | None:
         for size in range(len(seq), 0, -1):
             found = _COMMANDS.get(tuple(seq[:size]))
             if found is not None:
-                taken = next((i + 1 for i, end in enumerate(ends) if end >= size), len(texts))
-                return found._replace(skip=max(1, taken))
+                at = next((i for i, end in enumerate(ends) if end >= size), len(texts) - 1)
+                if ends[at] > size:  # the word runs on past the path: those parts are tokens
+                    return found._replace(skip=at)
+                return found._replace(skip=at + 1)
     return None
 
 

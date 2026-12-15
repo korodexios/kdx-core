@@ -21,10 +21,13 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   other token is replaced by the marker, wherever it sits: the value of any option (a harmless
   one too), unknown or mistyped options (`-p`, `--passwrod`), a bare word such as the name, a
   value that looks like an option (`-p --V`), and everything after a literal `--`. The audit
-  recognises a failed call in one place, whatever route recorded it (`refused ...`, `failed: ...`,
-  `status 4xx/5xx`). A command that ran is audited as before. Commands without a secret argument
-  keep their values readable in an error. A dotted word after the first (`ui users.add`) is
-  masked as the secret command it names too.
+  decides this in one place, for every route: only a known success (`ok`, `exit N`, `started ID`,
+  `finished exit N`, `status 2xx`) keeps values readable; every other outcome (`refused`,
+  `denied: needs operator`, `failed`, `status 4xx/5xx`, any new wording) gets the strict masking, and
+  so does a viewer refused at the route before anything is parsed. A command that ran is audited as
+  before. Commands without a secret argument keep their values readable in an error. A dotted
+  or slashed word after the first (`ui users.add`, `ui users/add`) is read as the secret command it
+  names, and any text glued to its end (`ui users.add.NAME`) is a token and is masked.
 - Times in tables, cards, the inspector and Details follow the person's page language (a Slovak person
   sees "6. 12. 2025 1:00:00"), not the browser's default.
 - At 1440 px with the inspector open a size, a length and a time stay on one line, and the long-text
