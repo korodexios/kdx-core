@@ -6,7 +6,6 @@ import argparse
 import io
 import os
 import platform
-import re
 import sys
 import threading
 import time
@@ -82,6 +81,7 @@ from .scheduler import TaskScheduler
 from .shutdown import Budget
 from .signals import SignalCoordinator, signal_name
 from .supervision import WorkerRecord, WorkerSupervisor
+from .typed_secrets import path_parts
 from .users import USERS_FILE_NAME, UserStore, current_caller, role_rank, rpc_refusal
 
 TLS_DIR_NAME = "tls"
@@ -1042,7 +1042,7 @@ class Chassis:
         # The first word may spell the path with dots or slashes ('heartbeat.status');
         # every later word, and the tokens in args['argv'], are taken verbatim, so a
         # value such as 'C:/backups/v1.2' or a name with a space reaches the handler whole.
-        parts = [part for part in re.split(r"[./]+", words[0]) if part]
+        parts = path_parts(words[0])
         if not parts:
             raise LookupError("rpc needs a command name")
         payload = dict(args or {})
@@ -1141,22 +1141,21 @@ class Chassis:
             namespace = parser.parse_args(tokens)
         except _RpcArgumentError as exc:  # a mistyped '--pass VALUE' is not echoed
             raise LookupError(rpc_parse_error(target, exc, tokens, words)) from exc
-        # A mapping value gets the same checks a token would: a declared argument only,
-        # its type, and its choices. Otherwise '--remote' and the web console could hand a
-        # handler what the terminal would have refused.
-        declared = {
-            action.dest: action
-            for action in parser._actions
-            if action.dest not in (argparse.SUPPRESS, "help")
-        }
-        for key, value in payload.items():
-            action = declared.get(str(key))
-            if action is None:
-                known = ", ".join(sorted(declared)) or "none"
-                raise TypeError(
-                    f"{target.name!r} declares no argument {key!r} (it accepts: {known})"
-                )
-            setattr(namespace, action.dest, _checked_rpc_value(target.name, action, value))
+        # A mapping value gets the checks a token would (declared, type, choices), or
+        # '--remote' and the web console could hand a handler what the terminal refuses.
+        skip = (argparse.SUPPRESS, "help")
+        declared = {action.dest: action for action in parser._actions if action.dest not in skip}
+        try:
+            for key, value in payload.items():
+                action = declared.get(str(key))
+                if action is None:
+                    known = ", ".join(sorted(declared)) or "none"
+                    raise TypeError(
+                        f"{target.name!r} declares no argument {key!r} (it accepts: {known})"
+                    )
+                setattr(namespace, action.dest, _checked_rpc_value(target.name, action, value))
+        except TypeError as exc:  # a secret command's refused value is not quoted back
+            raise TypeError(rpc_parse_error(target, exc, tokens, words)) from exc
         return namespace
 
     def declared_contracts(self) -> tuple[tuple[str, ContractRow], ...]:

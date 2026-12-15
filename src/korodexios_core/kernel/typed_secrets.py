@@ -54,21 +54,36 @@ def declare_command(path: Sequence[str], flags: Iterable[str]) -> None:
         _COMMANDS[tuple(path)] = Strict(frozenset(str(flag) for flag in flags))
 
 
+def path_word(word: object) -> str:
+    """Return the name a path word stands for; ``CliCommand.find`` compares it this way."""
+    return str(word).strip()
+
+
+def path_parts(word: object) -> list[str]:
+    """Return the path names one word spells: split at dots and slashes, each part stripped.
+
+    The chassis reads its first word this way and ``CliCommand.find`` strips every word it
+    walks. The masking reads every word through here too, so a word such as ' add' (run as
+    'add') can never name a secret command that the masking does not see.
+    """
+    return [part for part in map(path_word, _PATH_SPLIT.split(str(word))) if part]
+
+
 def known_flags(words: Sequence[object]) -> Strict | None:
     """Return the rules of the secret command *words* name, or None for any other.
 
-    Any word may spell part of the path with dots or slashes ('ui users.add'): the chassis
-    runs only the first that way, but the masking must not be dodged by the others. The
-    longest recorded path that starts the words wins, and the words it takes are the rules'
-    ``skip``.
+    Any word may spell part of the path with dots or slashes ('ui users.add') and carry
+    whitespace around it (' add'), as ``path_parts`` reads it: the chassis splits only the
+    first word at dots, but the masking must not be dodged by the others. The longest
+    recorded path that starts the words wins, and the words it takes are the rules' ``skip``.
     """
-    texts = [str(word) for word in words]
+    texts = list(words)
     if not texts:
         return None
     seq: list[str] = []
     ends: list[int] = []  # how many parts the words up to and including word i hold
     for text in texts:
-        seq.extend(part for part in _PATH_SPLIT.split(text) if part)
+        seq.extend(path_parts(text))
         ends.append(len(seq))
     with _LOCK:
         for size in range(len(seq), 0, -1):

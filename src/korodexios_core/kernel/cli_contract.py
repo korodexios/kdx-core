@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from ..config.layered import is_secret_key
 from ..constants import SIGNAL_EXIT_BASE, ExitCode
 from .i18n import N_
-from .typed_secrets import declare_command, declare_flags, known_flags, masked_message
+from .typed_secrets import declare_command, declare_flags, known_flags, masked_message, path_word
 from .users import ROLES, Caller
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -106,15 +106,19 @@ def declare_secret_commands(command: CliCommand, parent: Sequence[str] = ()) -> 
 def rpc_parse_error(
     command: CliCommand, exc: Exception, tokens: Sequence[str], words: Sequence[str] = ()
 ) -> str:
-    """Return the message for delegated tokens that did not parse, secret values masked.
+    """Return the message for delegated arguments that were refused, secret values masked.
 
-    A command with a secret or body_only argument gets a message that quotes no token at all:
-    argparse's own text ("invalid choice: 'V'") carries the values.
+    *exc* is argparse's error for tokens that did not parse, or the TypeError of a mapping
+    value that failed its check. A command with a secret or body_only argument gets a message
+    that quotes nothing at all: either text ("invalid choice: 'V'") carries the values. Any
+    other command keeps its useful message (a TypeError's text as it is).
     """
     head = f"the delegated arguments for {command.name!r} did not parse"
     secret = known_flags([*words, *tokens]) is not None  # a dotted word names it too
     if secret or any(_is_sensitive(argument) for argument in command.args):
         return f"{head}; no value is shown for this command, see its help ('kdx ... --help')"
+    if isinstance(exc, TypeError):
+        return str(exc)
     return f"{head}: " + masked_message(str(exc), tokens)
 
 
@@ -303,7 +307,7 @@ class CliCommand:
 
     def find(self, name: str) -> CliCommand | None:
         """Return the direct child named *name*, or None."""
-        cleaned = str(name).strip()
+        cleaned = path_word(name)  # the masking reads a path word the same way
         for child in self.subcommands:
             if child.name == cleaned:
                 return child

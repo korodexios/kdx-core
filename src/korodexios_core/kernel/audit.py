@@ -187,17 +187,22 @@ def redact_detail(detail: Any, strict: Strict | None = None) -> Any:
     argv list the value of a secret-looking flag ('--token VALUE', '--token=VALUE') is
     masked as well, and so is the value of a shortened sensitive flag ('--pass VALUE' for
     '--password'; see ``typed_secrets``). *strict* holds the rules of a refused command that has a
-    secret argument: all but its path and option names is hidden (see ``typed_secrets``).
+    secret argument: all but its path and option names is hidden (see ``typed_secrets``). In a
+    mapping that means every value: the keys stay, and only an 'argv' list is read token by
+    token, so a mistyped key ('pasword') does not keep its value either.
     """
     if isinstance(detail, Mapping):
-        return {
-            key: redact_value(value) if is_secret_key(str(key)) else redact_detail(value, strict)
-            for key, value in detail.items()
-        }
+        return {key: _mapping_value(str(key), value, strict) for key, value in detail.items()}
     if isinstance(detail, list | tuple):
         tokens = hide_undeclared(detail, strict) if strict else mask_tokens(list(detail))
         return [redact_detail(item) for item in tokens]
     return detail
+
+
+def _mapping_value(key: str, value: Any, strict: Strict | None) -> Any:
+    if is_secret_key(key) or (strict and not (key == "argv" and isinstance(value, list | tuple))):
+        return redact_value(value)
+    return redact_detail(value, strict)
 
 
 def shown_to(caller: Any, detail: Any) -> Any:

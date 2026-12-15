@@ -25,7 +25,7 @@ FILES: dict[str, int] = {
     "cli/proposal.py": 498,
     "cli/service.py": 469,
     "config/layered.py": 921,
-    "kernel/chassis.py": 1523,
+    "kernel/chassis.py": 1522,
     "kernel/contract.py": 411,
     "kernel/discovery.py": 624,
     "kernel/instance_lock.py": 424,
