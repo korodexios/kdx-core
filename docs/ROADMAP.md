@@ -216,7 +216,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 79 | `v0.12.0`: the console for people - counts and inspector follow an action, row actions by `when`, hidden and labelled form fields, card colour by range and a Problems tile that says where, prose and open cells, module words in the page language; core proposals outside the project (`core.proposals.dir`) | done |
 | 80 | `v0.13.0`: the console finished for people - tables as cards on phone and tablet, inspector and Details in the column's kind, form fields in words and in the person's language (the person's language beats `core.locale`), a quiet terminal and `kdx status` without `--token` locally; `kdx users repair` and the sign-in loose ends of 0.11.0 | done |
 | 81 | `v0.13.1`: fixes from the 0.13.0 final review - no typed secret in an answer or the audit over rpc, `--remote`, WebSocket or MCP (only a known success keeps values), times in the person's language, the 1440 px wrap; Slovak says "admin" | done |
-| 82 | `v0.14.0`: `kdx service install --system` - a systemd system unit that starts at boot, ordered with `--after`/`--before`/`--wants`, with `--timeout-stop`; Czech says "admin"; the last masking fixes of the 0.13.1 review | done |
+| 82 | `v0.14.0`: `kdx service install --system` - a systemd system unit that starts at boot, ordered with `--after`/`--before`/`--wants`, with `--timeout-stop`; Czech says "admin" | done |
 
 ## Next
 
