@@ -5,6 +5,8 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-22
+
 The console can be for admins only, and a project's own page for the people who use it.
 
 ### Added

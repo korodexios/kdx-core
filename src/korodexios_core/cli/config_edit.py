@@ -171,6 +171,12 @@ def show_json(
     return view
 
 
+def refuse_limited(caller: Caller | None) -> None:
+    """Refuse a token limited to some paths: a setting (core.ipc.token) could lift the limit."""
+    if caller is not None and caller.paths:
+        raise ConfigEditError(f"the token of {caller.name} is limited; it changes no settings")
+
+
 def apply_edits(
     chassis: Chassis,
     *,
@@ -184,9 +190,9 @@ def apply_edits(
 
     Raises ConfigEditError before touching a file when any key is refused. With *reload*
     (the daemon applying its own change) the new layers are read at once, and a key says
-    ``live`` when the running process took it, ``restart`` when it needs a restart;
-    without it a key is only ``saved``.
+    ``live`` when the process took it, ``restart`` when it needs one; without it, ``saved``.
     """
+    refuse_limited(caller)
     plan = plan_edits(
         editable_keys(chassis),
         sets=sets,

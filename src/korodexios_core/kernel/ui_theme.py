@@ -339,20 +339,22 @@ class ThemeStore:
         for source, folder in self._folders:
             try:
                 files = sorted(folder.iterdir()) if folder.is_dir() else []
+                files = [p for p in files if p.suffix in SUFFIXES and p.is_file()]
             except OSError as exc:
                 problems.append(f"the {source} themes cannot be read: {type(exc).__name__}")
                 continue
             for path in files:
-                if path.suffix not in SUFFIXES or not path.is_file():
-                    continue
                 name = path.stem.lower()
                 if not _NAME.match(name):
                     problems.append(f"{path.name}: the file name must be like 'my-theme'")
                     continue
                 try:
                     partial = parse_theme(path.read_text(encoding="utf-8"), path.suffix, path.name)
-                except (OSError, UnicodeDecodeError, ThemeError) as exc:
+                except ThemeError as exc:
                     problems.append(str(exc))
+                    continue
+                except (OSError, UnicodeDecodeError) as exc:  # its text names the whole path
+                    problems.append(f"{path.name}: cannot be read ({type(exc).__name__})")
                     continue
                 found[name] = Theme(name, source, complete(partial), str(path))
         return found, problems

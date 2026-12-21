@@ -126,3 +126,23 @@ def test_a_themes_folder_nobody_can_read_leaves_the_built_in_ones(
     assert "graphite" in found and problems == [
         "the project themes cannot be read: PermissionError"
     ]
+
+
+def test_a_limited_admin_lifts_no_limit_by_a_setting(chassis: Chassis) -> None:
+    assert chassis.users is not None
+    token = chassis.users.add("bot", "admin", paths=["/api/v1/ui/config", "/api/v1/rpc"])
+    port, path = port_of(chassis), "/api/v1/ui/config/edit"
+    for key in ("core.ipc.token", "core.ui.console_role", "modules.web_console.theme"):
+        status, answer, _ = fetch(port, "POST", path, token, {"set": {key: "admin"}})
+        assert status == 400 and "changes no settings" in answer["error"], key
+    status, _, _ = fetch(port, "POST", path, TOKEN, {"set": {"core.ui.console_role": "admin"}})
+    assert status == 200
+    chassis.users.add("boss", "viewer")
+    asked = {"argv": ["amber", "--user", "boss"]}
+    assert rpc(chassis, token, "ui theme set", args=asked)[0] == 403
+
+
+def test_a_theme_file_that_cannot_be_read_is_named_without_its_path(tmp_path: Path) -> None:
+    (tmp_path / "broken.css").write_bytes(b"\xff\xfe")
+    _, problems = ThemeStore(tmp_path).themes()
+    assert problems == ["broken.css: cannot be read (UnicodeDecodeError)"]

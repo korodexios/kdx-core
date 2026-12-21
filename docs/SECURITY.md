@@ -199,7 +199,9 @@ kdx config set core.ui.home /app/           # / leads to the application
   no longer open the status and the metrics to nobody-in-particular: a scraper gets a token
   (`kdx users add prometheus --role ROLE --only /metrics`, with at least the console's role).
 - A route or a static mount of the project is the project's own: `console_role` hides it only when
-  the module declares it `console=True`.
+  the module declares it `console=True`. A module named `ui` keeps its events in the console: the
+  name is the chassis'. A frontend of yours under another prefix than `/ui` that people sign in on
+  must not be `console=True`.
 - An eighth of the 64 open feeds is kept for admins, so other people's cannot lock them out.
 
 ### A port of its own
@@ -225,7 +227,8 @@ kdx users add scanner --role contributor --only /api/v1/inbox   # a token for on
 - **A token for one module**: `--only PATH` (repeatable) opens that path and what is below it, on
   either port, under the token's role. Everything else answers `403`, whatever the role: status,
   rpc, events, WebSocket, MCP (unless its path is listed; a listed MCP path runs the commands its
-  role may, so give such a token the least role). A limited token manages no people. `/health` stays open. Such a user has
+  role may, so give such a token the least role). A limited token manages no people and
+  changes no settings, whatever paths it lists. `/health` stays open. Such a user has
   no password and does not count as the last admin.
 
 - **Last use** (time and address) is kept in memory and written to `data/users.seen.json`

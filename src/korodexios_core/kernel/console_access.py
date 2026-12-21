@@ -119,7 +119,7 @@ def stream_slots() -> int:
     An eighth of MAX_STREAMS stays for admins, so nobody else's feeds can keep them out.
     """
     caller = current_caller()
-    admin = caller is not None and caller.allows(CLOSED_ROLE)
+    admin = caller is not None and caller.allows(CLOSED_ROLE) and not caller.paths
     spare = 0 if admin or control_plane_request() is None else MAX_STREAMS // 8
     return MAX_STREAMS - spare
 

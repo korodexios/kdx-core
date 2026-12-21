@@ -29,7 +29,8 @@ def prefs_user(request: CliRequest) -> str:
     if not named:
         # a terminal on the daemon's machine holds the shared token: the owner, as in the browser
         return caller.name if caller is not None else OWNER_NAME
-    if caller is not None and str(named) != caller.name and not caller.allows("admin"):
+    full_admin = caller is not None and caller.allows("admin") and not caller.paths
+    if caller is not None and str(named) != caller.name and not full_admin:
         raise PermissionError(
             f"--user {named} names someone else; {caller.name} ({caller.role}) may "
             "change only their own preferences (an admin may change anyone's)"
