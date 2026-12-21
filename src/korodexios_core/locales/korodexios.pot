@@ -112,15 +112,19 @@ msgstr ""
 msgid "A dotted key."
 msgstr ""
 
+#: modules/web_console/themes.py
+msgid "A page's file or folder: list its colours outside a :root fallback."
+msgstr ""
+
 #: kernel/ui_tiers.py
 msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "A theme name or a .css/.json file."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr ""
 
@@ -308,8 +312,8 @@ msgstr ""
 msgid "Chassis root directory."
 msgstr ""
 
-#: modules/web_console/module.py
-msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
+#: modules/web_console/themes.py
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
 msgstr ""
 
 #: cli/language.py
@@ -318,10 +322,6 @@ msgstr ""
 
 #: cli/container_doctor.py
 msgid "Check user ids and container engines; propose settings, change nothing."
-msgstr ""
-
-#: modules/web_console/module.py
-msgid "Choose the active theme ('system' follows the operating system)."
 msgstr ""
 
 #: cli/language.py
@@ -652,6 +652,10 @@ msgstr ""
 msgid "Failed queue tasks"
 msgstr ""
 
+#: modules/web_console/themes.py
+msgid "File"
+msgstr ""
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr ""
@@ -696,7 +700,7 @@ msgstr ""
 msgid "Forget your status colours, bubbles and style: back to the core's defaults."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "From"
 msgstr ""
 
@@ -896,6 +900,10 @@ msgstr ""
 msgid "Limits to respect: platforms, languages, data, security (optional)"
 msgstr ""
 
+#: modules/web_console/themes.py
+msgid "Line"
+msgstr ""
+
 #: modules/wiki/module.py
 msgid "Lint: links, sources, orphans, raw files, translations, size."
 msgstr ""
@@ -934,10 +942,6 @@ msgstr ""
 
 #: modules/job_queue/module.py
 msgid "List tasks, newest first."
-msgstr ""
-
-#: modules/web_console/module.py
-msgid "List the available themes and where each comes from."
 msgstr ""
 
 #: modules/webhooks/module.py
@@ -984,7 +988,7 @@ msgstr ""
 msgid "List, recover, and undo file transactions."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "List, show, choose or check themes (CSS tokens every console reads)."
 msgstr ""
 
@@ -1080,7 +1084,7 @@ msgstr ""
 msgid "Name of the first administrator"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Need"
 msgstr ""
 
@@ -1220,7 +1224,7 @@ msgstr ""
 msgid "Page under /ui/ [the shell]."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Pair"
 msgstr ""
 
@@ -1300,7 +1304,7 @@ msgstr ""
 msgid "Print one proposal note."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Print the :root rule instead."
 msgstr ""
 
@@ -1412,7 +1416,7 @@ msgstr ""
 msgid "Queued tasks"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Ratio"
 msgstr ""
 
@@ -1712,10 +1716,6 @@ msgstr ""
 msgid "Show a database's tables, columns and row counts."
 msgstr ""
 
-#: modules/web_console/module.py
-msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
-msgstr ""
-
 #: cli/jobs.py
 msgid "Show one job's state and output."
 msgstr ""
@@ -1904,6 +1904,10 @@ msgstr ""
 msgid "Suggest a change to the core (projects never edit the core)."
 msgstr ""
 
+#: modules/web_console/themes.py
+msgid "System"
+msgstr ""
+
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
 msgstr ""
@@ -2000,15 +2004,19 @@ msgstr ""
 msgid "The table --highlight and --sort are about."
 msgstr ""
 
-#: modules/web_console/module.py
+#: cli/users.py
+msgid "The token opens only this path and what is below it (repeatable) [everything]."
+msgstr ""
+
+#: modules/web_console/themes.py
 msgid "Theme"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Theme name [the active theme]."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr ""
 
@@ -2232,7 +2240,7 @@ msgstr ""
 msgid "active"
 msgstr ""
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "add one with: kdx users add NAME --role operator"
 msgstr ""
 
@@ -2278,6 +2286,14 @@ msgstr ""
 
 #: cli/commands.py
 msgid "app"
+msgstr ""
+
+#: cli/users_list.py
+msgid "application and console"
+msgstr ""
+
+#: cli/users_list.py
+msgid "application only"
 msgstr ""
 
 #: cli/config_edit.py
@@ -2540,7 +2556,7 @@ msgstr ""
 msgid "create: {command}"
 msgstr ""
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "created"
 msgstr ""
 
@@ -2688,7 +2704,11 @@ msgstr ""
 msgid "every catalogue is complete"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
+msgid "every colour of this page follows the theme"
+msgstr ""
+
+#: modules/web_console/themes.py
 msgid "every pair meets {level}"
 msgstr ""
 
@@ -2924,7 +2944,7 @@ msgstr ""
 msgid "languages"
 msgstr ""
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "last used"
 msgstr ""
 
@@ -3216,7 +3236,7 @@ msgstr ""
 msgid "no modules registered"
 msgstr ""
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "no named users yet; the shared core.ipc.token is the owner"
 msgstr ""
 
@@ -3368,6 +3388,10 @@ msgstr ""
 msgid "opened the web console in your browser"
 msgstr ""
 
+#: cli/users_list.py
+msgid "opens"
+msgstr ""
+
 #: cli/tls.py
 msgid "openssl could not run: {exc}"
 msgstr ""
@@ -3453,7 +3477,7 @@ msgid "playwright browsers"
 msgstr ""
 
 #: cli/commands.py
-msgid "port of --host [core.ipc.port]"
+msgid "port of --host [core.ui.port or core.ipc.port]"
 msgstr ""
 
 #: cli/commands.py
@@ -4008,12 +4032,16 @@ msgstr ""
 msgid "the running daemon"
 msgstr ""
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "the shared core.ipc.token is the built-in admin 'owner'"
 msgstr ""
 
 #: modules/wiki/module.py
 msgid "the target already has pages with these names; pass --prefix NAME"
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "the token of {name} is limited; it takes no password"
 msgstr ""
 
 #: cli/users.py
@@ -4032,7 +4060,7 @@ msgstr ""
 msgid "the window is off: copies stand until the window opens or a sweep is asked for"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "theme: {name}"
 msgstr ""
 
@@ -4058,6 +4086,10 @@ msgstr ""
 
 #: cli/proposal.py
 msgid "this text would be sent to github.com/{repo}:"
+msgstr ""
+
+#: cli/users.py
+msgid "this token opens only: {paths}"
 msgstr ""
 
 #: modules/heartbeat/module.py
@@ -4440,7 +4472,7 @@ msgstr ""
 msgid "{name} was not registered; nothing to remove"
 msgstr ""
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "{name}: the old token works until {until} (last used {used})"
 msgstr ""
 
@@ -4456,7 +4488,7 @@ msgstr ""
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "{n} pair(s) below {level}"
 msgstr ""
 

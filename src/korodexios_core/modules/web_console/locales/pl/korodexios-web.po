@@ -2148,3 +2148,35 @@ msgstr "Opóźnienie"
 #: static/shell-detail.js
 msgid "JSON output"
 msgstr "Wyjście JSON"
+
+#: static/shell.js
+msgid "Open on its own"
+msgstr "Otwórz osobno"
+
+#: static/shell-signin.js
+msgid "You are signed in as {name} ({role})."
+msgstr "Zalogowano jako {name} ({role})."
+
+#: static/shell-signin.js
+msgid "You are not signed in."
+msgstr "Nie jesteś zalogowany."
+
+#: resources/app/vue/src/App.vue
+msgid "There is nothing here for you yet."
+msgstr "Nie ma tu jeszcze nic dla Ciebie."
+
+#: static/shell.html
+msgid "This console is for admins"
+msgstr "Ta konsola jest dla adminów"
+
+#: static/shell.html
+msgid "Open the application"
+msgstr "Otwórz aplikację"
+
+#: users_screen.py
+msgid "application only"
+msgstr "tylko aplikacja"
+
+#: users_screen.py
+msgid "application and console"
+msgstr "aplikacja i konsola"

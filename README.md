@@ -236,6 +236,13 @@ Everything below works from the terminal first; the web console is only an add-o
   Settings, Users. For a domain behind a reverse proxy set `core.ui.public_url` and
   `core.ipc.trusted_proxies` - see [docs/SECURITY.md](docs/SECURITY.md) and
   [docs/TUTORIAL.md](docs/TUTORIAL.md).
+- **The console for admins, the application for people.** `core.ui.console_role: admin` keeps the
+  console, the status, the logs and the configuration from everyone else, on the server;
+  `core.ui.port` gives the console a port of its own; `core.ui.home: /app/` leads people to your
+  page. A program on another machine can get a token for one module only (`kdx users add NAME
+  --role contributor --only /api/v1/inbox`).
+- **One theme for every page.** Five built-in themes, your own in `themes/`, and one
+  `<link href="/api/v1/ui/theme.css">` that makes your page follow them, also before signing in.
 - **What needs you, at a glance.** Every project uses the same six status words (`error`,
   `waiting`, `warning`, `running`, `ok`, `done`), so the console shows a small coloured bubble
   with a count on each area that has something waiting, running or wrong. Each person picks the colours

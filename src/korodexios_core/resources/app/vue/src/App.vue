@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 
 import {
+  access,
   ApiError,
   applyLook,
   declaredAreas,
@@ -13,7 +14,6 @@ import {
   status as loadStatus,
   upTime,
   visibleAreas,
-  whoami,
   writeRoute,
 } from "./kdx";
 import type { Area, Manifest, Me, Status } from "./kdx";
@@ -32,6 +32,9 @@ const manifest = ref<Manifest | null>(null);
 const error = ref("");
 const locked = ref(false);
 const offline = ref(false);
+// signed in, but the console's data (the manifest, the daemon's state) is not for this person or
+// not on this port: draw what your own modules answer instead
+const closed = ref(false);
 const where = reactive({ area: "", panel: "" });
 const sideOpen = ref(false);
 // a new key after signing in mounts every panel again, so each loads with the session
@@ -40,12 +43,14 @@ let timer: number | undefined;
 
 function fail(reason: unknown) {
   if (reason instanceof ApiError && reason.status === 401) locked.value = true;
+  else if (reason instanceof ApiError && reason.status === 403) closed.value = true;
   else error.value = (reason as Error).message;
 }
 
 const locale = computed(() => store.prefs.settings.locale ?? "");
 
 function refreshStatus() {
+  if (closed.value || locked.value) return;
   loadStatus()
     .then((value) => {
       status.value = value;
@@ -53,19 +58,27 @@ function refreshStatus() {
     })
     .catch((reason) => {
       if (reason instanceof ApiError && reason.status === 401) locked.value = true;
-      else offline.value = true;
+      else offline.value = !(reason instanceof ApiError && reason.status === 403);
     });
 }
 
 async function load() {
-  locked.value = false;
+  locked.value = closed.value = false;
   error.value = "";
+  // no answer at all: go on, the status says that the daemon is offline
+  const found = await access().catch(() => null);
+  me.value = found?.me ?? null;
+  closed.value = found?.is === "closed";
+  if (found?.is === "signed-out") {
+    locked.value = true;
+    return;
+  }
   await loadState();
   applyLook(store.prefs.settings);
   void loadMessages(locale.value);
-  refreshStatus();
-  whoami().then((value) => (me.value = value)).catch(() => undefined);
   loadTheme().then(() => applyLook(store.prefs.settings)).catch(() => undefined);
+  if (closed.value) return;
+  refreshStatus();
   loadManifest(locale.value).then((value) => (manifest.value = value)).catch(fail);
 }
 
@@ -85,7 +98,7 @@ onBeforeUnmount(() => {
 });
 watch(locale, (code) => {
   void loadMessages(code);
-  loadManifest(code).then((value) => (manifest.value = value)).catch(fail);
+  if (!closed.value) loadManifest(code).then((value) => (manifest.value = value)).catch(fail);
 });
 
 function signedIn() {
@@ -137,7 +150,7 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
 </script>
 
 <template>
-  <SignIn v-if="locked" class="signin" @done="signedIn" />
+  <SignIn v-if="locked" @done="signedIn" />
   <div v-else :key="session" class="shell">
     <header class="topbar">
       <button type="button" class="narrow-only" :aria-label="t('Show the side list')" @click="sideOpen = !sideOpen">≡</button>
@@ -188,10 +201,11 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
         <p v-if="!area.panels.length" class="muted">{{ t("This area declares nothing to list.") }}</p>
       </aside>
       <main @click="sideOpen = false">
-        <template v-if="area && panel">
+        <template v-if="area && panel && !(closed && area.id === 'home')">
           <h1>{{ panel.title }}</h1>
           <PanelCard :key="`${area.id}.${panel.id}`" :module="area.id" :panel="panel" :status="status" :areas="areas" solo @go="go" />
         </template>
+        <p v-else-if="closed" class="muted">{{ t("There is nothing here for you yet.") }}</p>
         <p v-else-if="manifest" class="muted">{{ t("No module declares a [ui] table yet. Add one to a kdx_module.toml.") }}</p>
         <p
           v-for="issue in manifest?.issues ?? []"

@@ -34,6 +34,7 @@ columns = [
   "name",
   { key = "role", kind = "chip" },
   { key = "password", kind = "chip", states = { "set" = "ok", "not set" = "warning" } },
+  { key = "opens", kind = "chip" },
   { key = "last_used", label = "last used", kind = "time" },
 ]
 

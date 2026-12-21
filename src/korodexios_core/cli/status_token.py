@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING
 
 from ..constants import TAG_NOTE
 from ..kernel.cli_contract import CliRequest
-from ..kernel.ipc import DEFAULT_PORT, DISCOVERY_NAME, IpcDiscovery
+from ..kernel.ipc import DISCOVERY_NAME, IpcDiscovery
+from ..kernel.ipc_client import client_port
 from ..kernel.ipc_hosts import is_loopback_host
 from ..kernel.ipc_wire import is_wildcard_host
 from .render import tr, write_line
@@ -63,7 +64,7 @@ def status_token(
     fallback = target_token(request, chassis, address)
     if str(request.option("target_token") or "").strip() or not address:
         return fallback
-    default_port = int(chassis.config.get_int("core.ipc.port", DEFAULT_PORT)) or DEFAULT_PORT
+    default_port = client_port(chassis.config)
     try:
         parts = urllib.parse.urlsplit(address if "://" in address else "http://" + address)
         wanted = parts.port or default_port

@@ -477,7 +477,8 @@ def test_pages_and_answers_carry_the_browser_safety_headers(daemon: Daemon) -> N
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
-            "frame-ancestors 'none'",
+            # the console frames the application's page; no other site frames anything
+            "frame-ancestors 'self'" if path == "/app/" else "frame-ancestors 'none'",
         ):
             assert rule in policy, (path, policy)
         assert (

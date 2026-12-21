@@ -1,8 +1,10 @@
 """The ``embed`` panel: a page another module serves, framed inside the shell.
 
-The declaration is data (``src``, ``height``); the shell draws a sandboxed same-origin
-iframe and hands the session over by ``postMessage``, never in the URL. A mount is
-framable only when its module registered it with ``embeddable=True``.
+The declaration is data (``src``, ``height``). ``height`` is a number of pixels, or ``"fill"``:
+the page then takes the whole main area, without a card around it, and follows the window. Beside
+its title the shell also links the page itself (*Open on its own*, in a new tab). The shell
+draws a sandboxed same-origin iframe and hands the session over by ``postMessage``, never in
+the URL. A mount is framable only when its module registered it with ``embeddable=True``.
 
 Embed protocol, version 1 (:data:`PROTOCOL`)::
 
@@ -32,6 +34,7 @@ from typing import Any
 from .i18n import N_
 
 HEIGHT_MIN, HEIGHT_MAX, HEIGHT_DEFAULT = 120, 2000, 360
+HEIGHT_FILL = "fill"
 _SRC = re.compile(r"^/[A-Za-z0-9._~\-/%]*$")
 
 PROTOCOL_VERSION = 1
@@ -70,7 +73,10 @@ def declare(raw: Mapping[str, Any], panel: dict[str, Any], build: Any, ident: st
         )
         return False
     height = raw.get("height")
-    number = height if isinstance(height, int) and not isinstance(height, bool) else HEIGHT_DEFAULT
     panel["src"] = src
+    if height == HEIGHT_FILL:
+        panel["height"] = HEIGHT_FILL
+        return True
+    number = height if isinstance(height, int) and not isinstance(height, bool) else HEIGHT_DEFAULT
     panel["height"] = min(HEIGHT_MAX, max(HEIGHT_MIN, number))
     return True

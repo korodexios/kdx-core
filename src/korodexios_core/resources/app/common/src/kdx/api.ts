@@ -58,6 +58,23 @@ export const status = () => api<Status>("/api/v1/status");
 
 export const whoami = () => api<Me>("/api/v1/whoami");
 
+export type Access = "open" | "closed" | "signed-out";
+
+/**
+ * Who asks, and what the daemon shows them here. "closed": signed in, but the console's data (the
+ * manifest, the daemon's state) is for a higher role or on a port of its own, so a page asks only
+ * its own modules' routes. A kept token the daemon no longer knows gives way to the cookie.
+ */
+export async function access(): Promise<{ me: Me; is: Access }> {
+  let me = await whoami();
+  if (!me.name && hasToken()) {
+    refuse();
+    me = await whoami();
+  }
+  if (me.console !== false) return { me, is: "open" }; // a 401 later still asks to sign in
+  return { me, is: me.name ? "closed" : "signed-out" };
+}
+
 export const manifest = (locale = "") => api<Manifest>(withLocale("/api/v1/ui/manifest", locale));
 
 export const prefs = async (): Promise<Prefs> => ({ ...emptyPrefs(), ...(await api<Prefs>("/api/v1/ui/prefs")) });

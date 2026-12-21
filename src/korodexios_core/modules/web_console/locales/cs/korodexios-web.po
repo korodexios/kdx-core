@@ -2148,3 +2148,35 @@ msgstr "Odklad"
 #: static/shell-detail.js
 msgid "JSON output"
 msgstr "Výstup JSON"
+
+#: static/shell.js
+msgid "Open on its own"
+msgstr "Otevřít samostatně"
+
+#: static/shell-signin.js
+msgid "You are signed in as {name} ({role})."
+msgstr "Jste přihlášen jako {name} ({role})."
+
+#: static/shell-signin.js
+msgid "You are not signed in."
+msgstr "Nejste přihlášen."
+
+#: resources/app/vue/src/App.vue
+msgid "There is nothing here for you yet."
+msgstr "Zatím tu pro vás nic není."
+
+#: static/shell.html
+msgid "This console is for admins"
+msgstr "Tato konzole je pro adminy"
+
+#: static/shell.html
+msgid "Open the application"
+msgstr "Otevřít aplikaci"
+
+#: users_screen.py
+msgid "application only"
+msgstr "jen aplikace"
+
+#: users_screen.py
+msgid "application and console"
+msgstr "aplikace a konzole"

@@ -19,27 +19,50 @@ function addressToken() {
 
 const token = addressToken() || keptToken();
 
-class SignedOut extends Error {}
+const headers = token ? { "X-Kdx-Token": token } : {};
+const form = document.querySelector("#sign-in");
+
+async function ask(path) {
+  const response = await fetch(path, { headers });
+  if (!response.ok) throw new Error("answered HTTP " + response.status);
+  return response.json();
+}
 
 async function load() {
-  const headers = token ? { "X-Kdx-Token": token } : {};
-  const response = await fetch("/api/v1/status", { headers });
-  if (response.status === 401) throw new SignedOut();
-  if (!response.ok) throw new Error("answered HTTP " + response.status);
-  const data = await response.json();
+  const me = await ask("/api/v1/whoami");
+  form.hidden = Boolean(me.name);
+  if (!me.name) {
+    report.textContent = "Sign in with your name and password.";
+    return;
+  }
+  // the daemon's state belongs to the console: only its roles read it, and only on its port
+  if (!me.console) {
+    report.textContent = "Signed in as " + me.name + ". Ask your own modules' routes from here.";
+    return;
+  }
+  const data = await ask("/api/v1/status");
   const uptime = Math.round(data.app.uptime_seconds);
   report.textContent =
     data.app.state + " - " + data.modules.total + " modules, up " + uptime + "s";
 }
 
-load().catch((error) => {
-  if (error instanceof SignedOut) {
-    const link = document.createElement("a");
-    link.href = "/ui/";
-    link.textContent = "the console";
-    report.textContent = "Sign in to the console first: ";
-    report.append(link);
+const start = () => load().catch((error) => { report.textContent = "chassis: " + error.message; });
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const response = await fetch("/api/v1/ui/password-login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), remember: true }),
+  });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    report.textContent = answer.error || "answered HTTP " + response.status;
     return;
   }
-  report.textContent = "chassis: " + error.message;
+  form.reset();
+  delete headers["X-Kdx-Token"]; // the session cookie answers from now on
+  await start();
 });
+
+start();

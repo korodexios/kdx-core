@@ -43,6 +43,7 @@
     chevron: "M9 6l6 6-6 6",
     collapse: "M7 9l5-5 5 5M7 15l5 5 5-5",
     ribbon: "M9 6l6 6-6 6",
+    external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
     star: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z",
     help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14|M12 17h.01",
   };
@@ -885,13 +886,21 @@
   function drawPane(which, key, timers) {
     const surface = surfaceOf(which);
     surface.replaceChildren();
+    surface.classList.remove("filled");
     const tab = state.tabs.find((t) => t.key === key);
     if (!tab) { surface.append(el("p", { class: "empty", text: "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code." })); return; }
     const area = areas().find((a) => a.id === tab.area);
-    surface.append(el("div", { class: "title-row" }, [el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title }), el("span", { class: "pins" }, [pinButton(tab), tab.area === "home" ? null : dockButton(tab)].filter(Boolean))])); // the card carries the help
+    surface.append(el("div", { class: "title-row" }, [el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title }), el("span", { class: "pins" }, [ownPage(tab.panel), pinButton(tab), tab.area === "home" ? null : dockButton(tab)].filter(Boolean))])); // the card carries the help
+    surface.classList.toggle("filled", tab.panel.type === "embed" && tab.panel.height === "fill"); // the page is the screen
     const card = panelCard(tab.panel, area, timers);
     card.classList.add("solo"); // the title above names it; the card keeps only its help and body
     surface.append(card);
+  }
+
+  // a framed page has an address of its own: a plain link, so it opens in a new tab without the console
+  function ownPage(panel) {
+    if (panel.type !== "embed") return null;
+    return el("a", { class: "plain pin", title: "Open on its own", href: panel.src, target: "_blank", rel: "noopener" }, [icon("external", 16), el("span", { text: "Open on its own" })]);
   }
 
   // a star beside the title pins the panel to Home (layout.favorites, kdx ui menu --favorite)
@@ -903,6 +912,7 @@
       const star = icon("star", 16);
       if (pinned()) star.setAttribute("fill", "currentColor");
       button.replaceChildren(star, el("span", { text: pinned() ? "Pinned to Home" : "Pin to Home" }));
+      button.title = t(pinned() ? "Pinned to Home" : "Pin to Home");
       button.setAttribute("aria-pressed", String(pinned()));
     };
     button.addEventListener("click", () => {
@@ -930,6 +940,7 @@
     const draw = () => {
       const on = docked().includes(id);
       button.replaceChildren(icon("pane-bottom", 16), el("span", { text: on ? "In the bottom panel" : "Pin to the bottom panel" }));
+      button.title = t(on ? "In the bottom panel" : "Pin to the bottom panel");
       button.setAttribute("aria-pressed", String(on));
     };
     button.addEventListener("click", () => { setDocked(id, !docked().includes(id)); draw(); });
@@ -1127,7 +1138,7 @@
       referrerpolicy: "no-referrer", allow: devices.map((name) => `${name} 'self'`).join("; ") || null,
     });
     frame.addEventListener("load", () => { try { window.kdxDevices.watch(frame.contentWindow); } catch (_) { /* not same-origin: nothing to watch */ } });
-    frame.style.height = `${panel.height || 360}px`;
+    frame.style.height = `${Number(panel.height) || 360}px`; // "fill" (.surface.filled) wins over it on its own screen; docked it is 360
     const listen = (event) => {
       if (!frame.isConnected) { window.removeEventListener("message", listen); return; }
       if (event.source !== frame.contentWindow || event.origin !== location.origin) return;

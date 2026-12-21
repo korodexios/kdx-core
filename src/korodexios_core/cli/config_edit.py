@@ -327,7 +327,7 @@ def _proxy_advice(chassis: Chassis, report: dict[str, Any]) -> None:
 def _set_command(request: CliRequest) -> int:
     key, value = str(request.option("key")), str(request.option("value"))
     code = _run_edit(request, sets={key: value}, unsets=[])
-    if code == int(ExitCode.SUCCESS) and key == "core.ipc.host":
+    if code == int(ExitCode.SUCCESS) and key in ("core.ipc.host", "core.ui.host"):
         announce_lan(value)
     return code
 

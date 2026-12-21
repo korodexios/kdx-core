@@ -55,9 +55,9 @@ export interface PanelSpec {
   command?: string;
   args?: Record<string, Scalar>;
   buttons?: ButtonSpec[];
-  /** embed: a path of a static mount on this daemon, and the frame height in pixels. */
+  /** embed: a path of a static mount on this daemon, and the frame height in pixels, or "fill" for the whole screen. */
   src?: string;
-  height?: number;
+  height?: number | "fill";
   /** settings: the module or config group the panel edits. */
   module?: string;
   group?: string;
@@ -165,6 +165,8 @@ export interface Status {
 export interface Me {
   name: string;
   role: string;
+  /** Whether this person may see the console (core.ui.console_role) and its routes. */
+  console?: boolean;
 }
 
 export const emptyPrefs = (): Prefs => ({

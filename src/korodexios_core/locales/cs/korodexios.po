@@ -114,15 +114,19 @@ msgstr "Klíč s tečkami, např. core.log.level."
 msgid "A dotted key."
 msgstr "Klíč s tečkami."
 
+#: modules/web_console/themes.py
+msgid "A page's file or folder: list its colours outside a :root fallback."
+msgstr "Soubor nebo složka stránky: vypíše barvy mimo zálohu v :root."
+
 #: kernel/ui_tiers.py
 msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
 msgstr "Volby člověka v GUI (názvy, skryté panely, hodnoty formulářů) patří do 'kdx ui prefs', ne do kódu projektu."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "A theme name or a .css/.json file."
 msgstr "Název motivu nebo soubor .css/.json."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr "AA je 4,5:1 [výchozí], AAA je 7:1."
 
@@ -310,9 +314,9 @@ msgstr "Základní prvky šasi"
 msgid "Chassis root directory."
 msgstr "Kořenový adresář jádra."
 
-#: modules/web_console/module.py
-msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
-msgstr "Zkontroluje kontrast motivu nebo souboru motivu (--level AAA pro hranici 7:1)."
+#: modules/web_console/themes.py
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
+msgstr "Zkontroluje kontrast motivu nebo souboru motivu (--level AAA pro hranici 7:1), nebo vypíše barvy, které má stránka napsané ručně (--page)."
 
 #: cli/language.py
 msgid "Check the file and report; write nothing."
@@ -321,10 +325,6 @@ msgstr "Zkontroluje soubor a ohlásí výsledek; nic nezapíše."
 #: cli/container_doctor.py
 msgid "Check user ids and container engines; propose settings, change nothing."
 msgstr "Zkontrolovat id uživatele a kontejnerové nástroje; navrhnout nastavení, nic neměnit."
-
-#: modules/web_console/module.py
-msgid "Choose the active theme ('system' follows the operating system)."
-msgstr "Vybere aktivní motiv ('system' sleduje operační systém)."
 
 #: cli/language.py
 msgid "Choose the language for this machine (writes kdx.local.yml)."
@@ -654,6 +654,10 @@ msgstr "Selže, pokud kopie překročí VELIKOST, např. 500MB."
 msgid "Failed queue tasks"
 msgstr "Selhané úlohy ve frontě"
 
+#: modules/web_console/themes.py
+msgid "File"
+msgstr "Soubor"
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr "Cesta v souborovém systému ke kontrole."
@@ -698,7 +702,7 @@ msgstr "Zapomene uložené rozvržení okna."
 msgid "Forget your status colours, bubbles and style: back to the core's defaults."
 msgstr "Zapomene vaše barvy stavů, bubliny a styl: zpět na výchozí hodnoty jádra."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "From"
 msgstr "Zdroj"
 
@@ -898,6 +902,10 @@ msgstr "Název limiteru (viz 'kdx limiter list')."
 msgid "Limits to respect: platforms, languages, data, security (optional)"
 msgstr "Omezení: platformy, jazyky, data, bezpečnost (volitelné)"
 
+#: modules/web_console/themes.py
+msgid "Line"
+msgstr "Řádek"
+
 #: modules/wiki/module.py
 msgid "Lint: links, sources, orphans, raw files, translations, size."
 msgstr "Lint: odkazy, zdroje, sirotci, raw soubory, překlady, velikost."
@@ -937,10 +945,6 @@ msgstr "Vypíše zapečetěné a otevřené tajné klíče (bez hodnot)."
 #: modules/job_queue/module.py
 msgid "List tasks, newest first."
 msgstr "Seznam úloh, nejnovější první."
-
-#: modules/web_console/module.py
-msgid "List the available themes and where each comes from."
-msgstr "Vypíše dostupné motivy a odkud každý pochází."
 
 #: modules/webhooks/module.py
 msgid "List the configured targets (URLs masked)."
@@ -986,7 +990,7 @@ msgstr "Vypíše, sleduje nebo zruší příkazy běžící na pozadí v démono
 msgid "List, recover, and undo file transactions."
 msgstr "Vypíše, obnoví a vrátí zpět souborové transakce."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "List, show, choose or check themes (CSS tokens every console reads)."
 msgstr "Vypíše, zobrazí, vybere nebo zkontroluje motivy (CSS tokeny, které čte každá konzole)."
 
@@ -1082,7 +1086,7 @@ msgstr "Přejděte na 'static' pro jednu malou vlastní stránku, nebo na 'react
 msgid "Name of the first administrator"
 msgstr "Jméno prvního admina"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Need"
 msgstr "Potřeba"
 
@@ -1222,7 +1226,7 @@ msgstr "Typ stránky: page, source, entity, concept, synthesis, decision, guide 
 msgid "Page under /ui/ [the shell]."
 msgstr "Stránka pod /ui/ [shell]."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Pair"
 msgstr "Dvojice"
 
@@ -1302,7 +1306,7 @@ msgstr "Vypíše jednu stránku (ve výchozím jazyce, když LANG chybí)."
 msgid "Print one proposal note."
 msgstr "Vypíše jeden návrh."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Print the :root rule instead."
 msgstr "Místo toho vypíše pravidlo :root."
 
@@ -1414,7 +1418,7 @@ msgstr "Zařadí úlohu pro handler daemona tohoto druhu."
 msgid "Queued tasks"
 msgstr "Úlohy ve frontě"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Ratio"
 msgstr "Poměr"
 
@@ -1714,10 +1718,6 @@ msgstr "Krátký název návrhu."
 msgid "Show a database's tables, columns and row counts."
 msgstr "Ukázat tabulky, sloupce a počty řádků databáze."
 
-#: modules/web_console/module.py
-msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
-msgstr "Zobrazí tokeny motivu (výchozí je aktivní) nebo jeho CSS přes --css."
-
 #: cli/jobs.py
 msgid "Show one job's state and output."
 msgstr "Zobrazí stav a výstup jedné úlohy."
@@ -1906,6 +1906,10 @@ msgstr "Odešle návrh jako GitHub issue po zobrazení a dotazu."
 msgid "Suggest a change to the core (projects never edit the core)."
 msgstr "Navrhne změnu jádra (projekty jádro nikdy neupravují)."
 
+#: modules/web_console/themes.py
+msgid "System"
+msgstr "Systém"
+
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
 msgstr "Odepne panel z Domů."
@@ -2002,15 +2006,19 @@ msgstr "Zdroj: článek, PDF, přepis, poznámky."
 msgid "The table --highlight and --sort are about."
 msgstr "Tabulka, ke které se vztahují --highlight a --sort."
 
-#: modules/web_console/module.py
+#: cli/users.py
+msgid "The token opens only this path and what is below it (repeatable) [everything]."
+msgstr "Token otevře jen tuto cestu a to, co je pod ní (lze opakovat) [vše]."
+
+#: modules/web_console/themes.py
 msgid "Theme"
 msgstr "Téma"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Theme name [the active theme]."
 msgstr "Název motivu [aktivní motiv]."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr "Název motivu, viz 'kdx ui theme list'."
 
@@ -2234,7 +2242,7 @@ msgstr "akce"
 msgid "active"
 msgstr "aktivní"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "add one with: kdx users add NAME --role operator"
 msgstr "přidej ho přes: kdx users add JMÉNO --role operator"
 
@@ -2281,6 +2289,14 @@ msgstr "stačí operátorský přehled: karty, tabulky, formuláře a tlačítka
 #: cli/commands.py
 msgid "app"
 msgstr "aplikace"
+
+#: cli/users_list.py
+msgid "application and console"
+msgstr "aplikace a konzole"
+
+#: cli/users_list.py
+msgid "application only"
+msgstr "jen aplikace"
 
 #: cli/config_edit.py
 msgid "applied now"
@@ -2542,7 +2558,7 @@ msgstr "první účet vytvoříte později: {command}"
 msgid "create: {command}"
 msgstr "vytvoření: {command}"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "created"
 msgstr "vytvořeno"
 
@@ -2690,7 +2706,11 @@ msgstr "obsloužené chyby"
 msgid "every catalogue is complete"
 msgstr "každý katalog je úplný"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
+msgid "every colour of this page follows the theme"
+msgstr "každá barva této stránky se řídí motivem"
+
+#: modules/web_console/themes.py
 msgid "every pair meets {level}"
 msgstr "každá dvojice splňuje {level}"
 
@@ -2926,7 +2946,7 @@ msgstr "jazyk"
 msgid "languages"
 msgstr "jazyky"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "last used"
 msgstr "naposledy použit"
 
@@ -3218,7 +3238,7 @@ msgstr "zatím nebyly nalezeny žádné moduly"
 msgid "no modules registered"
 msgstr "žádné registrované moduly"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "no named users yet; the shared core.ipc.token is the owner"
 msgstr "zatím žádní pojmenovaní uživatelé; vlastníkem je sdílený core.ipc.token"
 
@@ -3370,6 +3390,10 @@ msgstr "otevřete {url} a vložte text z {path}"
 msgid "opened the web console in your browser"
 msgstr "webová konzole se otevřela v prohlížeči"
 
+#: cli/users_list.py
+msgid "opens"
+msgstr "otevírá"
+
 #: cli/tls.py
 msgid "openssl could not run: {exc}"
 msgstr "openssl se nepodařilo spustit: {exc}"
@@ -3455,8 +3479,8 @@ msgid "playwright browsers"
 msgstr "prohlížeče Playwright"
 
 #: cli/commands.py
-msgid "port of --host [core.ipc.port]"
-msgstr "port pro --host [core.ipc.port]"
+msgid "port of --host [core.ui.port or core.ipc.port]"
+msgstr "port pro --host [core.ui.port nebo core.ipc.port]"
 
 #: cli/commands.py
 msgid "post to http://host:port directly, skipping the local discovery file"
@@ -4010,13 +4034,17 @@ msgstr "fronta je prázdná"
 msgid "the running daemon"
 msgstr "běžícího démona"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "the shared core.ipc.token is the built-in admin 'owner'"
 msgstr "sdílený core.ipc.token je vestavěný admin 'owner'"
 
 #: modules/wiki/module.py
 msgid "the target already has pages with these names; pass --prefix NAME"
 msgstr "cíl už má stránky s těmito názvy; zadejte --prefix NAME"
+
+#: modules/web_console/users_screen.py
+msgid "the token of {name} is limited; it takes no password"
+msgstr "token uživatele {name} je omezený; heslo mít nemůže"
 
 #: cli/users.py
 msgid "the token of {name} works again"
@@ -4034,7 +4062,7 @@ msgstr "wiki je v pořádku"
 msgid "the window is off: copies stand until the window opens or a sweep is asked for"
 msgstr "okno je vypnuté: kopie zůstávají, dokud se okno neotevře nebo se nepožádá o čištění"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "theme: {name}"
 msgstr "téma: {name}"
 
@@ -4061,6 +4089,10 @@ msgstr "tohoto procesu (neběží žádný démon; spusťte ho přes 'kdx run')"
 #: cli/proposal.py
 msgid "this text would be sent to github.com/{repo}:"
 msgstr "tento text by se odeslal na github.com/{repo}:"
+
+#: cli/users.py
+msgid "this token opens only: {paths}"
+msgstr "tento token otevře jen: {paths}"
 
 #: modules/heartbeat/module.py
 msgid "ticker runs"
@@ -4442,7 +4474,7 @@ msgstr "{name} nebyl v cooldownu"
 msgid "{name} was not registered; nothing to remove"
 msgstr "{name} nebyla registrována; není co odstranit"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "{name}: the old token works until {until} (last used {used})"
 msgstr "{name}: starý token funguje do {until} (naposledy použit {used})"
 
@@ -4458,7 +4490,7 @@ msgstr "{note} není uloženo žádné rozvržení; shell použije výchozí."
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr "{note} barva zvýraznění je špatně vidět na: {themes} (je potřeba 3:1)."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "{n} pair(s) below {level}"
 msgstr "{n} dvojic pod {level}"
 
@@ -4584,6 +4616,12 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Aplikační úroveň (react, vue) čte uložené volby GUI (názvy, skryté panely, pořadí, poslední kartu) a zapisuje zapamatované hodnoty formulářů a připnuté výchozí hodnoty. Přejmenování, skrývání, pořadí a vlastní zkratková tlačítka se upravují ve vestavěné konzoli ('kdx ui', Přizpůsobit) nebo přes 'kdx ui prefs patch'; aplikace je pak zobrazí."
 
+#~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
+#~ msgstr "Zkontroluje kontrast motivu nebo souboru motivu (--level AAA pro hranici 7:1)."
+
+#~ msgid "Choose the active theme ('system' follows the operating system)."
+#~ msgstr "Vybere aktivní motiv ('system' sleduje operační systém)."
+
 #~ msgid "Comma list to show again (or 'all')."
 #~ msgstr "Seznam panelů oddělený čárkou, které se mají znovu zobrazit (nebo 'all')."
 
@@ -4593,11 +4631,17 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 #~ msgid "Issue a new token for a user; the old one stops working."
 #~ msgstr "Vydá uživateli nový token; starý přestane platit."
 
+#~ msgid "List the available themes and where each comes from."
+#~ msgstr "Vypíše dostupné motivy a odkud každý pochází."
+
 #~ msgid "Open the classic console (commands, logs, config)."
 #~ msgstr "Otevře klasickou konzoli (příkazy, logy, konfigurace)."
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Otevře jednookenní shell (ikonový pruh, boční seznam, panely) místo klasické konzole."
+
+#~ msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
+#~ msgstr "Zobrazí tokeny motivu (výchozí je aktivní) nebo jeho CSS přes --css."
 
 #~ msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
 #~ msgstr "Heslo ke konzoli, které formulář konzole posílá v těle požadavku. V terminálu použijte místo toho 'kdx users add NAME --password-stdin': nikdy ho sem nepište."
@@ -4613,3 +4657,6 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "package manager úrovně react: npm | bun | pnpm [npm]"
+
+#~ msgid "port of --host [core.ipc.port]"
+#~ msgstr "port pro --host [core.ipc.port]"

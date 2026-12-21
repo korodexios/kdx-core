@@ -14,13 +14,13 @@ from ..kernel.browser_features import browser_summary
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.contracts import CONTRACT_NAMED_ROWS
 from ..kernel.ipc import (
-    DEFAULT_PORT,
     DISCOVERY_NAME,
     RELOAD_PATH,
     STATUS_PATH,
     IpcDiscovery,
     IpcError,
 )
+from ..kernel.ipc_client import client_port
 from ..security.doctor import security_summary
 from ..version import format_version
 from .config_edit import edit_commands, show_json
@@ -168,7 +168,7 @@ def core_commands(chassis: Chassis) -> list[CliCommand]:
                     dest="target_port",
                     metavar="PORT",
                     type="int",
-                    help="port of --host [core.ipc.port]",
+                    help="port of --host [core.ui.port or core.ipc.port]",
                 ),
                 CliArgument(
                     ("--token",),
@@ -891,7 +891,7 @@ def _status_command(request: CliRequest) -> int:
     """Query a running chassis through its control plane, locally or over the LAN."""
     chassis = _chassis(request)
     timeout = float(chassis.config.get_float("core.ipc.timeout", 2.0))
-    default_port = int(chassis.config.get_int("core.ipc.port", 18123)) or DEFAULT_PORT
+    default_port = client_port(chassis.config)
     discovery_path = Path(chassis.paths.state_dir) / DISCOVERY_NAME
     target = str(request.option("target") or "").strip()
     target_host = str(request.option("target_host") or "").strip()
@@ -900,12 +900,8 @@ def _status_command(request: CliRequest) -> int:
     token = status_token(request, chassis, target, target_host, target_port)
     try:
         discovery: IpcDiscovery | None
-        if target:
-            discovery = IpcDiscovery.remote(
-                target, default_port=default_port, token=token, cafile=_tls_ca(chassis)
-            )
-        elif target_host:
-            address = host_address(target_host, target_port)
+        if remote:
+            address = target or host_address(target_host, target_port)
             discovery = IpcDiscovery.remote(
                 address, default_port=default_port, token=token, cafile=_tls_ca(chassis)
             )
@@ -1340,7 +1336,7 @@ def _config_check_command(request: CliRequest) -> int:
 
 def _client_discovery(request: CliRequest, chassis: Chassis) -> tuple[IpcDiscovery | None, Path]:
     """Resolve the daemon endpoint a client-side command should talk to."""
-    default_port = int(chassis.config.get_int("core.ipc.port", DEFAULT_PORT)) or DEFAULT_PORT
+    default_port = client_port(chassis.config)
     target = str(request.option("target") or "").strip()
     token = target_token(request, chassis, target)
     discovery_path = Path(chassis.paths.state_dir) / DISCOVERY_NAME

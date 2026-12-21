@@ -12,6 +12,7 @@ from typing import Any
 
 from ..kernel.caller_check import DAY, asleep
 from ..kernel.diagnostics import DiagnosticCheck, DiagnosticSeverity, diagnostic_check
+from .console_doctor import console_checks
 from .keystore import locate, project_key_name
 from .level import DEFAULT_LEVEL, LEVEL_KEY, LEVELS, configured_level, policy_for
 
@@ -163,6 +164,7 @@ def security_checks(chassis: Any) -> list[DiagnosticCheck]:
     return [
         *level_checks(config),
         *shared_token_checks(config),
+        *console_checks(config, chassis.users),
         *token_checks(config, chassis.users),
         *vault_checks(config, local),
         *backup_key_checks(config, Path(chassis.paths.root)),

@@ -143,7 +143,8 @@ cannot order.
 
 - **Bind** - `core.ipc.host` defaults to `127.0.0.1`; `0.0.0.0` (or `::`) makes the
   daemon reachable from the LAN. A wildcard bind is announced as `127.0.0.1` in the
-  discovery file so local clients keep working unchanged.
+  discovery file so local clients keep working unchanged. With `core.ui.port` a second listener
+  serves the console (`kernel/ipc_doors.py`): same routes, threads and TLS pair, another door.
 - **Tokens** - a request presents `X-Kdx-Token` or `Authorization: Bearer`; a browser
   WebSocket may offer `kdx.token.<token>` as a subprotocol. Long-lived streams (SSE,
   WebSocket) are bounded by `MAX_STREAMS`; a WebSocket route returns `IpcWebSocket` and the
@@ -156,6 +157,12 @@ cannot order.
   and `/api/v1/schema` stay open (liveness and static metadata). The compare is
   `hmac.compare_digest`, so a timing side channel is not part of the contract, and an
   empty token matches nothing.
+- **Two audiences** - `kernel/console_access.py` answers one question, *may this request see the
+  console?*: the port must serve it (`core.ui.port`) and the person's role reach
+  `core.ui.console_role`. Routes ask it before their own role check (`kernel/request_gate.py`),
+  and so do rpc commands, the MCP tools and each event of an open feed (`kernel/event_access.py`).
+  Routes of chassis modules belong to the console unless `APPLICATION_ROUTES` names them, so a
+  new one starts closed. A user limited to paths (`kernel/token_paths.py`) is stopped first of all.
 - **Browser guard** - a request whose `Origin` header is not the daemon's own origin is
   refused with `403`, and on a loopback bind so is a `Host` that is not a loopback name.
   The first stops a foreign web page POSTing a CORS "simple" request at `127.0.0.1`; the

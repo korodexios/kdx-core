@@ -114,15 +114,19 @@ msgstr "Klucz z kropkami, np. core.log.level."
 msgid "A dotted key."
 msgstr "Klucz z kropkami."
 
+#: modules/web_console/themes.py
+msgid "A page's file or folder: list its colours outside a :root fallback."
+msgstr "Plik lub folder strony: wypisuje jej kolory poza wartością zapasową w :root."
+
 #: kernel/ui_tiers.py
 msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
 msgstr "Wybory osoby w GUI (etykiety, ukryte panele, wartości formularzy) należą do 'kdx ui prefs', nie do kodu projektu."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "A theme name or a .css/.json file."
 msgstr "Nazwa motywu lub plik .css/.json."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr "AA to 4,5:1 [domyślnie], AAA to 7:1."
 
@@ -310,9 +314,9 @@ msgstr "Elementy podstawowe szkieletu"
 msgid "Chassis root directory."
 msgstr "Katalog główny szkieletu."
 
-#: modules/web_console/module.py
-msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
-msgstr "Sprawdza kontrast motywu lub pliku motywu (--level AAA dla progu 7:1)."
+#: modules/web_console/themes.py
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
+msgstr "Sprawdza kontrast motywu lub pliku motywu (--level AAA dla progu 7:1) albo wypisuje kolory wpisane w stronie ręcznie (--page)."
 
 #: cli/language.py
 msgid "Check the file and report; write nothing."
@@ -321,10 +325,6 @@ msgstr "Sprawdź plik i zgłoś wynik; nic nie zapisuj."
 #: cli/container_doctor.py
 msgid "Check user ids and container engines; propose settings, change nothing."
 msgstr "Sprawdź identyfikatory użytkownika i silniki kontenerów; zaproponuj ustawienia, nic nie zmieniaj."
-
-#: modules/web_console/module.py
-msgid "Choose the active theme ('system' follows the operating system)."
-msgstr "Wybiera aktywny motyw ('system' podąża za systemem operacyjnym)."
 
 #: cli/language.py
 msgid "Choose the language for this machine (writes kdx.local.yml)."
@@ -654,6 +654,10 @@ msgstr "Zakończ błędem, jeśli kopia przekracza SIZE, np. 500MB."
 msgid "Failed queue tasks"
 msgstr "Nieudane zadania kolejki"
 
+#: modules/web_console/themes.py
+msgid "File"
+msgstr "Plik"
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr "Ścieżka systemu plików do sprawdzenia."
@@ -698,7 +702,7 @@ msgstr "Zapomina zapisany układ okna."
 msgid "Forget your status colours, bubbles and style: back to the core's defaults."
 msgstr "Zapomina Twoje kolory stanów, bąbelki i styl: powrót do domyślnych wartości rdzenia."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "From"
 msgstr "Źródło"
 
@@ -898,6 +902,10 @@ msgstr "Nazwa limitera (zob. 'kdx limiter list')."
 msgid "Limits to respect: platforms, languages, data, security (optional)"
 msgstr "Ograniczenia: platformy, języki, dane, bezpieczeństwo (opcjonalnie)"
 
+#: modules/web_console/themes.py
+msgid "Line"
+msgstr "Wiersz"
+
 #: modules/wiki/module.py
 msgid "Lint: links, sources, orphans, raw files, translations, size."
 msgstr "Lint: linki, źródła, sieroty, pliki raw, tłumaczenia, rozmiar."
@@ -937,10 +945,6 @@ msgstr "Wypisuje zapieczętowane i jawne klucze tajne (bez wartości)."
 #: modules/job_queue/module.py
 msgid "List tasks, newest first."
 msgstr "Lista zadań, najnowsze pierwsze."
-
-#: modules/web_console/module.py
-msgid "List the available themes and where each comes from."
-msgstr "Wyświetla dostępne motywy i skąd pochodzi każdy z nich."
 
 #: modules/webhooks/module.py
 msgid "List the configured targets (URLs masked)."
@@ -986,7 +990,7 @@ msgstr "Wypisz, śledź lub anuluj polecenia działające w tle w demonie."
 msgid "List, recover, and undo file transactions."
 msgstr "Wypisuje, odzyskuje i cofa transakcje plikowe."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "List, show, choose or check themes (CSS tokens every console reads)."
 msgstr "Wyświetla, pokazuje, wybiera lub sprawdza motywy (tokeny CSS czytane przez każdą konsolę)."
 
@@ -1082,7 +1086,7 @@ msgstr "Przejdź na 'static' dla jednej małej własnej strony albo na 'react' l
 msgid "Name of the first administrator"
 msgstr "Nazwa pierwszego administratora"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Need"
 msgstr "Wymagane"
 
@@ -1222,7 +1226,7 @@ msgstr "Typ strony: page, source, entity, concept, synthesis, decision, guide lu
 msgid "Page under /ui/ [the shell]."
 msgstr "Strona pod /ui/ [powłoka]."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Pair"
 msgstr "Para"
 
@@ -1302,7 +1306,7 @@ msgstr "Wypisuje jedną stronę (w języku domyślnym, gdy brak LANG)."
 msgid "Print one proposal note."
 msgstr "Wypisuje jedną propozycję."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Print the :root rule instead."
 msgstr "Zamiast tego wypisuje regułę :root."
 
@@ -1414,7 +1418,7 @@ msgstr "Dodaje zadanie dla handlera tego rodzaju w działającym demonie."
 msgid "Queued tasks"
 msgstr "Zadania w kolejce"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Ratio"
 msgstr "Stosunek"
 
@@ -1714,10 +1718,6 @@ msgstr "Krótki tytuł propozycji."
 msgid "Show a database's tables, columns and row counts."
 msgstr "Pokaż tabele, kolumny i liczby wierszy bazy danych."
 
-#: modules/web_console/module.py
-msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
-msgstr "Pokazuje tokeny motywu (domyślnie aktywnego) lub jego CSS przez --css."
-
 #: cli/jobs.py
 msgid "Show one job's state and output."
 msgstr "Pokaż stan i dane wyjściowe jednego zadania."
@@ -1906,6 +1906,10 @@ msgstr "Zgłasza propozycję jako issue na GitHubie po pokazaniu i pytaniu."
 msgid "Suggest a change to the core (projects never edit the core)."
 msgstr "Proponuje zmianę rdzenia (projekty nigdy go nie edytują)."
 
+#: modules/web_console/themes.py
+msgid "System"
+msgstr "System"
+
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
 msgstr "Odepnij panel od strony głównej."
@@ -2002,15 +2006,19 @@ msgstr "Źródło: artykuł, PDF, transkrypcja, notatki."
 msgid "The table --highlight and --sort are about."
 msgstr "Tabela, której dotyczą --highlight i --sort."
 
-#: modules/web_console/module.py
+#: cli/users.py
+msgid "The token opens only this path and what is below it (repeatable) [everything]."
+msgstr "Token otwiera tylko tę ścieżkę i to, co pod nią (można powtarzać) [wszystko]."
+
+#: modules/web_console/themes.py
 msgid "Theme"
 msgstr "Motyw"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Theme name [the active theme]."
 msgstr "Nazwa motywu [aktywny motyw]."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr "Nazwa motywu, zobacz 'kdx ui theme list'."
 
@@ -2234,7 +2242,7 @@ msgstr "akcja"
 msgid "active"
 msgstr "aktywny"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "add one with: kdx users add NAME --role operator"
 msgstr "dodaj go poleceniem: kdx users add NAME --role operator"
 
@@ -2281,6 +2289,14 @@ msgstr "wystarczy panel operatora: karty, tabele, formularze i przyciski dla ka�
 #: cli/commands.py
 msgid "app"
 msgstr "aplikacja"
+
+#: cli/users_list.py
+msgid "application and console"
+msgstr "aplikacja i konsola"
+
+#: cli/users_list.py
+msgid "application only"
+msgstr "tylko aplikacja"
 
 #: cli/config_edit.py
 msgid "applied now"
@@ -2542,7 +2558,7 @@ msgstr "pierwsze konto utworzysz później: {command}"
 msgid "create: {command}"
 msgstr "utwórz: {command}"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "created"
 msgstr "utworzono"
 
@@ -2690,7 +2706,11 @@ msgstr "obsłużone błędy"
 msgid "every catalogue is complete"
 msgstr "każdy katalog jest kompletny"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
+msgid "every colour of this page follows the theme"
+msgstr "każdy kolor tej strony podąża za motywem"
+
+#: modules/web_console/themes.py
 msgid "every pair meets {level}"
 msgstr "każda para spełnia {level}"
 
@@ -2926,7 +2946,7 @@ msgstr "język"
 msgid "languages"
 msgstr "języki"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "last used"
 msgstr "ostatnio użyty"
 
@@ -3218,7 +3238,7 @@ msgstr "nie wykryto jeszcze żadnych modułów"
 msgid "no modules registered"
 msgstr "brak zarejestrowanych modułów"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "no named users yet; the shared core.ipc.token is the owner"
 msgstr "brak nazwanych użytkowników; właścicielem jest wspólny core.ipc.token"
 
@@ -3370,6 +3390,10 @@ msgstr "otwórz {url} i wklej tekst z {path}"
 msgid "opened the web console in your browser"
 msgstr "otwarto konsolę w przeglądarce"
 
+#: cli/users_list.py
+msgid "opens"
+msgstr "otwiera"
+
 #: cli/tls.py
 msgid "openssl could not run: {exc}"
 msgstr "nie udało się uruchomić openssl: {exc}"
@@ -3455,8 +3479,8 @@ msgid "playwright browsers"
 msgstr "przeglądarki Playwright"
 
 #: cli/commands.py
-msgid "port of --host [core.ipc.port]"
-msgstr "port dla --host [core.ipc.port]"
+msgid "port of --host [core.ui.port or core.ipc.port]"
+msgstr "port dla --host [core.ui.port lub core.ipc.port]"
 
 #: cli/commands.py
 msgid "post to http://host:port directly, skipping the local discovery file"
@@ -4010,13 +4034,17 @@ msgstr "kolejka jest pusta"
 msgid "the running daemon"
 msgstr "działającego demona"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "the shared core.ipc.token is the built-in admin 'owner'"
 msgstr "wspólny core.ipc.token to wbudowany administrator 'owner'"
 
 #: modules/wiki/module.py
 msgid "the target already has pages with these names; pass --prefix NAME"
 msgstr "cel ma już strony o tych nazwach; podaj --prefix NAME"
+
+#: modules/web_console/users_screen.py
+msgid "the token of {name} is limited; it takes no password"
+msgstr "token użytkownika {name} jest ograniczony; nie przyjmuje hasła"
 
 #: cli/users.py
 msgid "the token of {name} works again"
@@ -4034,7 +4062,7 @@ msgstr "wiki jest w porządku"
 msgid "the window is off: copies stand until the window opens or a sweep is asked for"
 msgstr "okno jest wyłączone: kopie trwają, aż okno się otworzy lub zażądano czyszczenia"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "theme: {name}"
 msgstr "motyw: {name}"
 
@@ -4061,6 +4089,10 @@ msgstr "tego procesu (żaden demon nie działa; uruchom go przez 'kdx run')"
 #: cli/proposal.py
 msgid "this text would be sent to github.com/{repo}:"
 msgstr "ten tekst zostałby wysłany do github.com/{repo}:"
+
+#: cli/users.py
+msgid "this token opens only: {paths}"
+msgstr "ten token otwiera tylko: {paths}"
 
 #: modules/heartbeat/module.py
 msgid "ticker runs"
@@ -4442,7 +4474,7 @@ msgstr "{name} nie był schładzany"
 msgid "{name} was not registered; nothing to remove"
 msgstr "{name} nie był zarejestrowany; nie ma czego usuwać"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "{name}: the old token works until {until} (last used {used})"
 msgstr "{name}: stary token działa do {until} (ostatnio użyty {used})"
 
@@ -4458,7 +4490,7 @@ msgstr "{note} brak zapisanego układu; powłoka używa domyślnego."
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr "{note} kolor akcentu jest słabo widoczny na: {themes} (potrzeba 3:1)."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "{n} pair(s) below {level}"
 msgstr "{n} par(y) poniżej {level}"
 
@@ -4584,6 +4616,12 @@ msgstr "{verb}; ten token jest pokazywany tylko teraz - przekaż go prywatnie"
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Poziom aplikacji (react, vue) odczytuje zapisane wybory GUI (etykiety, ukryte panele, kolejność, ostatnią kartę) i zapisuje zapamiętane wartości formularzy oraz przypięte domyślne. Zmiana nazw, ukrywanie, kolejność i własne przyciski skrótów edytuje się we wbudowanej konsoli ('kdx ui', Dostosuj) lub przez 'kdx ui prefs patch'; aplikacja je potem pokazuje."
 
+#~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
+#~ msgstr "Sprawdza kontrast motywu lub pliku motywu (--level AAA dla progu 7:1)."
+
+#~ msgid "Choose the active theme ('system' follows the operating system)."
+#~ msgstr "Wybiera aktywny motyw ('system' podąża za systemem operacyjnym)."
+
 #~ msgid "Comma list to show again (or 'all')."
 #~ msgstr "Lista paneli oddzielona przecinkami, które mają być znów pokazane (lub 'all')."
 
@@ -4593,11 +4631,17 @@ msgstr "{verb}; ten token jest pokazywany tylko teraz - przekaż go prywatnie"
 #~ msgid "Issue a new token for a user; the old one stops working."
 #~ msgstr "Wydaj użytkownikowi nowy token; stary przestaje działać."
 
+#~ msgid "List the available themes and where each comes from."
+#~ msgstr "Wyświetla dostępne motywy i skąd pochodzi każdy z nich."
+
 #~ msgid "Open the classic console (commands, logs, config)."
 #~ msgstr "Otwiera klasyczną konsolę (polecenia, logi, konfiguracja)."
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Otwiera jednookienkową powłokę (pasek ikon, lista boczna, panele) zamiast klasycznej konsoli."
+
+#~ msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
+#~ msgstr "Pokazuje tokeny motywu (domyślnie aktywnego) lub jego CSS przez --css."
 
 #~ msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
 #~ msgstr "Hasło do konsoli, które formularz konsoli wysyła w treści żądania. W terminalu użyj zamiast tego 'kdx users add NAME --password-stdin': nigdy nie wpisuj go tutaj."
@@ -4613,3 +4657,6 @@ msgstr "{verb}; ten token jest pokazywany tylko teraz - przekaż go prywatnie"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "menedżer pakietów poziomu react: npm | bun | pnpm [npm]"
+
+#~ msgid "port of --host [core.ipc.port]"
+#~ msgstr "port dla --host [core.ipc.port]"

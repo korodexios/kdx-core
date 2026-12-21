@@ -218,6 +218,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 81 | `v0.13.1`: fixes from the 0.13.0 final review - no typed secret in an answer or the audit over rpc, `--remote`, WebSocket or MCP (only a known success keeps values), times in the person's language, the 1440 px wrap; Slovak says "admin" | done |
 | 82 | `v0.14.0`: `kdx service install --system` - a systemd system unit that starts at boot, ordered with `--after`/`--before`/`--wants`, with `--timeout-stop`; Czech says "admin" | done |
 | 83 | `v0.15.0`: `kdx service install --kill-mode` writes `KillMode=` (a child in flight finishes with `process`); each unit listed once in `After=`/`Wants=`/`Before=` | done |
+| 84 | `v0.16.0`: the console for admins and the application for people (`core.ui.console_role`, `core.ui.port`, `core.ui.home`), tokens for one path (`--only`), amber themes, a project's default theme and `/api/v1/ui/theme.css`, embedded pages that fill the screen | done |
 
 ## Next
 

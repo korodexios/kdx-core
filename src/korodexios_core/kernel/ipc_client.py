@@ -22,6 +22,16 @@ from .users import (
 )
 
 
+def client_port(config: Any) -> int:
+    """Return the port the terminal and other clients dial when none is named.
+
+    The console's own port when there is one (core.ui.port), because only it answers the
+    status, the metrics and the console's commands; else core.ipc.port.
+    """
+    own = int(config.get_int("core.ui.port", 0))
+    return own or int(config.get_int("core.ipc.port", DEFAULT_PORT)) or DEFAULT_PORT
+
+
 @dataclass(slots=True)
 class IpcDiscovery:
     """What a client needs to reach a running chassis, as stored on disk."""

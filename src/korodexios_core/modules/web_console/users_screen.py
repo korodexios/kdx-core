@@ -18,6 +18,7 @@ from collections.abc import Callable, Mapping
 from typing import Any, Final
 
 from ...cli.render import tr, write_line
+from ...cli.users_list import opened_by
 from ...constants import TAG_ERROR, TAG_OK, ExitCode
 from ...kernel.cli_contract import BODY_ONLY, CliArgument, CliCommand, CliRequest
 from ...kernel.context import CoreContext
@@ -119,7 +120,8 @@ def _passwd(request: CliRequest) -> int:
         _from_the_form(request)
         name = str(request.option("name"))
         store = _store(request)
-        _existing(store, name)
+        if _existing(store, name).paths:
+            raise UserError(tr("the token of {name} is limited; it takes no password", name=name))
         _over_the_wire(request)
         set_password(store, name, str(request.option("password") or ""))
         return tr("password of {name} set; their other sessions ended", name=name)
@@ -219,7 +221,8 @@ def _rows(context: CoreContext) -> list[dict[str, Any]]:
         used = seen.get(user.name)
         stamp = round(used.at, 3) if used and used.at else None
         word = "set" if user.password_hash else "not set"
-        rows.append({**user.as_dict(), "password": word, "last_used": stamp})
+        opens = opened_by(user, context.config)  # the page translates the two sentences
+        rows.append({**user.as_dict(), "password": word, "opens": opens, "last_used": stamp})
     return rows
 
 

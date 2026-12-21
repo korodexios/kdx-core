@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@TITLE@ - chassis status</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <link rel="stylesheet" href="/api/v1/ui/theme.css" />
+  </head>
+  <body>
+    <h1>@TITLE@</h1>
+    <p class="hint">Served at <code>/app/</code>; the console is <code>@SCRIPT@ ui</code>.</p>
+    <form id="sign-in" hidden>
+      <label>Name <input name="name" autocomplete="username" required /></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+      <button>Sign in</button>
+    </form>
+    <pre id="report" role="status">loading...</pre>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

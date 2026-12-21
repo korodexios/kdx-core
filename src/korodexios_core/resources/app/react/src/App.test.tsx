@@ -91,6 +91,26 @@ test("the person's names and hidden areas from the shared preferences apply", as
   answers["/api/v1/ui/prefs"] = { nav: {}, panels: {}, values: {}, defaults: {}, settings: {} };
 });
 
+test("below the console's role the app asks for no console data and says so", async () => {
+  answers["/api/v1/whoami"] = { name: "vera", role: "viewer", console: false, home: "/app/" };
+  window.location.hash = "";
+  const { container } = render(<App />);
+  await screen.findByText("There is nothing here for you yet.");
+  expect(container.textContent).not.toContain("offline");
+  const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url).split("?")[0]);
+  expect(asked).not.toContain("/api/v1/ui/manifest");
+  expect(asked).not.toContain("/api/v1/status");
+  fireEvent.click(container.querySelector('[data-area="settings"]') as HTMLElement);
+  await waitFor(() => expect(screen.queryByText("There is nothing here for you yet.")).toBeNull());
+});
+
+test("on a port without the console a person who is not signed in gets the sign-in form", async () => {
+  answers["/api/v1/whoami"] = { name: null, role: null, console: false, home: "/app/" };
+  render(<App />);
+  await screen.findByLabelText("password");
+  answers["/api/v1/whoami"] = { name: "owner", role: "admin" };
+});
+
 test("a refused session shows the sign-in form instead of an error", async () => {
   vi.stubGlobal(
     "fetch",

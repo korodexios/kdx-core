@@ -19,10 +19,11 @@ onBeforeUnmount(() => stop());
   <iframe
     ref="frame"
     class="embed"
+    :class="{ fill: panel.height === 'fill' }"
     :src="panel.src"
     :title="panel.title || panel.id"
     sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"
     referrerpolicy="no-referrer"
-    :style="{ height: `${panel.height ?? 360}px` }"
+    :style="panel.height === 'fill' ? undefined : { height: `${panel.height ?? 360}px` }"
   />
 </template>

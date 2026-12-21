@@ -34,16 +34,16 @@ def test_tutorial_part_three_is_one_module_from_start_to_end() -> None:
     assert "tickets" in proof
 
 
-def test_static_page_asks_for_the_sign_in_instead_of_showing_http_401(tmp_path: Path) -> None:
+def test_static_page_offers_its_own_sign_in_instead_of_showing_http_401(tmp_path: Path) -> None:
     project = project_from_inputs("web_thing", ecosystem="fullstack")
     result = init_project(tmp_path / "web_thing", project)  # type: ignore[arg-type]
     script = (result.root / "web/src/main.js").read_text(encoding="utf-8")
-    assert "response.status === 401" in script
-    assert "Sign in to the console first" in script
-    assert 'href = "/ui/"' in script
-    # the status number is no message for a person; it stays for other failures only
-    after_load = script.split("load().catch", 1)[1]
-    assert "Sign in to the console first" in after_load
+    page = (result.root / "web/index.html").read_text(encoding="utf-8")
+    assert '<form id="sign-in" hidden>' in page and 'type="password"' in page
+    # who asks is settled first: the state is the console's, which may be closed to this person
+    # or live on a port of its own, so the page links neither /ui/ nor asks for it blindly
+    assert script.index("/api/v1/whoami") < script.index("me.console") < script.index("/status")
+    assert "/ui/" not in page and "/api/v1/ui/password-login" in script
 
 
 @pytest.mark.parametrize("path", ["vue/src/SignIn.vue", "react/src/App.tsx"])

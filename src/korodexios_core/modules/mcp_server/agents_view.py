@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from ...kernel.ipc import IpcRequest, IpcRoute
+from ...kernel.ipc_client import client_port
 
 AGENTS_PATH = "/api/v1/mcp/agents"
 
@@ -30,7 +31,6 @@ def agents_route(
     clients: tuple[str, ...],
     client_configs: Callable[[Path, int], dict[str, Any]],
     mcp_path: str,
-    default_port: int,
 ) -> IpcRoute:
     """Return the route; *module* is the MCP module (its config, role and tool set)."""
 
@@ -45,8 +45,7 @@ def agents_route(
             {"name": tool["name"], "description": str(tool.get("description", "")).split("\n")[0]}
             for tool in listed["result"]["tools"]
         ]
-        configured = context.config.get_int("core.ipc.port", default_port) or default_port
-        port = _port(request, int(configured))
+        port = _port(request, client_port(context.config))
         snippets = client_configs(Path(context.paths.root).resolve(), port)
         http = module.config.get_bool("http", True)
         return {

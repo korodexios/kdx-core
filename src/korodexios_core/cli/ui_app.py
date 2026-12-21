@@ -165,3 +165,19 @@ __all__ = [
     "app_tree_lines",
     "web_app_module",
 ]
+
+
+_UI_LINES = (
+    "  ui:",
+    "    home: /app/          # where / leads: the page people use",
+    "    # console_role: operator  # who may see the console (kdx ui); viewer = everyone signed in",
+)
+
+
+def config_tail(project: ProjectTemplate) -> list[str]:
+    """Return the end of the seeded core block: reload, and the page of a project with one."""
+    lines = [
+        "  reload:",
+        "    sighup: true         # SIGHUP reloads configuration, no restart",
+    ]
+    return [*lines, *_UI_LINES] if project.fullstack or project.ui in APP_TIERS else lines

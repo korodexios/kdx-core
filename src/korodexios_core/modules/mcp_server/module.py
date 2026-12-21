@@ -35,7 +35,6 @@ from ...kernel.console_access import (
 )
 from ...kernel.contract import Module
 from ...kernel.ipc import (
-    DEFAULT_PORT,
     DISCOVERY_NAME,
     STATUS_PATH,
     IpcDiscovery,
@@ -43,6 +42,7 @@ from ...kernel.ipc import (
     IpcResponse,
     IpcRoute,
 )
+from ...kernel.ipc_client import client_port
 from ...kernel.mcp import McpResource, McpServer, McpTool, ToolResult, command_tools
 from ...kernel.rpc_output import _RoutedStream
 from ...kernel.users import AGENT_NAME, ROLES, Caller, acting_as, current_caller
@@ -112,7 +112,7 @@ class McpServerModule(Module):
 
     def ipc_routes(self) -> tuple[IpcRoute, ...]:
         """Serve MCP over HTTP (tools follow the caller's role) and the GUI's agents view."""
-        view = agents_route(self, CLIENTS, client_configs, MCP_PATH, DEFAULT_PORT)
+        view = agents_route(self, CLIENTS, client_configs, MCP_PATH)
         if not self.config.get_bool("http", True):
             return (view,)
         return (
@@ -525,7 +525,7 @@ class McpServerModule(Module):
     def _config_command(self, request: CliRequest) -> int:
         context = request.context
         root = Path(context.paths.root).resolve()
-        port = int(context.config.get_int("core.ipc.port", DEFAULT_PORT)) or DEFAULT_PORT
+        port = client_port(context.config)
         snippets = client_configs(root, port)
         chosen = str(request.option("client") or "all")
         if request.flag("write"):

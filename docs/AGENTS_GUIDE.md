@@ -597,12 +597,15 @@ and a button, so its own module shows on Home from the first run.
 | `form` | `command`, `args`, `fields` | a form built from the command's declared `CliArgument`s |
 | `actions` | `buttons = [{ id, label, command, args, confirm, danger }]` | buttons that run commands |
 | `settings` | `module = "name"` or `group = "core.log"` | a typed form of the declared config keys (see 8.2) |
-| `embed` | `src = "/player/"`, `height` (120-2000, default 360) | a page of a static mount of yours, in a sandboxed same-origin iframe (see below) |
+| `embed` | `src = "/player/"`, `height` (120-2000, default 360, or `"fill"`) | a page of a static mount of yours, in a sandboxed same-origin iframe (see below) |
 
 An `embed` panel needs a mount registered with `context.register_static_dir(prefix, dir,
 embeddable=True)`; without it the browser refuses to frame the page. A mount that holds files
 people upload or export (anything your own code did not write) takes `untrusted=True`: an `.html`
-or `.svg` there would otherwise run script with the console's rights. The embedded page gets the
+or `.svg` there would otherwise run script with the console's rights. `height = "fill"` gives the page the
+whole main area, without a card, and it follows the window; use it for a whole application (the
+`vue`, `react` and `static` seeds declare their page this way). Beside the panel's title the
+shell draws *Open on its own*, a link to `src` in a new tab. The embedded page gets the
 session by message, never in its URL - **embed protocol v1** (`kernel/ui_embed.py`, also in
 `kdx ui guide --json` under `embed`):
 
@@ -856,7 +859,8 @@ person's window shape lives in prefs `layout` (`sizes`, `hidden`, `ribbon`, `spl
 `kdx ui layout show|set|reset`). Colours are one token set: `GET /api/v1/ui/theme` returns the
 active theme's tokens and a `:root` rule with `--kdx-*` variables plus the older aliases
 (`--fg`, `--muted`, `--acc` ...); a theme is a `.css` or `.json` file in `<root>/themes/` or
-`data/ui/themes/` (`kdx ui theme list|show|set|check`, contrast AA 4.5:1 or AAA 7:1). The ribbon
+`data/ui/themes/` (`kdx ui theme list|show|set|check`, contrast AA 4.5:1 or AAA 7:1). See
+"Themes for your own page" below. The ribbon
 icon is a name from a general set a module puts in `[ui] icon` (`home`, `list`, `document`,
 `folder`, `search`, `task`, `shield`, `chip`, `pulse`, `chart`, `database`, `bell`, `user`,
 `play`; an unknown name draws a neutral one). The shell has a command palette (`Ctrl+K`), a
@@ -864,6 +868,28 @@ shortcut sheet (`?`), a split main surface (the backslash key with `Ctrl`) and a
 from the `korodexios-web` catalogue, in the person's chosen language, else a `core.locale`
 someone set, else the browser's language (`docs/TRANSLATING.md`). The core names no project: a project adapts the shell
 through its own `[ui]`, themes and layout.
+
+**Themes for your own page.** A page follows the theme with one line in its `<head>`, no script,
+colours before the first paint, also before anybody signed in:
+
+```html
+<link rel="stylesheet" href="/api/v1/ui/theme.css">
+```
+
+`GET /api/v1/ui/theme.css` is the signed-in person's theme, else the project's. It holds colours
+only and is never kept by a shared cache. Built in are `graphite`, `light`, `contrast`, `amber` and
+`amber-light` (neutral grey that does not tint pictures, amber accent).
+
+- The project's own pair: `modules.web_console.theme` (dark systems, default `graphite`) and
+  `modules.web_console.theme_light` (default `light`). A person's own choice wins.
+- Tokens: `bg`, `panel`, `sel`, `text`, `muted`, `line`, `accent`, `on-accent`, `ok`, `waiting`,
+  `warning`, `error`, `running`. Optional in a theme file, always present in the stylesheet:
+  `raise` (a surface above a panel), `love` (a favourite), `veil` (behind a dialog, may be
+  see-through) and `radius` (a length up to `48px` or `3rem`).
+- Write `var(--kdx-accent, #a78bfa)`, with a fallback, never a colour of your own. A page with its
+  own names maps them once: `--accent: var(--kdx-accent, #f2a950)`.
+- `kdx ui theme check --page web/src` lists the colours a page still writes by hand. It is a note,
+  not an error: a chart or a print sheet may need its own.
 
 ## 9. Configuration Precedence and Discovery
 
@@ -997,7 +1023,9 @@ recovery steps. A module gets all of it by following these rules:
 4. **Never log or return a secret,** and never put a token in a URL (`?token=`, `#token=`).
    Machines send `Authorization: Bearer`; people sign in with `kdx ui` / `kdx ui link`, or
    with a name and password on the console's sign-in page (`docs/SECURITY.md`).
-5. **One named token per tool, least role:** `kdx users add n8n --role operator`. Rotate with
+5. **One named token per tool, least role:** `kdx users add n8n --role operator`. A program that
+   needs one module gets `--only /api/v1/NAME` as well: its token opens that path and what is
+   below it, and nothing else (no status, no rpc, no events, no MCP unless listed). Rotate with
    `kdx users rotate NAME` (old token keeps working for the grace; `--now` after a leak).
    A user change refused with "holds N record(s) that cannot be read": never edit or delete
    `data/users.json` yourself; run `kdx users repair` (it shows what it keeps, asks, keeps the
@@ -1038,9 +1066,20 @@ recovery steps. A module gets all of it by following these rules:
   route), `rpc` and jobs need operator, reload and shutdown need admin. A command needs operator, admin when
   `danger=True`, or what `CliCommand(role=...)` names; a group's role covers its children.
   A weak role gets `403`, a missing or wrong token `401`. Every action and refusal is
-  audited in `data/audit.jsonl` (`kdx audit`). In a handler, `current_caller()` from
+  audited in `data/audit.jsonl` (`kdx audit`). `UserStore.add(name, role, paths=[...])` is the
+  limited token of `kdx users add --only`. In a handler, `current_caller()` from
   `korodexios_core.kernel.users` says who asked (None in-process).
 
+- **The console and the application.** `core.ui.console_role` (default `viewer`) is the least
+  role that reads the console. Below it the server answers `403` to the status, the job list,
+  the metrics, the logs, the configuration, the manifest and every other route of a chassis
+  module, to commands of chassis modules over rpc, WebSocket and MCP, and the event feeds carry
+  only what your modules publish. Your modules' routes and commands keep their own roles, and
+  `whoami`, preferences, themes, translations and signing in stay open, so build your page on
+  those: `whoami` says `console` (may this person see it) and `home`. A route or mount of yours
+  that belongs to the console takes `IpcRoute(..., console=True)`.
+  `core.ui.port` / `core.ui.host` serve the console on a port of its own; the main port then
+  answers `404` to all of the above, for everybody. `core.ui.home: /app/` is where `/` leads.
 - `POST /api/v1/rpc` with `"background": true` answers `202` with a job (`job-N`) at once;
   `GET /api/v1/jobs?id=job-N` returns its state and the output written so far, and
   `GET /api/v1/jobs` lists jobs without output. At most 4 run at once (`429` beyond that);
@@ -1057,7 +1096,8 @@ recovery steps. A module gets all of it by following these rules:
   `--ipc-host` / `--ipc-port`, or `kdx run --host/--port`). `0.0.0.0` means LAN
   accessible and is announced as `127.0.0.1` in the discovery file.
 - The discovery file is `var/chassis.ipc`, mode `0600`, holding `pid`, `host`, `port`,
-  `token`, `started_at`. Read it with `IpcDiscovery.load(path)` or reach a remote
+  `token`, `started_at` (with a console port, `port` is the console's and `application_port`
+  the main one). Read it with `IpcDiscovery.load(path)` or reach a remote
   daemon with `IpcDiscovery.remote("http://host:port")`. The chassis writes the file to a
   `0600` sibling and renames it into place, so a reader never finds it empty and mistakes a
   healthy daemon for a dead one (`v0.2.5`).

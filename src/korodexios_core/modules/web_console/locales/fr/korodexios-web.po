@@ -2148,3 +2148,35 @@ msgstr "Délai"
 #: static/shell-detail.js
 msgid "JSON output"
 msgstr "Sortie JSON"
+
+#: static/shell.js
+msgid "Open on its own"
+msgstr "Ouvrir à part"
+
+#: static/shell-signin.js
+msgid "You are signed in as {name} ({role})."
+msgstr "Vous êtes connecté en tant que {name} ({role})."
+
+#: static/shell-signin.js
+msgid "You are not signed in."
+msgstr "Vous n'êtes pas connecté."
+
+#: resources/app/vue/src/App.vue
+msgid "There is nothing here for you yet."
+msgstr "Il n'y a encore rien ici pour vous."
+
+#: static/shell.html
+msgid "This console is for admins"
+msgstr "Cette console est réservée aux admins"
+
+#: static/shell.html
+msgid "Open the application"
+msgstr "Ouvrir l'application"
+
+#: users_screen.py
+msgid "application only"
+msgstr "application seulement"
+
+#: users_screen.py
+msgid "application and console"
+msgstr "application et console"

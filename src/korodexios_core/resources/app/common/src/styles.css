@@ -1,23 +1,27 @@
 /* The frame of the built-in shell (kdx ui): a strip of areas on the left, the list of the
    area's screens beside it, the screen in the middle, a status bar below. Colours come only from
-   the --kdx-* tokens the daemon's theme sets (src/kdx/frame.ts loadTheme); these are the
-   fallbacks until it has loaded. Change the look here; keep the class names. */
-:root {
+   the --kdx-* tokens of /api/v1/ui/theme.css (index.html) and loadTheme (src/kdx/frame.ts);
+   these are the fallbacks until they have loaded, and :where() lets every theme win over them.
+   Change the look here; keep the class names. 'kdx ui theme check --page web/src' lists colours
+   written by hand. */
+:where(:root) {
   --kdx-bg: #f6f5fa; --kdx-panel: #ecebf3; --kdx-sel: #ddd9ee; --kdx-text: #1d1b26;
   --kdx-muted: #5b5870; --kdx-line: #cfcce0; --kdx-accent: #5b3fd1; --kdx-on-accent: #ffffff;
   --kdx-ok: #17794a; --kdx-waiting: #a34e0b; --kdx-warning: #85560a; --kdx-error: #b42323;
   --kdx-running: #1f5fbf;
+  --kdx-raise: #e5e2f1; --kdx-love: #b42323; --kdx-veil: #00000073; --kdx-radius: 8px;
   --state-done: #6a677c;
   --side-w: 260px;
   color-scheme: light dark;
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :where(:root) {
     --kdx-bg: #17161c; --kdx-panel: #1e1d25; --kdx-sel: #2a2736; --kdx-text: #e6e4ee;
     --kdx-muted: #a8a4ba; --kdx-line: #34313f; --kdx-accent: #a78bfa; --kdx-on-accent: #17161c;
     --kdx-ok: #6ee7a8; --kdx-waiting: #f4a261; --kdx-warning: #f5c26b; --kdx-error: #f28b8b;
     --kdx-running: #6cb6ff;
+    --kdx-raise: #24222e; --kdx-love: #f28b8b;
     --state-done: #8e8ba0;
   }
 }
@@ -61,7 +65,7 @@ main { flex: 1; min-width: 0; overflow: auto; padding: 20px 28px; }
 main h1 { margin: 0 0 12px; font-size: 20px; font-weight: 600; }
 .statusbar { flex: none; height: 24px; display: flex; align-items: center; gap: 16px; padding: 0 12px; background: var(--kdx-accent); color: var(--kdx-on-accent); font-size: 12px; font-weight: 600; }
 
-.card { border: 1px solid var(--kdx-line); border-radius: 8px; background: var(--kdx-panel); padding: 10px 14px; margin: 0 0 16px; max-width: 980px; overflow-x: auto; }
+.card { border: 1px solid var(--kdx-line); border-radius: var(--kdx-radius); background: var(--kdx-panel); padding: 10px 14px; margin: 0 0 16px; max-width: 980px; overflow-x: auto; }
 .card h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--kdx-muted); margin: 0 0 8px; }
 .card.solo > h2:first-child { display: none; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 0 0 16px; max-width: 980px; }
@@ -91,19 +95,34 @@ button { padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--kdx
 button.primary { background: var(--kdx-accent); color: var(--kdx-on-accent); border-color: var(--kdx-accent); font-weight: 600; }
 button.danger { color: var(--kdx-error); }
 pre.block { margin: 0; padding: 6px 8px; max-height: 280px; overflow: auto; border: 1px solid var(--kdx-line); border-radius: 6px; background: var(--kdx-bg); font: 12.5px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-.terminal { background: #10141b; color: #d6dde8; padding: 0.5rem; overflow: auto; border-radius: 0.3rem; }
+.terminal { background: var(--kdx-bg); color: var(--kdx-text); border: 1px solid var(--kdx-line); padding: 0.5rem; overflow: auto; border-radius: 0.3rem; }
 .embed { width: 100%; border: 1px solid var(--kdx-line); border-radius: 0.3rem; }
+.embed.fill { display: block; height: calc(100vh - 170px); min-height: 320px; border: 0; }
+.card:has(> .embed.fill) { max-width: none; padding: 0; }
 .media { max-width: 16rem; max-height: 10rem; border-radius: 0.3rem; }
 audio { max-width: 16rem; }
 form.card { display: grid; gap: 0.5rem; max-width: 24rem; }
-.signin { max-width: 26rem; margin: 15vh auto; }
+
+/* the sign-in page: the project's name over one card, in the middle of the window */
+.signin-page { height: 100%; overflow: auto; display: grid; place-items: center; padding: 16px; }
+.signin { width: min(26rem, 100%); margin: 0; padding: 24px 20px; border-radius: calc(var(--kdx-radius) * 1.5); display: grid; gap: 14px; }
+.signin h2 { margin: 0; font-size: 20px; letter-spacing: 0; text-transform: none; color: var(--kdx-text); }
+.signin p { margin: 0; }
+.signin form { display: grid; gap: 12px; }
+.signin details form { margin-top: 10px; }
+.signin input:not([type="checkbox"]), .signin button { min-height: 44px; width: 100%; font-size: 16px; }
+.signin-brand { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.signin-mark { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--kdx-radius); background: var(--kdx-accent); color: var(--kdx-on-accent); }
+
+/* framed by the console (an embed panel): it already draws the name and the status bar */
+:root.framed .brand, :root.framed .statusbar { display: none; }
 
 /* a phone: the areas strip keeps its icons, the screen list sits above the screen */
 @media (max-width: 699px) {
   .ribbon, .ribbon.labels { width: 48px; min-width: 0; }
   .ribbon .label { display: none; }
   .body { flex-direction: row; }
-  .side { position: absolute; left: 48px; top: 44px; bottom: 0; width: min(280px, calc(100% - 72px)); z-index: 3; box-shadow: 8px 0 24px rgba(0, 0, 0, .3); }
+  .side { position: absolute; left: 48px; top: 44px; bottom: 0; width: min(280px, calc(100% - 72px)); z-index: 3; box-shadow: 8px 0 24px var(--kdx-veil); }
   .side.closed { display: none; }
   main { padding: 12px; }
   .statusbar { display: none; }

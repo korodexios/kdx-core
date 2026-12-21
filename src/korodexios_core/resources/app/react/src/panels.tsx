@@ -286,12 +286,12 @@ function EmbedPanel({ panel }: PanelProps) {
   return (
     <iframe
       ref={frame}
-      className="embed"
+      className={panel.height === "fill" ? "embed fill" : "embed"}
       src={panel.src}
       title={panel.title || panel.id}
       sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"
       referrerPolicy="no-referrer"
-      style={{ height: `${panel.height ?? 360}px` }}
+      style={panel.height === "fill" ? undefined : { height: `${panel.height ?? 360}px` }}
     />
   );
 }

@@ -2147,3 +2147,35 @@ msgstr ""
 #: static/shell-detail.js
 msgid "JSON output"
 msgstr ""
+
+#: static/shell.js
+msgid "Open on its own"
+msgstr ""
+
+#: static/shell-signin.js
+msgid "You are signed in as {name} ({role})."
+msgstr ""
+
+#: static/shell-signin.js
+msgid "You are not signed in."
+msgstr ""
+
+#: resources/app/vue/src/App.vue
+msgid "There is nothing here for you yet."
+msgstr ""
+
+#: static/shell.html
+msgid "This console is for admins"
+msgstr ""
+
+#: static/shell.html
+msgid "Open the application"
+msgstr ""
+
+#: users_screen.py
+msgid "application only"
+msgstr ""
+
+#: users_screen.py
+msgid "application and console"
+msgstr ""

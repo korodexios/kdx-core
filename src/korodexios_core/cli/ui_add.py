@@ -77,10 +77,14 @@ def tier_files(project: ProjectTemplate) -> dict[str, str]:
     }
 
 
+HOME_STEP = "kdx config set core.ui.home /app/   # / leads to the page, not only /ui/"
+
+
 def _next_steps(project: ProjectTemplate) -> list[str]:
     if project.ui not in APP_TIERS:
         return [
             f"{project.script} run, open /app/ on its port; sign in via '{project.script} ui'",
+            HOME_STEP,
             f"record the tier in docs/BRIEF.md (GUI tier: {project.ui})",
         ]
     commands = PM_COMMANDS[project.pm]
@@ -88,6 +92,7 @@ def _next_steps(project: ProjectTemplate) -> list[str]:
         f"cd web && {commands['install']}",
         f"{commands['run']} typecheck && {commands['run']} test",
         f"{commands['run']} build   # the web_app module serves web/dist at /app/",
+        HOME_STEP,
         f"{project.script} ui types --out web/src/kdx/schema.ts   # with the daemon running",
         f"{project.script} ui test",
         f"record the tier in docs/BRIEF.md (GUI tier: {project.ui})",

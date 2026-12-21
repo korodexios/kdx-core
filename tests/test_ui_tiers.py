@@ -188,15 +188,18 @@ def test_react_tier_seeds_the_app_the_module_and_the_chosen_package_manager(tmp_
     assert not any(name.startswith("web/src/main.js") for name in files)
 
 
-def test_the_seeded_web_app_module_serves_dist_only_once_it_is_built(tmp_path) -> None:
+def test_the_seeded_web_app_module_serves_dist_once_it_is_built(tmp_path) -> None:
     import importlib.util
     from types import SimpleNamespace
 
     from korodexios_core.cli.init_project import build_files
 
-    source = build_files(project_from_inputs("demo_app", ui="react"))[
-        "src/demo_app/modules/web_app/module.py"
-    ]
+    files = build_files(project_from_inputs("demo_app", ui="react"))
+    folder = "src/demo_app/modules/web_app/"
+    source = files[folder + "module.py"]
+    (tmp_path / "placeholder").mkdir()
+    for name in ("index.html", "placeholder.css"):
+        (tmp_path / "placeholder" / name).write_text(files[f"{folder}placeholder/{name}"])
     module_file = tmp_path / "web_app_module.py"
     module_file.write_text(source, encoding="utf-8")
     spec = importlib.util.spec_from_file_location("web_app_module", module_file)
@@ -207,10 +210,11 @@ def test_the_seeded_web_app_module_serves_dist_only_once_it_is_built(tmp_path) -
     assert module.static_dirs() == ()  # no context yet
     module._context = SimpleNamespace(paths=SimpleNamespace(root=tmp_path))
     module.__class__.paths = property(lambda self: self._context.paths)  # the context is a stub
-    assert module.static_dirs() == ()  # not built yet
+    (mount,) = module.static_dirs()  # not built yet: a page that says how
+    assert Path(mount.directory) == tmp_path / "placeholder"
     (tmp_path / "web" / "dist").mkdir(parents=True)
     (mount,) = module.static_dirs()
-    assert mount.route_prefix == "/app" and mount.auth is False
+    assert mount.route_prefix == "/app" and mount.auth is False and mount.embeddable
     assert Path(mount.directory) == tmp_path / "web" / "dist"
 
 

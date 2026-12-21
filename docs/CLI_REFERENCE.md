@@ -500,6 +500,11 @@ kdx status --target http://HOST:18123 --token my-static-lan-key
 | Ways to sign in to the console (`password`, `link`, `token`; header tokens always work) | `core.ui.sign_in` (default `["password", "link", "token"]`) | `KDX_CORE__UI__SIGN_IN` | `kdx config set` |
 | Technical fields an admin chose to show to everyone in the console (entries `area/panel:field`, at most 200, each at most 160 characters) | `core.ui.show_fields` (default `[]`) | `KDX_CORE__UI__SHOW_FIELDS` | `kdx config set` |
 | Public address of the console (`""` or an http(s) URL) | `core.ui.public_url` (default `""`) | `KDX_CORE__UI__PUBLIC_URL` | - |
+| Least role that may read the console (`viewer`, `contributor`, `operator`, `admin`) | `core.ui.console_role` (default `viewer`) | `KDX_CORE__UI__CONSOLE_ROLE` | `kdx config set` |
+| Page `/` leads to, a path of this daemon such as `/app/` | `core.ui.home` (default `""`: none) | `KDX_CORE__UI__HOME` | `kdx config set` |
+| A port of its own for the console (`0`: the main port) | `core.ui.port` (default `0`) | `KDX_CORE__UI__PORT` | `kdx config set` |
+| Bind address of that port (`""`: `core.ipc.host`) | `core.ui.host` (default `""`) | `KDX_CORE__UI__HOST` | `kdx config set` |
+| Theme of everyone who chose none, on dark and on light systems | `modules.web_console.theme` (default `graphite`), `modules.web_console.theme_light` (default `light`) | `KDX_MODULES__WEB_CONSOLE__THEME`, `..._THEME_LIGHT` | `kdx config set` |
 | Whether another device needs the 6-digit code (printed at start, `kdx ui setup-code`) to make the first account in the browser; `false`: whoever opens the page first becomes admin | `core.ui.setup_code` (default `true`) | `KDX_CORE__UI__SETUP_CODE` | `kdx config set` |
 
 A wildcard bind (`0.0.0.0`, `::`) is announced as `127.0.0.1` in `var/chassis.ipc`, so
@@ -775,7 +780,8 @@ One shared token is one operator. For a team, give each person a token of their 
 
 ```bash
 kdx users add jana --role operator     # prints Jana's token once
-kdx users list                         # who has access, with which role
+kdx users add scan --role contributor --only /api/v1/inbox   # a token for one path and below
+kdx users list                         # who has access, with which role, and what it opens
 kdx users role jana viewer             # change a role
 kdx users rotate jana                  # new token; the old one works for the level's grace
 kdx users rotate jana --now            # the old token stops at once (--grace 2h: a shorter grace)
@@ -792,7 +798,7 @@ kdx audit --user jana --action rpc --json
 
 | Role | May |
 | --- | --- |
-| `viewer` | status, logs, configuration, events, jobs, queue - read only; values under secret keys (`password`, `token`, ...) in queue tasks and events are masked |
+| `viewer` | status, logs, configuration, events, jobs, queue (while `core.ui.console_role` lets them) - read only; values under secret keys (`password`, `token`, ...) in queue tasks and events are masked |
 | `contributor` | also call module routes that declare `role="contributor"` (a drop-box); runs no command |
 | `operator` | also run module commands, in the foreground or as jobs |
 | `admin` | also commands marked `danger`, reload, stop, the audit log in the GUI |
@@ -934,6 +940,7 @@ kdx ui look [--accent COLOUR] [--density comfortable|compact] [--font-size small
             # 'none' shows no bubbles; --states-reset forgets colours, bubbles and style at once.
 kdx ui theme list|show [NAME] [--css]|set NAME [--user NAME]   # built in + themes/ + per user
 kdx ui theme check NAME_OR_FILE [--level AA|AAA] [--json]       # contrast, exit 1 when below
+kdx ui theme check --page PATH [--json]                         # colours a page writes by hand
 ```
 
 Choosing a GUI for a project is a decision for the person or the AI agent, so the chassis

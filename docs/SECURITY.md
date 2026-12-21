@@ -179,6 +179,35 @@ kdx ui setup-code        # prints the code again (on the daemon's machine, with 
 - Add the name people type to `core.ipc.allowed_hosts` too, or the daemon refuses the request
   (the DNS rebinding check).
 
+## Who sees the console
+
+The console (`/ui/`) is for the people who run a project, its own page (`/app/`) for the people
+who use it. Out of the box every signed-in person reads both. To give a project to other people:
+
+```bash
+kdx config set core.ui.console_role admin   # only admins read the console
+kdx config set core.ui.home /app/           # / leads to the application
+```
+
+- Below the role the **server** refuses (`403`) the status, the job list, the metrics, the logs,
+  the configuration, the manifest and every route of a chassis module; their commands over rpc,
+  the WebSocket and MCP; and the event feeds carry only what the project's own modules publish.
+  A person still reads their own job, their preferences and the theme, and signs in and out.
+- A feed that is already open follows a change of role, of the token and of `console_role`.
+- A `console_role` that is no role lets only admins in, and `kdx doctor` says so.
+- With a `console_role` above `viewer`, `core.ipc.auth: false` and `modules.metrics.auth: false`
+  no longer open the status and the metrics to nobody-in-particular: a scraper gets a token
+  (`kdx users add prometheus --role ROLE --only /metrics`, with at least the console's role).
+- A route of the project is the project's: it is not hidden by `console_role`, whatever it says.
+
+### A port of its own
+
+`core.ui.port: 18200` (and `core.ui.host`, default `core.ipc.host`) serves the console there. The
+main port then answers `404` to all of the above, for every role and token, so a firewall can let
+the console through to one machine alone. It takes a restart. Both ports check the role: a browser
+does not tell the ports of one host apart when it sends a cookie. A console port that is taken
+stops the control plane; the console never moves to the main port by itself.
+
 ## Machines: tokens for n8n, scripts and agents
 
 ```bash
@@ -188,7 +217,13 @@ kdx users rotate n8n                    # new token; the old one keeps working f
 kdx users rotate n8n --grace 2h         # a shorter grace
 kdx users rotate n8n --now              # the old token stops at once (it leaked)
 kdx users enable n8n                    # wake a token switched off for being unused
+kdx users add scanner --role contributor --only /api/v1/inbox   # a token for one module
 ```
+
+- **A token for one module**: `--only PATH` (repeatable) opens that path and what is below it, on
+  either port, under the token's role. Everything else answers `403`, whatever the role: status,
+  rpc, events, WebSocket, MCP (unless its path is listed). `/health` stays open. Such a user has
+  no password and does not count as the last admin.
 
 - **Last use** (time and address) is kept in memory and written to `data/users.seen.json`
   at most once a minute; a crash can lose up to that minute.
@@ -270,6 +305,8 @@ checksum group.
 | --- | --- | --- |
 | `security-level` | the level is not `basic`, `standard` or `strict` | `kdx config set core.security.level standard` |
 | `shared-token` | `core.ipc.token` is set | named users, then remove it |
+| `console-open` | accounts below admin exist, the network reaches the console and `core.ui.console_role` is `viewer` | `kdx config set core.ui.console_role admin` |
+| `console-role`, `console-home` | the value is no role, or no path of this daemon | the command it prints |
 | `token-asleep` | a token is switched off, or will be within 14 days | `kdx users enable NAME` |
 | `token-rotation` | an old token still works until its grace ends | switch clients, or `kdx users rotate NAME --now` |
 | `secret-vault` | secrets in clear text, or a vault that does not open | `kdx secrets seal`; see "A lost master key" |

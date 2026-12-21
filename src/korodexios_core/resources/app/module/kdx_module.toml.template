@@ -6,3 +6,16 @@ version = "0.1.0"
 priority = 90
 requires_core = ">=0.1,<1.0"
 depends_on = []
+
+# The console (kdx ui) shows the page too, over the whole screen. People who only use the
+# application open /app/ itself: core.ui.home in kdx.yml leads there.
+[ui]
+title = "Application"
+order = 5
+
+[[ui.panels]]
+id = "page"
+type = "embed"
+title = "Application"
+src = "/app/"
+height = "fill"

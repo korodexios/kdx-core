@@ -1,0 +1,9 @@
+body {
+  margin: 15vh auto 0;
+  max-width: 34rem;
+  padding: 0 16px;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: var(--kdx-bg, Canvas);
+  color: var(--kdx-text, CanvasText);
+}
+code { color: var(--kdx-accent, inherit); }

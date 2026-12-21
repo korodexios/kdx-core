@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 
 import {
+  access,
   ApiError,
   applyLook,
   declaredAreas,
@@ -18,7 +19,6 @@ import {
   status as loadStatus,
   upTime,
   visibleAreas,
-  whoami,
   writeRoute,
 } from "./kdx";
 import type { Area, Manifest, Me, SignInInfo, Status } from "./kdx";
@@ -98,7 +98,9 @@ function SignIn({ onDone }: { onDone: () => void }) {
   };
 
   return (
+    <div className="signin-page">
     <div className="card signin">
+      <p className="signin-brand"><span className="signin-mark" aria-hidden="true">{"@TITLE@".charAt(0).toUpperCase()}</span>@TITLE@</p>
       <h2>{setup ? t("Welcome") : t("Sign in")}</h2>
       {plain && (
         <p className="muted" role="note">
@@ -108,11 +110,11 @@ function SignIn({ onDone }: { onDone: () => void }) {
       {setup ? (
         <form className="setup" onSubmit={createAccount}>
           <p className="muted">{t("Create the first account. It is the admin: it can add other people later.")}</p>
-          <input aria-label="name" placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
+          <input type="text" aria-label="name" placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
           <input type="password" aria-label="password" placeholder={t("Password")} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
           <input type="password" aria-label="password again" placeholder={t("Password again")} autoComplete="new-password" value={again} onChange={(event) => setAgain(event.target.value)} />
           {info?.setup_needs_code && (
-            <input inputMode="numeric" aria-label="setup code" placeholder={t("Setup code")} autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} />
+            <input type="text" inputMode="numeric" aria-label="setup code" placeholder={t("Setup code")} autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} />
           )}
           <button type="submit" className="primary" disabled={busy}>
             {t("Create the account")}
@@ -121,7 +123,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
       ) : (
         passwordOn && (
           <form className="password" onSubmit={logIn}>
-            <input aria-label="name" placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
+            <input type="text" aria-label="name" placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
             <input type="password" aria-label="password" placeholder={t("Password")} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
             <label>
               <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} /> {t("Remember me")}
@@ -151,6 +153,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
         )}
       </details>
     </div>
+    </div>
   );
 }
 
@@ -170,16 +173,35 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   const [error, setError] = useState("");
   const [locked, setLocked] = useState(false);
   const [offline, setOffline] = useState(false);
+  // signed in, but the console's data (the manifest, the daemon's state) is not for this person or
+  // not on this port: draw what your own modules answer instead
+  const [closed, setClosed] = useState(false);
+  const [asked, setAsked] = useState(false);
   const [where, setWhere] = useState({ area: "", panel: "" });
   const [sideOpen, setSideOpen] = useState(false);
   const locale = prefs.settings.locale ?? "";
 
   const fail = (reason: Error) => {
     if (reason instanceof ApiError && reason.status === 401) setLocked(true);
+    else if (reason instanceof ApiError && reason.status === 403) setClosed(true);
     else setError(reason.message);
   };
 
   useEffect(() => {
+    access()
+      .then((found) => {
+        setMe(found.me);
+        setClosed(found.is === "closed");
+        setLocked(found.is === "signed-out");
+      })
+      .catch(() => undefined) // no answer at all: the status says that the daemon is offline
+      .finally(() => setAsked(true));
+  }, []);
+
+  const reads = asked && !closed && !locked;
+
+  useEffect(() => {
+    if (!reads) return;
     const refresh = () =>
       loadStatus()
         .then((value) => {
@@ -188,17 +210,16 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
         })
         .catch((reason) => {
           if (reason instanceof ApiError && reason.status === 401) setLocked(true);
-          else setOffline(true);
+          else setOffline(!(reason instanceof ApiError && reason.status === 403));
         });
     refresh();
-    whoami().then(setMe).catch(() => undefined);
     const timer = window.setInterval(refresh, STATUS_MS);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [reads]);
 
   useEffect(() => {
-    loadManifest(locale).then(setManifest).catch(fail);
-  }, [locale]);
+    if (reads) loadManifest(locale).then(setManifest).catch(fail);
+  }, [locale, reads]);
 
   useEffect(() => {
     applyLook(prefs.settings);
@@ -303,7 +324,9 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
           </aside>
         ) : null}
         <main onClick={() => setSideOpen(false)}>
-          {area && panel ? (
+          {closed && area?.id === "home" ? (
+            <p className="muted">{t("There is nothing here for you yet.")}</p>
+          ) : area && panel ? (
             <>
               <h1>{panel.title}</h1>
               <Panel key={`${area.id}.${panel.id}`} module={area.id} panel={panel} solo frame={{ status, areas, go }} />

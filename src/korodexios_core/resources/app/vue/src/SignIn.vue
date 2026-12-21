@@ -71,21 +71,23 @@ const withToken = () => attempt(async () => { await signIn(token.value); token.v
 </script>
 
 <template>
+  <div class="signin-page">
   <div class="card signin">
+    <p class="signin-brand"><span class="signin-mark" aria-hidden="true">{{ "@TITLE@".charAt(0).toUpperCase() }}</span>@TITLE@</p>
     <h2>{{ setup ? t("Welcome") : t("Sign in") }}</h2>
     <p v-if="plain" class="muted" role="note">
       {{ t("This connection is not encrypted") }}. {{ t("Others on the network could read your password.") }}
     </p>
     <form v-if="setup" class="setup" @submit.prevent="createAccount">
       <p class="muted">{{ t("Create the first account. It is the admin: it can add other people later.") }}</p>
-      <input v-model="name" aria-label="name" :placeholder="t('Your name')" autocomplete="username" />
+      <input v-model="name" type="text" aria-label="name" :placeholder="t('Your name')" autocomplete="username" />
       <input v-model="password" type="password" aria-label="password" :placeholder="t('Password')" autocomplete="new-password" />
       <input v-model="again" type="password" aria-label="password again" :placeholder="t('Password again')" autocomplete="new-password" />
-      <input v-if="info?.setup_needs_code" v-model="code" inputmode="numeric" aria-label="setup code" :placeholder="t('Setup code')" autocomplete="off" />
+      <input v-if="info?.setup_needs_code" v-model="code" type="text" inputmode="numeric" aria-label="setup code" :placeholder="t('Setup code')" autocomplete="off" />
       <button type="submit" class="primary" :disabled="busy">{{ t("Create the account") }}</button>
     </form>
     <form v-else-if="passwordOn" class="password" @submit.prevent="logIn">
-      <input v-model="name" aria-label="name" :placeholder="t('Your name')" autocomplete="username" />
+      <input v-model="name" type="text" aria-label="name" :placeholder="t('Your name')" autocomplete="username" />
       <input v-model="password" type="password" aria-label="password" :placeholder="t('Password')" autocomplete="current-password" />
       <label><input v-model="remember" type="checkbox" /> {{ t("Remember me") }}</label>
       <button type="submit" class="primary" :disabled="busy">{{ t("Sign in") }}</button>
@@ -100,5 +102,6 @@ const withToken = () => attempt(async () => { await signIn(token.value); token.v
         <button type="submit" :disabled="busy">{{ t("Sign in") }}</button>
       </form>
     </details>
+  </div>
   </div>
 </template>

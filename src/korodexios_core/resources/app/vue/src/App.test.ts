@@ -96,6 +96,29 @@ test("the person's names and hidden areas from the shared preferences apply", as
   answers["/api/v1/ui/prefs"] = { nav: {}, panels: {}, values: {}, defaults: {}, settings: {} };
 });
 
+test("below the console's role the app asks for no console data and says so", async () => {
+  answers["/api/v1/whoami"] = { name: "vera", role: "viewer", console: false, home: "/app/" };
+  window.location.hash = "";
+  const wrapper = mount(App);
+  for (let i = 0; i < 4; i += 1) await flushPromises();
+  expect(wrapper.text()).toContain("There is nothing here for you yet.");
+  expect(wrapper.text()).not.toContain("offline");
+  const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url).split("?")[0]);
+  expect(asked).not.toContain("/api/v1/ui/manifest");
+  expect(asked).not.toContain("/api/v1/status");
+  await wrapper.get('[data-area="settings"]').trigger("click");
+  await flushPromises();
+  expect(wrapper.text()).not.toContain("There is nothing here for you yet.");
+});
+
+test("on a port without the console a person who is not signed in gets the sign-in form", async () => {
+  answers["/api/v1/whoami"] = { name: null, role: null, console: false, home: "/app/" };
+  const wrapper = mount(App);
+  for (let i = 0; i < 4; i += 1) await flushPromises();
+  expect(wrapper.find('input[aria-label="password"]').exists()).toBe(true);
+  answers["/api/v1/whoami"] = { name: "owner", role: "admin" };
+});
+
 test("a refused session shows the sign-in form instead of an error", async () => {
   vi.stubGlobal(
     "fetch",

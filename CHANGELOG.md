@@ -5,6 +5,59 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+The console can be for admins only, and a project's own page for the people who use it.
+
+### Added
+
+- **Who may read the console.** `core.ui.console_role` (`viewer` by default, so nothing changes
+  by itself) is the least role that reads the status, the job list, the metrics, the logs, the
+  configuration, the manifest and every other route of a chassis module. The server refuses the
+  rest: over HTTP, rpc, the WebSocket and MCP, and the event feeds then carry only what the
+  project's modules publish. `/ui/` says "This console is for admins" and links to the
+  application. `GET /api/v1/whoami` says `console` and `home`.
+- **A port of its own for the console.** `core.ui.port` and `core.ui.host`. The main port then
+  answers `404` to the console for everybody; the role is checked on both ports.
+- **`core.ui.home`**: the page `/` leads to. New projects with a page get `/app/`.
+- **A token for one module.** `kdx users add NAME --role ROLE --only PATH` (repeatable), or
+  `UserStore.add(name, role, paths=[...])`: everything but those paths answers `403`.
+- `kdx users list` and the Users screen say what each account opens. `kdx doctor` warns when
+  accounts below admin can read a console the network reaches.
+- **Themes** `amber` and `amber-light`; `modules.web_console.theme` and `theme_light` set the
+  project's own default; `GET /api/v1/ui/theme.css` gives any page the colours without a script
+  and before signing in; themes may set `raise`, `love`, `veil` and `radius`;
+  `kdx ui theme check --page PATH` lists the colours a page writes by hand.
+- **An embedded page can fill the screen**: `height = "fill"`. Every `embed` panel has *Open on
+  its own*, a link to the page in a new tab.
+- `IpcRoute(..., console=True)` and `IpcStaticMount(..., console=True)` put a route or a mount of
+  a project behind the same gate.
+
+### Changed
+
+- The `vue`, `react` and `static` seeds link the theme, show their page inside the console over
+  the whole screen, sign people in on a centred card, and say so when a role sees nothing. Until
+  the page is built, `/app/` says how to build it.
+- An unknown path below `/` still answers `404`; `/` itself answers `302` when a home is set (on
+  the console's own port it leads to `/ui/`).
+
+### For existing projects
+
+Nothing has to change. To use the new parts:
+
+1. Keep people out of the console: `kdx config set core.ui.console_role admin` and
+   `kdx config set core.ui.home /app/`. If your page reads the status, the manifest or the
+   metrics, people below the role get `403` there: read your own routes instead. A Prometheus
+   scraper needs a token of at least that role (`--only /metrics`).
+2. Pair programs on other machines with `--only /api/v1/YOUR_MODULE`; users you already have keep
+   what they open today.
+3. Follow the theme: `<link rel="stylesheet" href="/api/v1/ui/theme.css">` in your page, then map
+   your names once, `--accent: var(--kdx-accent, #f2a950)`. `kdx config set
+   modules.web_console.theme amber` makes amber the default. A theme file of yours in `themes/`
+   named `amber` or `amber-light` still wins over the built-in one.
+4. Show the page over the whole screen: `height = "fill"` in its `embed` panel, and drop any
+   script that resized the frame from inside.
+5. Do not go back to an older version while you have users made with `--only`: it does not know
+   the limit and would open everything their role allows. Remove those users first.
+
 ## [0.15.0] - 2026-12-15
 
 `kdx service install` sets how systemd stops the daemon.

@@ -26,12 +26,24 @@ export interface Area {
 export const builtinPanel = (id: string, type: string, title: string): PanelSpec =>
   ({ id, type, title, help: "", refresh: 0 }) as unknown as PanelSpec;
 
+/**
+ * The console shows this app in a panel of its own (the web_app module's embed). The app draws
+ * the same manifest, so it leaves that panel out: a page never frames itself.
+ */
+function withoutThisPage(modules: ModuleSpec[]): ModuleSpec[] {
+  const here = window.location.pathname;
+  const isHere = (panel: PanelSpec) => panel.type === "embed" && panel.src === here;
+  return modules
+    .filter((entry) => entry.panels.length === 0 || !entry.panels.every(isHere))
+    .map((entry) => ({ ...entry, panels: entry.panels.filter((panel) => !isHere(panel)) }));
+}
+
 /** The areas as declared: Home first, the modules in manifest order, Settings last. */
 export function declaredAreas(modules: ModuleSpec[], t: (text: string) => string): Area[] {
   const list: Area[] = [
     { id: HOME, title: t("Home"), icon: "home", position: "top", builtin: true, panels: [builtinPanel("overview", "home", t("Overview"))] },
   ];
-  [...modules]
+  withoutThisPage(modules)
     .sort((a, b) => a.order - b.order || a.module.localeCompare(b.module))
     .forEach((entry) =>
       list.push({

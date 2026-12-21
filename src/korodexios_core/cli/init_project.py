@@ -21,7 +21,14 @@ from ..version import __version__ as CORE_VERSION
 from .container import container_files
 from .seed_quality import coverage_config, pre_commit_config, rules_test, size_ratchet_test
 from .seed_web import ci_tail
-from .ui_app import APP_TIERS, app_files, app_skill, app_tree_lines, web_app_module
+from .ui_app import (
+    APP_TIERS,
+    app_files,
+    app_skill,
+    app_tree_lines,
+    config_tail,
+    web_app_module,
+)
 
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 RAW_NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
@@ -405,9 +412,9 @@ def build_files(project: ProjectTemplate) -> dict[str, str]:
         files[".agents/skills/web-ui.md"] = _skill_web_ui(project)
     elif project.fullstack:
         files.update(web_app_module(project))
-        files["web/index.html"] = _web_index(project)
-        files["web/src/main.js"] = _web_main(project)
-        files["web/src/styles.css"] = _web_styles(project)
+        files["web/index.html"] = _seed_page(project, "index.html")
+        files["web/src/main.js"] = _seed_page(project, "main.js")
+        files["web/src/styles.css"] = _seed_page(project, "styles.css")
         files[".agents/skills/web-ui.md"] = _skill_web_ui(project)
     return files
 
@@ -531,8 +538,7 @@ def _config_yml(project: ProjectTemplate) -> str:
             "    enabled: false       # --asyncio starts the managed event loop",
             "  supervision:",
             "    enabled: true        # watch the worker threads modules declare",
-            "  reload:",
-            "    sighup: true         # SIGHUP reloads configuration, no restart",
+            *config_tail(project),
             *module_lines,
             "",
         ]
@@ -1567,65 +1573,10 @@ def _smoke_test(project: ProjectTemplate) -> str:
     return "\n".join([*head, *third_party, *chassis_imports, "", *first_party, *tests])
 
 
-def _web_index(project: ProjectTemplate) -> str:
-    return "\n".join(
-        [
-            "<!doctype html>",
-            '<html lang="en">',
-            "  <head>",
-            '    <meta charset="utf-8" />',
-            '    <meta name="viewport" content="width=device-width, initial-scale=1" />',
-            f"    <title>{project.title} - chassis status</title>",
-            '    <link rel="stylesheet" href="./src/styles.css" />',
-            "  </head>",
-            "  <body>",
-            f"    <h1>{project.title}</h1>",
-            '    <p class="hint">',
-            '      Served at <code>/app/</code>. Sign in once in the <a href="/ui/">console</a>',
-            f"      (<code>{project.script} ui</code>); this page reuses that sign-in.",
-            "    </p>",
-            '    <pre id="report">loading...</pre>',
-            '    <script type="module" src="./src/main.js"></script>',
-            "  </body>",
-            "</html>",
-            "",
-        ]
-    )
-
-
-def _web_main(project: ProjectTemplate) -> str:
-    return (SEED_WEB_ROOT / "main.js.template").read_text(encoding="utf-8")
-
-
-def _web_styles(project: ProjectTemplate) -> str:
-    return "\n".join(
-        [
-            "/* Minimal chrome for the chassis status page. */",
-            ":root {",
-            "  color-scheme: light dark;",
-            "  font-family: ui-sans-serif, system-ui, sans-serif;",
-            "}",
-            "body {",
-            "  margin: 2rem auto;",
-            "  max-width: 46rem;",
-            "  padding: 0 1rem;",
-            "}",
-            "h1 {",
-            "  font-size: 1.4rem;",
-            "  margin-bottom: 0.25rem;",
-            "}",
-            ".hint {",
-            "  color: color-mix(in srgb, currentColor 65%, transparent);",
-            "}",
-            "#report {",
-            "  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);",
-            "  border-radius: 0.5rem;",
-            "  padding: 1rem;",
-            "  white-space: pre-wrap;",
-            "}",
-            "",
-        ]
-    )
+def _seed_page(project: ProjectTemplate, name: str) -> str:
+    """Return one file of the static page (resources/seed/web/) for *project*."""
+    text = (SEED_WEB_ROOT / f"{name}.template").read_text(encoding="utf-8")
+    return text.replace("@TITLE@", project.title).replace("@SCRIPT@", project.script)
 
 
 def _skill(name: str, description: str, sections: list[str]) -> str:

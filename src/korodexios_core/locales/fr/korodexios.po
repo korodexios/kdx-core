@@ -114,15 +114,19 @@ msgstr "Une clé pointée, p. ex. core.log.level."
 msgid "A dotted key."
 msgstr "Une clé pointée."
 
+#: modules/web_console/themes.py
+msgid "A page's file or folder: list its colours outside a :root fallback."
+msgstr "Fichier ou dossier d'une page : liste ses couleurs hors d'une valeur de repli :root."
+
 #: kernel/ui_tiers.py
 msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
 msgstr "Les choix d'une personne dans l'interface (libellés, panneaux masqués, valeurs de formulaires) vont dans 'kdx ui prefs', pas dans le code du projet."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "A theme name or a .css/.json file."
 msgstr "Un nom de thème ou un fichier .css/.json."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr "AA est 4,5:1 [par défaut], AAA est 7:1."
 
@@ -310,9 +314,9 @@ msgstr "Primitives du châssis"
 msgid "Chassis root directory."
 msgstr "Répertoire racine du châssis."
 
-#: modules/web_console/module.py
-msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
-msgstr "Vérifie le contraste d'un thème ou d'un fichier de thème (--level AAA pour le seuil 7:1)."
+#: modules/web_console/themes.py
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
+msgstr "Vérifie le contraste d'un thème ou d'un fichier de thème (--level AAA pour le seuil 7:1), ou liste les couleurs qu'une page écrit à la main (--page)."
 
 #: cli/language.py
 msgid "Check the file and report; write nothing."
@@ -321,10 +325,6 @@ msgstr "Vérifie le fichier et rend compte ; n'écrit rien."
 #: cli/container_doctor.py
 msgid "Check user ids and container engines; propose settings, change nothing."
 msgstr "Vérifier les id utilisateur et les moteurs de conteneurs ; proposer des réglages sans rien changer."
-
-#: modules/web_console/module.py
-msgid "Choose the active theme ('system' follows the operating system)."
-msgstr "Choisit le thème actif ('system' suit le système d'exploitation)."
 
 #: cli/language.py
 msgid "Choose the language for this machine (writes kdx.local.yml)."
@@ -654,6 +654,10 @@ msgstr "Échoue si la copie dépasse TAILLE, p. ex. 500MB."
 msgid "Failed queue tasks"
 msgstr "Tâches de file en échec"
 
+#: modules/web_console/themes.py
+msgid "File"
+msgstr "Fichier"
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr "Chemin du système de fichiers à inspecter."
@@ -698,7 +702,7 @@ msgstr "Oublie la disposition enregistrée de la fenêtre."
 msgid "Forget your status colours, bubbles and style: back to the core's defaults."
 msgstr "Oublie vos couleurs d'état, pastilles et style : retour aux valeurs par défaut du noyau."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "From"
 msgstr "Origine"
 
@@ -898,6 +902,10 @@ msgstr "Nom du limiteur (voir 'kdx limiter list')."
 msgid "Limits to respect: platforms, languages, data, security (optional)"
 msgstr "Limites à respecter : plateformes, langues, données, sécurité (facultatif)"
 
+#: modules/web_console/themes.py
+msgid "Line"
+msgstr "Ligne"
+
 #: modules/wiki/module.py
 msgid "Lint: links, sources, orphans, raw files, translations, size."
 msgstr "Lint : liens, sources, orphelines, fichiers raw, traductions, taille."
@@ -937,10 +945,6 @@ msgstr "Liste les clés secrètes scellées et en clair (sans valeurs)."
 #: modules/job_queue/module.py
 msgid "List tasks, newest first."
 msgstr "Liste les tâches, les plus récentes d'abord."
-
-#: modules/web_console/module.py
-msgid "List the available themes and where each comes from."
-msgstr "Liste les thèmes disponibles et leur origine."
 
 #: modules/webhooks/module.py
 msgid "List the configured targets (URLs masked)."
@@ -986,7 +990,7 @@ msgstr "Liste, suit ou annule les commandes exécutées en arrière-plan sur le 
 msgid "List, recover, and undo file transactions."
 msgstr "Liste, récupère et annule les transactions de fichiers."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "List, show, choose or check themes (CSS tokens every console reads)."
 msgstr "Liste, affiche, choisit ou vérifie les thèmes (jetons CSS lus par chaque console)."
 
@@ -1082,7 +1086,7 @@ msgstr "Passez à 'static' pour une petite page à vous, ou à 'react' ou 'vue' 
 msgid "Name of the first administrator"
 msgstr "Nom du premier administrateur"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Need"
 msgstr "Requis"
 
@@ -1222,7 +1226,7 @@ msgstr "Type de page : page, source, entity, concept, synthesis, decision, guide
 msgid "Page under /ui/ [the shell]."
 msgstr "Page sous /ui/ [le shell]."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Pair"
 msgstr "Paire"
 
@@ -1302,7 +1306,7 @@ msgstr "Affiche une page (dans la langue par défaut si LANG manque)."
 msgid "Print one proposal note."
 msgstr "Affiche une proposition."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Print the :root rule instead."
 msgstr "Affiche plutôt la règle :root."
 
@@ -1414,7 +1418,7 @@ msgstr "Met en file une tâche pour le gestionnaire de ce type du démon en cour
 msgid "Queued tasks"
 msgstr "Tâches en file"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Ratio"
 msgstr "Rapport"
 
@@ -1714,10 +1718,6 @@ msgstr "Titre court de la proposition."
 msgid "Show a database's tables, columns and row counts."
 msgstr "Afficher les tables, colonnes et nombres de lignes d'une base."
 
-#: modules/web_console/module.py
-msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
-msgstr "Affiche les jetons d'un thème (par défaut l'actif) ou son CSS avec --css."
-
 #: cli/jobs.py
 msgid "Show one job's state and output."
 msgstr "Affiche l'état et la sortie d'une tâche."
@@ -1906,6 +1906,10 @@ msgstr "Soumet une proposition comme issue GitHub, après l'avoir montrée et de
 msgid "Suggest a change to the core (projects never edit the core)."
 msgstr "Propose un changement du noyau (les projets ne le modifient jamais)."
 
+#: modules/web_console/themes.py
+msgid "System"
+msgstr "Système"
+
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
 msgstr "Retirer un panneau de l'Accueil."
@@ -2002,15 +2006,19 @@ msgstr "La source : un article, un PDF, une transcription, des notes."
 msgid "The table --highlight and --sort are about."
 msgstr "Le tableau concerné par --highlight et --sort."
 
-#: modules/web_console/module.py
+#: cli/users.py
+msgid "The token opens only this path and what is below it (repeatable) [everything]."
+msgstr "Le jeton n'ouvre que ce chemin et ce qui est en dessous (répétable) [tout]."
+
+#: modules/web_console/themes.py
 msgid "Theme"
 msgstr "Thème"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Theme name [the active theme]."
 msgstr "Nom du thème [le thème actif]."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr "Nom du thème, voir 'kdx ui theme list'."
 
@@ -2234,7 +2242,7 @@ msgstr "action"
 msgid "active"
 msgstr "actif"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "add one with: kdx users add NAME --role operator"
 msgstr "ajoutez-en un avec : kdx users add NOM --role operator"
 
@@ -2281,6 +2289,14 @@ msgstr "un tableau de bord d'opérateur suffit : onglets, tableaux, formulaires 
 #: cli/commands.py
 msgid "app"
 msgstr "application"
+
+#: cli/users_list.py
+msgid "application and console"
+msgstr "application et console"
+
+#: cli/users_list.py
+msgid "application only"
+msgstr "application seulement"
 
 #: cli/config_edit.py
 msgid "applied now"
@@ -2542,7 +2558,7 @@ msgstr "créer le premier compte plus tard : {command}"
 msgid "create: {command}"
 msgstr "créer : {command}"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "created"
 msgstr "créé"
 
@@ -2690,7 +2706,11 @@ msgstr "erreurs servies"
 msgid "every catalogue is complete"
 msgstr "chaque catalogue est complet"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
+msgid "every colour of this page follows the theme"
+msgstr "toutes les couleurs de cette page suivent le thème"
+
+#: modules/web_console/themes.py
 msgid "every pair meets {level}"
 msgstr "toutes les paires respectent {level}"
 
@@ -2926,7 +2946,7 @@ msgstr "langue"
 msgid "languages"
 msgstr "langues"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "last used"
 msgstr "dernière utilisation"
 
@@ -3218,7 +3238,7 @@ msgstr "aucun module découvert pour l'instant"
 msgid "no modules registered"
 msgstr "aucun module enregistré"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "no named users yet; the shared core.ipc.token is the owner"
 msgstr "pas encore d'utilisateurs nommés ; le core.ipc.token partagé est le propriétaire"
 
@@ -3370,6 +3390,10 @@ msgstr "ouvrez {url} et collez le texte de {path}"
 msgid "opened the web console in your browser"
 msgstr "console web ouverte dans le navigateur"
 
+#: cli/users_list.py
+msgid "opens"
+msgstr "ouvre"
+
 #: cli/tls.py
 msgid "openssl could not run: {exc}"
 msgstr "openssl n'a pas pu s'exécuter : {exc}"
@@ -3455,8 +3479,8 @@ msgid "playwright browsers"
 msgstr "navigateurs Playwright"
 
 #: cli/commands.py
-msgid "port of --host [core.ipc.port]"
-msgstr "port de --host [core.ipc.port]"
+msgid "port of --host [core.ui.port or core.ipc.port]"
+msgstr "port de --host [core.ui.port ou core.ipc.port]"
 
 #: cli/commands.py
 msgid "post to http://host:port directly, skipping the local discovery file"
@@ -4010,13 +4034,17 @@ msgstr "la file est vide"
 msgid "the running daemon"
 msgstr "le démon en cours"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "the shared core.ipc.token is the built-in admin 'owner'"
 msgstr "le core.ipc.token partagé est l'administrateur intégré 'owner'"
 
 #: modules/wiki/module.py
 msgid "the target already has pages with these names; pass --prefix NAME"
 msgstr "la cible a déjà des pages portant ces noms ; passez --prefix NAME"
+
+#: modules/web_console/users_screen.py
+msgid "the token of {name} is limited; it takes no password"
+msgstr "le jeton de {name} est limité ; il n'accepte pas de mot de passe"
 
 #: cli/users.py
 msgid "the token of {name} works again"
@@ -4034,7 +4062,7 @@ msgstr "le wiki est en ordre"
 msgid "the window is off: copies stand until the window opens or a sweep is asked for"
 msgstr "la fenêtre est désactivée : les copies restent jusqu'à l'ouverture de la fenêtre ou une demande de nettoyage"
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "theme: {name}"
 msgstr "thème : {name}"
 
@@ -4061,6 +4089,10 @@ msgstr "ce processus (aucun démon ne tourne ; lancez-en un avec 'kdx run')"
 #: cli/proposal.py
 msgid "this text would be sent to github.com/{repo}:"
 msgstr "ce texte serait envoyé à github.com/{repo} :"
+
+#: cli/users.py
+msgid "this token opens only: {paths}"
+msgstr "ce jeton n'ouvre que : {paths}"
 
 #: modules/heartbeat/module.py
 msgid "ticker runs"
@@ -4442,7 +4474,7 @@ msgstr "{name} n'était pas en refroidissement"
 msgid "{name} was not registered; nothing to remove"
 msgstr "{name} n'était pas enregistré ; rien à supprimer"
 
-#: cli/users.py
+#: cli/users_list.py
 msgid "{name}: the old token works until {until} (last used {used})"
 msgstr "{name} : l'ancien jeton fonctionne jusqu'au {until} (dernière utilisation {used})"
 
@@ -4458,7 +4490,7 @@ msgstr "{note} aucune disposition enregistrée ; le shell utilise celle par déf
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr "{note} la couleur d'accent est peu visible sur : {themes} (3:1 requis)."
 
-#: modules/web_console/module.py
+#: modules/web_console/themes.py
 msgid "{n} pair(s) below {level}"
 msgstr "{n} paire(s) sous {level}"
 
@@ -4584,6 +4616,12 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Un niveau application (react, vue) lit les choix enregistrés de l'interface (libellés, panneaux masqués, ordre, dernier onglet) et écrit les valeurs de formulaires mémorisées et les valeurs par défaut épinglées. Renommer, masquer, réordonner et les boutons de raccourci se modifient dans la console intégrée ('kdx ui', Personnaliser) ou avec 'kdx ui prefs patch' ; l'application les affiche ensuite."
 
+#~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
+#~ msgstr "Vérifie le contraste d'un thème ou d'un fichier de thème (--level AAA pour le seuil 7:1)."
+
+#~ msgid "Choose the active theme ('system' follows the operating system)."
+#~ msgstr "Choisit le thème actif ('system' suit le système d'exploitation)."
+
 #~ msgid "Comma list to show again (or 'all')."
 #~ msgstr "Liste de panneaux séparés par des virgules à réafficher (ou 'all')."
 
@@ -4593,11 +4631,17 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 #~ msgid "Issue a new token for a user; the old one stops working."
 #~ msgstr "Délivre un nouveau jeton à un utilisateur ; l'ancien cesse de fonctionner."
 
+#~ msgid "List the available themes and where each comes from."
+#~ msgstr "Liste les thèmes disponibles et leur origine."
+
 #~ msgid "Open the classic console (commands, logs, config)."
 #~ msgstr "Ouvre la console classique (commandes, journaux, configuration)."
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Ouvre le shell à fenêtre unique (barre d'icônes, liste latérale, panneaux) au lieu de la console classique."
+
+#~ msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
+#~ msgstr "Affiche les jetons d'un thème (par défaut l'actif) ou son CSS avec --css."
 
 #~ msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
 #~ msgstr "Le mot de passe de la console, envoyé par le formulaire de la console dans le corps de la requête. Dans un terminal, utilisez plutôt 'kdx users add NAME --password-stdin' : ne le tapez jamais ici."
@@ -4613,3 +4657,6 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "gestionnaire de paquets du niveau react : npm | bun | pnpm [npm]"
+
+#~ msgid "port of --host [core.ipc.port]"
+#~ msgstr "port de --host [core.ipc.port]"
