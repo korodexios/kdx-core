@@ -63,4 +63,6 @@ def test_modules_mcp_role_admin_opens_them_again(project_root: Path) -> None:
 def test_capped_never_raises_a_role() -> None:
     viewer = Caller("v", "viewer", "user")
     assert viewer.capped("admin") is viewer
-    assert Caller("o", "admin", "shared").capped("operator") == Caller("o", "operator", "shared")
+    agent = Caller("o", "admin", "shared").capped("operator")
+    assert (agent.name, agent.role, agent.source) == ("o", "operator", "shared")
+    assert agent.holder == "admin"  # what the person may read stays (console_access.py)

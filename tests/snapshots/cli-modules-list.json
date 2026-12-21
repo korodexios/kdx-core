@@ -25,6 +25,7 @@
       "routes": [
         {
           "auth": "bool",
+          "console": "bool",
           "content_type": "str",
           "methods": "list",
           "module": "str",

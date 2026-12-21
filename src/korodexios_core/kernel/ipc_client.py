@@ -14,7 +14,8 @@ from typing import Any
 
 from .. import jsonio
 from .instance_lock import pid_alive
-from .ipc_wire import DEFAULT_HOST, DEFAULT_PORT, RPC_PATH, STATUS_PATH, TOKEN_HEADER, IpcError
+from .ipc_paths import RPC_PATH, STATUS_PATH
+from .ipc_wire import DEFAULT_HOST, DEFAULT_PORT, TOKEN_HEADER, IpcError
 from .outbound import open_url
 from .users import (
     agent_headers,
@@ -37,6 +38,8 @@ class IpcDiscovery:
     agent: bool = False  # set by an MCP server, so the daemon audits it as the agent
     bound_host: str = ""
     """The address the daemon listens on (0.0.0.0 for every interface); '' when not recorded."""
+    application_port: int = 0
+    """The port of the application when the console has its own (*port* is the console's then)."""
 
     def as_dict(self) -> dict[str, Any]:
         """Return the JSON shape written to the discovery file."""
@@ -53,6 +56,8 @@ class IpcDiscovery:
             payload["cafile"] = self.cafile
         if self.bound_host:
             payload["bound_host"] = self.bound_host
+        if self.application_port:
+            payload["application_port"] = self.application_port
         return payload
 
     def ssl_context(self) -> ssl.SSLContext | None:
@@ -216,6 +221,7 @@ class IpcDiscovery:
                 scheme=str(raw.get("scheme", "http")),
                 cafile=str(raw.get("cafile", "")),
                 bound_host=str(raw.get("bound_host", "")),
+                application_port=int(raw.get("application_port", 0)),
             )
         except (TypeError, ValueError):
             return None

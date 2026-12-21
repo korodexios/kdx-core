@@ -8,21 +8,21 @@ picks up a user change on its next request; no reload, no restart.
 from __future__ import annotations
 
 import time
-from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.audit import AUDIT_FILE_NAME, read_audit
-from ..kernel.caller_check import asleep
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.passwords import PasswordError
+from ..kernel.token_paths import clean_paths
 from ..kernel.user_passwords import NOT_FOR_OWNER, set_password
 from ..kernel.users import OWNER_NAME, ROLES, UserError, UserStore, validate_name
 from ..security.level import policy_for
 from ..validate import parse_duration
 from .password_prompt import ask_new_password
 from .render import dump_json, print_key_values, print_table, tr, write_line
+from .users_list import list_users, when
 from .users_repair import repair_command
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -52,6 +52,13 @@ PASSWORD_STDIN_ARG = CliArgument(
     help="Read the console password from one line of stdin.",
 )
 PASSWORD_ARGS = (PASSWORD_ARG, PASSWORD_STDIN_ARG)
+ONLY_ARG = CliArgument(
+    ("--only",),
+    dest="only",
+    action="append",
+    metavar="PATH",
+    help="The token opens only this path and what is below it (repeatable) [everything].",
+)
 NOW_ARG = CliArgument(
     ("--now",), dest="now", action="store_true", help="Stop the old token at once (it leaked)."
 )
@@ -76,7 +83,7 @@ def users_command() -> CliCommand:
                 help="Create a user; prints the new token once.",
                 handler=_add,
                 group="core",
-                args=(NAME_ARG, ROLE_OPTION, *PASSWORD_ARGS, JSON_ARG),
+                args=(NAME_ARG, ROLE_OPTION, ONLY_ARG, *PASSWORD_ARGS, JSON_ARG),
             ),
             _passwd_command(),
             CliCommand(
@@ -161,10 +168,6 @@ def _store(request: CliRequest) -> UserStore:
     return store
 
 
-def _when(stamp: float) -> str:
-    return datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M:%S") if stamp else "-"
-
-
 def _run(action: Any) -> int:
     try:
         return int(action())
@@ -174,68 +177,7 @@ def _run(action: Any) -> int:
 
 
 def _list(request: CliRequest) -> int:
-    def act() -> int:
-        store = _store(request)
-        users, seen = store.users(), store.usage.usage()
-        days = policy_for(request.context.config).token_sleep_days
-
-        def last(name: str) -> tuple[float, str]:
-            usage = seen.get(name)
-            return (usage.at, usage.address) if usage is not None else (0.0, "")
-
-        def old_use(name: str) -> float:
-            usage = seen.get(name)
-            return usage.old_at if usage is not None else 0.0
-
-        if request.flag("as_json"):
-            dump_json(
-                {
-                    "users": [
-                        {
-                            **user.as_dict(),
-                            "last_used": round(last(user.name)[0], 3),
-                            "last_from": last(user.name)[1],
-                            "old_last_used": round(old_use(user.name), 3),
-                            "asleep": asleep(store, user, days),
-                        }
-                        for user in users
-                    ]
-                }
-            )
-            return 0
-        if not users:
-            write_line(f"{TAG_NOTE} no named users yet; the shared core.ipc.token is the owner")
-            write_line(f"{TAG_NOTE} add one with: kdx users add NAME --role operator")
-            return 0
-        print_table(
-            [
-                [
-                    user.name,
-                    user.role,
-                    _when(user.created_at),
-                    _when(last(user.name)[0]),
-                    last(user.name)[1] or "-",
-                    "asleep" if asleep(store, user, days) else "active",
-                ]
-                for user in users
-            ],
-            headers=("name", "role", "created", "last used", "from", "state"),
-        )
-        for user in users:
-            if user.old_until > time.time():
-                write_line(
-                    f"{TAG_NOTE} "
-                    + tr(
-                        "{name}: the old token works until {until} (last used {used})",
-                        name=user.name,
-                        until=_when(user.old_until),
-                        used=_when(old_use(user.name)),
-                    )
-                )
-        write_line(f"{TAG_NOTE} the shared core.ipc.token is the built-in admin 'owner'")
-        return 0
-
-    return _run(act)
+    return _run(lambda: list_users(request, _store(request)))
 
 
 def _show_token(request: CliRequest, name: str, role: str, token: str, verb: str) -> None:
@@ -255,9 +197,15 @@ def _add(request: CliRequest) -> int:
     def act() -> int:
         name = str(request.option("name"))
         role = str(request.option("role", "operator"))
-        store = _store(request)
-        token = store.add(name, role, _password_for_new(request, store, name))
+        store, paths = _store(request), clean_paths(request.option("only") or [])
+        if paths and (request.flag("password") or request.flag("password_stdin")):
+            raise UserError("a token limited with --only is for a program; it takes no password")
+        token = store.add(name, role, _password_for_new(request, store, name), paths=paths)
         _show_token(request, name, role, token, f"user {name} created")
+        if paths and not request.flag("as_json"):
+            write_line(
+                f"{TAG_NOTE} " + tr("this token opens only: {paths}", paths=", ".join(paths))
+            )
         return 0
 
     return _run(act)
@@ -281,8 +229,11 @@ def _passwd(request: CliRequest) -> int:
         store = _store(request)
         if name == OWNER_NAME:
             raise UserError(NOT_FOR_OWNER)
-        if store.get(name) is None:
+        user = store.get(name)
+        if user is None:
             raise UserError(f"no user named {name!r}")
+        if user.paths:
+            raise UserError(f"the token of {name!r} is limited to some paths; it takes no password")
         set_password(store, name, ask_new_password(request.flag("password_stdin")))
         write_line(
             f"{TAG_OK} " + tr("password of {name} set; their other sessions ended", name=name)
@@ -338,7 +289,7 @@ def _rotate(request: CliRequest) -> int:
                 f"{TAG_NOTE} "
                 + tr(
                     "the old token works until {when}; switch n8n and scripts to the new one",
-                    when=_when(until),
+                    when=when(until),
                 )
             )
         else:

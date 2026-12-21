@@ -26,7 +26,7 @@ from .defaults import CORE_DEFAULTS
 from .keys import MODULE_SCOPE
 from .layered import is_secret_key
 from .schema import ConfigField, ConfigKind, ConfigSchema
-from .ui_fields import SHOW_FIELDS_KEY, show_fields_problem
+from .ui_fields import CONSOLE_ROLE_KEY, CONSOLE_ROLES, HOME_KEY, ui_problem
 
 __all__ = [
     "CORE_LIVE_KEYS",
@@ -40,18 +40,20 @@ __all__ = [
 
 LOCAL_FILE_NAME: Final[str] = "kdx.local.yml"
 
-CORE_LIVE_KEYS: Final[frozenset[str]] = frozenset({"core.log.level"})
+CORE_LIVE_KEYS: Final[frozenset[str]] = frozenset({"core.log.level", CONSOLE_ROLE_KEY, HOME_KEY})
 """Chassis keys the running daemon applies on reload; every other chassis key is read at boot."""
 
 _SKIPPED_CORE: Final[frozenset[str]] = frozenset({"core.home"})
 
 _CORE_CHOICES: Final[dict[str, tuple[str, ...]]] = {
     "core.log.level": ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"),
+    CONSOLE_ROLE_KEY: CONSOLE_ROLES,
 }
 """Chassis keys whose value the chassis refuses at boot unless it is one of these."""
 
 _CORE_RANGES: Final[dict[str, tuple[float | None, float | None]]] = {
     "core.ipc.port": (0, 65535),
+    "core.ui.port": (0, 65535),
     "core.cli.width": (20, 400),
     "core.log.backup_count": (0, 1000),
     "core.log.max_bytes": (1024, None),
@@ -242,9 +244,7 @@ def plan_edits(
         value = _parse(item.field, raw_value) if isinstance(raw_value, str) else raw_value
         if item.key in _UPPERCASE and isinstance(value, str):
             value = value.strip().upper()
-        problem = item.field.check(value) or (
-            show_fields_problem(value) if item.key == SHOW_FIELDS_KEY else ""
-        )
+        problem = item.field.check(value) or ui_problem(item.key, value)
         if problem:
             raise ConfigEditError(problem, key=item.key, hint=_hint(item))
         chosen[item.key] = _stored(item.field, value)

@@ -1,10 +1,10 @@
 """Keep a long-lived connection's caller in step with the user store.
 
-An HTTP request is identified once and ends; a WebSocket stays open for hours. Checking the
-caller only at connect would let a user removed with 'kdx users remove', or demoted with
-'kdx users role', keep acting and keep receiving events until they leave. So every message,
-and every event before it is delivered, asks the store again: a removed user or a rotated
-token ends the connection, a changed role applies to the next message.
+An HTTP request is identified once and ends; a WebSocket or an event feed stays open for
+hours. Checking the caller only at connect would let a user removed with 'kdx users remove',
+or demoted with 'kdx users role', keep acting and keep receiving events until they leave. So
+every message, and every event before it is delivered, asks the store again: a removed user or
+a rotated token ends the connection, a changed role applies to the next message.
 
 The shared token cannot change while the daemon runs, so the owner is never re-checked.
 """
@@ -14,7 +14,7 @@ from __future__ import annotations
 import threading
 from typing import Any
 
-from ...kernel.users import Caller, UserStore
+from .users import Caller, UserStore, caller_of
 
 
 class Revoked(Exception):
@@ -51,8 +51,8 @@ class LiveCaller:
             if record is None or record.token_hash != self._token_hash:
                 self._revoked = True
                 raise Revoked
-            if record.role != self._caller.role:
-                self._caller = Caller(record.name, record.role, self._caller.source)
+            if (record.role, record.paths) != (self._caller.role, self._caller.paths):
+                self._caller = caller_of(record)
             return self._caller
 
     def _lookup(self, name: str) -> Any:

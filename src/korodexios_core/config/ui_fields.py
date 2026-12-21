@@ -1,6 +1,7 @@
-"""``core.ui.show_fields``: technical fields an admin chose to show to everyone.
+"""The ``core.ui`` settings with rules of their own: who sees the console, home, shown fields.
 
-Each entry is ``area/panel:field`` (for example ``tickets/queue:id``). The settings editor and
+``core.ui.show_fields`` holds technical fields an admin chose to show to everyone. Each entry is
+``area/panel:field`` (for example ``tickets/queue:id``). The settings editor and
 ``kdx config set`` refuse anything else, and the manifest only carries entries that pass, so a
 hand-edited file cannot put junk or an unbounded list in front of the browser.
 """
@@ -11,10 +12,34 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
+CONSOLE_ROLE_KEY = "core.ui.console_role"
+CONSOLE_ROLES = ("viewer", "contributor", "operator", "admin")
+HOME_KEY = "core.ui.home"
 SHOW_FIELDS_KEY = "core.ui.show_fields"
 MAX_SHOW_FIELDS = 200
 MAX_SHOW_FIELD_LENGTH = 160
 _ENTRY = re.compile(r"^[A-Za-z0-9_.\-]{1,64}/[A-Za-z0-9_.\-]{1,64}:[A-Za-z0-9_.\-]{1,64}$")
+
+_HOME = re.compile(r"^(?:/[A-Za-z0-9._~-]+)+/?$")
+
+
+def home_problem(value: Any) -> str:
+    """Return what is wrong with a ``core.ui.home`` value, or ''; empty means no home.
+
+    It becomes a redirect, so another host ('//host', 'https:'), an escape and '/' itself are
+    refused.
+    """
+    text = str(value or "").strip()
+    climbs = any(part in (".", "..") for part in text.split("/"))
+    if text and (climbs or not _HOME.match(text)):
+        return f"{HOME_KEY}: {text[:60]!r} is not a page of this daemon such as '/app/'"
+    return ""
+
+
+def ui_problem(key: str, value: Any) -> str:
+    """Return what is wrong with *value* for a ``core.ui`` key that has a rule here, or ''."""
+    checks = {SHOW_FIELDS_KEY: show_fields_problem, HOME_KEY: home_problem}
+    return checks[key](value) if key in checks else ""
 
 
 def show_field_problem(entry: Any) -> str:

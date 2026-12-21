@@ -29,7 +29,7 @@ import hmac
 import secrets
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from email.message import Message
@@ -40,6 +40,7 @@ from .. import jsonio
 from ..fsio import atomic_write_text
 from .locks import NamedLock
 from .passwords import check_strength, hash_password
+from .token_paths import clean_paths
 from .token_usage import USAGE_FILE_NAME, UsageLog
 from .user_names import (
     NAME_PATTERN as NAME_PATTERN,
@@ -105,6 +106,10 @@ class Caller:
     role: str
     source: str = "token"
     """'shared' for core.ipc.token, 'user' for a named user, 'anonymous' with auth off."""
+    paths: tuple[str, ...] = ()
+    """The only path prefixes this caller's token opens (token_paths.py); empty: no limit."""
+    holder: str = ""
+    """The person's own role when *role* is an agent's ceiling: it decides what they may read."""
 
     def allows(self, required: str) -> bool:
         """Return True when this caller holds at least *required*."""
@@ -112,10 +117,18 @@ class Caller:
 
     def capped(self, ceiling: str) -> Caller:
         """Return this caller with at most *ceiling*'s rights (an agent's ceiling); never more."""
-        return self if role_allows(ceiling, self.role) else Caller(self.name, ceiling, self.source)
+        if role_allows(ceiling, self.role):
+            return self
+        return replace(self, role=ceiling, holder=self.holder or self.role)
 
     def as_dict(self) -> dict[str, Any]:
-        return {"name": self.name, "role": self.role, "source": self.source}
+        view: dict[str, Any] = {"name": self.name, "role": self.role, "source": self.source}
+        return {**view, "paths": list(self.paths)} if self.paths else view
+
+
+def caller_of(user: UserRecord) -> Caller:
+    """Return *user* as a caller, with the limit of their token: the one way to make one."""
+    return Caller(user.name, user.role, "user", user.paths)
 
 
 def agent_headers(agent: bool) -> dict[str, str]:
@@ -126,7 +139,7 @@ def agent_headers(agent: bool) -> dict[str, str]:
 def label_agent(caller: Caller | None, headers: Message) -> Caller | None:
     """Return the shared token's caller under the agent's name when the request says so."""
     if headers.get(AGENT_HEADER) and caller is not None and caller.source == "shared":
-        return Caller(AGENT_NAME, caller.role, caller.source)
+        return replace(caller, name=AGENT_NAME)
     return caller
 
 
@@ -216,10 +229,19 @@ class UserStore:
             return self._users.get(str(name))
 
     def add(
-        self, name: str, role: str, password: str | None = None, *, unless_admin: bool = False
+        self,
+        name: str,
+        role: str,
+        password: str | None = None,
+        *,
+        unless_admin: bool = False,
+        paths: Sequence[str] = (),
     ) -> str:
-        """Create *name* with *role*; return the new token, which is never stored in clear."""
-        clean = validate_name(name)
+        """Create *name* with *role*; return the new token, which is never stored in clear.
+
+        With *paths* the token opens only those path prefixes (token_paths.py).
+        """
+        clean, limits = validate_name(name), clean_paths(list(paths))
         validate_role(role)
         hashed = hash_password(check_strength(password)) if password else ""
         with self._editing():
@@ -231,7 +253,7 @@ class UserStore:
                 )
             token = secrets.token_urlsafe(TOKEN_BYTES)
             self._users[clean] = UserRecord(
-                clean, role, hash_token(token), time.time(), password_hash=hashed
+                clean, role, hash_token(token), time.time(), password_hash=hashed, paths=limits
             )
             self._write()
         return token
@@ -319,9 +341,9 @@ class UserStore:
 
     def _keep_an_admin(self, name: str, new_role: str, keep_admin: bool) -> None:
         """Inside _editing: refuse when *name* is the last admin and would stop being one."""
-        if not keep_admin or new_role == "admin" or self._users[name].role != "admin":
+        if not keep_admin or new_role == "admin" or not self._users[name].full_admin:
             return
-        if not any(u.role == "admin" and u.name != name for u in self._users.values()):
+        if not any(u.full_admin and u.name != name for u in self._users.values()):
             raise LastAdmin(f"{name!r} is the last admin; make another admin first")
 
     def file_lock(self) -> NamedLock:

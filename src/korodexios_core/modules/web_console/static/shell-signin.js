@@ -130,6 +130,7 @@
     const secureUrl = /^https:\/\//.test(info.public_url || "") ? info.public_url : "";
     $("gate-secure").hidden = !secureUrl;
     if (secureUrl) $("gate-secure-link").href = secureUrl;
+    $("gate-closed").hidden = true;
     $("setup-form").hidden = !setup;
     $("setup-code-field").hidden = !info.setup_needs_code;
     $("setup-done").hidden = true;
@@ -152,6 +153,22 @@
     info = found;
     const link = KdxToken.linkResult ? KdxToken.linkResult() : "";
     draw(link === "refused" ? tf("This sign-in link is used up or expired. For a new one, run {command}.", { command: LINK_COMMAND }) : message);
+  }
+
+  // ---- signed in, but the console is closed to this role ------------------------------------------
+
+  // `me` is GET /api/v1/whoami: console false, and home is core.ui.home (a path of this daemon)
+  async function closed(me, words) {
+    await words;
+    $("gate-host").textContent = location.host;
+    ["gate-insecure", "setup-form", "setup-done", "signin-form", "gate-other", "gate-status"].forEach((id) => { $(id).hidden = true; });
+    $("gate-closed-who").textContent = me.name
+      ? tf("You are signed in as {name} ({role}).", { name: me.name, role: t(me.role) })
+      : t("You are not signed in.");
+    $("gate-closed-home").parentElement.hidden = !me.home;
+    if (me.home) $("gate-closed-home").setAttribute("href", me.home);
+    $("gate-closed").hidden = false;
+    $("gate-closed-title").focus();
   }
 
   // ---- the first account ------------------------------------------------------------------------
@@ -272,5 +289,7 @@
     if ($("token-gate").hidden) K.toast(words, true); else draw(words);
   });
 
-  K.signIn = { show, changePassword, say };
+  $("gate-closed-out").addEventListener("click", () => KdxToken.forget().catch(() => {}).then(() => { K.state.token = ""; K.showGate(t("Signed out.")); }));
+
+  K.signIn = { show, closed, changePassword, say };
 });

@@ -6,6 +6,7 @@
   "module_routes": [
     {
       "auth": "bool",
+      "console": "bool",
       "content_type": "str",
       "methods": "list",
       "module": "str",
@@ -29,6 +30,7 @@
     {
       "auth": "bool",
       "cache_control": "str",
+      "console": "bool",
       "index_names": "list",
       "methods": "list",
       "module": "str",

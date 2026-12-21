@@ -17,7 +17,7 @@ from weakref import WeakKeyDictionary
 
 from .owner_secret import shared_base
 from .ui_session import caller_for as session_caller
-from .users import OWNER_NAME, Caller, UserRecord, UserStore
+from .users import OWNER_NAME, Caller, UserRecord, UserStore, caller_of
 
 DAY = 86_400
 GUESS_LIMIT = 20
@@ -80,7 +80,7 @@ def identify(
         except ValueError:
             found = None
         if found is not None:
-            caller, old = Caller(found[0].name, found[0].role, "user"), found[1]
+            caller, old = caller_of(found[0]), found[1]
     if caller is None and presented:
         _guessed(server, address)
     if caller is None and session:

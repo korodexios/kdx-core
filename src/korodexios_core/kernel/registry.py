@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 from typing import Any
 
@@ -17,6 +17,7 @@ from ..constants import DEFAULT_STOP_TIMEOUT
 from ..events.bus import EventBus
 from ..exceptions import ModuleContractError
 from .cli_contract import CliCommand, CliSurface
+from .console_access import console_owns
 from .context import CoreContext
 from .contract import ModuleSpec, ModuleState, check_contract
 from .contracts import ContractRow, contract_rows
@@ -270,7 +271,7 @@ def collect_ipc_routes(module: Any, name: str, logger: Any) -> tuple[IpcRoute, .
     routes: list[IpcRoute] = []
     for candidate in declared:
         if isinstance(candidate, IpcRoute):
-            routes.append(candidate if candidate.module else _route_for_module(candidate, name))
+            routes.append(_route_for_module(candidate, name, module))
         else:
             logger.error(
                 f"module {name} declared {candidate!r}, which is not an IpcRoute",
@@ -279,11 +280,10 @@ def collect_ipc_routes(module: Any, name: str, logger: Any) -> tuple[IpcRoute, .
     return tuple(routes)
 
 
-def _route_for_module(route: IpcRoute, name: str) -> IpcRoute:
-    """Return *route* tagged as belonging to module *name*."""
-    from dataclasses import replace
-
-    return replace(route, module=name)
+def _route_for_module(route: IpcRoute, name: str, module: Any) -> IpcRoute:
+    """Return *route* tagged as belonging to module *name*, and to the console if it does."""
+    console = route.console or console_owns(module, route.path)
+    return replace(route, module=route.module or name, console=console)
 
 
 def collect_static_dirs(module: Any, name: str, logger: Any) -> tuple[IpcStaticMount, ...]:
@@ -312,8 +312,6 @@ def collect_static_dirs(module: Any, name: str, logger: Any) -> tuple[IpcStaticM
 
 def _static_for_module(mount: IpcStaticMount, name: str) -> IpcStaticMount:
     """Return *mount* attributed to module *name*."""
-    from dataclasses import replace
-
     return replace(mount, module=name)
 
 

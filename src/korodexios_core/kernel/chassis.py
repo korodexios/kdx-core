@@ -40,6 +40,7 @@ from .async_runtime import AsyncRuntime
 from .audit import AUDIT_FILE_NAME, AuditLog, mask_argv
 from .browser_features import requested
 from .cli_contract import CliCommand, CliRequest, CliSurface, add_command_arguments, rpc_parse_error
+from .console_access import command_refusal, reads_console
 from .context import CoreContext
 from .contracts import (
     ContractReport,
@@ -522,7 +523,7 @@ class Chassis:
             tls_key=self.tls_files()[1],
         )
         modules_routes = self.ipc_routes if self.config.get_bool("core.ipc.routes", True) else []
-        routes = [event_route(self.bus, lambda: self.ipc is None), *modules_routes]
+        routes = [event_route(self), *modules_routes]
         statics = list(self.ipc_static) if self.config.get_bool("core.ipc.static", True) else []
         rpc_enabled = self.config.get_bool("core.ipc.rpc", True)
         server = IpcServer(
@@ -567,7 +568,7 @@ class Chassis:
             "core.ipc.started",
             {
                 "host": options.host,
-                "port": server.discovery.port if server.discovery else None,
+                **server.ports(),
                 "auth": options.auth,
                 "token_source": options.token_source,
                 "lan_accessible": server.lan_accessible,
@@ -1001,18 +1002,17 @@ class Chassis:
     def job_report(self, job_id: str = "") -> Any:
         """Return one job with its output so far, every job without it, or None.
 
-        The output is its owner's and an admin's to read: a viewer sees that a job ran,
-        not what an admin's command printed. Another caller's job answers like an unknown
-        one, so its id reveals nothing either.
+        The output is its owner's and (in the console) an admin's to read. Another caller's
+        job answers like an unknown one, so its id reveals nothing either.
         """
         if job_id:
             job = self.jobs.get(job_id)
             if job is None:
                 return None
             caller = current_caller()
-            if caller is not None and not caller.allows("admin") and caller.name != job.user:
-                return None
-            return job.as_dict()
+            theirs = caller is None or caller.name == job.user
+            whole = caller is not None and caller.allows("admin") and reads_console(caller, "admin")
+            return job.as_dict() if theirs or whole else None
         return {
             "running": self.jobs.running(),
             "jobs": [job.as_dict(output=False) for job in self.jobs.list()],
@@ -1029,11 +1029,10 @@ class Chassis:
     ) -> Callable[[], dict[str, Any]]:
         """Resolve and parse one delegated command now; return the call that runs it.
 
-        Every refusal - an unknown path (LookupError), a command kept off the control
-        plane with 'remote=False' (PermissionError), arguments that do not parse - is
-        raised here, before anything runs, so a background job is only ever started
-        for a command that will actually execute. *buffer* receives the output as it
-        is written, which is how a job shows progress while it runs.
+        Every refusal - an unknown path (LookupError), a command kept off the control plane or
+        in the console (PermissionError), arguments that do not parse - is raised here, before
+        anything runs, so a background job is only ever started for a command that will actually
+        execute. *buffer* receives the output as it is written: how a job shows its progress.
         """
         cleaned = str(command).strip()
         words = cleaned.split()
@@ -1091,8 +1090,8 @@ class Chassis:
                 "(the module declared it remote=False)"
             )
         caller = current_caller()
-        refusal = rpc_refusal(caller, required, " ".join(walked))
-        if refusal:
+        path = " ".join(walked)
+        if refusal := rpc_refusal(caller, required, path) or command_refusal(self, top, path):
             raise PermissionError(refusal)
         namespace = self._rpc_namespace(target, args, trailing, words)
         request = CliRequest(

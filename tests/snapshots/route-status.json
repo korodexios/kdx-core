@@ -24,6 +24,7 @@
     {
       "auth": "bool",
       "cache_control": "str",
+      "console": "bool",
       "directory": "str",
       "index_names": "list",
       "methods": "list",

@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
+from .token_paths import clean_paths
 from .user_names import validate_name, validate_role
 
 
@@ -25,6 +26,13 @@ class UserRecord:
     """The token a rotation replaced keeps working until then (0: it stopped at once)."""
     password_hash: str = ""
     """The scrypt hash of the console password; empty when the user has none."""
+    paths: tuple[str, ...] = ()
+    """The only path prefixes this user's token opens (token_paths.py); empty: no limit."""
+
+    @property
+    def full_admin(self) -> bool:
+        """Return True for an admin who can open everything: a limited token runs no daemon."""
+        return self.role == "admin" and not self.paths
 
     def as_dict(self, *, secret: bool = False) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -36,6 +44,8 @@ class UserRecord:
             payload["enabled_at"] = round(self.enabled_at, 3)
         if self.old_until:
             payload["old_until"] = round(self.old_until, 3)
+        if self.paths:
+            payload["paths"] = list(self.paths)
         if not secret:
             payload["has_password"] = bool(self.password_hash)
         if secret:
@@ -61,6 +71,21 @@ class Unreadable:
     detail: str = ""
 
 
+def _record(item: dict[str, Any]) -> UserRecord:
+    """Return one entry as a record; KeyError or ValueError when it cannot be used."""
+    return UserRecord(
+        name=validate_name(item["name"]),
+        role=validate_role(item["role"]),
+        token_hash=str(item["token_sha256"]),
+        created_at=float(item.get("created_at", 0.0)),
+        enabled_at=float(item.get("enabled_at", 0.0)),
+        old_hash=str(item.get("old_token_sha256", "")),
+        old_until=float(item.get("old_until", 0.0)),
+        password_hash=str(item.get("password_scrypt", "")),
+        paths=clean_paths(item.get("paths", [])),  # a damaged limit is no "no limit"
+    )
+
+
 def read_records(raw: Any) -> tuple[dict[str, UserRecord], list[Unreadable]]:
     """Return (the usable users by name, every entry that could not be used and why).
 
@@ -80,16 +105,7 @@ def read_records(raw: Any) -> tuple[dict[str, UserRecord], list[Unreadable]]:
             bad.append(Unreadable(position, "", "not-a-record"))
             continue
         try:
-            record = UserRecord(
-                name=validate_name(item["name"]),
-                role=validate_role(item["role"]),
-                token_hash=str(item["token_sha256"]),
-                created_at=float(item.get("created_at", 0.0)),
-                enabled_at=float(item.get("enabled_at", 0.0)),
-                old_hash=str(item.get("old_token_sha256", "")),
-                old_until=float(item.get("old_until", 0.0)),
-                password_hash=str(item.get("password_scrypt", "")),
-            )
+            record = _record(item)
         except KeyError as exc:
             bad.append(Unreadable(position, name, "missing", str(exc.args[0])))
             continue

@@ -14,7 +14,6 @@ import contextlib
 import hmac
 import json
 import os
-import ssl
 import sys
 import threading
 import time
@@ -29,6 +28,7 @@ from ..units import page_size
 from ..version import CORE_API_VERSION
 from .audit import AuditLog, rpc_answer
 from .caller_check import identify as identify_caller
+from .console_access import OPEN_ROLE, reads_console
 from .http_files import (
     CONTENT_OCTET_STREAM,
     IpcFile,
@@ -36,13 +36,26 @@ from .http_files import (
     parse_byte_range,
 )
 from .ipc_client import IpcDiscovery, _decode
-from .ipc_handler import _ControlHandler, _ControlServer
+from .ipc_doors import open_doors
+from .ipc_handler import _ControlServer
 from .ipc_hosts import (
     LOOPBACK_HOSTS,
     browser_refusal,
     clean_origins,
     is_loopback_host,
     listed_origin,
+)
+from .ipc_paths import (
+    CONSOLE_ROUTES,
+    HEALTH_PATH,
+    JOBS_PATH,
+    RELOAD_PATH,
+    ROUTES,
+    RPC_PATH,
+    SCHEMA_PATH,
+    SHUTDOWN_PATH,
+    STATUS_PATH,
+    WHOAMI_PATH,
 )
 from .ipc_wire import (
     CONTENT_HTML,
@@ -52,21 +65,12 @@ from .ipc_wire import (
     DEFAULT_PORT,
     DEFAULT_ROUTE_METHODS,
     DISCOVERY_NAME,
-    HEALTH_PATH,
     HTTP_METHODS,
     IS_LINUX,
-    JOBS_PATH,
     MAX_IPC_PAYLOAD_BYTES,
     MAX_STREAMS,
-    RELOAD_PATH,
-    ROUTES,
-    RPC_PATH,
-    SCHEMA_PATH,
-    SHUTDOWN_PATH,
     STATIC_METHODS,
-    STATUS_PATH,
     TOKEN_HEADER,
-    WHOAMI_PATH,
     WILDCARD_HOSTS,
     IpcError,
     IpcRequest,
@@ -201,6 +205,10 @@ class IpcOptions:
     token_sleep_days: int = 90  # a user token unused this long is refused (0: never)
     front: tuple[tuple[str, ...], str] = ((), "")  # trusted proxies, public_url: request_secure
     fallback_attempts: int = 5
+    console_role: str = OPEN_ROLE  # core.ui.console_role: console_access.py
+    home: str = ""  # core.ui.home: where '/' leads
+    ui_host: str = ""  # core.ui.host and core.ui.port: the console's own port (ipc_doors.py)
+    ui_port: int = 0
     tls_cert: Path | None = None
     tls_key: Path | None = None
 
@@ -233,8 +241,7 @@ class IpcServer:
         self._state_fn = state_fn
         self._options = options or IpcOptions()
         self.logger = logger
-        self._httpd: _ControlServer | None = None
-        self._thread: threading.Thread | None = None
+        self._servers: list[_ControlServer] = []  # one for each port (ipc_doors.py)
         self._discovery: IpcDiscovery | None = None
         self._requests = self._errors = self._streams = 0
         self._counter_lock = threading.Lock()
@@ -252,6 +259,7 @@ class IpcServer:
         self.users, self.audit, self.front = users, audit, self._options.front
         self.session_limits = self._options.session_limits  # ui_session.session_limits
         self.token_sleep_days = self._options.token_sleep_days  # caller_check.asleep
+        self.console_role, self.home = self._options.console_role, self._options.home
 
     def add_route(self, route: IpcRoute) -> IpcServer:
         """Publish *route* on the control plane; a re-registration replaces it."""
@@ -359,13 +367,16 @@ class IpcServer:
     def whoami(self, caller: Caller | None) -> dict[str, Any]:
         """Return who the request was made as, and which routes that opens."""
         if caller is None:
-            return {"name": None, "role": None, "source": "anonymous", "can": []}
+            nobody: dict[str, Any] = {"name": None, "role": None, "source": "anonymous", "can": []}
+            return {**nobody, "console": reads_console(None, self.console_role), "home": self.home}
         can = [
             route
             for route in ROUTES
             if self.required_role(route) is None or caller.allows(str(self.required_role(route)))
         ]
-        return {**caller.as_dict(), "can": can}
+        console = reads_console(caller, self.console_role)
+        can = [route for route in can if console or route not in CONSOLE_ROUTES]
+        return {**caller.as_dict(), "can": can, "console": console, "home": self.home}
 
     def audit_event(
         self,
@@ -413,9 +424,14 @@ class IpcServer:
             str(item).strip() for item in hosts if str(item).strip()
         )
 
-    def cross_origin_refusal(self, host: str | None, origin: str | None) -> str | None:
-        """Return why a browser-borne request must be refused, or None (see browser_refusal)."""
-        loopback = is_loopback_host(self._bound_host or self._options.host)
+    def cross_origin_refusal(
+        self, host: str | None, origin: str | None, bound: str = ""
+    ) -> str | None:
+        """Return why a browser-borne request must be refused, or None (see browser_refusal).
+
+        *bound* is the address of the port the request came in by: each port has its own rule.
+        """
+        loopback = is_loopback_host(bound or self._bound_host or self._options.host)
         options = self._options
         return browser_refusal(
             host,
@@ -514,48 +530,17 @@ class IpcServer:
 
     def start(self) -> IpcServer:
         """Bind to the loopback interface, announce the endpoint, serve in background."""
-        if self._httpd is not None:
+        if self._servers:
             return self
-        host = self._options.host
-        httpd: _ControlServer | None = None
-        last_error: OSError | None = None
-        for attempt in range(max(1, self._options.fallback_attempts)):
-            port = self._options.port if self._options.port else 0
-            candidate = port + attempt if port else 0
-            try:
-                httpd = _ControlServer((host, candidate), _ControlHandler)
-                break
-            except OSError as exc:
-                last_error = exc
-                if not port:
-                    break
-        if httpd is None:
-            raise IpcError(
-                f"cannot bind the control plane to {host}: {last_error}",
-                hint="Free core.ipc.port or set it to 0 to take an ephemeral port.",
-            ) from last_error
-        httpd.daemon_threads = True
-        scheme = "http"
-        if self._options.tls_cert is not None:
-            try:
-                httpd.socket = self._tls_context().wrap_socket(
-                    httpd.socket, server_side=True, do_handshake_on_connect=False
-                )
-            except (OSError, ssl.SSLError) as exc:
-                httpd.server_close()
-                raise IpcError(
-                    f"cannot serve TLS with {self._options.tls_cert}: {exc}",
-                    hint="run 'kdx tls init', or point core.ipc.tls_cert and "
-                    "core.ipc.tls_key at a readable PEM certificate and key",
-                ) from exc
-            scheme = "https"
-        self._httpd = httpd
+        self._servers = open_doors(self._options)
+        httpd = self._servers[0]  # the console's port when it has one of its own
+        scheme = "https" if self._options.tls_cert is not None else "http"
         self._started_at = time.time()
-        bound_host = str(httpd.server_address[0])
-        bound_port = int(httpd.server_address[1])
+        bound_host, bound_port = str(httpd.server_address[0]), int(httpd.server_address[1])
         # A wildcard bind is announced as loopback (what a local client dials); bound_host keeps it.
         announce_host = DEFAULT_HOST if is_wildcard_host(bound_host) else bound_host
-        self._lan_accessible = not is_loopback_host(bound_host)
+        hosts = [str(server.server_address[0]) for server in self._servers]
+        self._lan_accessible = any(not is_loopback_host(host) for host in hosts)
         self._discovery = IpcDiscovery(
             pid=os.getpid(),
             host=announce_host,
@@ -566,17 +551,22 @@ class IpcServer:
             scheme=scheme,
             cafile=str(self._options.tls_cert) if scheme == "https" else "",
             bound_host=bound_host,
+            application_port=int(self._servers[-1].server_address[1])
+            if len(self._servers) > 1
+            else 0,
         )
         self._bound_host = bound_host
-        httpd.kdx_ipc = self
-        self._thread = threading.Thread(target=httpd.serve_forever, name="kdx-ipc", daemon=True)
-        self._thread.start()
+        for server in self._servers:
+            server.kdx_ipc = self
+            serve = threading.Thread(target=server.serve_forever, name="kdx-ipc", daemon=True)
+            server.kdx_thread = serve
+            serve.start()
         self._write_discovery()
         if self.logger is not None:
             self.logger.info(
                 "ipc control plane ready",
                 host=bound_host,
-                port=bound_port,
+                **self.ports(),
                 pid=os.getpid(),
                 auth=self._options.auth,
                 token_source=self._options.token_source,
@@ -587,19 +577,6 @@ class IpcServer:
             )
         return self
 
-    def _tls_context(self) -> ssl.SSLContext:
-        """Return the server context: TLS 1.2 or newer, the configured certificate.
-
-        The handshake is deferred to the connection's own handler thread (it happens on
-        the first read), so a client that connects and stalls holds only its own thread
-        and is dropped by the socket timeout, never the accept loop.
-        """
-        context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-        context.minimum_version = ssl.TLSVersion.TLSv1_2
-        key = self._options.tls_key or self._options.tls_cert
-        context.load_cert_chain(str(self._options.tls_cert), str(key))
-        return context
-
     @property
     def tls(self) -> bool:
         """Return True when the control plane speaks https."""
@@ -607,16 +584,20 @@ class IpcServer:
 
     def stop(self, timeout: float = 5.0) -> None:
         """Stop accepting requests, close the socket, remove the discovery file."""
-        httpd, self._httpd = self._httpd, None
-        if httpd is not None:
+        servers, self._servers = self._servers, []
+        for server in servers:
             with contextlib.suppress(Exception):
-                httpd.shutdown()
-                httpd.wait_idle(lambda: self.open_streams, timeout)
+                server.shutdown()
+        if servers:  # streams are counted together, so the ports are waited for together
+            first, others = servers[0], servers[1:]
             with contextlib.suppress(Exception):
-                httpd.server_close()
-        thread, self._thread = self._thread, None
-        if thread is not None and thread.is_alive():
-            thread.join(timeout=max(0.0, float(timeout)))
+                first.wait_idle(lambda: self.open_streams - sum(s.busy for s in others), timeout)
+        for server in servers:
+            with contextlib.suppress(Exception):
+                server.server_close()
+        for server in servers:
+            if server.kdx_thread is not None:
+                server.kdx_thread.join(timeout=max(0.0, float(timeout)))
         self._remove_discovery()
 
     @property
@@ -628,6 +609,13 @@ class IpcServer:
     def discovery_token(self) -> str:
         """Return the shared secret clients must present."""
         return self._discovery.token if self._discovery is not None else self._options.token
+
+    def ports(self) -> dict[str, Any]:
+        """Return the port people reach the application by, and the console's own if it has one."""
+        found = self._discovery
+        if found is None or not found.application_port:
+            return {"port": found.port if found is not None else None}
+        return {"port": found.application_port, "console_port": found.port}
 
     def requires_token(self, route: str) -> bool:
         """Return True when *route* must present a token (see required_role).
@@ -663,7 +651,7 @@ class IpcServer:
     @property
     def running(self) -> bool:
         """Return True while the server is serving requests."""
-        return self._httpd is not None
+        return bool(self._servers)
 
     def health(self) -> dict[str, Any]:
         """Return the unauthenticated liveness payload."""
@@ -772,7 +760,7 @@ class IpcServer:
                     "auth": self.requires_token(WHOAMI_PATH),
                     "content_type": CONTENT_JSON,
                     "summary": "who the presented token belongs to, and which routes it opens",
-                    "fields": ["can", "name", "role", "source"],
+                    "fields": ["can", "console", "home", "name", "role", "source"],
                 },
             ],
             "module_routes": [route.as_dict() for route in self.module_routes()],

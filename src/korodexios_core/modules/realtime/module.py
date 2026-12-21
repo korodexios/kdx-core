@@ -27,14 +27,14 @@ from typing import Any
 
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...events.bus import Event, Subscription
-from ...kernel.audit import shown_to
 from ...kernel.contract import Module
+from ...kernel.event_access import EventGate
 from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.jobs import JobLimitError
+from ...kernel.live_caller import Revoked
 from ...kernel.users import Caller, acting_as
 from ...kernel.websocket import IpcWebSocket, WebSocket, WebSocketClosed
 from ...version import __version__
-from .live_caller import LiveCaller, Revoked
 
 WS_PATH = "/api/v1/ws"
 INBOUND_PREFIX = "inbound"
@@ -110,7 +110,7 @@ class RealtimeModule(Module):
         return data
 
     def _route(self, request: IpcRequest) -> IpcWebSocket:
-        live = LiveCaller(request.caller, getattr(self.require_context().chassis, "users", None))
+        live = EventGate(self.require_context().chassis, request.caller, WS_PATH)
 
         def session(socket_: WebSocket) -> None:
             Session(self, socket_, live).run()
@@ -130,7 +130,7 @@ class RealtimeModule(Module):
 class Session:
     """One connection: a reader on the handler thread, a writer thread for the outbox."""
 
-    def __init__(self, module: RealtimeModule, socket_: WebSocket, live: LiveCaller) -> None:
+    def __init__(self, module: RealtimeModule, socket_: WebSocket, live: EventGate) -> None:
         self.module = module
         self.socket = socket_
         self.live = live
@@ -276,16 +276,9 @@ class Session:
             def deliver(event: Event) -> None:
                 if self.revoked():
                     return
-                self.send(
-                    {
-                        "type": "event",
-                        "name": event.name,
-                        "source": event.source,
-                        "at": round(event.at, 3),
-                        "sequence": event.sequence,
-                        "payload": shown_to(self.caller, event.payload),
-                    }
-                )
+                frame = self.live.frame(event)
+                if frame is not None:
+                    self.send({"type": "event", **frame})
 
             self.subscriptions[pattern] = self.module.bus.subscribe(
                 pattern, deliver, name="realtime.ws"

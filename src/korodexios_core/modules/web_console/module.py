@@ -31,10 +31,11 @@ from ...config.layered import is_secret_key, redact_for_display
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...events.bus import Event
-from ...kernel.audit import read_audit, shown_to
+from ...kernel.audit import read_audit
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
 from ...kernel.context import CoreContext
 from ...kernel.contract import Module
+from ...kernel.event_access import EventGate
 from ...kernel.i18n import I18n
 from ...kernel.ipc import (
     DISCOVERY_NAME,
@@ -166,11 +167,7 @@ class WebConsoleModule(Module):
     def static_dirs(self) -> tuple[IpcStaticMount, ...]:
         """Serve the page's files; they hold no secret, so they need no token."""
         page = FRONTENDS.get(self.config.get_str("frontend", "shell"), SHELL_PAGE)
-        return (
-            IpcStaticMount(
-                route_prefix=UI_PREFIX, directory=STATIC_DIR, auth=False, index_names=(page,)
-            ),
-        )
+        return (IpcStaticMount(UI_PREFIX, directory=STATIC_DIR, console=True, index_names=(page,)),)
 
     def ipc_routes(self) -> tuple[IpcRoute, ...]:
         """Answer the page's reads: the command catalog, the log tail, the config."""
@@ -815,17 +812,21 @@ class WebConsoleModule(Module):
         return {"entries": read_audit(audit.path, limit=max(1, min(MAX_LOG_LINES, limit)))}
 
     def _events_route(self, request: IpcRequest) -> IpcStream:
-        """Stream every bus event to one browser until it leaves or the chassis stops."""
-        return IpcStream(self.event_feed(who=request.caller))
+        """Stream bus events to one browser until it leaves or the chassis stops."""
+        gate = EventGate(self.require_context().chassis, request.caller, EVENTS_PATH)
+        return IpcStream(self.event_feed(gate=gate))
 
-    def event_feed(self, keepalive: float = KEEPALIVE_SECONDS, who: Any = None) -> Iterator[bytes]:
-        """Yield SSE frames (one per event, a comment while idle) as *who* may see them.
+    def event_feed(
+        self, keepalive: float = KEEPALIVE_SECONDS, gate: EventGate | None = None
+    ) -> Iterator[bytes]:
+        """Yield SSE frames (one per event, a comment while idle) of what *gate* lets through.
 
         The bus calls the subscriber on the publishing thread, so it only drops the
         event into this feed's bounded queue; a browser that reads too slowly loses
         events instead of slowing the module that published them.
         """
         feed: queue.Queue[Event | None] = queue.Queue(maxsize=EVENT_QUEUE_SIZE)
+        rules = gate or EventGate(None, None, EVENTS_PATH)
 
         def deliver(event: Event) -> None:
             with contextlib.suppress(queue.Full):
@@ -844,14 +845,10 @@ class WebConsoleModule(Module):
                     continue
                 if event is None:
                     return
-                frame = {
-                    "name": event.name,
-                    "source": event.source,
-                    "at": round(event.at, 3),
-                    "sequence": event.sequence,
-                    "payload": shown_to(who, event.payload),
-                }
-                yield f"data: {json.dumps(frame, default=str)}\n\n".encode()
+                if (frame := rules.sse(event)) is None:
+                    return
+                if frame:
+                    yield frame
         finally:
             subscription.unsubscribe(self.bus)
             with self._feeds_lock:

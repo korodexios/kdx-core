@@ -21,6 +21,7 @@ from .http_files import (
     range_headers,
     read_window,
 )
+from .ipc_paths import ROUTES
 from .users import ROLES, Caller
 from .websocket import protocol_token
 
@@ -50,27 +51,6 @@ CASE_INSENSITIVE_PATHS: Final[bool] = os.name == "nt"
 
 IS_LINUX: Final[bool] = sys.platform.startswith("linux")
 
-HEALTH_PATH = "/health"
-STATUS_PATH = "/api/v1/status"
-SHUTDOWN_PATH = "/api/v1/shutdown"
-SCHEMA_PATH = "/api/v1/schema"
-RPC_PATH = "/api/v1/rpc"
-RELOAD_PATH = "/api/v1/reload"
-JOBS_PATH = "/api/v1/jobs"
-WHOAMI_PATH = "/api/v1/whoami"
-ROUTES = (
-    HEALTH_PATH,
-    STATUS_PATH,
-    SHUTDOWN_PATH,
-    SCHEMA_PATH,
-    RPC_PATH,
-    RELOAD_PATH,
-    JOBS_PATH,
-    WHOAMI_PATH,
-)
-ACTING_ROUTES: Final[frozenset[str]] = frozenset(
-    {"/api/v1/rpc", "/api/v1/reload", "/api/v1/shutdown"}
-)
 RPC_METHODS = ("POST",)
 RELOAD_METHODS = ("POST",)
 
@@ -143,6 +123,8 @@ class IpcRoute:
     content_type: str = CONTENT_JSON
     role: str = ""
     """The least role allowed to call the route; empty: viewer for reads, operator for writes."""
+    console: bool = False
+    """Only the console needs it: core.ui.console_role and core.ui.port guard it too."""
 
     def __post_init__(self) -> None:
         if self.role and self.role not in ROLES:
@@ -196,6 +178,7 @@ class IpcRoute:
             "summary": self.summary,
             "content_type": self.content_type,
             "role": self.role,
+            "console": bool(self.console),
         }
 
     def declared_content_type(self) -> str:
@@ -367,6 +350,7 @@ class IpcStaticMount:
     auth: bool = False
     module: str = ""
     embeddable: bool = False  # the same origin (the shell's embed panel) may frame it
+    console: bool = False  # the console's own files: served only by its port (core.ui.port)
     untrusted: bool = False  # user content: sandboxed, html/svg/xml downloaded, never run
 
     def __post_init__(self) -> None:
@@ -461,6 +445,7 @@ class IpcStaticMount:
             "index_names": list(self.index_names),
             "cache_control": self.cache_control,
             "auth": bool(self.auth),
+            "console": bool(self.console),
             "module": self.module,
             "methods": list(STATIC_METHODS),
         }

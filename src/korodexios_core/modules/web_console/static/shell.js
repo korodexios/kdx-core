@@ -1788,16 +1788,26 @@
     }
   }
 
-  async function boot() {
+  // below core.ui.console_role: a fresh sign-in goes on to the application, a visit says why not here
+  function closeConsole(me, fresh) {
+    if (fresh && me.home) { location.assign(me.home); return; }
+    $("token-gate").hidden = false;
+    behindGate(true);
+    $("state-pill").textContent = t("locked");
+    K.signIn.closed(me);
+  }
+
+  async function boot(signedIn) {
     try {
+      const me = await api("/api/v1/whoami").catch((error) => { if (error instanceof AuthError) throw error; return {}; });
       const prefs = await api("/api/v1/ui/prefs");
       await loadI18n((prefs.settings || {}).locale);
+      if (me.console === false) { closeConsole(me, signedIn === true); return; }
       state.manifest = await api(`/api/v1/ui/manifest?locale=${encodeURIComponent(i18n.locale)}`);
       state.prefs = prefs;
       state.prefs.layout = prefs.layout || {};
       await loadTheme();
       state.catalog = (await api("/api/v1/ui/catalog").catch(() => ({}))).commands || [];
-      const me = await api("/api/v1/whoami").catch(() => ({}));
       state.me = me.name ? me : null;
       $("token-gate").hidden = true;
       behindGate(false);
@@ -1989,7 +1999,7 @@
   document.addEventListener("keydown", shortcuts);
   window.addEventListener("hashchange", () => { followRoute(); });
   // signed in by the sign-in page or by a link opened in this tab (token-store.js): no reload
-  window.addEventListener("kdx-signed-in", () => { state.token = readToken(); boot(); });
+  window.addEventListener("kdx-signed-in", () => { state.token = readToken(); boot(true); });
   window.addEventListener("resize", () => { if (state.prefs) applyLayout(); });
   renderInspector([]);
   KdxToken.ready.then(async () => {

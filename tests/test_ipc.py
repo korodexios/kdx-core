@@ -19,6 +19,7 @@ import pytest
 from korodexios_core.cli.entry import main
 from korodexios_core.constants import IPC_SCHEMA_VERSION, ExitCode
 from korodexios_core.kernel import ipc as ipc_module
+from korodexios_core.kernel import ipc_handler
 from korodexios_core.kernel.chassis import Chassis, ChassisOptions, ChassisState
 from korodexios_core.kernel.ipc import (
     DEFAULT_ROUTE_METHODS,
@@ -199,7 +200,7 @@ def test_shutdown_is_requested_before_the_response_commits(
     order: list[str] = []
     server, _ = make_server(tmp_path)
     base = server.discovery.base_url()  # type: ignore[union-attr]
-    handler = ipc_module._ControlHandler
+    handler = ipc_handler._ControlHandler
 
     real_request_shutdown = server.request_shutdown
     real_reply = handler._reply
@@ -723,7 +724,7 @@ def test_a_socket_that_closes_mid_response_does_not_end_the_control_plane(
     def hung_up(self: object) -> None:
         raise BrokenPipeError(32, "Broken pipe")
 
-    monkeypatch.setattr(ipc_module._ControlHandler, "end_headers", hung_up)
+    monkeypatch.setattr(ipc_handler._ControlHandler, "end_headers", hung_up)
     port = int(server.discovery.port)  # type: ignore[union-attr]
     assert request_health(port) == b""
     monkeypatch.undo()
@@ -744,7 +745,7 @@ def test_a_socket_closed_while_the_plane_is_stopping_is_logged_quietly(
     def reset(self: object) -> None:
         raise ConnectionResetError(104, "Connection reset by peer")
 
-    monkeypatch.setattr(ipc_module._ControlHandler, "end_headers", reset)
+    monkeypatch.setattr(ipc_handler._ControlHandler, "end_headers", reset)
     monkeypatch.setattr(ipc_module.IpcServer, "running", property(lambda _self: False))
     request_health(int(server.discovery.port))  # type: ignore[union-attr]
     lines = server.logger.lines
@@ -763,7 +764,7 @@ def test_a_descriptor_that_vanished_mid_request_ends_the_connection(
     def bad_descriptor(self: object, method: str) -> None:
         raise OSError(errno.EBADF, "Bad file descriptor")
 
-    monkeypatch.setattr(ipc_module._ControlHandler, "_route", bad_descriptor)
+    monkeypatch.setattr(ipc_handler._ControlHandler, "_route", bad_descriptor)
     assert request_health(int(server.discovery.port)) == b""  # type: ignore[union-attr]
     assert ("warning", "ipc socket closed mid-response") in server.logger.lines
     assert server.running is True
@@ -780,7 +781,7 @@ def test_a_real_fault_is_not_swept_under_a_closed_socket(
     def not_a_socket(self: object, method: str) -> None:
         raise ValueError("not a socket")
 
-    monkeypatch.setattr(ipc_module._ControlHandler, "_route", not_a_socket)
+    monkeypatch.setattr(ipc_handler._ControlHandler, "_route", not_a_socket)
     request_health(int(server.discovery.port))  # type: ignore[union-attr]
     captured = capfd.readouterr()
     assert "ValueError" in captured.err, "socketserver reports the fault the handler raised"

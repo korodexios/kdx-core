@@ -1,5 +1,7 @@
 {
   "can": "list",
+  "console": "bool",
+  "home": "str",
   "name": "str",
   "role": "str",
   "source": "str"

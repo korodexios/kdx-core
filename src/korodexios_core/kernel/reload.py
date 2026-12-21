@@ -17,8 +17,10 @@ from typing import TYPE_CHECKING, Any, TypedDict
 from ..exceptions import ConfigurationError, KorodexiosError
 from ..security.level import policy_for
 from .client_origin import clean_public_url, clean_trusted_proxies
+from .console_access import console_role
 from .contract import ModuleState
 from .ipc_hosts import clean_origins
+from .request_gate import home_of
 from .ui_session import session_limits
 
 if TYPE_CHECKING:
@@ -58,6 +60,10 @@ class IpcLists(TypedDict):
     session_limits: tuple[int, int, int]
     token_sleep_days: int
     front: tuple[tuple[str, ...], str]
+    console_role: str
+    home: str
+    ui_host: str
+    ui_port: int
 
 
 def ipc_lists(config: LayeredConfig) -> IpcLists:
@@ -69,6 +75,10 @@ def ipc_lists(config: LayeredConfig) -> IpcLists:
         "session_limits": session_limits(config),  # the level's idle window, the ttl ceiling
         "token_sleep_days": policy_for(config).token_sleep_days,
         "front": proxy_front(config),
+        "console_role": console_role(config),
+        "home": home_of(config),
+        "ui_host": config.get_str("core.ui.host", "").strip(),
+        "ui_port": config.get_int("core.ui.port", 0),
     }
 
 
@@ -101,7 +111,7 @@ def apply_live_ipc(ipc: IpcServer | None, config: LayeredConfig, changed: list[s
         ipc.set_cookie_auth(config.get_bool("core.ipc.ui_token_cookie", True))
     lists = ipc_lists(config)
     ipc.session_limits, ipc.token_sleep_days = lists["session_limits"], lists["token_sleep_days"]
-    ipc.front = lists["front"]
+    ipc.front, ipc.console_role, ipc.home = lists["front"], lists["console_role"], lists["home"]
 
 
 LIVE_STATES = (ModuleState.INITIALIZED, ModuleState.RUNNING)

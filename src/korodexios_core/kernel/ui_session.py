@@ -43,7 +43,7 @@ from .client_origin import request_secure
 from .ipc_wire import presented_token
 from .owner_secret import shared_base
 from .session_keys import ring
-from .users import OWNER_NAME, Caller, UserStore
+from .users import OWNER_NAME, Caller, UserStore, caller_of
 
 COOKIE_PREFIX = "kdx_session"
 VERSION = "v2"
@@ -189,7 +189,7 @@ def caller_for(value: str | None, shared: str, users: UserStore | None) -> Calle
     if name == OWNER_NAME:
         return Caller(OWNER_NAME, "admin", "shared")
     user = users.get(name) if users is not None else None
-    return Caller(user.name, user.role, "user") if user is not None else None
+    return caller_of(user) if user is not None else None
 
 
 def renewed(

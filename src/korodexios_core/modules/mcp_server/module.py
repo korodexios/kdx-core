@@ -29,6 +29,10 @@ from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...fsio import atomic_write_text
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
+from ...kernel.console_access import (
+    console_role,
+    reads_console,
+)
 from ...kernel.contract import Module
 from ...kernel.ipc import (
     DEFAULT_PORT,
@@ -45,6 +49,7 @@ from ...kernel.users import AGENT_NAME, ROLES, Caller, acting_as, current_caller
 from ...logging.engine import tail_lines
 from ...version import __version__
 from .agents_view import agents_route
+from .application import application_server, module_resources
 from .health import HEALTH_SCHEMA, health_tool, json_result
 from .proposal_tool import DESCRIPTION as PROPOSAL_DESCRIPTION
 from .proposal_tool import draft_proposal
@@ -329,17 +334,8 @@ class McpServerModule(Module):
                     McpResource(uri=uri, name=file_name, description=label, read=_reader(path))
                 )
         registry = context.registry
-        for record in registry.ordered() if registry is not None else []:
-            hook = getattr(record.module, "mcp_resources", None)
-            if record.module is self or not callable(hook):
-                continue
-            try:
-                offered = hook()
-            except Exception as exc:  # one module's hook never hides the others
-                self.logger.warning("mcp_resources failed", module=record.spec.name, error=str(exc))
-                continue
-            items.extend(item for item in offered or () if isinstance(item, McpResource))
-        return items
+        others = [r for r in registry.ordered() if r.module is not self] if registry else []
+        return items + module_resources(others, self.logger)
 
     def _proposal_tool(self, values: Mapping[str, Any]) -> ToolResult:
         return draft_proposal(self.require_context(), values, PROPOSAL_FIELDS)
@@ -393,7 +389,11 @@ class McpServerModule(Module):
         def run(path: str, argv: list[str]) -> ToolResult:
             return self._run_in_chassis(chassis, path, argv, caller)
 
-        server = self.build_server(run, role=role, health=lambda: _status_of(chassis))
+        if reads_console(request.caller, console_role(self.require_context().config)):
+            server = self.build_server(run, role=role, health=lambda: _status_of(chassis))
+        else:
+            registry = self.require_context().registry
+            server = application_server(registry, run, role, self.logger)
         reply = server.handle(request.payload)
         if reply is None:
             return IpcResponse(b"", status=202)
@@ -434,7 +434,7 @@ class McpServerModule(Module):
         context = request.context
         chassis = request.options.get("chassis") or context.chassis
         role = self._role(request)
-        agent = Caller(AGENT_NAME, role, "mcp")
+        agent = Caller(AGENT_NAME, role, "mcp", holder="admin")  # started by the owner here
         discovery = None
         if not request.flag("in_process"):
             found = IpcDiscovery.load(Path(context.paths.state_dir) / DISCOVERY_NAME)

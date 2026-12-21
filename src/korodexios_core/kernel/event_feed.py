@@ -9,12 +9,11 @@ instead of slowing the module that published them.
 from __future__ import annotations
 
 import contextlib
-import json
 import queue
 from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING, Any
 
-from .audit import shown_to
+from .event_access import EventGate
 from .ipc import IpcRequest, IpcRoute, IpcStream
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -33,10 +32,11 @@ def frames(
     closing: Callable[[], bool],
     keepalive: float = KEEPALIVE_SECONDS,
     poll: float = POLL_SECONDS,
-    caller: Any = None,
+    gate: EventGate | None = None,
 ) -> Iterator[bytes]:
-    """Yield SSE frames for every bus event until *closing*; payloads as *caller* may see."""
+    """Yield SSE frames for every bus event until *closing*; only what *gate* lets through."""
     feed: queue.Queue[Event] = queue.Queue(maxsize=QUEUE_SIZE)
+    rules = gate if gate is not None else EventGate(None, None, EVENTS_PATH)
 
     def deliver(event: Event) -> None:
         with contextlib.suppress(queue.Full):
@@ -55,24 +55,22 @@ def frames(
                     idle = 0.0
                     yield b": keepalive\n\n"
                 continue
-            idle = 0.0
-            frame = {
-                "name": event.name,
-                "source": event.source,
-                "at": round(event.at, 3),
-                "sequence": event.sequence,
-                "payload": shown_to(caller, event.payload),
-            }
-            yield f"data: {json.dumps(frame, default=str)}\n\n".encode()
+            sent = rules.sse(event)
+            if sent is None:
+                return
+            if sent:
+                idle = 0.0
+                yield sent
     finally:
         subscription.unsubscribe(bus)
 
 
-def event_route(bus: EventBus, closing: Callable[[], bool]) -> IpcRoute:
-    """Return the core route that streams *bus* to a terminal or a script (role viewer)."""
+def event_route(chassis: Any) -> IpcRoute:
+    """Return the core route that streams the bus to a terminal or a script (role viewer)."""
 
     def serve(request: IpcRequest) -> IpcStream:
-        return IpcStream(frames(bus, closing, caller=request.caller))
+        gate = EventGate(chassis, request.caller, EVENTS_PATH)
+        return IpcStream(frames(chassis.bus, lambda: chassis.ipc is None, gate=gate))
 
     return IpcRoute(
         path=EVENTS_PATH,

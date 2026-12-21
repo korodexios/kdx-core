@@ -6,15 +6,16 @@ import contextlib
 import errno
 import json
 import ssl
-import urllib.error
+import threading
 import urllib.parse
-import urllib.request
 from collections.abc import Iterable, Mapping, Sequence
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from .caller_check import throttled
+from .console_access import EVERY_DOOR, through_door
+from .core_routes import serve_jobs, serve_rpc
 from .http_errors import PlainErrors
 from .http_files import (
     IpcFile,
@@ -25,25 +26,27 @@ from .http_files import (
 )
 from .http_guard import CorsAnswer, HeaderDeadline
 from .ipc_client import _decode
-from .ipc_wire import (
+from .ipc_paths import (
     ACTING_ROUTES,
-    CONTENT_JSON,
-    CONTENT_PLAIN,
     HEALTH_PATH,
     JOBS_PATH,
-    MAX_IPC_PAYLOAD_BYTES,
-    MAX_STREAMS,
-    PAYLOAD_TOO_LARGE,
     RELOAD_PATH,
-    REQUEST_TIMEOUT_SECONDS,
     ROUTES,
     RPC_PATH,
     SCHEMA_PATH,
     SHUTDOWN_PATH,
-    STATIC_METHODS,
     STATUS_PATH,
-    TOKEN_HEADER,
     WHOAMI_PATH,
+)
+from .ipc_wire import (
+    CONTENT_JSON,
+    CONTENT_PLAIN,
+    MAX_IPC_PAYLOAD_BYTES,
+    MAX_STREAMS,
+    PAYLOAD_TOO_LARGE,
+    REQUEST_TIMEOUT_SECONDS,
+    STATIC_METHODS,
+    TOKEN_HEADER,
     IpcRequest,
     IpcResponse,
     IpcRoute,
@@ -52,6 +55,7 @@ from .ipc_wire import (
     normalize_route_path,
 )
 from .log_redact import redacted
+from .request_gate import landing, refused, visible_contract
 from .request_tracker import TrackedHTTPServer
 from .ui_session import credentials, renewal_header, with_renewal
 from .users import Caller, acting_as, from_control_plane, label_agent
@@ -74,8 +78,12 @@ class _ControlServer(TrackedHTTPServer):
     """ThreadingHTTPServer that knows which chassis control plane it serves."""
 
     kdx_ipc: IpcServer
+    kdx_door: str = EVERY_DOOR
+    """Who this port is for (ipc_doors.py)."""
+    kdx_thread: threading.Thread | None = None
 
 
+NO_STORE = (("Cache-Control", "no-store"),)
 _TEARDOWN_ERRNOS = frozenset({errno.EBADF, errno.EPIPE, errno.ECONNRESET, errno.ECONNABORTED})
 
 
@@ -156,9 +164,11 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             self._note_socket_gone(exc, f"{method} dispatch")
 
     def _route(self, method: str) -> None:
-        ipc = cast("_ControlServer", self.server).kdx_ipc
+        server = cast("_ControlServer", self.server)
+        ipc, bound = server.kdx_ipc, str(server.server_address[0])
         ipc.count_request()
-        refusal = ipc.cross_origin_refusal(self.headers.get("Host"), self.headers.get("Origin"))
+        host, origin = self.headers.get("Host"), self.headers.get("Origin")
+        refusal = ipc.cross_origin_refusal(host, origin, bound)
         if refusal is not None:
             hint = (
                 "call the control plane from the CLI, curl, or a page the daemon serves "
@@ -166,7 +176,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             )
             self._reply(403, {"error": refusal, "hint": hint})
             return
-        self._cors = ipc.cors_origin(self.headers.get("Origin"))
+        self._cors = ipc.cors_origin(origin)
         if method == "OPTIONS":
             self._send(204 if self._cors else 403, b"", "text/plain")
             return
@@ -180,8 +190,21 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         self._renewal = (
             renewal_header(ipc, session, self.headers, peer) if caller and session else ()
         )
-        with acting_as(caller), from_control_plane(peer, self.headers):
-            self._route_as(ipc, method, caller)
+        door = through_door(server.kdx_door)
+        with door, acting_as(caller), from_control_plane(peer, self.headers):
+            if not self._stopped_at_the_gate(ipc, method, caller):
+                self._route_as(ipc, method, caller)
+
+    def _stopped_at_the_gate(self, ipc: IpcServer, method: str, caller: Caller | None) -> bool:
+        """Answer (and audit an attempt to act) what the gate refuses; return whether it did."""
+        stop = refused(ipc, self.path, method, caller)
+        if stop is None:
+            return False
+        path = normalize_route_path(self.path)
+        if path in ACTING_ROUTES or method not in ("GET", "HEAD"):
+            ipc.audit_event(path, caller, stop.outcome, address=self._address())
+        self._reply(stop.status, stop.body)
+        return True
 
     def _refuse(
         self,
@@ -239,6 +262,9 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             if mounted is not None:
                 self._serve_static(ipc, mounted[0], mounted[1], method, caller)
                 return
+            if path == "/" and method in STATIC_METHODS and (home := landing(ipc)):
+                self._send(302, b"", CONTENT_PLAIN, (("Location", home), *NO_STORE), body=False)
+                return
             self._reply(404, {"error": f"no such endpoint: {path}"})
             return
         if module_route is not None:
@@ -258,7 +284,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             if method != "GET":
                 self._reply(405, {"error": "schema expects GET"})
                 return
-            self._reply(200, ipc.api_contract())
+            self._reply(200, visible_contract(ipc.api_contract()))
             return
         if path == STATUS_PATH:
             if method != "GET":
@@ -281,50 +307,10 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             self._reply(422 if "error" in answer else 200, answer)  # 422: old config still runs
             return
         if path == RPC_PATH:
-            if method != "POST":
-                self._reply(405, {"error": "rpc expects POST"})
-                return
-            payload = self._read_payload()
-            if payload is PAYLOAD_TOO_LARGE:
-                self._reply(PAYLOAD_TOO_LARGE, {"error": "request body too large"})
-                return
-            status, answer = ipc.handle_rpc(payload)
-            command = str(payload.get("command") or "") if isinstance(payload, Mapping) else ""
-            if status == 202:
-                outcome = f"started {answer['job']['id']}"
-                command = str(answer["job"].get("command") or command)
-            elif status == 200:
-                command = str(answer["result"].get("path") or command)
-                outcome = f"exit {answer['result'].get('exit_code')}"
-            else:
-                outcome = f"refused {status}: {answer.get('error', '')}"
-            action = "job" if isinstance(payload, Mapping) and payload.get("background") else "rpc"
-            args = payload.get("args") if isinstance(payload, Mapping) else None
-            ipc.audit_event(
-                action, caller, outcome, command=command, detail=args, address=self._address()
-            )
-            self._reply(status, answer)
+            serve_rpc(self, ipc, method, caller)
             return
         if path == JOBS_PATH:
-            if method == "POST":
-                if caller is not None and not caller.allows("operator"):
-                    self._refuse(ipc, path, caller, "operator", acting=True)
-                    return
-                payload = self._read_payload()
-                if payload is PAYLOAD_TOO_LARGE:
-                    self._reply(PAYLOAD_TOO_LARGE, {"error": "request body too large"})
-                    return
-                job_id = payload.get("cancel") if isinstance(payload, Mapping) else None
-                if not job_id:
-                    self._reply(400, {"error": 'POST /api/v1/jobs expects {"cancel": "job-N"}'})
-                    return
-                self._reply(*ipc.handle_cancel(str(job_id)))
-                return
-            if method != "GET":
-                self._reply(405, {"error": 'jobs expects GET, or POST {"cancel": id}'})
-                return
-            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            self._reply(*ipc.handle_jobs(str(query.get("id", [""])[0])))
+            serve_jobs(self, ipc, method, caller)
             return
         if method != "POST":
             self._reply(405, {"error": "shutdown expects POST"})

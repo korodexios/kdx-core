@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel import ipc as ipc_module
+from korodexios_core.kernel import ipc_handler
 from korodexios_core.kernel.ipc import (
     RELOAD_PATH,
     RPC_PATH,
@@ -185,7 +185,7 @@ def test_host_header_names_are_parsed(header: str, name: str) -> None:
 
 
 def test_a_stalled_connection_is_dropped(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr(ipc_module._ControlHandler, "timeout", 0.2)
+    monkeypatch.setattr(ipc_handler._ControlHandler, "timeout", 0.2)
     server, _ = start(tmp_path)
     port = server.discovery.port  # type: ignore[union-attr]
     try:

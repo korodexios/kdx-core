@@ -124,6 +124,14 @@
         <button id="setup-continue" type="button" class="gate-submit">Open the console</button>
       </div>
 
+      <!-- signed in, but below core.ui.console_role: the application is their side of the project -->
+      <div id="gate-closed" class="gate-form" hidden>
+        <h1 id="gate-closed-title" tabindex="-1">This console is for admins</h1>
+        <p id="gate-closed-who"></p>
+        <p><a id="gate-closed-home" class="gate-submit" href="./">Open the application</a></p>
+        <button id="gate-closed-out" type="button" class="plain">Sign out</button>
+      </div>
+
       <form id="signin-form" class="gate-form" novalidate hidden aria-labelledby="signin-title">
         <h1 id="signin-title">Sign in</h1>
         <div class="gate-field">
