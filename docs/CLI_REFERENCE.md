@@ -462,9 +462,10 @@ both know about them.
 `modules.backup_engine.auto_prune_days` decides how long a stamped copy survives (`0` keeps
 every copy), and `modules.backup_engine.prune_interval` (`v0.2.7`) gives retention its own beat
 (task `auto_prune`) so aging an archive never waits for the next copy to land.
-Over the control plane (`--remote`, rpc, MCP, the WebSocket) `backup plan|run --source DIR` and
-`--dest DIR` must name a folder inside the project or the configured `source`/`dest`, unless the
-caller is an admin; a relative path is read against the project root. A terminal is not limited.
+Over the control plane (`--remote`, rpc, MCP, the WebSocket) `backup plan|run --source DIR` must
+name a folder inside the project or the configured `source`, and `--dest DIR` one inside the
+configured `dest`, unless the caller is an admin without a limit of paths; a relative path is read
+against the project root. A terminal is not limited.
 
 `kdx backup retention [--json]` answers what that policy has done without reading JSON by
 hand: the window and sweep beat from the configuration, the stamped copies standing in the

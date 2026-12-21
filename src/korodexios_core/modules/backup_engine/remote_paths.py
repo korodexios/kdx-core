@@ -3,8 +3,10 @@
 A terminal user reads and writes their own files, so a local call is not limited. A call from
 the control plane (rpc, MCP, WebSocket) runs as the daemon: an operator naming `--source ~/.ssh`
 would read the file names and sizes of a folder they cannot see, and `--dest` would aim the
-daemon's writes anywhere. Unless the caller is an admin, both must stay inside the project root
-or the folders the configuration already names; a relative path is read against the root.
+daemon's writes anywhere. Unless the caller is a full admin, `--source` must stay inside the
+project root or the configured source, and `--dest` inside the configured destination: a copy of
+`var/` in a folder the project serves would hand out the daemon's own token, and one in
+`modules/` would run. A relative path is read against the root.
 """
 
 from __future__ import annotations
@@ -27,11 +29,12 @@ def confined(request: Any, option: str, configured: Path) -> str | None:
     given = Path(str(value)).expanduser()
     resolved = (given if given.is_absolute() else root / given).resolve()
     configured = Path(configured)
-    allowed = (root, (configured if configured.is_absolute() else root / configured).resolve())
+    home = (configured if configured.is_absolute() else root / configured).resolve()
+    allowed = (home,) if option == "dest" else (root, home)
     if not any(_inside(resolved, folder) for folder in allowed):
         raise PermissionError(
-            f"--{option} {value} is outside the project; over the control plane "
-            f"{caller.name} ({caller.role}) may name only folders inside {root} or the "
-            f"configured {option} (an admin may name any)"
+            f"--{option} {value} is not allowed over the control plane: {caller.name} "
+            f"({caller.role}) may name only folders inside {' or '.join(map(str, allowed))} "
+            "(an admin without a limit may name any)"
         )
     return str(resolved)

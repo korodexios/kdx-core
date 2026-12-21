@@ -77,7 +77,20 @@ def test_operator_cannot_copy_runtime_state_into_the_wiki(
 
 
 @pytest.mark.parametrize(
-    "name", ["kdx.local.yml", ".env", "data/users.json", "data/audit.jsonl", ".ssh/id_rsa"]
+    "name",
+    [
+        "kdx.yml",
+        "kdx.local.yml",
+        ".env",
+        "data/users.json",
+        "data/audit.jsonl",
+        "data/session.key",
+        "data/report.md",
+        "copies/chassis.ipc",
+        "copies/session.key",
+        "copies/users.seen.json",
+        ".ssh/id_rsa",
+    ],
 )
 def test_operator_cannot_ingest_local_secrets(daemon: tuple[Chassis, str, Path], name: str) -> None:
     chassis, token, root = daemon

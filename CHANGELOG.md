@@ -42,6 +42,9 @@ The console can be for admins only, and a project's own page for the people who 
   shares 56.
 - `ui.sign_in` names `web_console` as its source (it was `ui`). Below the console's role nobody
   hears `ui.*` events, also those of a project module named `ui`.
+- Over the control plane only an admin without a limit names a backup `--dest` outside the
+  configured one, and `wiki ingest` reads nothing from the data folder and no `kdx.yml`: a token
+  for rpc could copy the daemon's own secrets to where others read them.
 - An unknown path below `/` still answers `404`; `/` itself answers `302` when a home is set (on
   the console's own port it leads to `/ui/`).
 

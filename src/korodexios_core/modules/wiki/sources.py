@@ -12,7 +12,15 @@ from typing import Any
 
 from ...paths import AppPaths
 
-_SECRET_PREFIXES = ("kdx.local.", "korodexios.local.", "users.json", "audit.jsonl")
+# by name too, for copies of them elsewhere in the project (a backup); kdx.yml may hold a token
+_SECRET_PREFIXES = (
+    "kdx.",
+    "korodexios.",
+    "users.",
+    "audit.jsonl",
+    "session.key",
+    "chassis.ipc",
+)
 
 
 def _inside(path: Path, folder: Path) -> bool:
@@ -20,7 +28,7 @@ def _inside(path: Path, folder: Path) -> bool:
 
 
 def _is_secret(path: Path, paths: AppPaths, root: Path) -> bool:
-    protected = (paths.state_dir, paths.durable_dir / "db")
+    protected = (paths.state_dir, paths.durable_dir)
     if any(_inside(path, folder.resolve()) for folder in protected):
         return True
     parts = path.relative_to(root).parts

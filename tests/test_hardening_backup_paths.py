@@ -59,3 +59,24 @@ def test_inside_the_project_and_admins_still_work(  # type: ignore[no-untyped-de
     with acting_as(Caller("carol", "admin", "user")):
         result = chassis.dispatch_rpc("backup plan", {"argv": ["--source", str(outside), "--json"]})
         assert "id_ed25519" in result["output"]
+
+
+@pytest.mark.parametrize(
+    "caller",
+    [
+        Caller("mallory", "operator", "user"),
+        Caller("bot", "admin", "user", ("/api/v1/rpc",)),
+    ],
+)
+@pytest.mark.parametrize("dest", ["web/var", "modules/evil", "data", "."])
+def test_a_copy_goes_only_below_the_configured_destination(  # type: ignore[no-untyped-def]
+    chassis, project_root: Path, caller: Caller, dest: str
+) -> None:
+    argv = ["--source", "var", "--dest", dest, "--force"]
+    with acting_as(caller), pytest.raises(PermissionError):
+        chassis.dispatch_rpc("backup run", {"argv": argv})
+    assert not (project_root / "web" / "var").exists()
+    inside = str(chassis.registry.require("backup_engine").module._dest / "one")
+    with acting_as(caller):
+        result = chassis.dispatch_rpc("backup plan", {"argv": ["--dest", inside, "--json"]})
+    assert result["exit_code"] == 0
