@@ -34,9 +34,8 @@ def _is_secret(path: Path, paths: AppPaths, root: Path) -> bool:
     parts = path.relative_to(root).parts
     if any(part.startswith(".") for part in parts):
         return True
-    return path.name.startswith(_SECRET_PREFIXES) or any(
-        part.startswith(_SECRET_PREFIXES) for part in parts
-    )
+    # any case: macOS and Windows open 'Session.Key' as session.key
+    return any(part.casefold().startswith(_SECRET_PREFIXES) for part in parts)
 
 
 def ingest_source(request: Any, root: Path, paths: AppPaths) -> Path | None:

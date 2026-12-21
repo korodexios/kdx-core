@@ -87,6 +87,7 @@ def test_operator_cannot_copy_runtime_state_into_the_wiki(
         "data/session.key",
         "data/report.md",
         "copies/chassis.ipc",
+        "copies/Session.KEY",
         "copies/session.key",
         "copies/users.seen.json",
         ".ssh/id_rsa",
