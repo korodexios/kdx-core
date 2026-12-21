@@ -5,7 +5,8 @@ A theme is a small set of colour tokens, written as CSS custom properties (``--k
 sources, later ones win by name: the built-in themes, ``<project>/themes/`` and the person's
 own folder under ``data/ui/themes/``. A file that sets only some tokens inherits the rest
 from the built-in ``graphite`` theme; a file with a colour that is not ``#rgb`` / ``#rrggbb``
-is refused. ``check_theme`` measures contrast (WCAG 2): 4.5:1 for text, 7:1 at level AAA.
+is refused. A theme may also set the tokens in ``OPTIONAL``. ``check_theme`` measures contrast
+(WCAG 2): 4.5:1 for text, 7:1 at level AAA.
 
 ``ALIASES`` names the variables projects used before there was a shared set (``--fg``,
 ``--muted``, ``--acc`` ...), so a page written against them follows the active theme too.
@@ -35,10 +36,21 @@ TOKENS = (
     "error",
     "running",
 )
+OPTIONAL = ("raise", "love", "veil", "radius")
+"""Tokens a theme may leave out; :func:`complete` then derives them from its other colours.
+
+``raise``: a surface above a panel (a menu, a dialog). ``love``: the heart of a favourite.
+``veil``: what dims the page behind a dialog, the one colour that may be see-through
+(``#rrggbbaa``). ``radius``: how round a card's corners are, a length (``8px``, ``0.5rem``).
+"""
 DEFAULT_THEME = "graphite"
+DEFAULT_LIGHT = "light"
 MAX_THEME_BYTES = 16 * 1024
 SUFFIXES = (".css", ".json")
 _COLOR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+_VEIL = re.compile(r"^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+_LENGTH = re.compile(r"^(\d{1,3}(?:\.\d{1,3})?)(px|rem)$|^0$")
+MAX_RADIUS = {"px": 48.0, "rem": 3.0}
 _NAME = re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
 _DECLARATION = re.compile(r"--kdx-([a-z][a-z-]*)\s*:\s*([^;}]+?)\s*(?:;|(?=\}))")
 
@@ -71,6 +83,36 @@ BUILTIN: dict[str, dict[str, str]] = {
         "waiting": "#a34e0b",
         "warning": "#85560a",
         "error": "#b42323",
+        "running": "#1f5fbf",
+    },
+    "amber": {
+        "bg": "#141416",
+        "panel": "#1b1b1e",
+        "sel": "#2b2a2c",
+        "text": "#ececee",
+        "muted": "#a0a0a8",
+        "line": "#34343a",
+        "accent": "#f2a950",
+        "on-accent": "#1d1305",
+        "ok": "#86d6a0",
+        "waiting": "#e5b98a",
+        "warning": "#f0cf5a",
+        "error": "#ff8f80",
+        "running": "#7dbcf5",
+    },
+    "amber-light": {
+        "bg": "#f3f3f2",
+        "panel": "#ffffff",
+        "sel": "#e9e6e0",
+        "text": "#1b1b1d",
+        "muted": "#5f5f67",
+        "line": "#d3d3cf",
+        "accent": "#9a5200",
+        "on-accent": "#ffffff",
+        "ok": "#1c6b3a",
+        "waiting": "#8b3a74",
+        "warning": "#7a5b00",
+        "error": "#b3261e",
         "running": "#1f5fbf",
     },
     "contrast": {
@@ -120,6 +162,10 @@ PAIRS = (
     ("running", "panel", "running state on a panel"),
     ("accent", "panel", "accent on a panel"),
 )
+RAISED = (
+    ("text", "raise", "body text on a raised surface"),
+    ("muted", "raise", "secondary text on a raised surface"),
+)
 
 
 class ThemeError(ValueError):
@@ -155,25 +201,42 @@ def css_variables(tokens: Mapping[str, str]) -> dict[str, str]:
 
 def css_text(theme: Theme) -> str:
     """Return *theme* as a ``:root`` rule a page can include."""
-    lines = [f"/* theme: {theme.name} */", ":root {"]
-    lines += [f"  {name}: {value};" for name, value in css_variables(theme.tokens).items()]
-    lines.append("}")
-    return "\n".join(lines) + "\n"
+    return f"/* theme: {theme.name} */\n{root_rule(theme.tokens)}"
+
+
+def root_rule(tokens: Mapping[str, str], indent: str = "") -> str:
+    """Return *tokens* as one ``:root`` rule, with the colour scheme the browser draws in."""
+    scheme = "dark" if luminance(tokens["bg"]) < 0.18 else "light"
+    lines = [f"  {name}: {value};" for name, value in css_variables(tokens).items()]
+    body = [":root {", *lines, f"  color-scheme: {scheme};", "}"]
+    return "\n".join(indent + line for line in body) + "\n"
+
+
+def _value_problem(name: str, text: str) -> str:
+    """Return what the value of token *name* must be when *text* is not that, else ''."""
+    if name == "radius":
+        found = _LENGTH.match(text)
+        if found and (not found[1] or float(found[1]) <= MAX_RADIUS[found[2]]):
+            return ""
+        return "a length like 8px or 0.5rem (at most 48px or 3rem)"
+    if name == "veil":
+        return "" if _VEIL.match(text) else "a colour like #000000 or, see-through, #00000099"
+    return "" if _COLOR.match(text) else "a colour like #1e1d25"
 
 
 def _clean_tokens(raw: Mapping[str, Any], where: str) -> dict[str, str]:
     tokens: dict[str, str] = {}
     for name, value in raw.items():
-        if name not in TOKENS:
+        if name not in TOKENS and name not in OPTIONAL:
             fix = (
                 f"did you mean {RENAMED[name]!r}?"
                 if name in RENAMED
-                else f"known: {', '.join(TOKENS)}"
+                else f"known: {', '.join((*TOKENS, *OPTIONAL))}"
             )
             raise ThemeError(f"{where}: unknown token {name!r}; {fix}")
         text = str(value).strip()
-        if not _COLOR.match(text):
-            raise ThemeError(f"{where}: {name} must be a colour like #1e1d25, not {text!r}")
+        if problem := _value_problem(str(name), text):
+            raise ThemeError(f"{where}: {name} must be {problem}, not {text!r}")
         tokens[str(name)] = text.lower()
     return tokens
 
@@ -201,42 +264,61 @@ def parse_theme(text: str, suffix: str, where: str) -> dict[str, str]:
 
 def complete(partial: Mapping[str, str]) -> dict[str, str]:
     """Return *partial* with every missing token taken from the default theme."""
-    tokens = dict(BUILTIN[DEFAULT_THEME])
-    tokens.update(partial)
-    return tokens
+    tokens = {**BUILTIN[DEFAULT_THEME], **partial}
+    return {**derived(tokens), **tokens}
 
 
-def _luminance(color: str) -> float:
+def derived(tokens: Mapping[str, str]) -> dict[str, str]:
+    """Return the :data:`OPTIONAL` tokens a theme gets when it does not set them."""
+    panel, sel = _channels(tokens["panel"]), _channels(tokens["sel"])
+    between = "".join(f"{round((a + b) / 2):02x}" for a, b in zip(panel, sel, strict=True))
+    return {"raise": f"#{between}", "love": tokens["error"], "veil": "#00000073", "radius": "8px"}
+
+
+def _channels(color: str) -> list[int]:
     digits = color.lstrip("#")
     if len(digits) == 3:
         digits = "".join(ch * 2 for ch in digits)
-    channels = [int(digits[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [int(digits[i : i + 2], 16) for i in (0, 2, 4)]
+
+
+def luminance(color: str) -> float:
+    """Return the WCAG 2 relative luminance of a ``#rgb``/``#rrggbb`` colour (0 to 1)."""
+    channels = [channel / 255 for channel in _channels(color)]
     linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
     return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
 
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return the WCAG 2 contrast ratio of two ``#rgb``/``#rrggbb`` colours (1 to 21)."""
-    first, second = _luminance(foreground), _luminance(background)
+    first, second = luminance(foreground), luminance(background)
     light, dark = max(first, second), min(first, second)
     return (light + 0.05) / (dark + 0.05)
 
 
 def check_theme(tokens: Mapping[str, str], level: str = "AA") -> list[dict[str, Any]]:
-    """Return one row per readable pair: ``ok`` is whether it meets the level (AA 4.5, AAA 7)."""
+    """Return one row per readable pair: ``ok`` is whether it meets the level (AA 4.5, AAA 7).
+
+    A pair of an optional token counts only when the theme sets that token itself; the love
+    mark is a shape, not text, so 3:1 is enough for it.
+    """
     if level not in ("AA", "AAA"):
         raise ThemeError("level must be AA or AAA")
     need = 7.0 if level == "AAA" else 4.5
     rows: list[dict[str, Any]] = []
-    for fore, back, what in PAIRS:
+    pairs = [(*pair, need) for pair in PAIRS]
+    own = {name for name, value in derived(tokens).items() if tokens.get(name, value) != value}
+    pairs += [(*pair, need) for pair in RAISED if "raise" in own]
+    pairs += [("love", "panel", "the love mark on a panel", 3.0)] if "love" in own else []
+    for fore, back, what, least in pairs:
         ratio = round(contrast_ratio(tokens[fore], tokens[back]), 2)
         rows.append(
             {
                 "pair": f"{fore} on {back}",
                 "what": what,
                 "ratio": ratio,
-                "need": need,
-                "ok": ratio >= need,
+                "need": least,
+                "ok": ratio >= least,
             }
         )
     return rows
@@ -252,7 +334,7 @@ class ThemeStore:
 
     def themes(self) -> tuple[dict[str, Theme], list[str]]:
         """Return every usable theme by name, and a problem line for each file refused."""
-        found = {n: Theme(n, "builtin", dict(t)) for n, t in BUILTIN.items()}
+        found = {n: Theme(n, "builtin", complete(t)) for n, t in BUILTIN.items()}
         problems: list[str] = []
         for source, folder in self._folders:
             if not folder.is_dir():

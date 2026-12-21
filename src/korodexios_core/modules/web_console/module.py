@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from ...cli.config_edit import apply_edits, schema_view
-from ...cli.render import dump_json, print_key_values, print_section, print_table, tr, write_line
+from ...cli.render import dump_json, print_section, print_table, write_line
 from ...cli.ui_test import run_gui_tests
 from ...config.editor import ConfigEditError
 from ...config.layered import is_secret_key, redact_for_display
@@ -48,19 +48,11 @@ from ...kernel.ipc import (
 from ...kernel.proxy_advice import proxy_checks
 from ...kernel.ui_manifest import build_manifest
 from ...kernel.ui_prefs import PrefsError, PrefsStore
-from ...kernel.ui_theme import (
-    DEFAULT_THEME,
-    ThemeError,
-    ThemeStore,
-    check_theme,
-    complete,
-    css_text,
-    parse_theme,
-)
+from ...kernel.ui_theme import ThemeStore
 from ...kernel.ui_tiers import probe_environment
 from ...kernel.users import current_caller, role_rank
 from ...logging.engine import tail_lines
-from . import technical_fields, theme_choices, users_screen
+from . import technical_fields, users_screen
 from .addresses import reachable_for
 from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
@@ -70,6 +62,7 @@ from .login_link import LoginCodes
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
 from .password_login import SignInLimiter, sign_in_routes
 from .personal_commands import PREFS_ARGS, personal_commands
+from .themes import THEME_FIELDS, ThemeDesk
 from .tier_commands import tier_commands
 from .token_session import token_routes
 
@@ -83,8 +76,6 @@ AUDIT_PATH = "/api/v1/ui/audit"
 I18N_PATH = "/api/v1/ui/i18n"
 MANIFEST_PATH = "/api/v1/ui/manifest"
 PREFS_PATH = "/api/v1/ui/prefs"
-THEME_PATH = "/api/v1/ui/theme"
-SYSTEM_THEME = "system"
 SHELL_PAGE = "shell.html"
 FRONTENDS = {"shell": SHELL_PAGE, "console": SHELL_PAGE}  # since 0.9.0 both: the shell
 EVENT_QUEUE_SIZE = 500
@@ -113,7 +104,7 @@ class WebConsoleModule(Module):
         self._feeds: set[queue.Queue[Event | None]] = set()
         self._feeds_lock = threading.Lock()
         self.login_codes, self.sign_limiter = LoginCodes(), SignInLimiter()  # in memory
-        self.setup_code = SetupCode()
+        self.setup_code, self.theme_desk = SetupCode(), ThemeDesk(self)
 
     def init(self, context: CoreContext) -> None:
         """Register the page's own message domain with the language service."""
@@ -161,6 +152,7 @@ class WebConsoleModule(Module):
                     description="Kept for older configs: since 0.9.0 both values serve the "
                     "one shell, which holds everything the classic console did.",
                 ),
+                *THEME_FIELDS,
             ),
         )
 
@@ -227,14 +219,7 @@ class WebConsoleModule(Module):
                 summary="the caller's own GUI preferences: read, replace, merge, reset",
             ),
             *self._account_routes(),
-            IpcRoute(
-                path=THEME_PATH,
-                handler=self._theme_route,
-                module=self.name,
-                role="viewer",
-                summary="the active theme for the caller with its tokens and CSS, and the "
-                "themes to choose from ('?name=light' previews one)",
-            ),
+            *self.theme_desk.routes(),
             IpcRoute(
                 path=AUDIT_PATH,
                 handler=self._audit_route,
@@ -351,89 +336,7 @@ class WebConsoleModule(Module):
                         ),
                     ),
                     *personal_commands(self.name, lambda: self.prefs, prefs_user),
-                    CliCommand(
-                        name="theme",
-                        help="List, show, choose or check themes (CSS tokens every console reads).",
-                        module_name=self.name,
-                        show_in_wizard=False,
-                        subcommands=(
-                            CliCommand(
-                                name="list",
-                                help="List the available themes and where each comes from.",
-                                module_name=self.name,
-                                handler=self._theme_list,
-                                show_in_wizard=False,
-                                args=PREFS_ARGS,
-                            ),
-                            CliCommand(
-                                name="show",
-                                help="Show a theme's tokens (default: the active one) or its "
-                                "CSS with --css.",
-                                module_name=self.name,
-                                handler=self._theme_show,
-                                show_in_wizard=False,
-                                args=(
-                                    CliArgument(
-                                        ("name",),
-                                        metavar="NAME",
-                                        nargs="?",
-                                        help="Theme name [the active theme].",
-                                    ),
-                                    CliArgument(
-                                        ("--css",),
-                                        dest="css",
-                                        action="store_true",
-                                        help="Print the :root rule instead.",
-                                    ),
-                                    *PREFS_ARGS,
-                                ),
-                            ),
-                            CliCommand(
-                                name="set",
-                                help="Choose the active theme ('system' follows the "
-                                "operating system).",
-                                module_name=self.name,
-                                handler=self._theme_set,
-                                show_in_wizard=False,
-                                args=(
-                                    CliArgument(
-                                        ("name",),
-                                        metavar="NAME",
-                                        help="Theme name, see 'kdx ui theme list'.",
-                                    ),
-                                    *PREFS_ARGS,
-                                ),
-                            ),
-                            CliCommand(
-                                name="check",
-                                help="Check the contrast of a theme or of a theme file "
-                                "(--level AAA for the 7:1 bar).",
-                                module_name=self.name,
-                                handler=self._theme_check,
-                                show_in_wizard=False,
-                                args=(
-                                    CliArgument(
-                                        ("target",),
-                                        metavar="NAME_OR_FILE",
-                                        help="A theme name or a .css/.json file.",
-                                    ),
-                                    CliArgument(
-                                        ("--level",),
-                                        dest="level",
-                                        choices=("AA", "AAA"),
-                                        default="AA",
-                                        help="AA is 4.5:1 [default], AAA is 7:1.",
-                                    ),
-                                    CliArgument(
-                                        ("--json",),
-                                        dest="as_json",
-                                        action="store_true",
-                                        help="Emit JSON.",
-                                    ),
-                                ),
-                            ),
-                        ),
-                    ),
+                    self.theme_desk.command(),
                 ),
             )
         )
@@ -519,111 +422,6 @@ class WebConsoleModule(Module):
         """Return the theme finder: built in, ``<root>/themes/`` and the person's folder."""
         paths = self.require_context().paths
         return ThemeStore(Path(paths.root) / "themes", Path(paths.durable_dir) / "ui" / "themes")
-
-    def theme_payload(self, user: str | None, name: str | None = None) -> dict[str, Any]:
-        """Return the theme for *user* (or the previewed *name*) with every choice."""
-        available, problems = self.themes.themes()
-        chosen = name or self.prefs.load(user)["settings"].get("theme") or SYSTEM_THEME
-        following = chosen == SYSTEM_THEME
-        if following:
-            theme = available[DEFAULT_THEME]
-        elif chosen in available:
-            theme = available[chosen]
-        else:
-            problems.append(f"theme {chosen!r} not found; using {DEFAULT_THEME}")
-            chosen, theme = DEFAULT_THEME, available[DEFAULT_THEME]
-        choices = theme_choices.choices(available)
-        choices.append({"name": SYSTEM_THEME, "source": "builtin", "high_contrast": False})
-        return {
-            "active": chosen,
-            "tokens": theme.tokens,
-            "css": css_text(theme),
-            "system": {"dark": DEFAULT_THEME, "light": "light"} if following else None,
-            "themes": choices,
-            "problems": problems,
-        }
-
-    def _theme_route(self, request: IpcRequest) -> Any:
-        caller = request.caller or current_caller()
-        user = caller.name if caller is not None else None
-        return self.theme_payload(user, request.query.get("name", [""])[0] or None)
-
-    def _theme_list(self, request: CliRequest) -> int:
-        payload = self.theme_payload(prefs_user(request))
-        if request.flag("as_json"):
-            dump_json(
-                {
-                    "active": payload["active"],
-                    "themes": payload["themes"],
-                    "problems": payload["problems"],
-                }
-            )
-            return int(ExitCode.SUCCESS)
-        rows = [
-            ("*" if t["name"] == payload["active"] else "", t["name"], t["source"])
-            for t in payload["themes"]
-        ]
-        print_table(rows, ("", "Theme", "From"))
-        for problem in payload["problems"]:
-            write_line(f"{TAG_ERROR} {problem}")
-        return int(ExitCode.SUCCESS)
-
-    def _theme_show(self, request: CliRequest) -> int:
-        payload = self.theme_payload(prefs_user(request), request.option("name"))
-        if request.flag("css"):
-            write_line(payload["css"].rstrip("\n"))
-        elif request.flag("as_json"):
-            dump_json(payload)
-        else:
-            print_section(payload["active"])
-            print_key_values(list(payload["tokens"].items()))
-        return int(ExitCode.SUCCESS)
-
-    def _theme_set(self, request: CliRequest) -> int:
-        name = str(request.option("name"))
-        if name != SYSTEM_THEME:
-            try:
-                self.themes.get(name)
-            except ThemeError as exc:
-                write_line(f"{TAG_ERROR} {exc}")
-                return int(ExitCode.USAGE_ERROR)
-        self.prefs.patch(prefs_user(request), {"settings": {"theme": name}})
-        if request.flag("as_json"):
-            dump_json({"active": name})
-        else:
-            write_line(f"{TAG_OK} " + tr("theme: {name}", name=name))
-        return int(ExitCode.SUCCESS)
-
-    def _theme_check(self, request: CliRequest) -> int:
-        target = str(request.option("target"))
-        level = str(request.option("level", "AA"))
-        try:
-            path = Path(target)
-            if path.suffix in (".css", ".json") and path.is_file():
-                tokens = complete(
-                    parse_theme(path.read_text(encoding="utf-8"), path.suffix, path.name)
-                )
-            else:
-                tokens = self.themes.get(target).tokens
-            rows = check_theme(tokens, level)
-        except (OSError, ThemeError) as exc:
-            write_line(f"{TAG_ERROR} {exc}")
-            return int(ExitCode.USAGE_ERROR)
-        failed = [row for row in rows if not row["ok"]]
-        if request.flag("as_json"):
-            dump_json({"target": target, "level": level, "ok": not failed, "pairs": rows})
-        else:
-            print_table(
-                [
-                    (r["pair"], f"{r['ratio']}", f"{r['need']}", "ok" if r["ok"] else "FAIL")
-                    for r in rows
-                ],
-                headers=("Pair", "Ratio", "Need", ""),
-            )
-            ok = tr("every pair meets {level}", level=level)
-            bad = tr("{n} pair(s) below {level}", n=len(failed), level=level)
-            write_line(f"{TAG_ERROR} {bad}" if failed else f"{TAG_OK} {ok}")
-        return int(ExitCode.SUCCESS if not failed else ExitCode.ERROR)
 
     def catalog(self) -> dict[str, Any]:
         """Return every runnable module command with the arguments it declares."""

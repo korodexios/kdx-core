@@ -287,18 +287,18 @@ def test_theme_route_follows_the_callers_choice_and_survives_a_missing_theme(
     chassis.initialize()
     try:
         console = console_of(chassis)
-        assert console.theme_payload("ann")["active"] == "system"
+        assert console.theme_desk.payload("ann")["active"] == "system"
         console.prefs.patch("ann", {"settings": {"theme": "light"}})
-        light = console.theme_payload("ann")
+        light = console.theme_desk.payload("ann")
         assert light["active"] == "light" and light["tokens"]["bg"] == "#f6f5fa"
         assert "--kdx-bg: #f6f5fa;" in light["css"]
-        assert console.theme_payload("bob")["active"] == "system"  # per person
-        assert console.theme_payload("ann", "contrast")["active"] == "contrast"
+        assert console.theme_desk.payload("bob")["active"] == "system"  # per person
+        assert console.theme_desk.payload("ann", "contrast")["active"] == "contrast"
         console.prefs.patch("ann", {"settings": {"theme": "system"}})
-        system = console.theme_payload("ann")
+        system = console.theme_desk.payload("ann")
         assert system["system"] == {"dark": "graphite", "light": "light"}
         console.prefs.patch("ann", {"settings": {"theme": "gone"}})
-        fallback = console.theme_payload("ann")
+        fallback = console.theme_desk.payload("ann")
         assert fallback["active"] == "graphite" and fallback["problems"]
         assert {"graphite", "light", "contrast", "system"} <= {
             t["name"] for t in fallback["themes"]
