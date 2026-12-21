@@ -53,6 +53,8 @@ def _store(request: CliRequest) -> UserStore:
     store = getattr(chassis, "users", None)
     if store is None:  # pragma: no cover - the chassis always attaches one
         raise UserError("this chassis has no user store")
+    if request.caller is not None and request.caller.paths:
+        raise UserError(tr("a limited token manages no people"))
     return store  # type: ignore[no-any-return]
 
 

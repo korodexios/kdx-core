@@ -2210,6 +2210,10 @@ msgstr "un archivo escrito por una persona se conserva; --force lo reemplaza"
 msgid "a free range that nobody uses (review it, then run as admin):"
 msgstr "un rango libre que nadie usa (revísalo y ejecútalo como administrador):"
 
+#: modules/web_console/users_screen.py
+msgid "a limited token manages no people"
+msgstr "un token limitado no administra personas"
+
 #: kernel/ui_tier_data.py
 msgid "a module [ui] table or one static page is enough (less to build and maintain)"
 msgstr "basta una tabla [ui] del módulo o una página estática (menos que compilar y mantener)"

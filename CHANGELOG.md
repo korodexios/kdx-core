@@ -36,6 +36,9 @@ The console can be for admins only, and a project's own page for the people who 
 - The `vue`, `react` and `static` seeds link the theme, show their page inside the console over
   the whole screen, sign people in on a centred card, and say so when a role sees nothing. Until
   the page is built, `/app/` says how to build it.
+- Of the 64 feeds (events, WebSocket) a daemon keeps open, 8 are left for admins; everybody else
+  shares 56.
+- `ui.sign_in` names `web_console` as its source (it was `ui`).
 - An unknown path below `/` still answers `404`; `/` itself answers `302` when a home is set (on
   the console's own port it leads to `/ui/`).
 

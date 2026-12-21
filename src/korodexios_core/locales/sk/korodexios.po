@@ -2210,6 +2210,10 @@ msgstr "súbor, ktorý napísal človek, zostáva; --force ho nahradí"
 msgid "a free range that nobody uses (review it, then run as admin):"
 msgstr "voľný rozsah, ktorý nikto nepoužíva (skontrolujte ho a spustite ako admin):"
 
+#: modules/web_console/users_screen.py
+msgid "a limited token manages no people"
+msgstr "obmedzený token nespravuje ľudí"
+
 #: kernel/ui_tier_data.py
 msgid "a module [ui] table or one static page is enough (less to build and maintain)"
 msgstr "stačí tabuľka [ui] modulu alebo jedna statická stránka (menej na build a údržbu)"

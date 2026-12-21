@@ -28,7 +28,7 @@ from ..units import page_size
 from ..version import CORE_API_VERSION
 from .audit import AuditLog, rpc_answer
 from .caller_check import identify as identify_caller
-from .console_access import OPEN_ROLE, reads_console
+from .console_access import OPEN_ROLE, reads_console, stream_slots
 from .http_files import (
     CONTENT_OCTET_STREAM,
     IpcFile,
@@ -444,7 +444,7 @@ class IpcServer:
     def open_stream(self) -> bool:
         """Reserve one long-lived stream slot (SSE, WebSocket); False when all are taken."""
         with self._counter_lock:
-            if self._streams >= MAX_STREAMS:
+            if self._streams >= stream_slots():
                 return False
             self._streams += 1
             return True

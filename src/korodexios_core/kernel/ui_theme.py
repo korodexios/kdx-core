@@ -337,9 +337,12 @@ class ThemeStore:
         found = {n: Theme(n, "builtin", complete(t)) for n, t in BUILTIN.items()}
         problems: list[str] = []
         for source, folder in self._folders:
-            if not folder.is_dir():
+            try:
+                files = sorted(folder.iterdir()) if folder.is_dir() else []
+            except OSError as exc:
+                problems.append(f"the {source} themes cannot be read: {type(exc).__name__}")
                 continue
-            for path in sorted(folder.iterdir()):
+            for path in files:
                 if path.suffix not in SUFFIXES or not path.is_file():
                     continue
                 name = path.stem.lower()

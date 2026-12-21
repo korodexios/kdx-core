@@ -61,8 +61,11 @@ def _belongs_to_console(ipc: IpcServer, path: str, target: str, method: str) -> 
     route = ipc.lookup_route(path)
     if route is not None:
         return route.console
-    mounted = ipc.lookup_static(path)  # the files hold no secret: only the port hides them
-    return split and mounted is not None and mounted[0].console
+    mounted = ipc.lookup_static(path)
+    if mounted is None or not mounted[0].console:
+        return False
+    # the console's own page holds the sign-in and no secret: only the port hides it
+    return split or mounted[0].route_prefix != UI_PREFIX
 
 
 def visible_contract(contract: dict[str, Any]) -> dict[str, Any]:

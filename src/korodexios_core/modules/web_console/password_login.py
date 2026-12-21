@@ -66,7 +66,9 @@ def _info_route(request: IpcRequest, context: CoreContext) -> dict[str, Any]:
 
 def _record(context: CoreContext, user: str, address: str, ok: bool) -> None:
     """Tell the bus and the audit log who tried; never the password."""
-    context.bus.publish("ui.sign_in", {"user": user, "address": address, "ok": ok}, source="ui")
+    context.bus.publish(
+        "ui.sign_in", {"user": user, "address": address, "ok": ok}, source="web_console"
+    )
     server = getattr(context.chassis, "ipc", None)
     if server is not None:
         outcome = "ok" if ok else "wrong name or password"

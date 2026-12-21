@@ -30,8 +30,10 @@ from ...events.bus import Event, Subscription
 from ...kernel.contract import Module
 from ...kernel.event_access import EventGate
 from ...kernel.ipc import IpcRequest, IpcRoute
+from ...kernel.ipc_paths import RPC_PATH
 from ...kernel.jobs import JobLimitError
 from ...kernel.live_caller import Revoked
+from ...kernel.token_paths import opens
 from ...kernel.users import Caller, acting_as
 from ...kernel.websocket import IpcWebSocket, WebSocket, WebSocketClosed
 from ...version import __version__
@@ -221,16 +223,14 @@ class Session:
             with acting_as(self.caller):
                 self._handle(message)
 
-    def _allowed(self, role: str, message: Mapping[str, Any]) -> bool:
+    def _allowed(self, role: str, message: Mapping[str, Any], path: str = "") -> bool:
+        """Check the role and, for what has a route of its own at *path*, a limited token."""
+        error = f"needs the {role} role"
         if self.caller is not None and self.caller.allows(role):
-            return True
-        self.send(
-            {
-                "type": "error",
-                "id": message.get("id"),
-                "error": f"needs the {role} role",
-            }
-        )
+            if not path or opens(self.caller.paths, path):
+                return True
+            error = f"the token of {self.caller.name} does not open {path}"
+        self.send({"type": "error", "id": message.get("id"), "error": error})
         return False
 
     def _handle(self, message: Mapping[str, Any]) -> None:
@@ -287,7 +287,7 @@ class Session:
 
     def _rpc(self, message: Mapping[str, Any]) -> None:
         request_id = message.get("id")
-        if not self._allowed("operator", message):
+        if not self._allowed("operator", message, RPC_PATH):
             return
         chassis = self.module.require_context().chassis
         command = str(message.get("command") or "").strip()

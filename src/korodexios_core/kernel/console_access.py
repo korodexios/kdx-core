@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from ..config.ui_fields import CONSOLE_ROLE_KEY
 from ..constants import MODULE_PACKAGE
+from .ipc_wire import MAX_STREAMS
 from .users import ROLES, Caller, control_plane_request, current_caller, role_allows
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -106,6 +107,23 @@ def reads_console(caller: Caller | None, role: str, door: str | None = None) -> 
     return role_allows(caller.holder or caller.role, role)
 
 
+def may_know_job(user: str, config: Any) -> bool:
+    """Return True when this request may learn that the job *user* started exists."""
+    caller = current_caller()
+    return caller is None or caller.name == user or reads_console(caller, console_role(config))
+
+
+def stream_slots() -> int:
+    """Return how many open feeds this request may bring the daemon to.
+
+    An eighth of MAX_STREAMS stays for admins, so nobody else's feeds can keep them out.
+    """
+    caller = current_caller()
+    admin = caller is not None and caller.allows(CLOSED_ROLE)
+    spare = 0 if admin or control_plane_request() is None else MAX_STREAMS // 8
+    return MAX_STREAMS - spare
+
+
 def _of_the_project(module: Any) -> bool:
     """Return True when the project brought *module*, False when the chassis ships it."""
     home = type(module).__module__
@@ -149,7 +167,7 @@ def application_event(registry: Any, event: Event) -> bool:
     events) stays in the console, and so does a name that belongs to the chassis.
     """
     first = str(event.name).split(".", 1)[0]
-    if first in ("core", "module"):
+    if first in ("core", "module", "ui"):
         return False
     record = registry.get(str(event.source or first)) if registry is not None else None
     return record is not None and _of_the_project(record.module)

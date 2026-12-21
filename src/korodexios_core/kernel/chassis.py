@@ -40,7 +40,7 @@ from .async_runtime import AsyncRuntime
 from .audit import AUDIT_FILE_NAME, AuditLog, mask_argv
 from .browser_features import requested
 from .cli_contract import CliCommand, CliRequest, CliSurface, add_command_arguments, rpc_parse_error
-from .console_access import command_refusal, reads_console
+from .console_access import command_refusal, may_know_job, reads_console
 from .context import CoreContext
 from .contracts import (
     ContractReport,
@@ -986,7 +986,7 @@ class Chassis:
     def cancel_job(self, job_id: str) -> dict[str, Any] | None:
         """Ask a job to stop; None when unknown. Only its owner or an admin may ask."""
         job = self.jobs.get(job_id)
-        if job is None:
+        if job is None or not may_know_job(job.user, self.config):
             return None
         caller = current_caller()
         if caller is not None and not caller.allows("admin") and caller.name != job.user:
