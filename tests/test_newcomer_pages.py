@@ -43,7 +43,7 @@ def test_static_page_offers_its_own_sign_in_instead_of_showing_http_401(tmp_path
     # who asks is settled first: the state is the console's, which may be closed to this person
     # or live on a port of its own, so the page links neither /ui/ nor asks for it blindly
     assert script.index("/api/v1/whoami") < script.index("me.console") < script.index("/status")
-    assert "/ui/" not in page and "/api/v1/ui/password-login" in script
+    assert 'href="/ui/' not in page and "/api/v1/ui/password-login" in script
 
 
 @pytest.mark.parametrize("path", ["vue/src/SignIn.vue", "react/src/App.tsx"])

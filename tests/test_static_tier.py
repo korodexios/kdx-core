@@ -64,7 +64,7 @@ def test_the_seeded_static_page_is_served_by_the_daemon_on_its_own_origin(
         assert status == 200
     finally:
         chassis.shutdown()
-    assert 'fetch("/api/v1/status"' in script  # the page's own origin, no host or port
+    assert 'ask("/api/v1/status")' in script  # the page's own origin, no host or port
     assert "http://" not in script and "?token" not in page
 
 
