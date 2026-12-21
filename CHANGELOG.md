@@ -40,7 +40,8 @@ The console can be for admins only, and a project's own page for the people who 
   the page is built, `/app/` says how to build it.
 - Of the 64 feeds (events, WebSocket) a daemon keeps open, 8 are left for admins; everybody else
   shares 56.
-- `ui.sign_in` names `web_console` as its source (it was `ui`).
+- `ui.sign_in` names `web_console` as its source (it was `ui`). Below the console's role nobody
+  hears `ui.*` events, also those of a project module named `ui`.
 - An unknown path below `/` still answers `404`; `/` itself answers `302` when a home is set (on
   the console's own port it leads to `/ui/`).
 

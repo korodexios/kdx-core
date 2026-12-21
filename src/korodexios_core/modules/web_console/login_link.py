@@ -89,8 +89,9 @@ def _code_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) ->
         return 403, {"error": "a sign-in link is made with a token, not a browser session"}
     wanted = str(request.argument("user", "") or "").strip() or caller.name
     if wanted != caller.name:
-        if not caller.allows("admin"):
-            return 403, {"error": f"only an admin makes a link for {wanted}; you are {caller.role}"}
+        if not caller.full_admin:
+            who = f"{caller.role} limited to some paths" if caller.paths else caller.role
+            return 403, {"error": f"only an admin makes a link for {wanted}; you are {who}"}
         users = getattr(_server(context), "users", None)
         if wanted != OWNER_NAME and (users is None or users.get(wanted) is None):
             return 404, {"error": f"no user named {wanted!r}"}

@@ -989,7 +989,7 @@ class Chassis:
         if job is None or not may_know_job(job.user, self.config):
             return None
         caller = current_caller()
-        if caller is not None and not caller.allows("admin") and caller.name != job.user:
+        if caller is not None and not caller.full_admin and caller.name != job.user:
             raise PermissionError(
                 f"{job_id} was started by {job.user or 'the daemon'}; only they or an "
                 "admin may cancel it"
@@ -1011,7 +1011,7 @@ class Chassis:
                 return None
             caller = current_caller()
             theirs = caller is None or caller.name == job.user
-            whole = caller is not None and caller.allows("admin") and reads_console(caller, "admin")
+            whole = caller is not None and caller.full_admin and reads_console(caller, "admin")
             return job.as_dict() if theirs or whole else None
         return {
             "running": self.jobs.running(),

@@ -21,7 +21,7 @@ def confined(request: Any, option: str, configured: Path) -> str | None:
     """Return the *option* value for this caller; raise PermissionError when it is not allowed."""
     value = request.option(option)
     caller = request.caller
-    if not value or caller is None or caller.allows("admin"):
+    if not value or caller is None or caller.full_admin:
         return str(value) if value else None
     root = Path(request.context.paths.root).resolve()
     given = Path(str(value)).expanduser()

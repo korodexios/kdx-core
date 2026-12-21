@@ -12,6 +12,7 @@ from korodexios_core.kernel.chassis import Chassis
 from korodexios_core.kernel.console_access import application_event
 from korodexios_core.kernel.ipc_wire import MAX_STREAMS, IpcStaticMount
 from korodexios_core.kernel.ui_theme import ThemeStore
+from korodexios_core.kernel.users import Caller
 
 from .test_console_port import ports, split  # noqa: F401 - split is a fixture
 from .test_console_role import Feed, Socket, add_shop, fetch, people, port_of, rpc, set_role, until
@@ -146,3 +147,33 @@ def test_a_theme_file_that_cannot_be_read_is_named_without_its_path(tmp_path: Pa
     (tmp_path / "broken.css").write_bytes(b"\xff\xfe")
     _, problems = ThemeStore(tmp_path).themes()
     assert problems == ["broken.css: cannot be read (UnicodeDecodeError)"]
+
+
+def test_a_limited_admin_makes_no_sign_in_link_for_anybody_else(chassis: Chassis) -> None:
+    assert chassis.users is not None
+    chassis.users.add("boss", "admin")
+    port, path = port_of(chassis), "/api/v1/ui/login-code"
+    for number, limit in enumerate((path, "/api/v1/ui")):
+        token = chassis.users.add(f"bot{number}", "admin", paths=[limit])
+        for name in ("owner", "boss"):
+            status, answer, _ = fetch(port, "POST", path, token, {"user": name})
+            assert status == 403 and "code" not in answer, (limit, name)
+    assert fetch(port, "POST", path, TOKEN, {"user": "boss"})[0] == 200
+
+
+def test_a_full_admin_is_one_without_a_limit() -> None:
+    assert Caller("boss", "admin", "user").full_admin
+    assert not Caller("bot", "admin", "user", ("/api/v1/shop",)).full_admin
+    assert not Caller("eve", "operator", "user").full_admin
+
+
+def test_nothing_asks_for_the_role_alone_before_acting_for_others() -> None:
+    """A new ``caller.allows("admin")`` must be looked at: is it ``caller.full_admin``?"""
+    root = Path(console_access.__file__).resolve().parents[1]
+    found = {
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*.py")
+        if 'allows("admin")' in path.read_text(encoding="utf-8")
+    }
+    # the audit log: reading what the listed path itself holds; users.py: the property's text
+    assert found == {"kernel/users.py", "modules/web_console/module.py"}

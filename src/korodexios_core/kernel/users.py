@@ -115,6 +115,15 @@ class Caller:
         """Return True when this caller holds at least *required*."""
         return role_allows(self.role, required)
 
+    @property
+    def full_admin(self) -> bool:
+        """Return True for an admin whose token has no limit of paths.
+
+        Ask this, not ``allows("admin")``, before a caller acts for somebody else or changes who
+        may do what: an admin limited to some paths could lift the limit that way.
+        """
+        return self.role == ROLES[-1] and not self.paths
+
     def capped(self, ceiling: str) -> Caller:
         """Return this caller with at most *ceiling*'s rights (an agent's ceiling); never more."""
         if role_allows(ceiling, self.role):

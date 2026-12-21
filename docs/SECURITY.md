@@ -227,8 +227,8 @@ kdx users add scanner --role contributor --only /api/v1/inbox   # a token for on
 - **A token for one module**: `--only PATH` (repeatable) opens that path and what is below it, on
   either port, under the token's role. Everything else answers `403`, whatever the role: status,
   rpc, events, WebSocket, MCP (unless its path is listed; a listed MCP path runs the commands its
-  role may, so give such a token the least role). A limited token manages no people and
-  changes no settings, whatever paths it lists. `/health` stays open. Such a user has
+  role may, so give such a token the least role). Whatever paths it lists, a limited
+  token manages no people, changes no settings and makes no sign-in link for anyone else. `/health` stays open. Such a user has
   no password and does not count as the last admin.
 
 - **Last use** (time and address) is kept in memory and written to `data/users.seen.json`
