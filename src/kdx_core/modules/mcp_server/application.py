@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from typing import Any
 
+from ...exceptions import part_failures
 from ...kernel.console_access import project_commands, project_modules
 from ...kernel.mcp import McpResource, McpServer, ToolResult, command_tools
 from ...version import __version__
@@ -29,7 +30,7 @@ def module_resources(records: Iterable[Any], logger: Any) -> list[McpResource]:
             continue
         try:
             offered = hook()
-        except Exception as exc:
+        except part_failures() as exc:
             logger.warning("mcp_resources failed", module=record.spec.name, error=str(exc))
             continue
         items.extend(item for item in offered or () if isinstance(item, McpResource))

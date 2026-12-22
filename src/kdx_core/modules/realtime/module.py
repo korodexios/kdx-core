@@ -28,6 +28,7 @@ from typing import Any
 
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...events.bus import Event, Subscription
+from ...exceptions import part_failures
 from ...kernel.contract import Module
 from ...kernel.event_access import EventGate
 from ...kernel.ipc import IpcRequest, IpcRoute
@@ -317,7 +318,7 @@ class Session:
             status, body = 400, {"error": str(exc)}
         except JobLimitError as exc:
             status, body = 429, {"error": str(exc)}
-        except Exception as exc:
+        except part_failures() as exc:
             status, body = 500, {"error": f"{type(exc).__name__}: {exc}"}
         audit = getattr(chassis, "audit", None)
         if audit is not None:

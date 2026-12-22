@@ -21,17 +21,13 @@ from pathlib import Path
 from typing import Any
 
 from ..constants import IPC_SCHEMA_VERSION
+from ..exceptions import part_failures
 from ..version import CORE_API_VERSION
 from .audit import AuditLog, rpc_answer
 from .caller_check import identify as identify_caller
 from .console_access import OPEN_ROLE, reads_console, stream_slots
 from .discovery_file import Announcement
-from .http_files import (
-    CONTENT_OCTET_STREAM,
-    IpcFile,
-    guess_content_type,
-    parse_byte_range,
-)
+from .http_files import CONTENT_OCTET_STREAM, IpcFile, guess_content_type, parse_byte_range
 from .ipc_client import IpcDiscovery, _decode
 from .ipc_doors import open_doors
 from .ipc_handler import _ControlServer
@@ -454,7 +450,7 @@ class IpcServer:
             return answer(400, error=str(exc))
         except JobLimitError as exc:
             return answer(429, error=str(exc))
-        except Exception as exc:
+        except part_failures() as exc:
             self.count_error()
             return answer(500, error=f"{type(exc).__name__}: {exc}")
         return answer(200, result=result)

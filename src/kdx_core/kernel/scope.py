@@ -14,6 +14,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from ..events.bus import EventHandler, Subscription
+from ..exceptions import part_failures
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from pathlib import Path
@@ -99,7 +100,7 @@ class Disposables:
         label, disposer = item
         try:
             disposer()
-        except Exception as exc:
+        except part_failures() as exc:
             message = f"{label}: {type(exc).__name__}: {exc}"
             if self._logger is not None:
                 self._logger.warning(

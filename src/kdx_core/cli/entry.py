@@ -14,7 +14,7 @@ from typing import Any
 from ..config.layered import LayeredConfig
 from ..config.loaders import normalize_alias_mapping
 from ..constants import TAG_ERROR, TAG_NOTE, TRACEBACK_ENV_VAR, ExitCode
-from ..exceptions import CliError, KdxError
+from ..exceptions import CliError, KdxError, part_failures
 from ..kernel.chassis import Chassis, ChassisOptions, stdin_is_tty
 from ..kernel.cli_contract import CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, IpcDiscovery
@@ -675,7 +675,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return int(ExitCode.ABORTED)
     except SystemExit as handler_exit:  # pragma: no cover - argparse inside handlers
         return _system_exit_code(handler_exit)
-    except Exception as exc:
+    except part_failures() as exc:
         _render_unexpected(exc, verbose=bool(getattr(pre_args, "verbose", False)))
         return int(ExitCode.ERROR)
     finally:
@@ -683,7 +683,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if chassis is not None and chassis.state.value != "stopped":
             try:
                 chassis.shutdown()
-            except Exception as exc:
+            except part_failures() as exc:
                 print(f"{TAG_ERROR} shutdown problem: {exc}", file=sys.stderr)
         if chassis is not None:
             chassis.signals.uninstall()

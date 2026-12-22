@@ -176,18 +176,12 @@ class JobQueue:
         if not math.isfinite(delay):
             raise ValueError(f"the delay of a task must be a finite number, got {delay}")
         now = float(self._clock())
+        text = payload_text(payload if self.sealer is None else self.sealer.seal(payload))
         with self._guard, self._connect() as db:
             cursor = db.execute(
                 "INSERT INTO tasks (kind, payload, max_attempts, run_after, created_at, user)"
                 " VALUES (?, ?, ?, ?, ?, ?)",
-                (
-                    name,
-                    payload_text(payload if self.sealer is None else self.sealer.seal(payload)),
-                    attempts,
-                    now + max(0.0, delay),
-                    now,
-                    user,
-                ),
+                (name, text, attempts, now + max(0.0, delay), now, user),
             )
             return self._one(db, int(cursor.lastrowid or 0))
 

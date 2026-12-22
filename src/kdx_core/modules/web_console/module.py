@@ -32,6 +32,7 @@ from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...config.secret_names import is_secret_key
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...events.bus import Event
+from ...exceptions import part_failures
 from ...kernel.audit import read_audit
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
 from ...kernel.context import CoreContext
@@ -478,10 +479,9 @@ class WebConsoleModule(Module):
                     continue
                 try:
                     declared = spec_hook()
-                except Exception as exc:  # a module's bug must not take the GUI down
-                    failures.append(
-                        {"module": record.spec.name, "message": f"ui_spec() raised: {exc}"}
-                    )
+                except part_failures() as exc:  # a module's bug must not take the GUI down
+                    problem = f"ui_spec() raised: {exc}"
+                    failures.append({"module": record.spec.name, "message": problem})
                     continue
             declarations.append((record.spec.name, declared))
         known = {entry["path"] for entry in self.catalog()["commands"]}

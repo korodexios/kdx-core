@@ -39,7 +39,8 @@ answers and exit codes tell the truth now where they did not.
 - A SQLite database that was written to during a backup could be corrupt in the copy. It is copied as
   one consistent moment now, the queue too.
 - A backup with failed files said `[✓]` and ended with `0`, and retention could then delete the last
-  good copy. It ends with `1`, replaces and prunes nothing, and the newest complete copy always stays.
+  good copy. It ends with `1`, replaces and removes no finished copy, and the newest finished one
+  always stays; where none finished, the newest and the fullest unfinished ones do.
 - `kdx backup run --exclude X` adds to the configured excludes; it replaced them, so the live token
   and the TLS key went into the copy.
 - `kdx reset --apply` leaves the folder of the backups alone. A named pipe no longer hangs an

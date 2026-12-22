@@ -18,6 +18,6 @@ def safe_load(text: str) -> Any:
         return yaml.safe_load(text)
     except RecursionError as exc:
         raise yaml.MarkedYAMLError(problem="nested too deeply") from exc
-    except ValueError as exc:
+    except (ValueError, LookupError, AttributeError, TypeError) as exc:  # '!!bool x' too
         problem = "a date, time or number that does not exist; put a text in quotes"
         raise yaml.MarkedYAMLError(problem=problem) from exc

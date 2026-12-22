@@ -301,7 +301,7 @@ def collect_workers(module: Any) -> tuple[tuple[str, Any], ...]:
         return ()
     try:
         result = declared()
-    except Exception:
+    except part_failures():
         return ()
     if result is None:
         return ()

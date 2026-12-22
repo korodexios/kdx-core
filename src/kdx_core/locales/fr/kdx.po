@@ -2815,8 +2815,8 @@ msgid "give a value: kdx daemon config set KEY VALUE"
 msgstr "donnez une valeur : kdx daemon config set KEY VALUE"
 
 #: modules/backup_engine/engine.py
-msgid "give the account the right to read it, or leave it out: 'kdx backup run --exclude PATTERN' or modules.backup_engine.exclude; until then no older copy is removed"
-msgstr "donnez au compte le droit de lecture ou excluez-le : 'kdx backup run --exclude PATTERN' ou modules.backup_engine.exclude ; d'ici là, aucune copie plus ancienne n'est supprimée"
+msgid "give the account the right to read it, or leave it out: 'kdx backup run --exclude PATTERN' or modules.backup_engine.exclude; until then no finished copy is removed"
+msgstr "donnez au compte le droit de lecture ou excluez-le : 'kdx backup run --exclude PATTERN' ou modules.backup_engine.exclude ; d'ici là, aucune copie terminée n'est supprimée"
 
 #: cli/commands.py
 msgid "handler errors"

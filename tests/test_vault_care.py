@@ -16,6 +16,7 @@ import yaml
 from kdx_core.cli.entry import main
 from kdx_core.config.editor import EditPlan, write_local
 from kdx_core.config.layered import LayeredConfig
+from kdx_core.kernel.queue import JobQueue
 from kdx_core.paths import AppPaths
 from kdx_core.security import keystore
 from kdx_core.security.age import new_identity, read_identity, recipient_text
@@ -136,6 +137,24 @@ def test_a_queued_secret_makes_no_key_over_a_lost_one(project_root: Path, file_s
     away.rename(key)
     assert sealer.open(sealer.seal({"password": "x"})) == {"password": "x"}
     assert vault.values() == {SECRET: "old"}
+
+
+def test_a_task_sealed_with_a_lost_key_keeps_a_new_one_away(
+    project_root: Path, file_store: None
+) -> None:
+    strict = LayeredConfig(file_values={"core.security.level": "strict"})
+    queue = JobQueue(project_root / "queue.sqlite3")
+    queue.sealer = queue_sealer(strict, AppPaths(root=project_root), queue)
+    waiting = queue.submit("mail", {"to": [{"password": "old"}]})
+    key = key_dir() / f"{project_key_name(project_root)}.key"
+    away = key.rename(key.with_suffix(".away"))
+    keystore.forget()
+    with pytest.raises(KeyStoreError, match="no master key"):
+        queue.submit("mail", {"password": "new"})
+    assert not key.exists() and queue.submit("mail", {"plain": 1}).id
+    queue.cancel(waiting.id)
+    queue.submit("mail", {"password": "new"})
+    assert key.exists() and away.exists()
 
 
 def test_unsealing_a_declared_secret_keeps_the_file_private(

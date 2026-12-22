@@ -2813,7 +2813,7 @@ msgid "give a value: kdx daemon config set KEY VALUE"
 msgstr ""
 
 #: modules/backup_engine/engine.py
-msgid "give the account the right to read it, or leave it out: 'kdx backup run --exclude PATTERN' or modules.backup_engine.exclude; until then no older copy is removed"
+msgid "give the account the right to read it, or leave it out: 'kdx backup run --exclude PATTERN' or modules.backup_engine.exclude; until then no finished copy is removed"
 msgstr ""
 
 #: cli/commands.py

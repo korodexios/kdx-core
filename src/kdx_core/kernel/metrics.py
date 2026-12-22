@@ -27,6 +27,8 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, TypeVar
 
+from ..exceptions import part_failures
+
 __all__ = [
     "PROMETHEUS_CONTENT_TYPE",
     "Counter",
@@ -230,7 +232,7 @@ class MetricsRegistry:
         for read in collectors:
             try:
                 rows.extend(read())
-            except Exception:
+            except part_failures():
                 self.collector_errors += 1
         rows.append(
             Sample(

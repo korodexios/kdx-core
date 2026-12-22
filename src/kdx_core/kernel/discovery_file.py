@@ -61,11 +61,11 @@ def _put(path: Path, discovery: IpcDiscovery) -> None:
 
 def _listens(discovery: IpcDiscovery) -> bool:
     """Return True when the daemon lives and its port answers; a pid alone may be reused."""
-    if not discovery.is_process_alive():
-        return False
     try:
+        if not discovery.is_process_alive():
+            return False
         socket.create_connection((discovery.host, discovery.port), 0.3).close()
-    except (OSError, OverflowError):
+    except (OSError, OverflowError, ValueError):  # a file somebody else wrote
         return False
     return True
 

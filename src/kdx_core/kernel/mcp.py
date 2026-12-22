@@ -23,6 +23,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Final
 
+from ..exceptions import part_failures
 from .cli_contract import CliArgument, CliCommand
 from .mcp_outcomes import describe_outcomes, outcomes_by_path, reporting_outcomes
 from .users import ROLES, role_rank
@@ -46,11 +47,7 @@ JSONRPC_VERSION: Final[str] = "2.0"
 MCP_PROTOCOL_VERSION: Final[str] = "2025-06-18"
 """The newest MCP revision this server speaks; it is offered to clients that ask for none."""
 
-SUPPORTED_PROTOCOL_VERSIONS: Final[tuple[str, ...]] = (
-    "2025-06-18",
-    "2025-03-26",
-    "2024-11-05",
-)
+SUPPORTED_PROTOCOL_VERSIONS: Final[tuple[str, ...]] = ("2025-06-18", "2025-03-26", "2024-11-05")
 """Revisions whose tool and resource methods this server answers identically."""
 
 PARSE_ERROR: Final[int] = -32700
@@ -201,7 +198,7 @@ class McpServer:
             result = self._dispatch(method, params)
         except McpError as exc:
             return _error_reply(request_id, exc) if has_id else None
-        except Exception as exc:  # a tool provider failed: the client still gets an answer
+        except part_failures() as exc:  # a tool provider failed: the client still gets an answer
             error = McpError(INTERNAL_ERROR, f"{type(exc).__name__}: {exc}")
             return _error_reply(request_id, error) if has_id else None
         if not has_id:
@@ -266,7 +263,7 @@ class McpServer:
             return _tool_result(problem, None, True)
         try:
             text, structured, is_error = tool.call(arguments)
-        except Exception as exc:
+        except part_failures() as exc:
             # A tool failure is the tool's answer, not a protocol error: the agent reads it.
             return _tool_result(f"{type(exc).__name__}: {exc}", None, True)
         return _tool_result(text, structured, is_error)

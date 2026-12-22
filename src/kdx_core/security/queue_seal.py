@@ -22,19 +22,23 @@ from .vault import VAULT_NAME, Vault, VaultError
 
 MARK = "kdx-sealed"
 NONCE_BYTES = 12
+SEEN_TASKS = 10_000
 
 
 class QueueSealer:
     """Seal and open the secret values of one project's queue payloads."""
 
-    def __init__(self, key_name: str, vault_file: Path | None = None) -> None:
+    def __init__(self, key_name: str, vault_file: Path | None = None, queue: Any = None) -> None:
         self._name = key_name
+        self._queue = queue
         self._vault_file = vault_file
 
     def _cipher(self, *, create: bool = False) -> Any:
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-        found = master_key(self._name, create=create and not self._vault_waits())
+        found = master_key(self._name, create=False)
+        if found is None and create and not self._vault_waits() and not self._tasks_wait():
+            found = master_key(self._name, create=True)
         if found is None:  # a new key would open nothing and hide that the old one is lost
             raise KeyStoreError(
                 f"there is no master key {self._name!r} on this machine",
@@ -51,6 +55,14 @@ class QueueSealer:
             return vault.key_name() == self._name and bool(vault.sealed_keys())
         except VaultError:
             return True
+
+    def _tasks_wait(self) -> bool:
+        """Return True while a task sealed under the missing key waits in the queue."""
+        if self._queue is None:
+            return False
+        waiting = [*self._queue.tasks(state="queued", limit=SEEN_TASKS)]
+        waiting += self._queue.tasks(state="running", limit=SEEN_TASKS)
+        return any(_sealed(task.payload) for task in waiting)
 
     def seal(self, value: Any, key: str = "") -> Any:
         """Return *value* with every secret-keyed leaf replaced by its sealed form."""
@@ -101,9 +113,16 @@ class QueueSealer:
         return replace(task, payload=self.open(task.payload)) if task is not None else None
 
 
-def queue_sealer(config: Any, paths: Any) -> QueueSealer | None:
+def _sealed(value: Any) -> bool:
+    """Return True when a leaf of *value* is sealed."""
+    if isinstance(value, dict):
+        return MARK in value or any(_sealed(item) for item in value.values())
+    return isinstance(value, list) and any(_sealed(item) for item in value)
+
+
+def queue_sealer(config: Any, paths: Any, queue: Any = None) -> QueueSealer | None:
     """Return the sealer the level asks for (strict), else None."""
     if not policy_for(config).seal_queue:
         return None
     beside = paths.local_config_file or paths.config_file or paths.root / VAULT_NAME
-    return QueueSealer(project_key_name(paths.root), Path(beside).with_name(VAULT_NAME))
+    return QueueSealer(project_key_name(paths.root), Path(beside).with_name(VAULT_NAME), queue)

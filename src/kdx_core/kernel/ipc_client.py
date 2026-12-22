@@ -238,7 +238,7 @@ class IpcDiscovery:
                 bound_host=str(raw.get("bound_host", "")),
                 application_port=int(raw.get("application_port", 0)),
             )
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
 
 

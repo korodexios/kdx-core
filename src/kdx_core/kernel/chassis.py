@@ -24,7 +24,7 @@ from ..constants import (
     TAG_OK,
 )
 from ..events.bus import EventBus
-from ..exceptions import ChassisError
+from ..exceptions import ChassisError, part_failures
 from ..logging.engine import (
     KdxLogger,
     build_logger,
@@ -682,7 +682,7 @@ class Chassis:
             return []
         try:
             return scheduler.run_due()
-        except Exception as exc:  # a task bug must never end the tick loop
+        except part_failures() as exc:  # a task bug must never end the tick loop
             self.logger.warning(
                 f"{TAG_ERROR} scheduled task loop failed: {type(exc).__name__}: {exc}"
             )
@@ -937,7 +937,7 @@ class Chassis:
             def run() -> dict[str, Any]:
                 try:
                     result = call()
-                except Exception as exc:
+                except part_failures() as exc:
                     error = f"{type(exc).__name__}: {exc}"
                     finished(f"failed: {error}", {"ok": False, "error": error})
                     raise

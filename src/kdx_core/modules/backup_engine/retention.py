@@ -96,9 +96,16 @@ def _copies(dest: Path) -> list[tuple[float, Path]]:
     return sorted(found, key=lambda item: item[0])
 
 
-def _spared(copies: list[tuple[float, Path]]) -> Path | None:
-    """Return the newest copy that finished: whatever its age, it is the way back."""
-    return next((folder for _, folder in reversed(copies) if not is_incomplete(folder)), None)
+def _spared(copies: list[tuple[float, Path]]) -> set[Path]:
+    """Return what stays whatever its age, the way back: the newest copy that finished.
+
+    Where none did, an unfinished copy is all there is: the newest and the fullest stay.
+    """
+    finished = [folder for _, folder in copies if not is_incomplete(folder)]
+    if finished or not copies:
+        return set(finished[-1:])
+    folders = [folder for _, folder in copies]
+    return {folders[-1], max(folders, key=_tree_bytes)}
 
 
 def prune_copies(
@@ -106,17 +113,17 @@ def prune_copies(
 ) -> PruneReport:
     """Remove the copies in *dest* older than *days*; 0 days removes nothing.
 
-    The newest copy that finished stays however old it is, and so does *keep* (the copy a run
-    just made). *short* removes unfinished copies only: a run that failed replaces no good copy,
-    yet its predecessors must not pile up. A copy that would not delete (a permissions problem, a
-    file still open) is reported and stays; the sweep moves on rather than failing over one folder.
+    What ``_spared`` names stays however old it is, and so does *keep* (the copy a run just
+    made). *short* removes unfinished copies only: a run that failed replaces no good copy, yet
+    its predecessors must not pile up. A copy that would not delete (a permissions problem, a file
+    still open) is reported and stays; the sweep moves on rather than failing over one folder.
     """
     report = PruneReport()
     copies = _copies(dest) if days > 0 else []
     spared = _spared(copies)
     cutoff = time.time() - days * SECONDS_PER_DAY
     for stamp, folder in copies:
-        if stamp >= cutoff or folder in (keep, spared) or (short and not is_incomplete(folder)):
+        if stamp >= cutoff or folder in {keep, *spared} or (short and not is_incomplete(folder)):
             continue
         report.scanned += 1
         freed = _tree_bytes(folder)

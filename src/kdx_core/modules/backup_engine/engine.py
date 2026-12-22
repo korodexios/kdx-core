@@ -39,7 +39,7 @@ __all__ = [
 
 EXCLUDE_HINT = N_(
     "give the account the right to read it, or leave it out: 'kdx backup run --exclude PATTERN' "
-    "or modules.backup_engine.exclude; until then no older copy is removed"
+    "or modules.backup_engine.exclude; until then no finished copy is removed"
 )
 PROGRESS_SECONDS = 2.0
 """How often a long copy reports progress; a short one stays silent."""

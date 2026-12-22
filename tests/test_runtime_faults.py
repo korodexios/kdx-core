@@ -5,12 +5,14 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import os
 import socket
 import sqlite3
 import sys
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -18,11 +20,16 @@ import pytest
 from kdx_core import jsonio, yamlio
 from kdx_core.events.bus import EventBus
 from kdx_core.exceptions import ConfigFileError
+from kdx_core.kernel.async_runtime import AsyncRuntime
 from kdx_core.kernel.chassis import Chassis
 from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.discovery_file import Announcement
+from kdx_core.kernel.hooks import call_hook, collect_diagnostics
+from kdx_core.kernel.ipc_client import IpcDiscovery
 from kdx_core.kernel.jobs import JobRegistry
 from kdx_core.kernel.locks import NamedLockRegistry
 from kdx_core.kernel.queue import JobQueue
+from kdx_core.kernel.registry import collect_workers
 from kdx_core.kernel.reload import reload_guarded, serve_reload_request
 from kdx_core.kernel.websocket import WebSocket, WebSocketClosed, limit_sends
 
@@ -167,6 +174,60 @@ def test_an_asyncio_cancellation_ends_its_own_part_only(tmp_path: Path) -> None:
     bus.subscribe("x", lambda event: heard.append(event.name))
     bus.publish("x")
     assert heard == ["x"]
+
+
+def test_a_cancelled_command_is_answered(project_root: Path) -> None:
+    chassis = build(project_root)
+    heartbeat = chassis.registry.get("heartbeat")
+    assert heartbeat is not None
+    heartbeat.commands.append(CliCommand(name="odd", help="ends", handler=cancelled))
+    ended: list[Any] = []
+    chassis.bus.subscribe("core.job.finished", ended.append)
+    try:
+        port, token = port_of(chassis), owner(chassis)
+        assert fetch(port, "POST", "/api/v1/rpc", token, {"command": "odd"})[0] == 500
+        sent = {"command": "odd", "background": True}
+        assert fetch(port, "POST", "/api/v1/rpc", token, sent)[0] == 202
+        assert until(lambda: len(ended) == 1)
+    finally:
+        chassis.shutdown()
+
+
+@pytest.mark.parametrize("ending", [cancelled, sys.exit])
+def test_a_hook_that_ends_the_program_is_one_log_line(ending: Any) -> None:
+    said: list[str] = []
+    logger = SimpleNamespace(error=lambda text, **_more: said.append(text))
+    module = SimpleNamespace(name="odd", ipc_routes=ending, diagnostics=ending, workers=ending)
+    assert call_hook(module, "ipc_routes", logger) is None
+    assert collect_diagnostics(module, "odd", logger) == ()
+    assert len(said) == 2 and collect_workers(module) == ()
+
+
+@pytest.mark.parametrize(
+    "odd", [{"pid": 10**30}, {"started_at": 10**400}, {"host": "x" * 300}, {"host": "a..b"}]
+)
+def test_an_odd_discovery_file_does_not_stop_the_start(tmp_path: Path, odd: dict[str, Any]) -> None:
+    path = tmp_path / "chassis.ipc"
+    path.write_text(json.dumps({"pid": os.getppid(), "port": 9, **odd}), encoding="utf-8")
+    mine = Announcement(path)
+    mine.write(IpcDiscovery(pid=os.getpid(), host="127.0.0.1", port=8, token="t", started_at=1.0))
+    found = IpcDiscovery.load(path)
+    assert found is not None and found.port == 8
+    mine.withdraw()
+    assert not path.exists()
+
+
+def test_a_blocked_loop_takes_the_time_of_a_stop_once() -> None:
+    async def blocks() -> None:
+        time.sleep(4)
+
+    runtime = AsyncRuntime(shutdown_timeout=1.0)
+    runtime.start()
+    runtime.submit(blocks())
+    time.sleep(0.2)
+    started = time.monotonic()
+    runtime.stop()
+    assert time.monotonic() - started < 1.7
 
 
 def test_an_error_about_a_file_name_that_is_no_text_is_stored(tmp_path: Path) -> None:

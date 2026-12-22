@@ -14,7 +14,6 @@ scope is closed with the module's ``stop()`` and a fresh one is opened for the n
 from __future__ import annotations
 
 import contextlib
-import importlib
 import importlib.util
 import sys
 import threading
@@ -24,6 +23,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from ..constants import MANIFEST_NAME, MODULE_PACKAGE
+from ..exceptions import part_failures
 from .chassis import ChassisState
 from .contract import ModuleState
 from .discovery import DiscoveryCandidate, DiscoveryReport, ModuleDiscovery
@@ -91,7 +91,7 @@ def reload_module(chassis: Chassis, name: str, *, cascade: bool = False) -> Relo
         return report.refuse("another module reload is running", "Retry in a moment.")
     try:
         return _reload(chassis, report, cascade)
-    except Exception as exc:
+    except part_failures() as exc:
         chassis.logger.error(f"module reload of {report.module} failed: {exc!r}")
         return report.refuse(
             f"reload failed unexpectedly: {type(exc).__name__}: {exc}",
@@ -221,7 +221,7 @@ def _prepare(chassis: Chassis, record: RegisteredModule) -> tuple[_Prepared | No
             package_prefix=MODULE_PACKAGE if record.spec.origin == "builtin" else None,
             report=outcome,
         )
-    except Exception as exc:
+    except part_failures() as exc:
         _restore_code(base, saved)
         return None, f"{type(exc).__name__}: {exc}"
     problem = _candidate_problem(record, outcome)
@@ -294,7 +294,7 @@ def _install(chassis: Chassis, old: RegisteredModule, prepared: _Prepared) -> Re
         del registry._records[old.spec.name]
         try:
             return registry.register(prepared.candidate.instance, prepared.candidate.spec)
-        except Exception:
+        except part_failures():
             registry._records[old.spec.name] = old
             raise
 
@@ -337,7 +337,7 @@ def _swap(chassis: Chassis, plan: _Plan) -> ReloadReport:
     try:
         new = _install(chassis, old, plan.prepared)
         problem = _bring_up(chassis, new)
-    except Exception as exc:
+    except part_failures() as exc:
         new, problem = None, f"{type(exc).__name__}: {exc}"
     if problem or new is None:
         return _roll_back(chassis, plan, new, problem or "no instance")

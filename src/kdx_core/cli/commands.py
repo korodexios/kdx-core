@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from .. import jsonio
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
-from ..exceptions import ConfigurationError
+from ..exceptions import ConfigurationError, part_failures
 from ..kernel.browser_features import browser_summary
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.contracts import CONTRACT_NAMED_ROWS
@@ -1024,7 +1024,7 @@ def _modules_show_command(request: CliRequest) -> int:
         if callable(health_hook):
             try:
                 detail["health"] = health_hook()
-            except Exception as exc:
+            except part_failures() as exc:
                 detail["health_error"] = f"{type(exc).__name__}: {exc}"
         detail["spec"] = record.spec.as_dict()
         payload.append(detail)

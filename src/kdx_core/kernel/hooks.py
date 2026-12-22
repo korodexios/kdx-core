@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-from ..exceptions import ModuleContractError
+from ..exceptions import ModuleContractError, part_failures
 from .diagnostics import DiagnosticCheck
 
 
@@ -32,7 +32,7 @@ def call_hook(module: Any, name: str, logger: Any) -> Any:
             module=getattr(module, "name", "?"),
         )
         return None
-    except Exception as exc:
+    except part_failures() as exc:
         logger.error(
             f"module hook {name} failed: {type(exc).__name__}: {exc}",
             module=getattr(module, "name", "?"),
@@ -63,7 +63,7 @@ def collect_diagnostics(module: Any, name: str, logger: Any) -> tuple[Diagnostic
                     f"module {name} reported {candidate!r}, which is not a diagnostic check",
                     module=name,
                 )
-    except Exception as exc:
+    except part_failures() as exc:
         logger.error(
             f"module hook diagnostics failed: {type(exc).__name__}: {exc}",
             module=name,

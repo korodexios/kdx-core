@@ -267,6 +267,14 @@ def test_a_failed_run_ages_out_only_unfinished_copies(tmp_path: Path) -> None:
     assert older.is_dir() and good.is_dir() and now.is_dir() and not broken.exists()
 
 
+def test_without_a_finished_copy_the_fullest_one_stays(tmp_path: Path) -> None:
+    oldest, full, small = (aged(tmp_path, days, complete=False) for days in (30, 20, 10))
+    (full / "data.bin").write_bytes(b"x" * 10_000)
+    made = aged(tmp_path, 0, complete=False)
+    assert prune_copies(tmp_path, 7, keep=made, short=True, logger=None).removed == 2
+    assert full.is_dir() and made.is_dir() and not oldest.exists() and not small.exists()
+
+
 def test_force_overrules_the_limit_and_nothing_else(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
