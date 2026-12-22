@@ -1,0 +1,445 @@
+"""What a command prints and returns is what happened: --json, exit codes, bad input, names."""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import signal
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+from kdx_core.cli import reader
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import ProjectError, project_from_inputs, validate_project_name
+from kdx_core.cli.locale_write import may_write, save
+from kdx_core.cli.scaffold import ScaffoldError, module_command, scaffold_module
+from kdx_core.cli.wizard import RootWizard
+from kdx_core.config.layered import coerce_float
+from kdx_core.exceptions import ConfigurationError
+from kdx_core.kernel import prompts
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand
+from kdx_core.kernel.ipc_client import IpcDiscovery, IpcError
+from kdx_core.kernel.users import UserStore
+from kdx_core.paths import AppPaths, discover_root
+
+from .test_ipc import base_args
+from .test_wizard import FakeContext, make_ux
+
+ROOT = Path(__file__).resolve().parent.parent
+Out = pytest.CaptureFixture[str]
+
+
+def _module(folder: Path, name: str, *, body: str = "", depends: str = "[]") -> None:
+    package = folder / name
+    package.mkdir(parents=True, exist_ok=True)
+    (package / "kdx_module.toml").write_text(
+        f'[module]\nname = "{name}"\nversion = "0.1.0"\n'
+        f'entrypoint = "Demo"\ndepends_on = {depends}\n',
+        encoding="utf-8",
+    )
+    (package / "__init__.py").write_text(
+        "from kdx_core.kernel.contract import Module\n\n\n"
+        f'class Demo(Module):\n    name = "{name}"\n    description = "d"\n'
+        f'    version = "0.1.0"\n{body}',
+        encoding="utf-8",
+    )
+
+
+def _users(root: Path) -> UserStore:
+    paths = AppPaths.discover(root=str(root), environ={})
+    return UserStore(paths.durable_dir / "users.json")
+
+
+def _args(root: Path) -> list[str]:
+    return [*base_args(root), "--modules-dir", str(root / "extra")]
+
+
+def _states(root: Path, capsys: Out) -> tuple[int, dict[str, Any]]:
+    capsys.readouterr()
+    code = main([*_args(root), "doctor", "--json"])
+    report = json.loads(capsys.readouterr().out)
+    return code, {row["name"]: row for row in report["modules"]["modules"]} | {"report": report}
+
+
+# -- modules that cannot run ---------------------------------------------------------
+
+
+@pytest.mark.parametrize("depends", ['["nosuch"]', '["alpha"]'])
+def test_a_module_without_its_dependency_does_not_start(
+    project_root: Path, capsys: Out, depends: str
+) -> None:
+    """Unknown, or a cycle (alpha needs itself): reported, not started, exit 1."""
+    _module(project_root / "extra", "alpha", depends=depends)
+    code, rows = _states(project_root, capsys)
+    assert code == 1
+    assert rows["alpha"]["state"] == "failed" and "depends on" in rows["alpha"]["error"]
+    checks = rows["report"]["diagnostics"]["checks"]
+    assert [c for c in checks if c["name"] == "depends-on" and c["severity"] == "error"]
+
+
+def test_a_failed_dependency_holds_its_dependents_back(project_root: Path, capsys: Out) -> None:
+    bad = "\n    def init(self, context):\n        raise RuntimeError('boom')\n"
+    _module(project_root / "extra", "base", body=bad)
+    _module(project_root / "extra", "user", depends='["base"]')
+    _module(project_root / "extra", "free")
+    _code, rows = _states(project_root, capsys)
+    assert rows["base"]["error"] == "boom"
+    assert rows["user"]["state"] == "failed" and "'base'" in rows["user"]["error"]
+    assert rows["free"]["state"] == "initialized"
+
+
+def test_the_strict_gate_covers_dependencies_and_duplicates(
+    project_root: Path, capsys: Out, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("KDX_CORE__MODULES__STRICT_DISCOVERY", "true")
+    _module(project_root / "extra", "alpha", depends='["nosuch"]')
+    assert main([*_args(project_root), "run", "--once"]) == 3
+    assert "nosuch" in capsys.readouterr().err
+    _module(project_root / "extra", "alpha")
+    assert main([*_args(project_root), "run", "--once"]) == 0
+    copy = project_root / "extra" / "copy"
+    copy.mkdir()
+    for item in (project_root / "extra" / "alpha").glob("*.*"):
+        (copy / item.name).write_text(item.read_text(encoding="utf-8"), encoding="utf-8")
+    assert main([*_args(project_root), "run", "--once"]) == 3
+
+
+def test_a_module_that_exits_at_import_ends_only_itself(project_root: Path, capsys: Out) -> None:
+    _module(project_root / "extra", "good")
+    _module(project_root / "extra", "script")
+    (project_root / "extra" / "script" / "__init__.py").write_text(
+        "raise SystemExit(0)\n", encoding="utf-8"
+    )
+    assert main([*_args(project_root), "modules", "list", "--json"]) == 0
+    listed = json.loads(capsys.readouterr().out)
+    assert "good" in json.dumps(listed) and [f for f in listed["failures"] if "script" in str(f)]
+
+
+# -- --json ----------------------------------------------------------------------------
+
+
+def test_a_failure_with_json_is_json(project_root: Path, capsys: Out) -> None:
+    for argv in (
+        ["txn", "show", "nosuch", "--json"],
+        ["modules", "show", "nosuch", "--json"],
+        ["jobs", "list", "--json"],
+        ["limiter", "clear", "a/b", "--json"],
+    ):
+        code = main([*base_args(project_root), *argv])
+        captured = capsys.readouterr()
+        answer = json.loads(captured.out)
+        assert code != 0 and answer["ok"] is False and answer["error"], argv
+
+
+def test_reload_without_a_daemon_answers_json_and_stays_0(project_root: Path, capsys: Out) -> None:
+    assert main([*base_args(project_root), "reload", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["ok"] is False
+
+
+def test_a_module_may_print_its_json_with_plain_write_line(project_root: Path, capsys: Out) -> None:
+    assert main([*base_args(project_root), "heartbeat", "status", "--json"]) == 0
+    assert isinstance(json.loads(capsys.readouterr().out), dict)
+
+
+def test_events_print_one_json_object_per_line(
+    monkeypatch: pytest.MonkeyPatch, capsys: Out
+) -> None:
+    from kdx_core.cli import jobs
+
+    feed = [{"name": "a.b", "payload": {"x": 1}}, {"name": "a.c", "payload": {}}]
+    daemon = SimpleNamespace(events=lambda _path: iter(feed), base_url=lambda: "http://x")
+    monkeypatch.setattr(jobs, "connect", lambda _request: daemon)
+    monkeypatch.setattr(jobs, "_signals", lambda _request: None)
+    monkeypatch.setattr(jobs, "until_stopped", lambda events, _signals: events)
+    monkeypatch.setattr(jobs, "stop_code", lambda _signals: 0)
+    options: dict[str, Any] = {"pattern": "a.*", "as_json": True}
+    request: Any = SimpleNamespace(option=options.get, flag=lambda name: bool(options.get(name)))
+    assert jobs._events(request) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert [json.loads(line)["name"] for line in lines] == ["a.b", "a.c"]
+
+
+@pytest.mark.posix
+def test_a_reader_that_leaves_is_no_error(project_root: Path) -> None:
+    command = [sys.executable, "-m", "kdx_core", *base_args(project_root), "config", "schema"]
+    read, write = os.pipe()
+    os.close(read)
+    done = subprocess.run(command, stdout=write, stderr=subprocess.PIPE, timeout=60, check=False)
+    os.close(write)
+    assert done.returncode == reader.PIPE_CLOSED and b"BrokenPipe" not in done.stderr
+
+
+# -- a clear answer to bad input ---------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["status", "--target", "a b"],
+        ["audit", "--lines", "9" * 30],
+        ["limiter", "clear", ""],
+        ["limiter", "clear", "../x"],
+        ["limiter", "cooldown", "demo", "--hours", "1e300"],
+        ["queue", "submit", ""],
+        ["queue", "submit", "k", "--max-attempts", "9" * 30],
+        ["backup", "run", "--source", ".", "--dest", "FILE/x"],
+        ["db", "show", "broken"],
+        ["daemon", "config", "set", "core.locale", "["],
+        ["init", "demo", "--path", "FILE"],
+        ["init", "x" * 300],
+        ["service", "install", "--service", "../x", "--print"],
+        ["ui", "theme", "show", "nosuch"],
+    ],
+)
+def test_bad_input_is_named_not_unexpected(
+    project_root: Path, tmp_path: Path, capsys: Out, argv: list[str]
+) -> None:
+    (tmp_path / "file.txt").write_text("x", encoding="utf-8")
+    databases = project_root / "data" / "db"
+    databases.mkdir(parents=True)
+    (databases / "broken.sqlite3").write_bytes(b"no database at all" * 100)
+    given = [item.replace("FILE", str(tmp_path / "file.txt")) for item in argv]
+    code = main([*base_args(project_root), "--yes", *given])
+    said = capsys.readouterr()
+    assert code in (1, 2), said
+    assert ("unexpected" not in said.err + said.out and "[!]" in said.err + said.out) or code == 2
+
+
+def test_an_address_with_a_space_is_refused() -> None:
+    with pytest.raises(IpcError, match="not an address"):
+        IpcDiscovery.remote("my host")
+
+
+@pytest.mark.parametrize("value", ["nan", "inf", float("inf"), "-inf", 10**400])
+def test_a_number_setting_is_finite(value: Any) -> None:
+    with pytest.raises(ConfigurationError):
+        coerce_float(value, key="core.ipc.timeout", source="test")
+
+
+def test_a_huge_grace_is_refused_before_the_token_changes(project_root: Path, capsys: Out) -> None:
+    store = _users(project_root)
+    token = store.add("ann", "admin")
+    args = base_args(project_root)
+    assert main([*args, "users", "rotate", "ann", "--grace", "100000000d"]) == 1
+    assert store.authenticate(token) is not None
+    assert main([*args, "users", "list"]) == 0
+
+
+def test_a_modules_option_is_not_the_global_modules_dir(
+    project_root: Path, capsys: Out, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(project_root)
+    _module(project_root / "backup_engine", "planted")
+    assert main([*base_args(project_root), "config", "schema", "--module", "backup_engine"]) == 0
+    assert "plugin" not in capsys.readouterr().err
+
+
+# -- access that is lost ------------------------------------------------------------------
+
+
+def test_losing_the_last_admin_is_said(project_root: Path, capsys: Out) -> None:
+    store = _users(project_root)
+    for name in ("ann", "bob"):
+        store.add(name, "admin")
+    args = base_args(project_root)
+    assert main([*args, "users", "remove", "ann"]) == 0
+    assert "no admin is left" not in capsys.readouterr().out
+    assert main([*args, "users", "role", "bob", "viewer"]) == 0
+    assert "no admin is left" in capsys.readouterr().out
+
+
+def test_reload_and_rpc_reach_a_target(project_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A remote daemon has no pid on this machine; that never meant 'not running'."""
+    asked: list[str] = []
+
+    def answer(self: IpcDiscovery, route: str = "", **_kw: Any) -> tuple[int, Any]:
+        asked.append(route)
+        return 200, {"ok": True, "exit_code": 0, "output": ""}
+
+    monkeypatch.setattr(IpcDiscovery, "request", answer)
+    monkeypatch.setattr(IpcDiscovery, "call", lambda self, *_a, **_k: answer(self, "rpc"))
+    target = ["--target", "192.0.2.7:8420"]
+    main([*base_args(project_root), "reload", *target])
+    main([*base_args(project_root), "rpc", "version", *target])
+    assert len(asked) == 2
+
+
+# -- names -----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", ["class", "import", "json", "stat", "rich", "a-", "x" * 80])
+def test_a_project_name_must_be_importable(name: str) -> None:
+    assert not validate_project_name(name).ok
+    with pytest.raises(ProjectError):
+        project_from_inputs(name)
+
+
+def test_init_works_in_the_empty_folder_it_was_called_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert main(["--no-color", "--yes", "init", "demo_app", "--path", "."]) == 0
+    assert (tmp_path / "pyproject.toml").is_file()
+    assert main(["--no-color", "--yes", "init", "other", "--path", "."]) == 1
+
+
+def test_an_unknown_ecosystem_is_refused(tmp_path: Path) -> None:
+    argv = ["--home", str(tmp_path), "--yes", "init", "demo", "--ecosystem", "cobol"]
+    assert main([*argv, "--path", str(tmp_path / "new")]) != 0
+    assert not (tmp_path / "new").exists()
+
+
+def test_a_new_module_gets_a_command_nobody_has(tmp_path: Path) -> None:
+    assert module_command("report_daily", set()) == "report"
+    assert module_command("report_daily", {"report"}) == "report-daily"
+    with pytest.raises(ScaffoldError, match="already exists"):
+        module_command("secrets", {"secrets"})
+    made = scaffold_module(tmp_path / "m", "jobs_daily", project_root=tmp_path)
+    assert '"jobs-daily"' in (made.directory / "module.py").read_text(encoding="utf-8")
+
+
+def test_a_description_with_quotes_makes_a_module_that_loads(tmp_path: Path) -> None:
+    title = 'Say "hi" to C:\\new """ and\nmore"'
+    made = scaffold_module(tmp_path / "m", "greeter", title=title, project_root=tmp_path)
+    tomllib.loads((made.directory / "kdx_module.toml").read_text(encoding="utf-8"))
+    compile((made.directory / "module.py").read_text(encoding="utf-8"), "module.py", "exec")
+
+
+# -- prompts -----------------------------------------------------------------------------------
+
+
+@pytest.mark.posix
+def test_ctrl_c_at_a_prompt_ends_the_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The chassis handler only records the signal; at a prompt nobody would read the record."""
+    seen: list[int] = []
+    before = signal.signal(signal.SIGINT, lambda number, _frame: seen.append(number))
+
+    def ask(_prompt: str = "") -> str:
+        os.kill(os.getpid(), signal.SIGINT)
+        return "went on"
+
+    monkeypatch.setattr("builtins.input", ask)
+    monkeypatch.setattr(prompts.getpass, "getpass", ask)
+    try:
+        for prompt in (prompts.ask_line, prompts.ask_hidden):
+            with pytest.raises(KeyboardInterrupt):
+                prompt("? ")
+        assert not seen and signal.getsignal(signal.SIGINT) is not signal.default_int_handler
+    finally:
+        signal.signal(signal.SIGINT, before)
+
+
+def test_the_wizard_takes_a_new_name_and_skips_what_is_optional() -> None:
+    got: dict[str, Any] = {}
+
+    def add(request: Any) -> int:
+        got.update({key: request.option(key) for key in ("name", "days", "note")})
+        return 0
+
+    args = (
+        CliArgument(("name",)),
+        CliArgument(("--days",), dest="days", type="int"),
+        CliArgument(("--note",), dest="note"),
+    )
+    command = CliCommand(name="add", help="new", handler=add, group="core", args=args)
+    ux, printed = make_ux(["add", "zoe", "", "", "Quit"], interactive=True)
+    assert RootWizard(ux, FakeContext(), [command]).run() == 0
+    assert got == {"name": "zoe", "days": None, "note": None}, printed.getvalue()
+
+
+# -- files that are not ours ----------------------------------------------------------------------
+
+
+def test_an_installed_catalogue_is_never_written(tmp_path: Path, capsys: Out) -> None:
+    installed = tmp_path / "lib" / "site-packages" / "kdx_core" / "locales"
+    installed.mkdir(parents=True)
+    assert may_write(installed, "kdx", ["kdx", "shop"]) is False
+    assert "shop" in capsys.readouterr().out
+    assert may_write(tmp_path / "locales", "shop", ["kdx", "shop"]) is True
+
+
+def test_every_locale_writer_asks_first(
+    project_root: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from kdx_core.cli import language
+
+    monkeypatch.setattr(language, "may_write", lambda *_a: False)
+    monkeypatch.setattr(language, "save", lambda *_a: pytest.fail("wrote a catalogue"))
+    (tmp_path / "in.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "m.py").write_text("write_line('new')\n", encoding="utf-8")
+    for argv in (
+        ["extract", "--source", str(tmp_path / "src")],
+        ["tidy"],
+        ["add", "hu"],
+        ["apply", "sk", str(tmp_path / "in.json")],
+    ):
+        assert main([*base_args(project_root), "locale", *argv]) == 2, argv
+
+
+@pytest.mark.posix
+def test_a_hard_linked_copy_keeps_its_content(tmp_path: Path) -> None:
+    """uv links site-packages to its cache: writing in place changed every environment."""
+    path, cached = tmp_path / "kdx.po", tmp_path / "cached.po"
+    path.write_text("old", encoding="utf-8")
+    os.link(path, cached)
+    save(path, "new")
+    assert (path.read_text(encoding="utf-8"), cached.read_text(encoding="utf-8")) == ("new", "old")
+
+
+@pytest.mark.posix
+def test_a_parent_that_cannot_be_listed_is_passed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    closed, below = tmp_path / "closed", tmp_path / "closed" / "mine"
+    below.mkdir(parents=True)
+    real = Path.iterdir
+
+    def listing(self: Path) -> Any:
+        if self == closed:
+            raise PermissionError(13, "no", str(self))
+        return real(self)
+
+    monkeypatch.setattr(Path, "iterdir", listing)
+    assert discover_root(start=below, environ={}) == below
+
+
+def test_a_failed_service_install_leaves_no_unit(
+    project_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from kdx_core.cli import service
+
+    unit = tmp_path / "unit" / "demo.service"
+    plan: Any = SimpleNamespace(
+        definition_path=unit, definition="[Unit]\n", encoding="utf-8", install=(["x"],)
+    )
+    monkeypatch.setattr(service, "_plan", lambda _request: plan)
+    failed = subprocess.CompletedProcess(["x"], 1, "", "no bus")
+    monkeypatch.setattr(service, "_runner", lambda _request: lambda _argv: failed)
+    request: Any = SimpleNamespace(flag=lambda _name: False)
+    assert service._install(request) == 1 and not unit.exists()
+    unit.write_text("the one in use", encoding="utf-8")
+    assert service._install(request) == 1 and unit.exists()
+
+
+@pytest.mark.posix
+def test_the_installer_speaks_when_asked_for_an_unknown_language(tmp_path: Path) -> None:
+    script = ["sh", str(ROOT / "install.sh"), "--dry-run", "--yes"]
+    env = {**os.environ, "HOME": str(tmp_path)}
+
+    def run(*more: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [*script, *more], capture_output=True, text=True, env=env, timeout=60, check=False
+        )
+
+    assert "Step 1" in run("--lang", "de").stdout
+    missing = run("--lang")
+    assert missing.returncode == 2 and "needs a value" in missing.stderr
+    assert io.StringIO(missing.stderr).readline().startswith("--lang")
