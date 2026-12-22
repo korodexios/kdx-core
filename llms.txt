@@ -1120,6 +1120,9 @@ recovery steps. A module gets all of it by following these rules:
   `kdx --remote` prints the real answer and never hangs on the daemon's keyboard.
   The capture follows the request's context, so a thread the handler starts itself
   writes to the daemon's own stdout; write the answer from the handler thread.
+- With `--json` a module command answers with `dump_json`, a refusal too, or says why with
+  `write_line`: the CLI makes that sentence the JSON answer. A command that ends with an error
+  code and says nothing leaves stdout empty.
 - `kdx status --target http://host:port [--token SECRET]` queries any reachable
   daemon; `--json` is the machine contract.
 - Every answer ends the connection: the handler sends `Connection: close` and sets its own

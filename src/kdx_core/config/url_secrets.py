@@ -61,8 +61,10 @@ def _secret(word: str, at: int) -> tuple[int, int] | None:
     port = begin > start + 1 and _PORT.match(word, begin)
     near = word.find("@", begin)
     if near >= 0 and "/" not in word[begin:near]:
-        query = _QUERY.search(word, begin) if port else None  # 'host:8080?token=a@b'
-        end = query.end() if query and query.start() < near < query.end() else max(end, near)
+        end = max(end, near)
+        if port:  # 'host:8080?token=a@b': the value goes on behind the '@'
+            ends = (item.end() for item in _QUERY.finditer(word, begin) if item.start() < end)
+            end = max(end, *ends, end)
     elif port:
         end = -1
     return (begin, end) if end > begin else None

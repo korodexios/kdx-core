@@ -125,6 +125,7 @@ def test_a_date_that_does_not_exist_is_a_configuration_error(
         ('{"u":"http://a:pw@h/x","m":"a@b"}', '{"u":"http://a:#@h/x","m":"a@b"}'),
         ("http://h:80/x,redis://:pw@h", "http://h:80/x,redis://:#@h"),
         ("http://h:8080?token=ab@cd", "http://h:#"),
+        ("http://h:8080?a=x@y&token=ab@cd&b=1", "http://h:#&b=1"),
         ("redis://u:12#hunter@h/0", "redis://u:#@h/0"),
     ],
 )
