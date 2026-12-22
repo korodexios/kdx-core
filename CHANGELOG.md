@@ -5,6 +5,44 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-22
+
+A project decides which MCP tools its agents get, and `kdx service` no longer acts on the wrong
+service when the name is wrong.
+
+### Added
+
+- `modules.mcp.tools_off: [NAME, ...]` takes single tools away from every agent, over stdio and over
+  HTTP: they are neither listed nor callable, whatever the role. `kdx doctor` warns
+  (`mcp-tools-off`) about a name that is no tool. It is no permission: a token still reaches the
+  command through `/api/v1/rpc`; that is what roles are for.
+- `kdx service status` and `kdx service install` name another service that runs the same project.
+
+### Changed
+
+- `kdx service install`, `uninstall` and `status` refuse `--name` (exit 2) and point to `--service`.
+  `--name` is the display name of the console; it was accepted without a word and the command acted
+  on the default service.
+- `kdx service uninstall` with a name that is not registered, while another service runs this
+  project, stops and removes nothing, lists that service with the command that removes it, and ends
+  with exit 1. Before, it stopped the running daemon and reported success. With nothing registered
+  at all it stays a success.
+- The instructions of the MCP server mention `kdx_health`, `wiki_search` and `kdx_proposal_draft`
+  only to an agent that gets them.
+
+### Fixed
+
+- `kdx reload` did not see a settings file written after the daemon had started (a first
+  `kdx.local.yml`, `.env` or `kdx.yml`), yet reported success: a limit set there was not in force.
+
+### For existing projects
+
+1. A script that calls `kdx service ... --name NAME` needs `--service NAME`.
+2. Since 0.12.0 an agent with the contributor role gets `kdx_proposal_draft`, which writes a note
+   into the data folder of the daemon's user. A project that does not want it sets
+   `modules.mcp.tools_off: [kdx_proposal_draft]`; a setting of `core.proposals.dir` made only to
+   block the tool can go. Restart the daemon and the agents.
+
 ## [0.18.0] - 2026-12-22
 
 The whole core was reviewed: access, data and secrets, running, commands, the console and the

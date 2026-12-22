@@ -6,13 +6,14 @@ commands and the project's papers - belongs to the console (kernel/console_acces
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from typing import Any
 
 from ...exceptions import part_failures
 from ...kernel.console_access import project_commands, project_modules
 from ...kernel.mcp import McpResource, McpServer, ToolResult, command_tools
 from ...version import __version__
+from .offered import offered
 
 INSTRUCTIONS = (
     "Every tool is one command of this project; its description names the command and the role "
@@ -42,10 +43,11 @@ def application_server(
     run: Callable[[str, list[str]], ToolResult],
     role: Callable[[], str],
     logger: Any,
+    off: Callable[[], Collection[str]],
 ) -> McpServer:
     """Return the server that offers only what the project's own modules do and document."""
     return McpServer(
-        tools=lambda: command_tools(project_commands(registry), run),
+        tools=lambda: offered(command_tools(project_commands(registry), run), off()),
         resources=lambda: module_resources(project_modules(registry), logger),
         name="kdx",
         version=__version__,

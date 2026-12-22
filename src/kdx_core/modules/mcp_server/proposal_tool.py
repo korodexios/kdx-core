@@ -16,6 +16,23 @@ DESCRIPTION = (
     "A need of this project alone belongs in a module."
 )
 
+FIELDS = ("problem", "where", "change", "why", "impact", "workaround", "implementation")
+SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string", "description": "Short title of the proposal."},
+        "problem": {"type": "string", "description": "What fails or is missing."},
+        "where": {"type": "string", "description": "Command, module or file, and the output."},
+        "change": {"type": "string", "description": "What the core should do (contract)."},
+        "why": {"type": "string", "description": "Which kinds of projects need it."},
+        "impact": {"type": "string", "description": "API, config keys, compatibility."},
+        "workaround": {"type": "string", "description": "What the project does meanwhile."},
+        "implementation": {"type": "string", "description": "none, or a branch/fork link."},
+    },
+    "required": ["title", "problem", "change", "why"],
+    "additionalProperties": False,
+}
+
 
 def draft_proposal(
     context: Any, values: Mapping[str, Any], fields: Iterable[str]

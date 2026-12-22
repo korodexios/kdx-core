@@ -12,9 +12,14 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Sequence
+from dataclasses import replace
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict
 
+from ..constants import CONFIG_CANDIDATES, DOTENV_NAME, LOCAL_CONFIG_CANDIDATES
 from ..exceptions import ConfigurationError, KdxError, part_failures
+from ..paths import AppPaths
 from ..security.level import policy_for
 from .client_origin import clean_public_url, clean_trusted_proxies
 from .console_access import console_role
@@ -51,6 +56,26 @@ def reload_guarded(chassis: Chassis) -> dict[str, Any]:
                 RELOAD_FAILED_EVENT, {"error": type(exc).__name__}, source="chassis"
             )
             return {"reloaded": False, "error": exc.message, "hint": exc.hint or ""}
+
+
+def with_new_files(paths: AppPaths) -> AppPaths:
+    """Return *paths* with the settings files that were written after the daemon started.
+
+    Without them a first ``kdx.local.yml`` would be passed over and the reload called a success.
+    """
+
+    def found(known: Path | None, names: Sequence[str]) -> Path | None:
+        files = (paths.root / name for name in names)
+        return known or next((path for path in files if path.is_file()), None)
+
+    config = found(paths.config_file, CONFIG_CANDIDATES)
+    local = found(paths.local_config_file, LOCAL_CONFIG_CANDIDATES)
+    return replace(
+        paths,
+        config_file=config,
+        local_config_file=None if local == config else local,
+        env_file=found(paths.env_file, (DOTENV_NAME,)),
+    )
 
 
 def _unexpected(exc: Exception) -> KdxError:

@@ -221,6 +221,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 84 | `v0.16.0`: the console for admins and the application for people (`core.ui.console_role`, `core.ui.port`, `core.ui.home`), tokens for one path (`--only`), amber themes, a project's default theme and `/api/v1/ui/theme.css`, embedded pages that fill the screen | done |
 | 85 | `v0.17.0`: the core is called `kdx-core` everywhere (package, import, command, files, environment, services), and CI can publish to PyPI once the owner turns it on | done |
 | 86 | `v0.18.0`: the whole core reviewed: sign-ins and secrets end when they should, backups of live databases are whole, `--json` and exit codes tell the truth, the console and the project pages work on a phone and by keyboard | **delivered** |
+| 87 | `v0.19.0`: a switch for single MCP tools (`modules.mcp.tools_off`), and `kdx service` with a wrong name changes nothing and names the right one | **delivered** |
 
 ## Next
 

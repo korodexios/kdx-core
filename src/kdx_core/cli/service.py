@@ -26,7 +26,6 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
-from xml.sax.saxutils import escape
 
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
@@ -35,7 +34,9 @@ from ..system_tools import windows_tool
 from . import systemd_unit as units
 from .launchd_plist import launchd_plist
 from .render import print_key_values, tr, write_line
-from .service_name import service_name
+from .service_name import SERVICE_NAME, service_name
+from .service_others import Registered, refuse_wrong_name, services_of, state_line, tell
+from .windows_task import task_xml
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
@@ -146,7 +147,7 @@ def build_plan(
             platform=system,
             name=task,
             definition_path=xml_path,
-            definition=_task_xml(python, arguments, root, name),
+            definition=task_xml(python, arguments, root, name, _user()),
             install=(
                 (windows_tool("schtasks"), "/Create", "/TN", task, "/XML", str(xml_path), "/F"),
                 (windows_tool("schtasks"), "/Run", "/TN", task),
@@ -200,59 +201,6 @@ def _user() -> str:
         return "USER"
 
 
-def _windows_account() -> str:
-    # The logon trigger needs DOMAIN\\user. The domain is a fact about the host, not
-    # configuration, so it is read from the process environment like getpass reads it.
-    domain = os.environ.get("USERDOMAIN", "").strip()
-    user = _user()
-    return f"{domain}\\{user}" if domain else user
-
-
-def _task_xml(python: str, arguments: Sequence[str], root: Path, name: str) -> str:
-    account = escape(_windows_account())
-    # Task Scheduler splits the line the way CommandLineToArgvW does; list2cmdline is
-    # its exact inverse, so a space, a quote, or a trailing backslash (a drive root) survives.
-    args = subprocess.list2cmdline(list(arguments))
-    return f"""<?xml version="1.0" encoding="UTF-16"?>
-<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo>
-    <Description>{escape(f"kdx daemon '{name}' for {root}")}</Description>
-  </RegistrationInfo>
-  <Triggers>
-    <LogonTrigger>
-      <Enabled>true</Enabled>
-      <UserId>{account}</UserId>
-    </LogonTrigger>
-  </Triggers>
-  <Principals>
-    <Principal id="Author">
-      <UserId>{account}</UserId>
-      <LogonType>InteractiveToken</LogonType>
-      <RunLevel>LeastPrivilege</RunLevel>
-    </Principal>
-  </Principals>
-  <Settings>
-    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
-    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
-    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
-    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
-    <RestartOnFailure>
-      <Interval>PT1M</Interval>
-      <Count>3</Count>
-    </RestartOnFailure>
-    <Enabled>true</Enabled>
-  </Settings>
-  <Actions Context="Author">
-    <Exec>
-      <Command>{escape(python)}</Command>
-      <Arguments>{escape(args)}</Arguments>
-      <WorkingDirectory>{escape(str(root))}</WorkingDirectory>
-    </Exec>
-  </Actions>
-</Task>
-"""
-
-
 def _chassis(request: CliRequest) -> Chassis:
     return cast("Chassis", request.options.get("chassis") or request.context.chassis)
 
@@ -260,6 +208,9 @@ def _chassis(request: CliRequest) -> Chassis:
 def _plan(request: CliRequest, *, changes: bool = True) -> ServicePlan | None:
     """Return the plan, or None after saying why it is refused (a usage error)."""
     chassis = _chassis(request)
+    if (shown := request.option("name")) is not None:  # the console's name: easily mistaken
+        name = shown if SERVICE_NAME.fullmatch(shown) else "NAME"
+        return _refuse(tr("--name is no service name; did you mean --service {name}?", name=name))
     try:
         unit = units.read_unit_options(request)
     except ValueError as exc:
@@ -344,7 +295,30 @@ def _register(request: CliRequest, plan: ServicePlan) -> int:
         write_line(f"{TAG_OK} the daemon starts at logon and is starting now")
         write_line(f"{TAG_NOTE} check it: kdx service status   remove it: kdx service uninstall")
     write_line(f"{TAG_NOTE} {plan.note}")
+    tell(_others(request, plan))  # two services for one project get in each other's way
     return int(ExitCode.SUCCESS)
+
+
+def _answers(request: CliRequest, plan: ServicePlan) -> bool:
+    """Return True when the service manager knows the service; one that cannot run may know it."""
+    try:
+        return _runner(request)(plan.status).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return True
+
+
+def _others(request: CliRequest, plan: ServicePlan) -> list[Registered]:
+    """Return the services other than *plan* that run this project."""
+    chassis = _chassis(request)
+    paths = chassis.paths
+
+    def answers(name: str) -> bool:
+        other = build_plan(chassis, name)
+        return other.definition_path != plan.definition_path and _answers(request, other)
+
+    root, state = Path(paths.root), Path(paths.state_dir)
+    found = services_of(root, plan.platform, Path.home(), state, answers)
+    return [one for one in found if one.definition != plan.definition_path]
 
 
 def _stop_daemon(chassis: Chassis) -> bool:
@@ -363,6 +337,10 @@ def _uninstall(request: CliRequest) -> int:
     plan = _plan(request)
     if plan is None:
         return int(ExitCode.USAGE_ERROR)
+    on_disk = plan.platform != "windows" and plan.definition_path.exists()
+    if not on_disk and not _answers(request, plan) and (others := _others(request, plan)):
+        refuse_wrong_name(plan.name, others)
+        return int(ExitCode.ERROR)
     if _stop_daemon(_chassis(request)):
         write_line(f"{TAG_OK} asked the running daemon to stop cleanly")
     run = _runner(request)
@@ -408,7 +386,7 @@ def _status(request: CliRequest) -> int:
         registered, detail = False, str(exc)
     discovery = IpcDiscovery.load(Path(chassis.paths.state_dir) / DISCOVERY_NAME)
     alive = discovery is not None and discovery.is_process_alive()
-    state = _state_line(plan.platform, detail) if registered else "not registered"
+    state = state_line(plan.platform, detail) if registered else "not registered"
     daemon = f"answering at {discovery.base_url()}" if alive and discovery else "not running"
     print_key_values(
         [
@@ -418,19 +396,10 @@ def _status(request: CliRequest) -> int:
             ("daemon", daemon),
         ]
     )
-    if not registered and plan.system:
+    if not registered and (others := _others(request, plan)):
+        tell(others)
+    elif not registered and plan.system:
         write_line(f"{TAG_NOTE} register it with: kdx service install --system")
     elif not registered:
         write_line(f"{TAG_NOTE} register it with: kdx service install")
     return int(ExitCode.SUCCESS)
-
-
-def _state_line(platform: str, detail: str) -> str:
-    if platform == "windows":
-        for line in detail.splitlines():
-            key, _, value = line.partition(":")
-            if key.strip().lower() == "status":
-                return value.strip() or "registered"
-        return "registered"
-    first = detail.splitlines()[0].strip() if detail else ""
-    return first or "registered"

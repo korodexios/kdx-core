@@ -215,3 +215,18 @@ def unit_text(name: str, command: Sequence[str], root: Path, options: UnitOption
             "",
         ]
     )
+
+
+def runs_project(text: str, root: Path) -> bool:
+    """Return True when the unit *text* is one of ours that runs the project in *root*.
+
+    The working folder alone is not enough: a unit of the owner's own may sit in the project too.
+    """
+    lines = [line.strip() for line in text.splitlines()]
+    try:
+        daemon = " ".join(_exec(("", "--home", str(root), "run"))[1:])
+    except ValueError:  # no unit can name such a folder
+        return False
+    ends = (daemon, daemon.replace("$$", "$"))  # up to 0.17 a '$' was written as it is
+    starts = any(line.startswith("ExecStart=") and line.endswith(ends) for line in lines)
+    return starts and f"WorkingDirectory={_value(str(root))}" in lines

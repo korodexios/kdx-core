@@ -51,7 +51,18 @@ from ...version import __version__
 from .agents_view import agents_route
 from .application import application_server, module_resources
 from .health import HEALTH_SCHEMA, health_tool, json_result
+from .offered import (
+    PROPOSAL_ROLE,
+    PROPOSAL_TOOL,
+    TOOLS_OFF,
+    instructions,
+    names_off,
+    offered,
+    switch_checks,
+)
 from .proposal_tool import DESCRIPTION as PROPOSAL_DESCRIPTION
+from .proposal_tool import FIELDS as PROPOSAL_FIELDS
+from .proposal_tool import SCHEMA as PROPOSAL_SCHEMA
 from .proposal_tool import draft_proposal
 
 MCP_PATH = "/api/v1/mcp"
@@ -60,20 +71,6 @@ DEFAULT_ROLE = "operator"
 DEFAULT_TIMEOUT = 120.0
 MAX_LOG_LINES = 2000
 CLIENTS = ("claude", "cursor", "vscode", "windsurf", "n8n")
-
-INSTRUCTIONS = (
-    "This server exposes a kdx chassis project. Every tool is one 'kdx' command; "
-    "its description names the command, the module, and the role it needs. Read the "
-    "resource kdx://playbook before changing the project and kdx://conventions for its "
-    "rules. Call kdx_health first to see what is loaded and whether a daemon runs. A tool "
-    "whose description says 'changes state' acts on the running system: confirm with the "
-    "user before calling it. A failing tool returns isError with the command's own output; "
-    "an exit code its description lists as a result (such as HELD) is not an error. "
-    "Project knowledge lives in the wiki: read kdx://wiki/public (and kdx://wiki/internal) "
-    "and use wiki_search before asking. When the kdx core itself lacks something "
-    "many projects would need, call kdx_proposal_draft instead of editing the core; it only "
-    "saves a note outside the project, for the owner (never commit it)."
-)
 
 
 class McpServerModule(Module):
@@ -107,8 +104,16 @@ class McpServerModule(Module):
                     default=DEFAULT_TIMEOUT,
                     description="Seconds a delegated tool call may take on the daemon.",
                 ),
+                TOOLS_OFF,
             ),
         )
+
+    def diagnostics(self) -> tuple[Any, ...]:
+        """Warn in 'kdx doctor' about a name in tools_off that turns nothing off."""
+        if self.context is None or not self.off():
+            return ()
+        tools = self.tools(lambda _path, _argv: ("", None, True), dict, dict)
+        return switch_checks(self.config, tools, self.name)
 
     def ipc_routes(self) -> tuple[IpcRoute, ...]:
         """Serve MCP over HTTP (tools follow the caller's role) and the GUI's agents view."""
@@ -215,11 +220,11 @@ class McpServerModule(Module):
         """Return an MCP server whose tools run through *run* and whose role is *role*."""
         reader = metrics or (lambda: self.require_context().metrics.as_dict())
         return McpServer(
-            tools=lambda: self.tools(run, health, reader),
+            tools=lambda: offered(self.tools(run, health, reader), self.off()),
             resources=self.resources,
             name="kdx",
             version=__version__,
-            instructions=INSTRUCTIONS,
+            instructions=instructions(self.off(), role()),
             role=role,
         )
 
@@ -296,12 +301,12 @@ class McpServerModule(Module):
             )
         core.append(
             McpTool(
-                name="kdx_proposal_draft",
+                name=PROPOSAL_TOOL,
                 title="Draft a core proposal",
                 description=PROPOSAL_DESCRIPTION,
-                input_schema=_PROPOSAL_SCHEMA,
+                input_schema=PROPOSAL_SCHEMA,
                 call=self._proposal_tool,
-                role="contributor",
+                role=PROPOSAL_ROLE,
             )
         )
         return core + command_tools(commands, run, skip=(COMMAND_NAME, "ui"))
@@ -393,7 +398,7 @@ class McpServerModule(Module):
             server = self.build_server(run, role=role, health=lambda: _status_of(chassis))
         else:
             registry = self.require_context().registry
-            server = application_server(registry, run, role, self.logger)
+            server = application_server(registry, run, role, self.logger, self.off)
         reply = server.handle(request.payload)
         if reply is None:
             return IpcResponse(b"", status=202)
@@ -424,6 +429,10 @@ class McpServerModule(Module):
         """Return the most an agent may do here (modules.mcp.role, default operator)."""
         chosen = self.config.get_str("role", DEFAULT_ROLE)
         return chosen if chosen in ROLES else DEFAULT_ROLE
+
+    def off(self) -> frozenset[str]:
+        """Return the tools no agent is offered here (modules.mcp.tools_off)."""
+        return names_off(self.config)
 
     def _role(self, request: CliRequest) -> str:
         chosen = str(request.option("role") or self.ceiling())
@@ -520,6 +529,8 @@ class McpServerModule(Module):
             f"{TAG_NOTE} "
             + tr("{count} tools for the {role} role", count=len(tools), role=self._role(request))
         )
+        if off := self.off():
+            write_line(f"{TAG_NOTE} modules.mcp.tools_off: {', '.join(sorted(off))}")
         return int(ExitCode.SUCCESS)
 
     def _config_command(self, request: CliRequest) -> int:
@@ -557,22 +568,6 @@ class McpServerModule(Module):
 
 
 _NO_ARGUMENTS: dict[str, Any] = {"type": "object", "properties": {}, "additionalProperties": False}
-PROPOSAL_FIELDS = ("problem", "where", "change", "why", "impact", "workaround", "implementation")
-_PROPOSAL_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "title": {"type": "string", "description": "Short title of the proposal."},
-        "problem": {"type": "string", "description": "What fails or is missing."},
-        "where": {"type": "string", "description": "Command, module or file, and the output."},
-        "change": {"type": "string", "description": "What the core should do (contract)."},
-        "why": {"type": "string", "description": "Which kinds of projects need it."},
-        "impact": {"type": "string", "description": "API, config keys, compatibility."},
-        "workaround": {"type": "string", "description": "What the project does meanwhile."},
-        "implementation": {"type": "string", "description": "none, or a branch/fork link."},
-    },
-    "required": ["title", "problem", "change", "why"],
-    "additionalProperties": False,
-}
 
 
 def _reader(path: Path) -> Callable[[], str]:

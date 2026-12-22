@@ -15,7 +15,7 @@
 
 set -eu
 
-RELEASE_SOURCE="kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.18.0"
+RELEASE_SOURCE="kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.19.0"
 SOURCE=""
 LANGUAGE=""
 YES=0

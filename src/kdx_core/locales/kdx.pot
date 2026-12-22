@@ -72,6 +72,10 @@ msgstr ""
 msgid "--lines must be at least 1, got {count}"
 msgstr ""
 
+#: cli/service.py
+msgid "--name is no service name; did you mean --service {name}?"
+msgstr ""
+
 #: modules/job_queue/commands.py
 msgid "--payload is not valid JSON: {error}"
 msgstr ""
@@ -4124,6 +4128,10 @@ msgstr ""
 msgid "this process (no daemon is running; start one with 'kdx run')"
 msgstr ""
 
+#: cli/service_others.py
+msgid "this project is started by {path}"
+msgstr ""
+
 #: cli/proposal.py
 msgid "this text would be sent to github.com/{repo}:"
 msgstr ""
@@ -4502,6 +4510,10 @@ msgstr ""
 
 #: cli/systemd_unit.py
 msgid "{name} is not a systemd unit name"
+msgstr ""
+
+#: cli/service_others.py
+msgid "{name} is not registered; nothing was changed"
 msgstr ""
 
 #: cli/users.py

@@ -74,6 +74,10 @@ msgstr "--args doit être un objet JSON"
 msgid "--lines must be at least 1, got {count}"
 msgstr "--lines doit valoir au moins 1, reçu {count}"
 
+#: cli/service.py
+msgid "--name is no service name; did you mean --service {name}?"
+msgstr "--name n'est pas un nom de service ; vouliez-vous dire --service {name} ?"
+
 #: modules/job_queue/commands.py
 msgid "--payload is not valid JSON: {error}"
 msgstr "--payload n'est pas du JSON valide : {error}"
@@ -4126,6 +4130,10 @@ msgstr "ceci supprime {path} ; ajoutez --confirm"
 msgid "this process (no daemon is running; start one with 'kdx run')"
 msgstr "ce processus (aucun démon ne tourne ; lancez-en un avec 'kdx run')"
 
+#: cli/service_others.py
+msgid "this project is started by {path}"
+msgstr "ce projet est démarré par {path}"
+
 #: cli/proposal.py
 msgid "this text would be sent to github.com/{repo}:"
 msgstr "ce texte serait envoyé à github.com/{repo} :"
@@ -4505,6 +4513,10 @@ msgstr "{name} n'est pas un nom de service : utilisez a-z, 0-9 et '-' (1-64)"
 #: cli/systemd_unit.py
 msgid "{name} is not a systemd unit name"
 msgstr "{name} n'est pas un nom d'unité systemd"
+
+#: cli/service_others.py
+msgid "{name} is not registered; nothing was changed"
+msgstr "{name} n'est pas enregistré ; rien n'a été modifié"
 
 #: cli/users.py
 msgid "{name} is now {role}"

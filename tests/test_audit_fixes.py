@@ -12,8 +12,8 @@ from typing import Any
 import pytest
 
 from kdx_core.cli import commands as core_commands
-from kdx_core.cli.service import _task_xml
 from kdx_core.cli.systemd_unit import UnitOptions, unit_text
+from kdx_core.cli.windows_task import task_xml
 from kdx_core.config.layered import redact_for_display, redact_value
 from kdx_core.config.schema import ConfigField, ConfigSchema
 from kdx_core.config.secret_names import declare_secret_keys, is_secret_key
@@ -238,7 +238,7 @@ def test_systemd_unit_escapes_specifiers(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("root", ["C:\\", "C:\\My Projects\\app"])
 def test_task_xml_quotes_arguments_like_the_scheduler_splits_them(root: str) -> None:
-    xml = _task_xml("python.exe", ["-m", "kdx_core", "--home", root, "run"], Path(root), "x")
+    xml = task_xml("python.exe", ["-m", "kdx_core", "--home", root, "run"], Path(root), "x", "me")
     arguments = xml.split("<Arguments>", 1)[1].split("</Arguments>", 1)[0]
     if " " in root:
         assert f'"{root}"' in arguments

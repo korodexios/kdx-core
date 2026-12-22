@@ -17,10 +17,10 @@ kdx <command> [subcommand] [flags]
 | --- | --- | --- |
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
-| uv tool | `uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.18.0"` | a global `kdx` on PATH, no project involved |
-| git pin, the consumer path | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.18.0"` | the documented pin before an index publish; needs network |
-| git bootstrap, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.18.0"` | what `kdx init --chassis-source git` writes into the seed |
-| pipx, or venv + pip | `pipx install "git+https://github.com/korodexios/kdx-core.git@v0.18.0"`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
+| uv tool | `uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.19.0"` | a global `kdx` on PATH, no project involved |
+| git pin, the consumer path | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.19.0"` | the documented pin before an index publish; needs network |
+| git bootstrap, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.19.0"` | what `kdx init --chassis-source git` writes into the seed |
+| pipx, or venv + pip | `pipx install "git+https://github.com/korodexios/kdx-core.git@v0.19.0"`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
 | from an index | `uv pip install kdx-core`, or `pip install kdx-core` | **not published yet**: until it is, this finds nothing (or somebody else's package); then a consumer pins it with `uv lock` |
 
 A consumer project pins the chassis with uv: `uv lock` records the resolved git pin in
@@ -383,7 +383,7 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 smoke tests. It passes `make check` on arrival.
 
 The chassis dependency is pinned to the repository by default
-(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.18.0`), so a fresh
+(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.19.0`), so a fresh
 venv can `pip install -e .` the seeded project before any index publish. Pass
 `--chassis-source index` once the package is on an index; an unknown choice is refused
 with a hint. A git pin needs network and uv at install time - `uv venv`,
@@ -608,7 +608,14 @@ its name, and one without a name takes its folder's, so two projects never share
 
 The daemon runs as `<python> -m kdx_core --home <root> run`, so it keeps working when
 the `kdx` shim is not on `PATH`; its output goes to the rotating log (`kdx logs`).
-`--service NAME` picks another name, for several projects on one machine.
+`--service NAME` picks another name, for several projects on one machine. `--name` is the display
+name of the console, so `kdx service` refuses it (exit 2) and points to `--service`.
+
+`uninstall` with a name that is not registered, while another service runs this project, stops and
+removes nothing: it lists that service with the command that removes it (exit 1). `status` and
+`install` name such a service too. Only definitions that run this project's daemon count, also those
+of earlier versions; other units of yours in the same folder are left out. With nothing registered
+at all `uninstall` stays a success (exit 0).
 
 ### A system unit on Linux (`--system`)
 
@@ -1055,7 +1062,7 @@ or the target cannot be written.
 Control-plane routes: `POST /api/v1/mcp` (MCP Streamable HTTP, viewer and up; tools follow the
 role), `GET /api/v1/ws` (WebSocket: subscribe, rpc, publish), `POST
 /api/v1/webhooks/inbound?event=NAME` (contributor; publishes `inbound.NAME`). Every route accepts
-`Authorization: Bearer TOKEN` as well as `X-Kdx-Token`. Keys: `modules.mcp.http|role|timeout`,
+`Authorization: Bearer TOKEN` as well as `X-Kdx-Token`. Keys: `modules.mcp.http|role|timeout|tools_off`,
 `modules.webhooks.targets|secret|timeout|retries|inbound`, `modules.realtime.publish`,
 `modules.metrics.auth|snapshot_interval`, `modules.system_info.metrics`,
 `modules.wiki.public_dir|internal_dir|languages|default_language`. `GET /metrics` serves the

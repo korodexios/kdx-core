@@ -77,6 +77,8 @@ kdx logs -n 50    # the rotating log file, no POSIX tail required
 - **While `0.x`, no backward compatibility:** a rename is complete (ids, folders, routes,
   config keys, metadata); no old alias, no deprecation shim. `CHANGELOG.md` lists it under
   "Changed" with **Breaking:** and the one-line migration.
+- **A tool that needs a lower role than before is news.** Every agent with that role gets it with the
+  update, so CHANGELOG says so under "For existing projects", with the name for `modules.mcp.tools_off`.
 - **One release per request.** The phases of one piece of work are commits on its branch; the
   version moves once, when the whole request is done. A change to docs, tests or CI alone
   makes no release. Several fixes in one release are still one PATCH step.

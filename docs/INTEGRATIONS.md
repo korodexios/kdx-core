@@ -69,6 +69,22 @@ Every agent is capped at `modules.mcp.role` (default `operator`), over stdio and
 token's role counts only up to that ceiling, so an agent connected with the shared admin token
 gets no `danger` tools. Set `modules.mcp.role: admin` to open them on purpose.
 
+To take single tools away from every agent, name them in `modules.mcp.tools_off`:
+
+```yaml
+# kdx.yml
+modules:
+  mcp:
+    tools_off: [kdx_proposal_draft, wiki_new]   # names as 'kdx mcp tools --role admin' lists them
+```
+
+A tool that is off is neither listed nor callable, over stdio and over HTTP, whatever the role, and
+the server's instructions do not mention it. `kdx doctor` warns (`mcp-tools-off`) about a name that is
+no tool. An agent that is already connected over stdio keeps its list until it starts
+`kdx mcp serve` again; the daemon takes the change with `kdx reload` or a restart. The switch shapes
+what an agent is offered, it is **not a permission**: a token still reaches the command itself
+through `/api/v1/rpc`, or a job. What somebody must not do belongs to the role.
+
 ```bash
 kdx mcp tools                 # what an agent would see (--role admin to include danger)
 kdx mcp config --write        # .mcp.json (Claude Code), .cursor/mcp.json, .vscode/mcp.json

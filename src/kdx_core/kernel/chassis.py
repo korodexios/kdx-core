@@ -80,7 +80,7 @@ from .locks import NamedLock, NamedLockRegistry
 from .process import ProcessSupervisor
 from .project import ProjectIdentity, project_identity
 from .registry import ModuleRegistry
-from .reload import ipc_lists, reload_guarded, serve_reload_request, switch_config
+from .reload import ipc_lists, reload_guarded, serve_reload_request, switch_config, with_new_files
 from .rpc_arguments import fill_parser
 from .rpc_output import capture_output, captured_text, run_handler
 from .scheduler import TaskScheduler
@@ -820,11 +820,11 @@ class Chassis:
         roles and the log file location are boot-time decisions: moving them
         means a restart.
         """
-        previous = self.config.as_dict()
+        previous, paths = self.config.as_dict(), with_new_files(self.paths)
         reloaded = LayeredConfig.load(
-            config_file=self.paths.config_file,
-            local_config_file=self.paths.local_config_file,
-            env_file=self.paths.env_file,
+            config_file=paths.config_file,
+            local_config_file=paths.local_config_file,
+            env_file=paths.env_file,
             environ=self.environ if self.environ is not None else os.environ,
             cli_overrides=dict(self.cli_overrides),
             runtime_defaults={"core.home": str(self.paths.root)},
@@ -837,8 +837,8 @@ class Chassis:
             for key in set(previous) | set(current)
             if previous.get(key, _UNSET) != current.get(key, _UNSET)
         )
-        summary = dict(switch_config(self, reloaded, changed))  # check, switch, notify
-        summary["changed"] = list(changed)
+        summary = {**switch_config(self, reloaded, changed), "changed": list(changed)}
+        self.paths = self.context.paths = paths
         self.bus.publish(RELOAD_EVENT, summary, source="chassis")
         self.logger.info(
             f"{TAG_NOTE} configuration reloaded ({len(changed)} keys changed)",
