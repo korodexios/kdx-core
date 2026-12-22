@@ -1135,12 +1135,15 @@ def run(
                 and "Cable request" not in (inspector.text_content() or ""),
                 f"{where}: Enter on a card opens the inspector",
             )
-            names = lambda t: [
-                x.strip()
-                for x in page.locator("#surface tbody tr", has_text=t)
-                .locator("td.row-actions button")
-                .all_inner_texts()
-            ]  # noqa: E731
+
+            def names(t):
+                return [
+                    x.strip()
+                    for x in page.locator("#surface tbody tr", has_text=t)
+                    .locator("td.row-actions button")
+                    .all_inner_texts()
+                ]
+
             report.expect(
                 names("Cable request") == ["Resolve", "Close case"],
                 f"{where}: when still filters {names('Cable request')}",
@@ -1802,7 +1805,10 @@ def run(
                     for line in page.locator("#surface tbody tr").all()
                     if (names := line.evaluate(CLIPPED_BUTTONS_JS))
                 ]
-                report.expect(not cut_off, f"{where}: no row button is cut off with the inspector open {cut_off}")
+                report.expect(
+                    not cut_off,
+                    f"{where}: no row button is cut off with the inspector open {cut_off}",
+                )
                 page.screenshot(path=str(out / f"{mode}-{scheme}-17d-queue-inspector.png"))
             shown = inspector.text_content() or ""
             report.expect(

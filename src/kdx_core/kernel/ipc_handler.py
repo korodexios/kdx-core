@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import contextlib
 import errno
-import json
 import ssl
 import threading
 import urllib.parse
@@ -514,9 +512,7 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
         if upgrade != "websocket" or "upgrade" not in connection or not key:
             self._send(
                 426,
-                json.dumps(
-                    {"error": "this route speaks WebSocket; send an Upgrade request"}
-                ).encode("utf-8"),
+                b'{"error": "this route speaks WebSocket; send an Upgrade request"}',
                 CONTENT_JSON,
                 (("Upgrade", "websocket"), ("Sec-WebSocket-Version", "13")),
             )
@@ -546,9 +542,7 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
             self.wfile.flush()
             self.close_connection = True
             # The request timeout guards a stalled HTTP request; an idle WebSocket is normal.
-            with contextlib.suppress(OSError):
-                self.connection.settimeout(None)
-                limit_sends(self.connection)
+            limit_sends(self.connection)
             socket_ = WebSocket(
                 cast("Any", self.rfile),
                 cast("Any", self.wfile),
@@ -634,8 +628,8 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
             self.send_header("Content-Type", content_type)
             if code != 304 and not any(str(key).lower() == "content-length" for key, _ in headers):
                 self.send_header("Content-Length", str(len(raw)))
-            headers = kept_nowhere(headers, content_type)
-            renewal = with_renewal(headers, getattr(self, "_renewal", ()))
+            kept = kept_nowhere(headers, content_type)
+            renewal = with_renewal(kept, getattr(self, "_renewal", ()))
             for key, value in with_security_headers(renewal, self.server):
                 self.send_header(str(key), str(value))
             self.send_header("Connection", "close")

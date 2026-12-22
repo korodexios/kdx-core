@@ -32,6 +32,16 @@ def client_port(config: Any) -> int:
     return own or int(config.get_int("core.ipc.port", DEFAULT_PORT)) or DEFAULT_PORT
 
 
+def _split_target(target: str) -> urllib.parse.SplitResult:
+    """Read what a person typed as an address; http is the default scheme."""
+    text = str(target).strip()
+    if not text:
+        raise IpcError("no endpoint given", hint="pass --target http://host:port")
+    if any(char.isspace() or not char.isprintable() for char in text):
+        raise IpcError(f"{target!r} is not an address", hint="pass --target http://host:port")
+    return urllib.parse.urlsplit(text if "://" in text else "http://" + text)
+
+
 @dataclass(slots=True)
 class IpcDiscovery:
     """What a client needs to reach a running chassis, as stored on disk."""
@@ -98,14 +108,7 @@ class IpcDiscovery:
         Used by 'kdx status --target' so a LAN or VPN peer needs no local
         discovery file: the caller supplies the host and, when auth is on, the token.
         """
-        text = str(target).strip()
-        if not text:
-            raise IpcError("no endpoint given", hint="pass --target http://host:port")
-        if any(char.isspace() or not char.isprintable() for char in text):
-            raise IpcError(f"{target!r} is not an address", hint="pass --target http://host:port")
-        if "://" not in text:
-            text = "http://" + text
-        parts = urllib.parse.urlsplit(text)
+        parts = _split_target(target)
         try:
             port = int(parts.port) if parts.port else int(default_port)
         except ValueError as exc:

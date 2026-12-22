@@ -208,9 +208,8 @@ class TaskScheduler:
         *spec* is days plus a time or a window - 'mon 03:00', 'mon,thu 02:00-05:00',
         '1st 04:30', 'weekdays 06:00', or just '03:00' for every day. A window picks a
         random instant inside it for every run, which is the jitter a weekly job wants.
-        The slot is computed from the wall clock, so a restart, a suspend or a corrected
-        date never shifts it. An instance that was down at the slot runs the next one, not
-        the missed one; a machine that slept through it runs it on waking.
+        The wall clock decides, so no restart, suspend or corrected date shifts the slot. An
+        instance that was down then waits for the next one; a machine that slept runs it on waking.
         """
         if not callable(callback):
             raise TypeError(f"schedule_at({spec!r}, callback) needs a callable")

@@ -15,33 +15,21 @@ from ..config.loaders import normalize_alias_mapping
 from ..constants import TAG_ERROR, TAG_NOTE, TRACEBACK_ENV_VAR, ExitCode
 from ..exceptions import CliError, KdxError
 from ..kernel.chassis import Chassis, ChassisOptions, stdin_is_tty
-from ..kernel.cli_contract import CliCommand, CliRequest
+from ..kernel.cli_contract import CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, IpcDiscovery
 from ..logging.quiet import quiet_one_shot
 from ..paths import AppPaths
 from ..version import format_version
-from .agents import agents_command
-from .brief import brief_command
 from .commands import core_commands, wizard_command
-from .container_doctor import container_command
-from .conventions import conventions_command
-from .db import db_command
-from .docs_sync import docs_command
 from .json_answer import ANSWER
-from .language import locale_command
-from .limiter import limiter_command
-from .playbook import playbook_command
-from .proposal import proposal_command
 from .reader import console_command
 from .remote import remote_commands
 from .render import set_translator, tr, translated_help, write_line
-from .reset import reset_command
 from .rpc_exit import render_remote_reply
 from .secrets import secrets_command
-from .service import service_command
 from .surface import HANDLER_ATTR, ArgparseSurface
 from .tls import tls_command
-from .txn import txn_command
+from .tool_commands import tool_commands
 from .users import audit_command, users_command
 
 LOG_LEVEL_CHOICES = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
@@ -594,25 +582,6 @@ def _ensure_streams() -> None:
             setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115
 
 
-def _tool_commands() -> tuple[CliCommand, ...]:
-    """Return the command groups that need nothing but the project folder."""
-    return (
-        service_command(),
-        locale_command(),
-        playbook_command(),
-        agents_command(),
-        conventions_command(),
-        docs_command(),
-        brief_command(),
-        proposal_command(),
-        reset_command(),
-        txn_command(),
-        limiter_command(),
-        db_command(),
-        container_command(),
-    )
-
-
 @console_command
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the console client and return the process exit code.
@@ -656,7 +625,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         surface.add_command(tls_command())
         for command in (users_command(), secrets_command(), audit_command(), *remote_commands()):
             surface.add_command(command)
-        for command in _tool_commands():
+        for command in tool_commands():
             surface.add_command(command)
         chassis.reserved_cli = frozenset(surface.names())
         chassis.collect_cli(surface)

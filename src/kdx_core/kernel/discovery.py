@@ -6,7 +6,6 @@ import contextlib
 import importlib
 import importlib.util
 import inspect
-import re
 import tomllib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -16,11 +15,11 @@ from typing import Any
 from ..constants import MANIFEST_NAME, MODULE_PACKAGE
 from ..exceptions import ModuleContractError, ModuleDiscoveryError
 from ..paths import AppPaths
-from ..version import __version__, parse_version
+from ..version import __version__
 from .contract import ModuleSpec, check_contract
 from .module_names import import_name, live_instance, load_module, temporary_sys_path
+from .version_match import version_satisfies
 
-_REQUIREMENT_PATTERN = re.compile(r"^\s*(==|>=|<=|!=|>|<)?\s*([0-9][A-Za-z0-9._+-]*)\s*$")
 _SKIP_PREFIXES = ("_", ".")
 
 
@@ -46,37 +45,6 @@ def _manifest_metadata(data: Mapping[str, Any]) -> dict[str, Any]:
         if key not in ("module", "metadata"):
             metadata.setdefault(str(key), value)
     return metadata
-
-
-def _version_satisfies(version: str, requirement: str) -> bool:
-    """Evaluate a comma-separated specifier set such as '>=0.1,<1.0'."""
-    try:
-        left = parse_version(version).as_tuple()
-    except ValueError:
-        return False
-    for clause in str(requirement).split(","):
-        cleaned = clause.strip()
-        if not cleaned:
-            continue
-        match = _REQUIREMENT_PATTERN.match(cleaned)
-        if match is None:
-            return False
-        operator = match.group(1) or "=="
-        try:
-            right = parse_version(match.group(2)).as_tuple()
-        except ValueError:
-            return False
-        comparisons = {
-            "==": left == right,
-            "!=": left != right,
-            ">=": left >= right,
-            "<=": left <= right,
-            ">": left > right,
-            "<": left < right,
-        }
-        if not comparisons[operator]:
-            return False
-    return True
 
 
 @dataclass(frozen=True, slots=True)
@@ -415,7 +383,7 @@ class ModuleDiscovery:
         if reason:
             report.skipped.append((spec.name, reason))
             return
-        if spec.requires_core and not _version_satisfies(__version__, spec.requires_core):
+        if spec.requires_core and not version_satisfies(__version__, spec.requires_core):
             report.failures.append(
                 DiscoveryFailure(
                     spec.name,
@@ -623,8 +591,3 @@ class ModuleDiscovery:
 def _looks_like_module(candidate: Any) -> bool:
     members = ("name", "description", "version", "init", "register_cli", "start", "stop")
     return all(hasattr(candidate, member) for member in members)
-
-
-def version_satisfies(version: str, requirement: str) -> bool:
-    """Public helper used by tests and modules that gate features."""
-    return _version_satisfies(version, requirement)

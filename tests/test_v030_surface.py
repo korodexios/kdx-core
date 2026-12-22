@@ -116,10 +116,10 @@ def test_project_identity_reads_the_project_triple(tmp_path: Path) -> None:
 
 
 def test_project_identity_falls_back_to_what_the_chassis_knows(tmp_path: Path) -> None:
-    """Without project keys the chassis answers from keys it already owns."""
+    """Without project keys the folder names the project, the chassis answers the rest."""
     config = LayeredConfig.load(config_file=None, env_file=None, environ={})
     identity = project_identity(config, home=tmp_path)
-    assert identity.name == config.get_str("core.name")
+    assert identity.name == tmp_path.name
     assert identity.version == __version__
     assert identity.contract_dir == str(tmp_path / "contracts")
     assert isinstance(identity, ProjectIdentity)

@@ -29,7 +29,12 @@ def receiver() -> Iterator[tuple[int, list[bytes]]]:
             except OSError:
                 return
             with link:
-                seen.append(link.recv(65536))
+                with link.makefile("rb") as asked:  # all of it: closing on unread data resets
+                    size = 0
+                    while (line := asked.readline()).strip():
+                        if line.lower().startswith(b"content-length:"):
+                            size = int(line.split(b":")[1])
+                    seen.append(asked.read(size))
                 link.sendall(b"this is no http\r\n\r\n")
 
     threading.Thread(target=serve, daemon=True).start()
@@ -49,7 +54,7 @@ def test_the_worker_outlives_a_garbled_answer(
         module = chassis.registry.get("webhooks").module  # type: ignore[union-attr]
         for number in range(1, 4):
             chassis.bus.publish("shop.sold", {"number": number}, source="shop")
-            assert until(lambda number=number: module.failed == number)  # type: ignore[misc]
+            assert until(lambda number=number: module.failed == number, 20)  # type: ignore[misc]
         assert len(seen) == 3 and module.workers()
         assert "BadStatusLine" in module.last_error or "no http" in module.last_error
     finally:

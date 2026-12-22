@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from kdx_core.cli.scaffold import scaffold_module
+from kdx_core.cli.scaffold import Surroundings, scaffold_module
 from kdx_core.config.layered import LayeredConfig
 from kdx_core.kernel.chassis import Chassis, ChassisOptions
 from kdx_core.kernel.cli_contract import CliArgument, CliCommand, add_command_arguments
@@ -97,7 +97,7 @@ def test_run_json_returns_an_object_and_explains_failures(tmp_path: Path) -> Non
 
 def test_scaffold_pins_core_and_writes_project_test(tmp_path: Path) -> None:
     modules = tmp_path / "src" / "acme" / "modules"
-    result = scaffold_module(modules, "orders", project_root=tmp_path)
+    result = scaffold_module(modules, "orders", within=Surroundings(tmp_path))
     manifest = (modules / "orders" / "kdx_module.toml").read_text(encoding="utf-8")
     major, minor = __version__.split(".")[:2]
     assert f'requires_core = ">={major}.{minor},<1.0"' in manifest

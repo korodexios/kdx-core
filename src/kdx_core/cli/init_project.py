@@ -8,21 +8,17 @@ is real, importable, lint-clean code: no placeholder bodies, no empty functions.
 from __future__ import annotations
 
 import json
-import keyword
-import re
 import shutil
 import subprocess
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from ..kernel.ui_tiers import PACKAGE_MANAGERS, tier_names
 from ..security.host_state import HOST_STATE
-from ..validate import ValidationResult
 from ..version import __version__ as CORE_VERSION
 from .container import container_files
-from .scaffold import MAX_NAME
+from .project_name import validate_project_name
 from .seed_quality import coverage_config, pre_commit_config, rules_test, size_ratchet_test
 from .seed_web import ci_tail
 from .ui_app import (
@@ -34,13 +30,6 @@ from .ui_app import (
     web_app_module,
 )
 
-NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
-RAW_NAME_PATTERN = re.compile(r"^[A-Za-z](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$")
-RESERVED_NAMES = frozenset(
-    {"build", "dist", "docs", "kdx", "kdx_core", "kdx_ext", "src", "tests", "tools"}
-    | {*keyword.kwlist, *keyword.softkwlist, *sys.stdlib_module_names}  # never importable
-    | {"cryptography", "pytest", "rich", "ruff", "yaml"}  # what the project itself installs
-)
 DEFAULT_AUTHOR = "Korodexios"
 SEED_WEB_ROOT = Path(__file__).resolve().parent.parent / "resources" / "seed" / "web"
 """The static page's script as a real file (no placeholders)."""
@@ -182,31 +171,6 @@ def default_author() -> str:
         if name:
             return name
     return DEFAULT_AUTHOR
-
-
-def validate_project_name(text: str) -> ValidationResult:
-    """Accept names that can become a Python package; return the package name."""
-    raw = str(text).strip()
-    if not raw:
-        return ValidationResult.rejected("a project name", "a project name is required")
-    if not RAW_NAME_PATTERN.match(raw):
-        return ValidationResult.rejected(
-            "letters, digits, '-' or '_', starting with a letter",
-            f"{raw!r} is not a usable project name",
-        )
-    if len(raw) > MAX_NAME:
-        return ValidationResult.rejected(
-            f"at most {MAX_NAME} characters", f"{raw[:MAX_NAME]!r}... is too long"
-        )
-    package = raw.lower().replace("-", "_")
-    if package in RESERVED_NAMES:
-        return ValidationResult.rejected(
-            "a name nothing else uses",
-            f"{raw!r} collides with the chassis, Python or a package it needs",
-        )
-    if not NAME_PATTERN.match(package):
-        return ValidationResult.rejected("lower_case package name", f"{raw!r} cannot be a package")
-    return ValidationResult.accepted(package, "lower_case package name")
 
 
 def ecosystem_key(value: str) -> str:
@@ -475,7 +439,7 @@ def _pyproject(project: ProjectTemplate) -> str:
             "[project.optional-dependencies]",
             "dev = [",
             '  "hatchling>=1.24", "mypy>=1.10", "pip-audit>=2.7", "pre-commit>=3.7",',
-            '  "pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6",',
+            '  "pytest>=9.0.3", "pytest-cov>=5.0", "ruff>=0.6",',
             "]",
             "",
             "[tool.hatch.metadata]",

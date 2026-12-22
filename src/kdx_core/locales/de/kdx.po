@@ -58,6 +58,10 @@ msgstr "(läuft nicht)"
 msgid "+{hidden} more findings; pass --json for all of them"
 msgstr "+{hidden} weitere Befunde; --json zeigt alle"
 
+#: cli/init_command.py
+msgid "--admin is for a console the network reaches: skipped"
+msgstr "--admin ist für eine Konsole, die das Netzwerk erreicht: übersprungen"
+
 #: cli/commands.py
 msgid "--args is not valid JSON: {exc}"
 msgstr "--args ist kein gültiges JSON: {exc}"
@@ -70,7 +74,7 @@ msgstr "--args muss ein JSON-Objekt sein"
 msgid "--lines must be at least 1, got {count}"
 msgstr "--lines muss mindestens 1 sein, angegeben: {count}"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "--payload is not valid JSON: {error}"
 msgstr "--payload ist kein gültiges JSON: {error}"
 
@@ -1446,6 +1450,10 @@ msgstr "Liest das Konsolenpasswort aus einer Zeile von stdin."
 msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
 msgstr "Den Vertrag aus einer Datei lesen ('kdx api schema --json') statt von einem Daemon."
 
+#: cli/typed_value.py
+msgid "Read the value from standard input (one line)."
+msgstr "Den Wert von der Standardeingabe lesen (eine Zeile)."
+
 #: cli/secrets.py
 msgid "Really delete it."
 msgstr "Wirklich löschen."
@@ -1502,7 +1510,7 @@ msgstr "Ersetzt ein vorhandenes Zertifikat."
 msgid "Replace an existing module directory."
 msgstr "Ersetzt ein vorhandenes Modulverzeichnis."
 
-#: cli/commands.py
+#: cli/module_create.py
 msgid "Replace existing module {name}?"
 msgstr "Vorhandenes Modul {name} ersetzen?"
 
@@ -1982,9 +1990,13 @@ msgstr "Die Identitätsdatei (AGE-SECRET-KEY-1...)."
 msgid "The key belongs to this module (modules.NAME.KEY)."
 msgstr "Der Schlüssel gehört zu diesem Modul (modules.NAME.KEY)."
 
-#: cli/config_edit.py
+#: cli/remote.py
 msgid "The new value."
 msgstr "Der neue Wert."
+
+#: cli/typed_value.py
+msgid "The new value. Without it kdx asks and shows nothing, so a secret stays out of the shell history and the process list."
+msgstr "Der neue Wert. Ohne ihn fragt kdx danach und zeigt nichts an, so bleibt ein Geheimnis aus dem Shell-Verlauf und der Prozessliste heraus."
 
 #: modules/module_admin/module.py
 msgid "The previous version is running again."
@@ -1995,8 +2007,8 @@ msgid "The project wiki (LLM-wiki layout): public and internal, per language."
 msgstr "Das Projekt-Wiki (LLM-Wiki-Aufbau): öffentlich und intern, je Sprache."
 
 #: modules/backup_engine/restore.py
-msgid "The recovery phrase 'kdx backup key' showed."
-msgstr "Die Wiederherstellungsphrase, die 'kdx backup key' zeigte."
+msgid "The recovery phrase 'kdx backup key' showed; '-' asks for it, or reads it from a pipe, so it stays out of the process list."
+msgstr "Die Wiederherstellungsphrase, die 'kdx backup key' gezeigt hat; '-' fragt danach oder liest sie aus einer Pipe, so bleibt sie aus der Prozessliste heraus."
 
 #: kernel/ui_tier_data.py
 msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
@@ -2334,7 +2346,11 @@ msgstr "asyncio-Schleife"
 msgid "at"
 msgstr "Zeit"
 
-#: modules/job_queue/module.py
+#: cli/limiter.py
+msgid "at most {days} days"
+msgstr "höchstens {days} Tage"
+
+#: modules/job_queue/commands.py
 msgid "attempts"
 msgstr "Versuche"
 
@@ -2413,10 +2429,6 @@ msgstr "Zertifikat"
 #: cli/tls.py
 msgid "certificate ready; start the daemon with 'kdx run --tls'"
 msgstr "Zertifikat bereit; starte den Daemon mit 'kdx run --tls'"
-
-#: cli/commands.py
-msgid "changed"
-msgstr "geändert"
 
 #: cli/init_command.py
 msgid "chassis"
@@ -2622,7 +2634,7 @@ msgstr "weicht vom installierten Kern ab"
 msgid "discovery file"
 msgstr "Discovery-Datei"
 
-#: cli/commands.py
+#: cli/module_create.py
 msgid "discovery needs {parent} in core.modules.extra_paths or passed as --modules-dir"
 msgstr "Die Erkennung braucht {parent} in core.modules.extra_paths oder per --modules-dir"
 
@@ -2802,6 +2814,10 @@ msgstr "--hours oder --minutes angeben"
 msgid "give a value: kdx daemon config set KEY VALUE"
 msgstr "Wert angeben: kdx daemon config set KEY VALUE"
 
+#: modules/backup_engine/engine.py
+msgid "give the account the right to read it, or leave it out: 'kdx backup run --exclude PATTERN' or modules.backup_engine.exclude; until then no older copy is removed"
+msgstr "geben Sie dem Konto das Leserecht oder lassen Sie es aus: 'kdx backup run --exclude PATTERN' oder modules.backup_engine.exclude; bis dahin wird keine ältere Kopie entfernt"
+
 #: cli/commands.py
 msgid "handler errors"
 msgstr "Handler-Fehler"
@@ -2911,14 +2927,10 @@ msgid "key"
 msgstr "Schlüssel"
 
 #: cli/commands.py
-msgid "keys changed"
-msgstr "geänderte Schlüssel"
-
-#: cli/commands.py
 msgid "keys checked"
 msgstr "geprüfte Schlüssel"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "kind"
 msgstr "Art"
 
@@ -3026,6 +3038,10 @@ msgstr "gesucht wurde {discovery_path}"
 msgid "looked for {path}"
 msgstr "gesucht wurde {path}"
 
+#: cli/users.py
+msgid "make one: kdx users add NAME --role admin --password"
+msgstr "legen Sie einen an: kdx users add NAME --role admin --password"
+
 #: cli/service.py
 msgid "manager says"
 msgstr "Manager meldet"
@@ -3074,7 +3090,7 @@ msgstr "Modulrouten"
 msgid "module to reload"
 msgstr "Modul, das neu geladen wird"
 
-#: cli/commands.py
+#: cli/module_create.py
 msgid "module {name} created"
 msgstr "Modul {name} erstellt"
 
@@ -3093,6 +3109,10 @@ msgstr "Module"
 #: cli/commands.py
 msgid "name"
 msgstr "Name"
+
+#: cli/locale_write.py
+msgid "name a domain of this project with --domain; known: {known}"
+msgstr "geben Sie mit --domain eine Domain dieses Projekts an; bekannt: {known}"
 
 #: modules/wiki/module.py
 msgid "name the wiki to merge into: kdx wiki export DIR"
@@ -3122,7 +3142,7 @@ msgstr "weiter: cd {root} && uv sync --extra dev && uv run {script} run"
 msgid "next: kdx locale todo {locale} --json"
 msgstr "weiter: kdx locale todo {locale} --json"
 
-#: cli/commands.py
+#: cli/module_create.py
 msgid "next: kdx modules list"
 msgstr "weiter: kdx modules list"
 
@@ -3145,6 +3165,10 @@ msgstr "Keine Python-Zeichenketten zum Extrahieren unter {path}"
 #: cli/users_repair.py
 msgid "no admin is kept: the console offers first-account setup again; make an admin at once with 'kdx users add NAME --role admin --password'"
 msgstr "kein Admin bleibt übrig: die Konsole bietet wieder die Einrichtung des ersten Kontos an; legen Sie sofort einen Admin an mit 'kdx users add NAME --role admin --password'"
+
+#: cli/users.py
+msgid "no admin is left: nobody can sign in as one any more"
+msgstr "es ist kein Administrator übrig: niemand kann sich mehr als solcher anmelden"
 
 #: cli/users.py
 msgid "no audit records yet in {path}"
@@ -3226,10 +3250,6 @@ msgstr "kein geladenes Modul deklariert eine [ui]-Tabelle"
 msgid "no log file found at {log_path}"
 msgstr "keine Protokolldatei unter {log_path} gefunden"
 
-#: cli/language.py
-msgid "no message domain named {name}; known: {known}"
-msgstr "keine Nachrichtendomäne namens {name}; bekannt: {known}"
-
 #: cli/commands.py
 msgid "no module declares a configuration schema"
 msgstr "kein Modul deklariert ein Konfigurationsschema"
@@ -3278,7 +3298,7 @@ msgstr "keine sichere automatische Änderung möglich; siehe 'kdx container doct
 msgid "no setup needed: an admin exists"
 msgstr "keine Einrichtung nötig: Es gibt bereits einen Admin"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "no such task"
 msgstr "keine solche Aufgabe"
 
@@ -3354,7 +3374,7 @@ msgstr "nichts gesendet; Text lesen, dann mit --confirm erneut ausführen oder m
 msgid "nothing was written: run 'kdx users repair --yes' to write"
 msgstr "nichts wurde geschrieben: zum Schreiben 'kdx users repair --yes' ausführen"
 
-#: cli/commands.py
+#: cli/module_create.py
 msgid "nothing written"
 msgstr "nichts geschrieben"
 
@@ -3442,7 +3462,7 @@ msgstr "Panel"
 msgid "pass --force to copy anyway"
 msgstr "füge --force hinzu, um trotzdem zu kopieren"
 
-#: cli/commands.py
+#: cli/module_create.py
 msgid "pass --force to replace its files"
 msgstr "füge --force hinzu, um die Dateien zu ersetzen"
 
@@ -3550,7 +3570,7 @@ msgstr "fragt direkt http://host:port ab und überspringt die lokale Discovery-D
 msgid "query this host (with --port) instead of the local endpoint"
 msgstr "fragt diesen Host (mit --port) statt des lokalen Endpunkts ab"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "queued task {id} ({kind})"
 msgstr "Aufgabe {id} ({kind}) eingereiht"
 
@@ -3605,10 +3625,6 @@ msgstr "Neuladen angefordert"
 #: renderer
 msgid "reload_signals"
 msgstr "Neulade-Signale"
-
-#: cli/commands.py
-msgid "reloads"
-msgstr "Neuladevorgänge"
 
 #: cli/reset.py
 msgid "removed {count} item(s), freed {size} bytes"
@@ -3870,19 +3886,19 @@ msgstr "Zielverzeichnis (Standard: ./<Name>)"
 msgid "task names"
 msgstr "Aufgabennamen"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "task {id} cancelled"
 msgstr "Aufgabe {id} abgebrochen"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "task {id} is not failed or cancelled"
 msgstr "Aufgabe {id} ist weder fehlgeschlagen noch abgebrochen"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "task {id} is not queued"
 msgstr "Aufgabe {id} wartet nicht in der Warteschlange"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "task {id} queued again"
 msgstr "Aufgabe {id} erneut eingereiht"
 
@@ -3893,6 +3909,10 @@ msgstr "Terminal: kdx status --target http://HOST:18123 --token TOKEN"
 #: cli/proposal.py
 msgid "the GitHub CLI (gh) is not installed; nothing was sent"
 msgstr "die GitHub CLI (gh) ist nicht installiert; nichts gesendet"
+
+#: cli/locale_write.py
+msgid "the catalogue of {name} belongs to an installed package"
+msgstr "der Katalog von {name} gehört zu einem installierten Paket"
 
 #: cli/commands.py
 msgid "the chassis reads these files and never rewrites one"
@@ -3905,6 +3925,10 @@ msgstr "dieses Passwort sendet das Formular der Konsole; im Terminal 'kdx users 
 #: modules/web_console/module.py
 msgid "the control plane is disabled (core.ipc.enabled: false)"
 msgstr "die Kontrollebene ist deaktiviert (core.ipc.enabled: false)"
+
+#: modules/backup_engine/module.py
+msgid "the copy is incomplete: {what}"
+msgstr "die Kopie ist unvollständig: {what}"
 
 #: cli/commands.py
 msgid "the daemon answered HTTP {code}"
@@ -3961,6 +3985,10 @@ msgstr "die Datei enthält keine Liste von Benutzern"
 #: cli/users_repair.py
 msgid "the file is not readable JSON ({detail})"
 msgstr "die Datei ist kein lesbares JSON ({detail})"
+
+#: cli/init_command.py
+msgid "the first sign-in on this machine makes the admin"
+msgstr "die erste Anmeldung auf diesem Rechner legt den Administrator an"
 
 #: kernel/ui_embed.py
 msgid "the frame accepts only window.parent on location.origin"
@@ -4030,7 +4058,7 @@ msgstr "das Projekt ist ein Daemon, eine CLI oder eine API und die Leute nutzen 
 msgid "the proposal folder {folder} is inside the project ({project}); proposals are handed to the owner and never kept in the project - set core.proposals.dir (or XDG_DATA_HOME) to a folder outside it"
 msgstr "der Vorschlagsordner {folder} liegt innerhalb des Projekts ({project}); Vorschläge werden dem Eigentümer übergeben und nie im Projekt aufbewahrt - setzen Sie core.proposals.dir (oder XDG_DATA_HOME) auf einen Ordner außerhalb"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "the queue is empty"
 msgstr "die Warteschlange ist leer"
 
@@ -4046,6 +4074,10 @@ msgstr "der gemeinsame core.ipc.token ist der eingebaute Admin 'owner'"
 msgid "the target already has pages with these names; pass --prefix NAME"
 msgstr "das Ziel hat bereits Seiten mit diesen Namen; geben Sie --prefix NAME an"
 
+#: modules/job_queue/commands.py
+msgid "the task was not accepted: {error}"
+msgstr "die Aufgabe wurde nicht angenommen: {error}"
+
 #: modules/web_console/users_screen.py
 msgid "the token of {name} is limited; it takes no password"
 msgstr "das Token von {name} ist eingeschränkt; es nimmt kein Passwort"
@@ -4053,6 +4085,10 @@ msgstr "das Token von {name} ist eingeschränkt; es nimmt kein Passwort"
 #: cli/users.py
 msgid "the token of {name} works again"
 msgstr "das Token von {name} funktioniert wieder"
+
+#: cli/remote.py
+msgid "the value is not valid YAML: {why}"
+msgstr "der Wert ist kein gültiges YAML: {why}"
 
 #: modules/wiki/module.py
 msgid "the wiki is empty; start with 'kdx wiki init'"
@@ -4310,6 +4346,10 @@ msgstr "{cert} existiert bereits; mit --force ersetzen"
 msgid "{copied}/{total} file(s), {size} so far"
 msgstr "{copied}/{total} Datei(en), bisher {size}"
 
+#: modules/backup_engine/restore.py
+msgid "{count} .age file(s) were restored as they are"
+msgstr "{count} .age-Datei(en) wurden unverändert wiederhergestellt"
+
 #: cli/language.py
 msgid "{count} catalogue(s) need attention"
 msgstr "{count} Katalog(e) brauchen Aufmerksamkeit"
@@ -4330,7 +4370,7 @@ msgstr "{count} Datei(en) nach {target} wiederhergestellt"
 msgid "{count} file(s) unchanged"
 msgstr "{count} Datei(en) unverändert"
 
-#: modules/job_queue/module.py
+#: modules/job_queue/commands.py
 msgid "{count} finished task(s) removed"
 msgstr "{count} abgeschlossene Aufgabe(n) entfernt"
 
@@ -4374,7 +4414,7 @@ msgstr "{count} Übersetzung(en) für {locale} akzeptiert"
 msgid "{count} unfinished; run: kdx txn recover"
 msgstr "{count} unfertig; ausführen: kdx txn recover"
 
-#: cli/commands.py
+#: cli/module_create.py
 msgid "{directory} already holds a module"
 msgstr "{directory} enthält bereits ein Modul"
 
@@ -4415,8 +4455,16 @@ msgid "{key} changed on the daemon"
 msgstr "{key} auf dem Daemon geändert"
 
 #: cli/config_edit.py
+msgid "{key} was not set here"
+msgstr "{key} war hier nicht gesetzt"
+
+#: cli/config_edit.py
 msgid "{key}{shown} {verb} in {file}"
 msgstr "{key}{shown} {verb} in {file}"
+
+#: modules/wiki/module.py
+msgid "{language} is not a language code"
+msgstr "{language} ist kein Sprachcode"
 
 #: modules/wiki/module.py
 msgid "{line} added to .gitignore"
@@ -4449,6 +4497,10 @@ msgstr "Abkühlphase von {name} beendet"
 #: cli/limiter.py
 msgid "{name} cooling down until {when}"
 msgstr "{name} kühlt ab bis {when}"
+
+#: cli/service_name.py
+msgid "{name} is no service name: use a-z, 0-9 and '-' (1-64)"
+msgstr "{name} ist kein Dienstname: verwenden Sie a-z, 0-9 und '-' (1-64)"
 
 #: cli/systemd_unit.py
 msgid "{name} is not a systemd unit name"
@@ -4530,6 +4582,10 @@ msgstr "{path} erstellt"
 msgid "{path} does not exist; run kdx locale extract"
 msgstr "{path} existiert nicht; führe kdx locale extract aus"
 
+#: cli/systemd_unit.py
+msgid "{path} holds a control character"
+msgstr "{path} enthält ein Steuerzeichen"
+
 #: cli/language.py
 msgid "{path} is not a directory"
 msgstr "{path} ist kein Verzeichnis"
@@ -4598,10 +4654,6 @@ msgstr "{root} existiert nicht; dort gibt es nichts zu leeren"
 msgid "{shown} failed: {value}"
 msgstr "{shown} fehlgeschlagen: {value}"
 
-#: modules/wiki/module.py
-msgid "{slug} is not a page name: lower-case letters, digits, '-', '_', up to two folders"
-msgstr "{slug} ist kein Seitenname: Kleinbuchstaben, Ziffern, '-', '_', höchstens zwei Ordner"
-
 #: cli/language.py
 msgid "{value} is not a language code; use a form such as sk or sk_SK, or 'auto'"
 msgstr "{value} ist kein Sprachcode; verwende eine Form wie sk oder sk_SK oder 'auto'"
@@ -4650,6 +4702,17 @@ msgstr "{verb}; dieser Token wird nur jetzt angezeigt - gib ihn privat weiter"
 #~ msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
 #~ msgstr "Das Konsolenpasswort, das das Formular der Konsole im Anfragekörper sendet. Im Terminal stattdessen 'kdx users add NAME --password-stdin' verwenden: hier nie eintippen."
 
+#~ msgid "The recovery phrase 'kdx backup key' showed."
+#~ msgstr "Die Wiederherstellungsphrase, die 'kdx backup key' zeigte."
+
+#~ msgid "changed"
+#~ msgstr "geändert"
+
+#~ msgid "keys changed"
+#~ msgstr "geänderte Schlüssel"
+
+#~ msgid "no message domain named {name}; known: {known}"
+#~ msgstr "keine Nachrichtendomäne namens {name}; bekannt: {known}"
 
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 #~ msgstr "nichts zu ändern: gib --side, --bottom, --inspector, --hide, --show, --ribbon oder --split an"
@@ -4665,3 +4728,9 @@ msgstr "{verb}; dieser Token wird nur jetzt angezeigt - gib ihn privat weiter"
 
 #~ msgid "port of --host [core.ipc.port]"
 #~ msgstr "Port von --host [core.ipc.port]"
+
+#~ msgid "reloads"
+#~ msgstr "Neuladevorgänge"
+
+#~ msgid "{slug} is not a page name: lower-case letters, digits, '-', '_', up to two folders"
+#~ msgstr "{slug} ist kein Seitenname: Kleinbuchstaben, Ziffern, '-', '_', höchstens zwei Ordner"

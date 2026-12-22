@@ -19,7 +19,7 @@ from kdx_core import Chassis, ChassisOptions
 from kdx_core.cli.entry import main
 from kdx_core.cli.init_project import build_files, project_from_inputs
 from kdx_core.cli.rpc_exit import render_remote_reply
-from kdx_core.cli.scaffold import scaffold_module
+from kdx_core.cli.scaffold import Surroundings, scaffold_module
 from kdx_core.config import ConfigField, ConfigKind, ConfigSchema, LayeredConfig
 from kdx_core.config.layered import redact_for_display
 from kdx_core.config.mapping import PathKey
@@ -126,7 +126,7 @@ def test_the_mapping_kind_validates(tmp_path: Path) -> None:
 
 
 def test_secrets_inside_a_mapping_are_masked() -> None:
-    shown = redact_for_display("modules.heartbeat.items", {"a": {"token": "s3cret", "id": 1}})
+    shown = redact_for_display("project.items", {"a": {"token": "s3cret", "id": 1}})
     assert "s3cret" not in str(shown) and shown["a"]["id"] == 1
     declare_secret_keys(["project.vram_hidden"])
     assert "x1" not in str(redact_for_display("project.vram_hidden", {"a": "x1"}))
@@ -179,7 +179,7 @@ def test_a_seeded_project_is_format_clean(tmp_path: Path, name: str, ui: str) ->
         target.write_text(text, encoding="utf-8")
     for module in ("gpu", "inventory_of_many_devices"):
         parent = next((tmp_path / "src").iterdir()) / "modules"
-        scaffold_module(parent, module, title="What it does.", project_root=tmp_path)
+        scaffold_module(parent, module, title="What it does.", within=Surroundings(tmp_path))
     for command in (["check"], ["format", "--check"]):
         result = subprocess.run(
             [PY, "-m", "ruff", *command, "src", "tests"],

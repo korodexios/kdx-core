@@ -393,7 +393,6 @@ class Chassis:
                 named += f", +{unlisted} more"
             log.info(f"{TAG_NOTE} modules skipped: {named}")
         config.declare_sentinels(registry.schema_sentinels())
-        identity = project_identity(config, home=paths.root)
         project_rows = dedupe_rows(contract_rows(options.project_contracts))
         chassis = cls(
             context=context,
@@ -411,7 +410,7 @@ class Chassis:
             scheduler=scheduler,
             cli_overrides=dict(options.cli_overrides),
             instance_lock_enabled=options.instance_lock,
-            project=identity,
+            project=project_identity(config, home=paths.root),
             project_contracts=project_rows,
             users=UserStore(Path(paths.durable_dir) / USERS_FILE_NAME),
             audit=AuditLog(Path(paths.durable_dir) / AUDIT_FILE_NAME),
@@ -1290,9 +1289,7 @@ class Chassis:
                     module="chassis",
                 )
             )
-        return (
-            checks + dependency_checks(self) + security_checks(self)
-        )  # level, sleeping tokens (security/doctor.py)
+        return checks + dependency_checks(self) + security_checks(self)  # security/doctor.py
 
     def run_once(self) -> int:
         """Publish a single tick; the frictionless path for CI and smoke tests."""

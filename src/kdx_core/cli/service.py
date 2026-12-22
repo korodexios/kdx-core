@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import getpass
 import os
-import re
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
@@ -34,7 +33,9 @@ from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, SHUTDOWN_PATH, IpcDiscovery
 from ..system_tools import windows_tool
 from . import systemd_unit as units
+from .launchd_plist import launchd_plist
 from .render import print_key_values, tr, write_line
+from .service_name import service_name
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
@@ -110,22 +111,6 @@ def service_command() -> CliCommand:
     )
 
 
-SERVICE_NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
-
-
-def service_name(chassis: Chassis, override: str | None) -> str:
-    """Return a service name safe for every service manager: [a-z0-9-], 1-64 chars."""
-    name = chassis.project.name if chassis.project else ""
-    project = chassis.paths.root.name if name in ("", "kdx") else name  # unnamed: its folder
-    if override and not SERVICE_NAME.fullmatch(override):
-        raise ValueError(
-            tr("{name} is no service name: use a-z, 0-9 and '-' (1-64)", name=repr(override))
-        )
-    raw = override or (project if re.match(r"(?i)kdx(?![a-z0-9])", project) else f"kdx-{project}")
-    clean = re.sub(r"[^a-z0-9-]+", "-", str(raw).lower()).strip("-")[:64]
-    return clean or "kdx-core"
-
-
 def interpreter(platform: str) -> str:
     """Return the Python that runs the daemon; pythonw on Windows, so no console opens."""
     executable = Path(sys.executable)
@@ -179,7 +164,7 @@ def build_plan(
             platform=system,
             name=label,
             definition_path=plist,
-            definition=_launchd_plist(
+            definition=launchd_plist(
                 label, [python, *arguments], root, Path(chassis.paths.log_dir)
             ),
             install=(("launchctl", "bootstrap", domain, str(plist)),),
@@ -265,39 +250,6 @@ def _task_xml(python: str, arguments: Sequence[str], root: Path, name: str) -> s
     </Exec>
   </Actions>
 </Task>
-"""
-
-
-def _launchd_plist(
-    label: str, command: Sequence[str], root: Path, log_dir: Path | None = None
-) -> str:
-    arguments = "\n".join(f"    <string>{escape(part)}</string>" for part in command)
-    log = escape(str((log_dir or root / "var" / "log") / "launchd.log"))
-    return f"""<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key>
-  <string>{escape(label)}</string>
-  <key>ProgramArguments</key>
-  <array>
-{arguments}
-  </array>
-  <key>WorkingDirectory</key>
-  <string>{escape(str(root))}</string>
-  <key>RunAtLoad</key>
-  <true/>
-  <key>KeepAlive</key>
-  <dict>
-    <key>SuccessfulExit</key>
-    <false/>
-  </dict>
-  <key>StandardOutPath</key>
-  <string>{log}</string>
-  <key>StandardErrorPath</key>
-  <string>{log}</string>
-</dict>
-</plist>
 """
 
 

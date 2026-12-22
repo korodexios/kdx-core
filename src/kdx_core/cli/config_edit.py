@@ -7,7 +7,6 @@ audit line records who changed it.
 
 from __future__ import annotations
 
-import sys
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -27,7 +26,6 @@ from ..exceptions import KdxError
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.contract import Module
 from ..kernel.ipc import RELOAD_PATH
-from ..kernel.prompts import ask_hidden
 from ..kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
 from ..kernel.reload import RELOAD_LOCK
 from ..kernel.users import Caller
@@ -36,6 +34,7 @@ from ..security.sealing import save_edit
 from ..security.vault import VAULT_NAME
 from .first_account_prompt import announce_lan
 from .render import dump_json, print_key_values, print_table, tr, write_line
+from .typed_value import VALUE_ARGS, typed_value
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
@@ -58,19 +57,7 @@ def edit_commands() -> tuple[CliCommand, ...]:
             module_name="core",
             args=(
                 CliArgument(("key",), metavar="KEY", help="A dotted key, e.g. core.log.level."),
-                CliArgument(
-                    ("value",),
-                    metavar="VALUE",
-                    nargs="?",
-                    help="The new value. Without it kdx asks and shows nothing, so a secret "
-                    "stays out of the shell history and the process list.",
-                ),
-                CliArgument(
-                    ("--stdin",),
-                    dest="from_stdin",
-                    action="store_true",
-                    help="Read the value from standard input (one line).",
-                ),
+                *VALUE_ARGS,
                 _MODULE,
                 _JSON,
             ),
@@ -304,8 +291,7 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
         if exc.hint:
             write_line(f"{TAG_NOTE} {exc.hint}")
         return int(ExitCode.USAGE_ERROR)
-    reloaded = _daemon_reload(request, chassis)
-    declared = editable_keys(chassis)
+    reloaded, declared = _daemon_reload(request, chassis), editable_keys(chassis)
     for row in report["keys"]:
         if reloaded:
             row["applied"] = "live" if declared[row["key"]].live else "restart"
@@ -332,13 +318,11 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
         write_line(f"{TAG_NOTE} " + _note_text(row["applied"]))
     _proxy_advice(chassis, report)
     if reloaded is None:
-        write_line(
-            f"{TAG_NOTE} " + tr("no daemon is running; the change applies on the next start")
-        )
+        later = tr("no daemon is running; the change applies on the next start")
+        write_line(f"{TAG_NOTE} {later}")
     elif reloaded is False:
-        write_line(
-            f"{TAG_ERROR} " + tr("the daemon refused the reload; run kdx reload as an admin")
-        )
+        refused = tr("the daemon refused the reload; run kdx reload as an admin")
+        write_line(f"{TAG_ERROR} {refused}")
     return int(ExitCode.SUCCESS)
 
 
@@ -353,27 +337,6 @@ def _proxy_advice(chassis: Chassis, report: dict[str, Any]) -> None:
     if shares_one_address(url, proxies):
         write_line(f"{TAG_ERROR} " + tr(SHARED_ADDRESS))
         write_line(f"{TAG_NOTE} " + tr(FIX, command=FIX_COMMAND))
-
-
-def typed_value(request: CliRequest, name: str, given: Any, *, ask: bool = False) -> str:
-    """Return the value of *name*: as *given*, from a pipe (--stdin), or asked for unseen.
-
-    With *ask* a given value is ignored ('--phrase -'). A call over the control plane has no
-    terminal and no pipe of its own, so there the value must be given.
-    """
-    piped = request.flag("from_stdin") or (ask and not sys.stdin.isatty())
-    if given is not None and not ask:
-        if piped:
-            raise ConfigEditError(f"{name}: give the value or --stdin", hint="not both")
-        return str(given)
-    if request.caller is not None or not (piped or sys.stdin.isatty()):
-        raise ConfigEditError(
-            f"{name} needs a value", hint="'--stdin' reads it from a pipe: ... | kdx config set KEY"
-        )
-    value = sys.stdin.readline().rstrip("\r\n") if piped else ask_hidden(f"{name}: ")
-    if not value:
-        raise ConfigEditError(f"{name} is empty", hint="'kdx config unset KEY' removes a key")
-    return value
 
 
 def _set_command(request: CliRequest) -> int:

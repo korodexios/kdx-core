@@ -209,7 +209,7 @@
       : el("p", { class: "muted", text: emptyText }));
     K.keepFocus(content, () => content.replaceChildren(
       el("h2", { text: "Favourites" }),
-      listOf(favourites, (id) => id, (index) => { K.saveLayout({ favorites: favourites.filter((_, at) => at !== index) }); setTimeout(() => renderHomeItems(content), 0); },
+      listOf(favourites, (id) => id, (index) => { K.changeList("favorites", favourites[index], false); setTimeout(() => renderHomeItems(content), 0); },
         "Nothing pinned yet. The star beside a screen's title pins it to Home."),
       el("h2", { text: "Your buttons" }),
       listOf(buttons, (own) => `${own.label} - kdx ${own.command}`, (index) => K.savePrefs({ buttons: buttons.filter((_, at) => at !== index) }).then(() => renderHomeItems(content)).catch(fail),

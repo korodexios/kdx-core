@@ -152,32 +152,25 @@ def _one_line(text: str) -> str:
     return " ".join(str(text).split()).replace("\\", "/").replace('"', "'")
 
 
-def scaffold_module(
-    parent: Path,
-    name: str,
-    *,
-    title: str = "",
-    force: bool = False,
-    project_root: Path | None = None,
-    taken: Collection[str] = (),
-) -> ScaffoldResult:
-    """Create a working module package in *parent*/*name* and return what was written.
+@dataclass(frozen=True, slots=True)
+class Surroundings:
+    """What is around a new module: its project's root (for the test file) and its commands."""
 
-    *taken* are the top-level commands the program has already: two owners of one command
-    stop every 'kdx' call, so the module gets another one, or is refused.
-    """
-    cleaned = validate_module_name(name)
-    parent = check_not_reserved(Path(parent), cleaned)
-    command = module_command(cleaned, {*RESERVED_VERBS, *taken})
-    directory = parent / cleaned
-    if not parent.exists():
-        try:
-            parent.mkdir(parents=True)
-        except OSError as exc:
-            raise ScaffoldError(
-                f"cannot create {parent}: {exc.strerror or exc}",
-                hint="Pick a writable directory with --path.",
-            ) from exc
+    root: Path | None = None
+    commands: Collection[str] = ()
+    """Top-level commands the program has already: two owners of one command stop every
+    'kdx' call, so the module gets another one, or is refused."""
+
+
+def _claim(directory: Path, force: bool) -> bool:
+    """Make the module's folder; return whether files in it are replaced."""
+    try:
+        directory.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise ScaffoldError(
+            f"cannot create {directory.parent}: {exc.strerror or exc}",
+            hint="Pick a writable directory with --path.",
+        ) from exc
     existed = directory.exists() and any(directory.iterdir())
     if existed and not force:
         raise ScaffoldError(
@@ -185,6 +178,24 @@ def scaffold_module(
             hint="Pass --force to replace the files, or choose another name.",
         )
     directory.mkdir(parents=True, exist_ok=True)
+    return existed
+
+
+def scaffold_module(
+    parent: Path,
+    name: str,
+    *,
+    title: str = "",
+    force: bool = False,
+    within: Surroundings | None = None,
+) -> ScaffoldResult:
+    """Create a working module package in *parent*/*name* and return what was written."""
+    within = within or Surroundings()
+    cleaned = validate_module_name(name)
+    parent = check_not_reserved(Path(parent), cleaned)
+    command = module_command(cleaned, {*RESERVED_VERBS, *within.commands})
+    directory = parent / cleaned
+    existed = _claim(directory, force)
     class_name = pascal_case(cleaned)
     description = _one_line(title) or f"{cleaned} module for the kdx chassis."
     result = ScaffoldResult(directory=directory, replaced=existed)
@@ -197,7 +208,7 @@ def scaffold_module(
         target = directory / filename
         target.write_text(content, encoding="utf-8")
         result.created.append(target)
-    test_file = _write_test(parent, cleaned, project_root, description)
+    test_file = _write_test(parent, cleaned, within.root, description)
     if test_file is not None:
         result.test_file = test_file
     return result

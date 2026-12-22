@@ -10,6 +10,7 @@ import pytest
 
 from kdx_core.cli.scaffold import (
     ScaffoldError,
+    Surroundings,
     pascal_case,
     scaffold_module,
     validate_module_name,
@@ -41,7 +42,9 @@ def test_validate_module_name_accepts_and_rejects() -> None:
 def test_scaffold_writes_a_working_package(tmp_path: Path) -> None:
     root = project(tmp_path)
     modules = root / "kdx_core" / "modules"
-    result = scaffold_module(modules, "demo_plugin", title="Demo plugin.", project_root=root)
+    result = scaffold_module(
+        modules, "demo_plugin", title="Demo plugin.", within=Surroundings(root)
+    )
     assert [item.name for item in result.created] == [
         "kdx_module.toml",
         "module.py",
@@ -62,18 +65,18 @@ def test_scaffold_writes_a_working_package(tmp_path: Path) -> None:
 def test_scaffold_refuses_existing_module_without_force(tmp_path: Path) -> None:
     root = project(tmp_path)
     modules = root / "kdx_core" / "modules"
-    scaffold_module(modules, "demo_plugin", project_root=root)
+    scaffold_module(modules, "demo_plugin", within=Surroundings(root))
     with pytest.raises(ScaffoldError, match="already holds a module") as excinfo:
-        scaffold_module(modules, "demo_plugin", project_root=root)
+        scaffold_module(modules, "demo_plugin", within=Surroundings(root))
     assert excinfo.value.hint
-    replaced = scaffold_module(modules, "demo_plugin", force=True, project_root=root)
+    replaced = scaffold_module(modules, "demo_plugin", force=True, within=Surroundings(root))
     assert replaced.replaced is True
 
 
 def test_scaffold_outside_the_package_skips_the_test_file(tmp_path: Path) -> None:
     root = project(tmp_path)
     plugins = tmp_path / "my_plugins"
-    result = scaffold_module(plugins, "loose_plugin", project_root=root)
+    result = scaffold_module(plugins, "loose_plugin", within=Surroundings(root))
     assert result.test_file is None
     assert result.directory == plugins / "loose_plugin"
 

@@ -54,6 +54,14 @@ from .sources import ingest_source
 
 SCOPES = ("public", "internal")
 DEFAULT_DIRS = {"public": "docs/wiki", "internal": "docs-dev/wiki"}
+LINES_ARG = CliArgument(
+    ("-n", "--lines"),
+    dest="limit",
+    type="int",
+    default=20,
+    maximum=1_000_000,
+    help="How many entries to show [20].",
+)
 JSON_ARG = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
 SCOPE_ARG = CliArgument(
     ("--scope",), choices=(*SCOPES, "all"), default="all", help="Which wiki [all]."
@@ -276,14 +284,7 @@ class WikiModule(Module):
                                 metavar="TEXT",
                                 help="What happened, in one line.",
                             ),
-                            CliArgument(
-                                ("-n", "--lines"),
-                                dest="limit",
-                                type="int",
-                                default=20,
-                                maximum=1_000_000,
-                                help="How many entries to show [20].",
-                            ),
+                            LINES_ARG,
                             INTERNAL_ARG,
                             JSON_ARG,
                         ),

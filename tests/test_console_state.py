@@ -56,6 +56,22 @@ def test_an_answer_with_data_is_kept_in_no_cache(project_root: Path) -> None:
         chassis.shutdown()
 
 
+def test_pins_are_put_on_top_of_what_is_stored() -> None:
+    """Two windows each hold the list as they loaded it: sending it whole loses the other's pin."""
+    for path in STATIC_DIR.glob("*.js"):
+        assert not re.search(
+            r"saveLayout\(\{ (?:favorites|docked): (?!favourites \})", _read(path)
+        ), path.name
+
+
+def test_a_path_never_leads_to_another_host() -> None:
+    """A browser reads a backslash after the first slash, and a tab, as part of '//host'."""
+    for path in (STATIC_DIR / "shell.js", APP_ROOT / "common/src/kdx/media.ts"):
+        rule = re.search(r"/\^\\/\(\?!\[(.+?)\]\)/\.test\(text\)", _read(path))
+        assert rule is not None and rule.group(1) == r"/\\", path.name
+        assert r"/[\\\u0000-\u001f]/.test(text)" in _read(path), path.name
+
+
 def test_signing_out_starts_the_page_anew() -> None:
     shell = _read(STATIC_DIR / "shell.js")
     start_over = shell[shell.index("function startOver(") :].split("\n  }\n", 1)[0]

@@ -154,9 +154,10 @@ def test_every_core_default_passes_on_its_own_theme() -> None:
     from kdx_core.kernel.ui_theme import BUILTIN, contrast_ratio
 
     css = (STATIC_DIR / "shell.css").read_text(encoding="utf-8")
-    dark_done, light_done = re.findall(r"--state-done:\s*(#[0-9a-f]{6})", css)
-    for theme, done in (("graphite", dark_done), ("light", light_done), ("contrast", dark_done)):
+    assert "--state-done: var(--kdx-muted);" in css
+    for theme in ("graphite", "light", "contrast"):
         tokens = BUILTIN[theme]
+        done = tokens["muted"]
         defaults = [tokens[n] for n in ("error", "waiting", "warning", "ok", "accent")] + [done]
         for colour in defaults:
             assert contrast_ratio(colour, tokens["panel"]) >= 3.0, (theme, colour)

@@ -110,13 +110,14 @@ def _frame(opcode: int, payload: bytes) -> bytes:
 
 
 def limit_sends(connection: socket.socket, seconds: float = SEND_TIMEOUT) -> None:
-    """Give up on a client that takes nothing for *seconds*; waiting to read stays unlimited."""
+    """Give up on a client that takes nothing for *seconds*; an idle one may wait for ever."""
     limit = (
         struct.pack("@L", int(seconds * 1000))
         if os.name == "nt"
         else struct.pack("@ll", int(seconds), 0)
     )
     with contextlib.suppress(OSError):
+        connection.settimeout(None)
         connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDTIMEO, limit)
 
 

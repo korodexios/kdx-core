@@ -287,6 +287,23 @@
   }
   function sizeOf(key) { return (layout().sizes || {})[key] || LIMITS[key][2]; }
 
+  // Favourites and the docked panels are lists that two open windows both change: the change goes on
+  // top of what is stored at the moment of saving, so the other window's pin is not lost.
+  let listChanges = [];
+  function changeList(key, id, on) {
+    const edit = (list) => { const rest = (list || []).filter((item) => item !== id); return on ? [...rest, id] : rest; };
+    listChanges.push([key, edit]);
+    saveLayout({ [key]: edit(layout()[key]) });
+  }
+
+  async function onTopOfStored(body) {
+    const changes = listChanges; listChanges = [];
+    if (!changes.length) return body;
+    const stored = (await api("/api/v1/ui/prefs")).layout || {};
+    changes.forEach(([key, edit]) => { stored[key] = edit(stored[key]); body[key] = state.prefs.layout[key] = stored[key]; });
+    return body;
+  }
+
   let pending = null;
   function saveLayout(change) {
     const merged = Object.assign({}, state.prefs.layout || {});
@@ -310,7 +327,7 @@
     saved("saving");
     saveLayout.timer = setTimeout(async () => {
       const body = pending; pending = null;
-      try { await api("/api/v1/ui/prefs", { method: "PATCH", body: { layout: body } }); saved("saved"); }
+      try { await api("/api/v1/ui/prefs", { method: "PATCH", body: { layout: await onTopOfStored(body) } }); saved("saved"); }
       catch (error) { saved("failed"); toast(tf("layout not saved: {reason}", { reason: error.message }), true); }
     }, SAVE_DELAY_MS);
   }
@@ -922,11 +939,7 @@
       button.title = t(pinned() ? "Pinned to Home" : "Pin to Home");
       button.setAttribute("aria-pressed", String(pinned()));
     };
-    button.addEventListener("click", () => {
-      const list = (layout().favorites || []).filter((item) => item !== id);
-      saveLayout({ favorites: pinned() ? list : [...list, id] });
-      draw();
-    });
+    button.addEventListener("click", () => { changeList("favorites", id, !pinned()); draw(); });
     draw();
     return button;
   }
@@ -935,8 +948,7 @@
   // kdx ui layout set --dock AREA/PANEL)
   const docked = () => layout().docked || [];
   function setDocked(id, on) {
-    const list = docked().filter((item) => item !== id);
-    saveLayout({ docked: on ? [...list, id] : list });
+    changeList("docked", id, on);
     if (on && hidden().includes("bottom")) setHidden(hidden().filter((pane) => pane !== "bottom"));
     renderDock();
   }
@@ -1212,10 +1224,13 @@
 
   const fmtTime = (value) => K.rows.timeText(value, i18n.locale); // the person's language, in every place a time is drawn
 
+  // A path of this host: a browser reads "/\host" and "/<tab>/host" as another host too.
+  const ownPath = (text) => /^\/(?![/\\])/.test(text) && !/[\\\u0000-\u001f]/.test(text);
+
   // a link is followed only when it is a web address or a path of this host
   function safeHref(value) {
     const text = String(value).trim();
-    return /^https?:\/\//i.test(text) || (text.startsWith("/") && !text.startsWith("//")) ? text : "";
+    return /^https?:\/\//i.test(text) || ownPath(text) ? text : "";
   }
 
   // a prose cell: paragraphs on blank lines, clipped at six lines (CSS) with a "more"/"less" button that
@@ -1269,7 +1284,7 @@
 
   function mediaPath(value) {
     const text = typeof value === "string" ? value.trim() : "";
-    const ok = text.startsWith("/") && !text.startsWith("//") && !text.includes("..") && !text.startsWith("/api/");
+    const ok = ownPath(text) && !text.includes("..") && !text.startsWith("/api/");
     return ok ? text : "";
   }
 
@@ -1804,7 +1819,7 @@
     state, el, t, tf, tm, api, call, toast, keepFocus, fmt, icon, ICONS, can, armed, go, pairList, valueNode, dig, fillRow, nodeId, cellNode, renderTable, renderInspector,
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
-    declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
+    declaredAreas, declaredPanels, layout, saveLayout, changeList, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
     applyLook, contrast, renderRibbon, renderSide, $, togglePane, paneVisible, setSplit, setHidden, hidden, splitMode, PANES, languages,
     setLocale, showGate, refreshStatus, saved, selectArea, tabsOn, setTabs, closeGroup, shownTabs, onLayout: [], onStatus: [],
   });

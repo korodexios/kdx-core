@@ -59,6 +59,13 @@ class BackupResult:
     vanished: int = 0
     """Files deleted between the plan and the copy: nothing to back up, so no error."""
 
+    def note_failure(self, source: Path, relative: Path, exc: OSError) -> None:
+        """Count a file that was not copied; one deleted since the plan is no error."""
+        if isinstance(exc, FileNotFoundError) and not source.exists():
+            self.vanished += 1
+        else:
+            self.errors.append(f"{relative}: {exc.strerror or exc}")
+
     @property
     def complete(self) -> bool:
         """Return True when every planned file is in the copy."""
@@ -98,10 +105,8 @@ def execute_plan(
     total = len(plan.files)
     source = Path(plan.settings.source)
     if not simulate:
-        # Planning only looked: another run (a scheduled sweep, a second terminal) may
-        # have taken the same folder since. Creating it is the claim that decides.
+        # Planning only looked: another run may have taken the folder; creating it decides.
         plan.target = claim_target(plan.target)
-        # removed only once every file is copied
         mark_started(plan.target, total, sealed=bool(plan.settings.recipient))
     for candidate in plan.files:
         if should_stop is not None and should_stop():
@@ -119,10 +124,7 @@ def execute_plan(
             result.bytes_copied += (candidate if simulate else destination).stat().st_size
             result.copied += 1
         except OSError as exc:
-            if isinstance(exc, FileNotFoundError) and not candidate.exists():
-                result.vanished += 1  # a live tree: deleted between the plan and the copy
-                continue
-            result.errors.append(f"{relative}: {exc.strerror or exc}")
+            result.note_failure(candidate, relative, exc)
     result.elapsed = time.perf_counter() - started
     if not simulate:
         planned = total - result.vanished

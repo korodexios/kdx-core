@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -177,16 +178,12 @@ def discover_root(
             f"cannot start root discovery from missing directory {cursor}",
             hint="Run the chassis from an existing directory.",
         )
-    if cursor.is_file():
-        cursor = cursor.parent
+    cursor = cursor.parent if cursor.is_file() else cursor
 
     for directory in (cursor, *cursor.parents):
-        try:
-            children = sorted(directory.iterdir(), key=lambda item: item.name)
-        except OSError:  # a parent this user may not list holds no project of theirs
-            continue
-        if any(_is_chassis_project_file(child) for child in children):
-            return directory
+        with contextlib.suppress(OSError):  # a parent this user may not list is not theirs
+            if any(map(_is_chassis_project_file, directory.iterdir())):
+                return directory
     return cursor
 
 

@@ -17,7 +17,8 @@ const KINDS: Record<string, MediaKind> = {
 /** The path when it is a same-host path outside /api/, else "" (never another host). */
 export function mediaPath(value: unknown): string {
   const text = typeof value === "string" ? value.trim() : "";
-  if (!text.startsWith("/") || text.startsWith("//") || text.includes("..")) return "";
+  // a browser reads "/\host" and "/<tab>/host" as another host too
+  if (!/^\/(?![/\\])/.test(text) || /[\\\u0000-\u001f]/.test(text) || text.includes("..")) return "";
   if (text.startsWith("/api/")) return "";
   return text;
 }

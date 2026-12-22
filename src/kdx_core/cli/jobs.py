@@ -7,9 +7,7 @@ the local discovery file, or '--target URL --token T' for another machine.
 
 from __future__ import annotations
 
-import json
 import re
-import sys
 import time
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, cast
@@ -18,6 +16,7 @@ from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..events.bus import matches
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.ipc import JOBS_PATH, SHUTDOWN_PATH, IpcDiscovery
+from .event_line import write_event
 from .follow_stop import StopSignals, stop_code, until_stopped
 from .render import dump_json, print_table, tr, write_line
 from .rpc_exit import json_no_daemon
@@ -340,15 +339,7 @@ def _events(request: CliRequest) -> int:
             name = str(event.get("name", ""))
             if not matches(pattern, name) or (not show_all and ROUTINE_EVENTS.match(name)):
                 continue
-            if as_json:
-                write_line(json.dumps(event, sort_keys=True, default=str), raw=True)
-                sys.stdout.flush()  # a pipe buffers: the reader wants the event now
-            else:
-                stamp = time.strftime("%H:%M:%S", time.localtime(float(event.get("at", 0))))
-                write_line(
-                    f"{stamp}  {name:<28} {event.get('source') or '-':<14} "
-                    f"{_compact(event.get('payload'))}"
-                )
+            write_event(event, as_json=as_json)
             if remaining is not None and (remaining := remaining - 1) <= 0:
                 return 0
     except OSError as exc:
@@ -364,13 +355,6 @@ def _events(request: CliRequest) -> int:
         return stopped
     write_line(f"{TAG_NOTE} the daemon closed the feed (it is stopping)")
     return 0
-
-
-def _compact(payload: Any) -> str:
-    import json
-
-    text = json.dumps(payload, default=str, separators=(",", ":"))
-    return text if len(text) <= 120 else text[:117] + "..."
 
 
 def _stop(request: CliRequest) -> int:

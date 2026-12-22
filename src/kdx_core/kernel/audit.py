@@ -87,19 +87,22 @@ class AuditLog:
         line = json.dumps(entry, default=str, sort_keys=True) + "\n"
         with self._lock:
             try:
-                self._rotate_if_full(len(line))
-                fresh = not self.path.exists()
-                self.path.parent.mkdir(parents=True, exist_ok=True)
-                if fresh:  # owner-only before the first record, not after it
-                    self.path.touch(mode=0o600)
-                    restrict_to_owner(self.path)
-                if self._tail_unknown:  # a torn record must not swallow this one too
-                    line = _own_line(self.path, line)
-                with self.path.open("a", encoding="utf-8", newline="\n") as handle:
-                    handle.write(line)
+                self._append(line)
                 self._written()
             except OSError as exc:
                 self._failed(exc)
+
+    def _append(self, line: str) -> None:
+        self._rotate_if_full(len(line))
+        fresh = not self.path.exists()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if fresh:  # owner-only before the first record, not after it
+            self.path.touch(mode=0o600)
+            restrict_to_owner(self.path)
+        if self._tail_unknown:  # a torn record must not swallow this one too
+            line = _own_line(self.path, line)
+        with self.path.open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(line)
 
     def _written(self) -> None:
         self._tail_unknown = False

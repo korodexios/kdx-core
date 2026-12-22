@@ -11,8 +11,8 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from ...cli.config_edit import typed_value
 from ...cli.render import tr, write_line
+from ...cli.typed_value import typed_value
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...exceptions import KdxError
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest

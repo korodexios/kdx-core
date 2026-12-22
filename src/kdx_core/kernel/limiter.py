@@ -14,7 +14,6 @@ survives a restart. ``kdx doctor`` and ``kdx limiter list`` read the same files.
 from __future__ import annotations
 
 import json
-import math
 import random
 import threading
 import time
@@ -26,6 +25,7 @@ from typing import Any, Final
 from .. import jsonio
 from ..exceptions import KdxError
 from ..fsio import atomic_write_text
+from .limiter_state import STATE_SUFFIX, day_of, describe, read_limiter_states, sound
 from .locks import NamedLock, lock_name
 
 __all__ = [
@@ -35,7 +35,6 @@ __all__ = [
     "read_limiter_states",
 ]
 
-STATE_SUFFIX: Final[str] = ".json"
 LOCK_TIMEOUT: Final[float] = 10.0
 LIMITER_COOLDOWN_EVENT: Final[str] = "core.limiter.cooldown"
 
@@ -60,10 +59,6 @@ class LimiterBlocked(KdxError):
         self.reason = reason
         self.retry_after = retry_after
         """Seconds until the limiter would allow a call again."""
-
-
-def _today(moment: float) -> str:
-    return datetime.fromtimestamp(moment).strftime("%Y-%m-%d")
 
 
 def _seconds_until_midnight(moment: float) -> float:
@@ -268,7 +263,7 @@ class RateLimiter:
         """Return the limiter's state as JSON: budget left, gap, cooldown."""
         with self._exclusive():
             now = float(self._clock())
-            return _describe(self.name, self._load(now), now)
+            return describe(self.name, self._load(now), now)
 
     def stop(self) -> None:
         """End every wait in acquire(); the chassis calls this at shutdown."""
@@ -280,12 +275,12 @@ class RateLimiter:
     def _load(self, now: float) -> dict[str, Any]:
         state: dict[str, Any] = {}
         try:
-            loaded = _sound(jsonio.load_path(self._state_file))
+            loaded = sound(jsonio.load_path(self._state_file))
             if isinstance(loaded, dict):
                 state = loaded
         except (OSError, ValueError):
             state = {}
-        today = _today(now)
+        today = day_of(now)
         if state.get("day") != today:
             state["day"] = today
             state["used"] = 0
@@ -327,65 +322,6 @@ class _Exclusive:
             self._lock.release()
         finally:
             self._guard.release()
-
-
-def _sound(state: Any) -> Any:
-    """Return *state* without the numbers that are none: a damaged file must not stop a call."""
-    if not isinstance(state, dict):
-        return state
-    numbers = ("used", "calls", "daily_budget", "min_interval", "jitter", "cooldown_until")
-    kept = dict(state)
-    for key in (*numbers, "last_call"):
-        value = kept.get(key)
-        if value is None or isinstance(value, bool):
-            continue
-        if not isinstance(value, int | float) or not math.isfinite(value):
-            del kept[key]
-    return kept
-
-
-def _describe(name: str, state: dict[str, Any], now: float) -> dict[str, Any]:
-    """Return the JSON view of one limiter state; *now* decides what is still running."""
-    budget = state.get("daily_budget")
-    used = int(state.get("used") or 0)
-    until = float(state.get("cooldown_until") or 0.0)
-    cooling = until > now
-    return {
-        "name": name,
-        "min_interval": state.get("min_interval"),
-        "daily_budget": budget,
-        "used_today": used,
-        "remaining_today": None if budget is None else max(0, int(budget) - used),
-        "calls": int(state.get("calls") or 0),
-        "last_call": state.get("last_call"),
-        "cooling_down": cooling,
-        "cooldown_seconds": round(until - now, 1) if cooling else 0.0,
-        "cooldown_reason": str(state.get("cooldown_reason") or "") if cooling else "",
-        "cooldown_until": until if cooling else None,
-    }
-
-
-def read_limiter_states(directory: Path, *, now: float | None = None) -> list[dict[str, Any]]:
-    """Return every limiter state under *directory*, read-only (no lock, no rewrite).
-
-    This is what ``kdx doctor`` and ``kdx limiter list`` show, so it works from any
-    process, including one that never declared the limiter.
-    """
-    moment = float(time.time() if now is None else now)
-    rows: list[dict[str, Any]] = []
-    if not directory.is_dir():
-        return rows
-    for item in sorted(directory.glob(f"*{STATE_SUFFIX}")):
-        try:
-            state = _sound(jsonio.load_path(item))
-        except (OSError, ValueError):
-            continue
-        if not isinstance(state, dict):
-            continue
-        if state.get("day") != _today(moment):
-            state["used"] = 0
-        rows.append(_describe(item.stem, state, moment))
-    return rows
 
 
 class LimiterRegistry:

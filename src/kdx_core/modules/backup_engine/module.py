@@ -1042,11 +1042,8 @@ def _run_command(request: CliRequest) -> int:
         return _exit_code(result)
     if result.errors:
         return _say_incomplete(result)
-    tag = TAG_NOTE if result.dry_run else TAG_OK
-    write_status(
-        f"{result.copied} file(s) {'would be' if result.dry_run else ''} copied".replace("  ", " "),
-        tag=tag,
-    )
+    done, tag = ("would be copied", TAG_NOTE) if result.dry_run else ("copied", TAG_OK)
+    write_status(f"{result.copied} file(s) {done}", tag=tag)
     return int(ExitCode.SUCCESS)
 
 

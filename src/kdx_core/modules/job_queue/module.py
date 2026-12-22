@@ -3,23 +3,28 @@
 from __future__ import annotations
 
 import contextlib
-import json
 import sqlite3
 import threading
 from argparse import ArgumentTypeError
 from typing import Any
 
-from ...cli.render import dump_json, print_table, tr, write_line
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
-from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...kernel.audit import shown_to
-from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
+from ...kernel.cli_contract import CliArgument, CliCommand, CliSurface
 from ...kernel.cli_numbers import finite_number, whole_number
 from ...kernel.contract import Module
 from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.metrics import Sample
 from ...kernel.queue import STATES, JobQueue, QueueTask
 from ...kernel.scheduler import ScheduledTask
+from .commands import (
+    cancel_task,
+    list_tasks,
+    purge_tasks,
+    retry_task,
+    show_task,
+    submit_task,
+)
 from .store_check import store_checks
 
 DEFAULT_WORKERS = 1
@@ -99,7 +104,7 @@ class JobQueueModule(Module):
                         name="list",
                         help="List tasks, newest first.",
                         module_name=self.name,
-                        handler=_list,
+                        handler=list_tasks,
                         args=(
                             CliArgument(
                                 ("--state",), choices=STATES, help="Only tasks in this state."
@@ -114,14 +119,14 @@ class JobQueueModule(Module):
                         name="show",
                         help="Show one task with its payload, result and error.",
                         module_name=self.name,
-                        handler=_show,
+                        handler=show_task,
                         args=(ID_ARG, JSON_ARG),
                     ),
                     CliCommand(
                         name="submit",
                         help="Queue a task for the running daemon's handler of that kind.",
                         module_name=self.name,
-                        handler=_submit,
+                        handler=submit_task,
                         args=(
                             CliArgument(("kind",), metavar="KIND", help="Handler kind."),
                             CliArgument(
@@ -146,21 +151,21 @@ class JobQueueModule(Module):
                         name="cancel",
                         help="Cancel a queued task (a running one cannot be recalled).",
                         module_name=self.name,
-                        handler=_cancel,
+                        handler=cancel_task,
                         args=(ID_ARG, JSON_ARG),
                     ),
                     CliCommand(
                         name="retry",
                         help="Queue a failed or cancelled task again.",
                         module_name=self.name,
-                        handler=_retry,
+                        handler=retry_task,
                         args=(ID_ARG, JSON_ARG),
                     ),
                     CliCommand(
                         name="purge",
                         help="Delete finished tasks older than --days.",
                         module_name=self.name,
-                        handler=_purge,
+                        handler=purge_tasks,
                         args=(
                             CliArgument(
                                 ("--days",), type="float", default=30.0, help="Age in days."
@@ -393,100 +398,6 @@ def _int(value: Any) -> int:
         return whole_number(value)
     except (ArgumentTypeError, TypeError, ValueError, OverflowError):
         return 0
-
-
-def _queue(request: CliRequest) -> JobQueue:
-    return request.context.job_queue()
-
-
-def _print(task: QueueTask) -> None:
-    write_line(json.dumps(task.as_dict(), indent=2, sort_keys=True, default=str))
-
-
-def _list(request: CliRequest) -> int:
-    queue = _queue(request)
-    tasks = queue.tasks(state=request.option("state"), limit=int(request.option("limit") or 50))
-    if request.flag("as_json"):
-        dump_json({"stats": queue.stats(), "tasks": [task.as_dict() for task in tasks]})
-        return int(ExitCode.SUCCESS)
-    if not tasks:
-        write_line(f"{TAG_NOTE} " + tr("the queue is empty"))
-        return int(ExitCode.SUCCESS)
-    print_table(
-        [
-            [str(t.id), t.kind, t.state, f"{t.attempts}/{t.max_attempts}", t.error or "-"]
-            for t in tasks
-        ],
-        headers=("id", "kind", "state", "attempts", "error"),
-    )
-    return int(ExitCode.SUCCESS)
-
-
-def _show(request: CliRequest) -> int:
-    task = _queue(request).get(int(request.option("task_id")))
-    if task is None:
-        write_line(f"{TAG_ERROR} " + tr("no such task"))
-        return int(ExitCode.ERROR)
-    if request.flag("as_json"):
-        dump_json(task.as_dict())
-    else:
-        _print(task)
-    return int(ExitCode.SUCCESS)
-
-
-def _submit(request: CliRequest) -> int:
-    try:
-        payload = json.loads(str(request.option("payload") or "null"))
-    except ValueError as exc:
-        write_line(f"{TAG_ERROR} " + tr("--payload is not valid JSON: {error}", error=str(exc)))
-        return int(ExitCode.USAGE_ERROR)
-    try:
-        task = _queue(request).submit(
-            str(request.option("kind")),
-            payload,
-            max_attempts=int(request.option("max_attempts") or 3),
-            delay=float(request.option("delay") or 0.0),
-        )
-    except ValueError as exc:
-        write_line(f"{TAG_ERROR} " + tr("the task was not accepted: {error}", error=str(exc)))
-        return int(ExitCode.USAGE_ERROR)
-    if request.flag("as_json"):
-        dump_json(task.as_dict())
-    else:
-        write_line(f"{TAG_OK} " + tr("queued task {id} ({kind})", id=task.id, kind=task.kind))
-    return int(ExitCode.SUCCESS)
-
-
-def _report(request: CliRequest, done: bool, message: str) -> int:
-    """Print the outcome of cancel or retry; *message* is already translated."""
-    if request.flag("as_json"):
-        dump_json({"id": int(request.option("task_id")), "changed": done})
-    else:
-        write_line(f"{TAG_OK if done else TAG_NOTE} {message}")
-    return int(ExitCode.SUCCESS if done else ExitCode.ERROR)
-
-
-def _cancel(request: CliRequest) -> int:
-    task_id = int(request.option("task_id"))
-    if _queue(request).cancel(task_id):
-        return _report(request, True, tr("task {id} cancelled", id=task_id))
-    return _report(request, False, tr("task {id} is not queued", id=task_id))
-
-
-def _retry(request: CliRequest) -> int:
-    task_id = int(request.option("task_id"))
-    if _queue(request).retry(task_id):
-        return _report(request, True, tr("task {id} queued again", id=task_id))
-    return _report(request, False, tr("task {id} is not failed or cancelled", id=task_id))
-
-
-def _purge(request: CliRequest) -> int:
-    removed = _queue(request).purge(older_than_days=float(request.option("days") or 0.0))
-    if request.flag("as_json"):
-        dump_json({"removed": removed})
-    else:
-        write_line(f"{TAG_OK} " + tr("{count} finished task(s) removed", count=removed))
-    return int(ExitCode.SUCCESS)
 
 
 MODULE = JobQueueModule()

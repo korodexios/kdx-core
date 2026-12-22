@@ -605,8 +605,7 @@ class WebConsoleModule(Module):
         except (TypeError, ValueError):
             limit = DEFAULT_LOG_LINES
         chassis = self.context.chassis if self.context is not None else None
-        audit = getattr(chassis, "audit", None)
-        if audit is None:
+        if (audit := getattr(chassis, "audit", None)) is None:
             return {"entries": []}
         return {"entries": read_audit(audit.path, limit=max(1, min(MAX_LOG_LINES, limit)))}
 

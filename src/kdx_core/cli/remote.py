@@ -273,11 +273,13 @@ def publish_command() -> CliCommand:
     )
 
 
+LINES = CliArgument(
+    ("-n", "--lines"), dest="lines", type="int", maximum=1_000_000, help="How many [50]."
+)
+
+
 def daemon_command() -> CliCommand:
     """Return 'kdx daemon': logs, configuration and audit of a daemon, local or --target."""
-    lines = CliArgument(
-        ("-n", "--lines"), dest="lines", type="int", maximum=1_000_000, help="How many [50]."
-    )
     key = CliArgument(("key",), metavar="KEY", help="Configuration key, for example core.locale.")
     return CliCommand(
         name="daemon",
@@ -289,14 +291,14 @@ def daemon_command() -> CliCommand:
                 help="Print the newest log lines of the daemon.",
                 handler=_daemon_logs,
                 group="core",
-                args=(lines, JSON_ARG, *TARGET_ARGS),
+                args=(LINES, JSON_ARG, *TARGET_ARGS),
             ),
             CliCommand(
                 name="audit",
                 help="Print the daemon's audit records (admin).",
                 handler=_daemon_audit,
                 group="core",
-                args=(lines, JSON_ARG, *TARGET_ARGS),
+                args=(LINES, JSON_ARG, *TARGET_ARGS),
             ),
             CliCommand(
                 name="config",

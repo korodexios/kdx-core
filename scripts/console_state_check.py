@@ -221,6 +221,19 @@ class Walk:
             "a closed dialog wakes the page again",
         )
 
+    def two_windows(self) -> None:
+        first = self.person("alma")
+        second = first.context.new_page()
+        second.goto(self.base)
+        second.wait_for_selector("#ribbon .ribbon-item")
+        for page, route in ((first, "stock/shelf"), (second, "stock/form")):
+            self.open(page, route)
+            page.click('#surface button[aria-pressed="false"]:has-text("Pin to Home")')
+            page.wait_for_timeout(1500)
+        stored = "fetch('/api/v1/ui/prefs').then((r) => r.json()).then((v) => v.layout.favorites)"
+        both = {"stock/shelf", "stock/form"} <= set(second.evaluate(stored))
+        self.report.expect(both, "two windows that each pin a screen keep both pins")
+
     def small_things(self) -> None:
         page = self.person("alma")
         self.report.expect(page.evaluate(BLOB), "a picture from a blob is allowed")
@@ -256,6 +269,7 @@ def run(base: str, home: Path, out: Path, chromium: str) -> list[str]:
             walk.next_person,
             walk.refreshing_table,
             walk.keyboard,
+            walk.two_windows,
             walk.small_things,
             walk.ended_elsewhere,
         ):

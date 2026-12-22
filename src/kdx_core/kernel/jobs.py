@@ -61,6 +61,12 @@ class Job:
     cancel: threading.Event = field(default_factory=threading.Event)
     """Set by JobRegistry.cancel; the running command reads it to stop early."""
 
+    @classmethod
+    def asked_by(cls, caller: Caller | None, command: str) -> Job:
+        """Return a new job of *caller*, or of nobody when it is started in-process."""
+        user, since = (caller.name, caller.since) if caller is not None else ("", 0.0)
+        return cls(id="", command=command, user=user, since=since)
+
     def owned_by(self, caller: Caller) -> bool:
         """Return True when *caller* started this job."""
         return (self.user, self.since) == (caller.name, caller.since)
@@ -108,8 +114,7 @@ class JobRegistry:
         *on_start* sees the job with its id before the thread starts, so a 'started'
         notice can never arrive after the job's own 'finished' one.
         """
-        user, since = (caller.name, caller.since) if caller is not None else ("", 0.0)
-        job = Job(id="", command=str(command).strip(), user=user, since=since)
+        job = Job.asked_by(caller, str(command).strip())
         call = prepare(job)
         with self._lock:
             running = sum(1 for item in self._jobs.values() if item.state in ACTIVE_STATES)

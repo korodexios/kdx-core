@@ -19,7 +19,7 @@ from kdx_core.cli import reader
 from kdx_core.cli.entry import main
 from kdx_core.cli.init_project import ProjectError, project_from_inputs, validate_project_name
 from kdx_core.cli.locale_write import may_write, save
-from kdx_core.cli.scaffold import ScaffoldError, module_command, scaffold_module
+from kdx_core.cli.scaffold import ScaffoldError, Surroundings, module_command, scaffold_module
 from kdx_core.cli.wizard import RootWizard
 from kdx_core.config.layered import coerce_float
 from kdx_core.exceptions import ConfigurationError
@@ -301,13 +301,13 @@ def test_a_new_module_gets_a_command_nobody_has(tmp_path: Path) -> None:
     assert module_command("report_daily", {"report"}) == "report-daily"
     with pytest.raises(ScaffoldError, match="already exists"):
         module_command("secrets", {"secrets"})
-    made = scaffold_module(tmp_path / "m", "jobs_daily", project_root=tmp_path)
+    made = scaffold_module(tmp_path / "m", "jobs_daily", within=Surroundings(tmp_path))
     assert '"jobs-daily"' in (made.directory / "module.py").read_text(encoding="utf-8")
 
 
 def test_a_description_with_quotes_makes_a_module_that_loads(tmp_path: Path) -> None:
     title = 'Say "hi" to C:\\new """ and\nmore"'
-    made = scaffold_module(tmp_path / "m", "greeter", title=title, project_root=tmp_path)
+    made = scaffold_module(tmp_path / "m", "greeter", title=title, within=Surroundings(tmp_path))
     tomllib.loads((made.directory / "kdx_module.toml").read_text(encoding="utf-8"))
     compile((made.directory / "module.py").read_text(encoding="utf-8"), "module.py", "exec")
 

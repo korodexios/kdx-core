@@ -43,6 +43,14 @@ from .status_token import host_address, status_token, target_token
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
 
+LINES = CliArgument(
+    ("-n", "--lines"),
+    dest="lines",
+    metavar="N",
+    type="int",
+    maximum=1_000_000,
+    help="print the last N lines [50]",
+)
 RUN_HELP = "Boot the chassis, run the lifecycle, then stop cleanly."
 
 
@@ -98,14 +106,7 @@ def core_commands(chassis: Chassis) -> list[CliCommand]:
             name="logs",
             help="Show, follow, truncate, or rotate the chassis log file.",
             args=(
-                CliArgument(
-                    ("-n", "--lines"),
-                    dest="lines",
-                    metavar="N",
-                    type="int",
-                    maximum=1_000_000,
-                    help="print the last N lines [50]",
-                ),
+                LINES,
                 CliArgument(
                     ("-f", "--follow"),
                     dest="follow",
@@ -1010,94 +1011,6 @@ def _status_command(request: CliRequest) -> int:
     return int(ExitCode.SUCCESS)
 
 
-def _default_module_root(chassis: Chassis) -> Path:
-    """Return where a new module goes: the project's own ``src/<pkg>/modules``, else the chassis."""
-    src = Path(chassis.paths.root) / "src"
-    found = sorted(src.glob("*/modules")) if src.is_dir() else []
-    found = [item for item in found if item.is_dir() and item.parent.name != "kdx_core"]
-    return found[0] if len(found) == 1 else Path(chassis.paths.builtin_modules_dir)
-
-
-def _modules_create_command(request: CliRequest) -> int:
-    """Scaffold a new module package and report what landed on disk."""
-    from .scaffold import ScaffoldError, scaffold_module, validate_module_name
-    from .ux import UserExperience
-
-    chassis = _chassis(request)
-    ux = UserExperience(chassis.config)
-    raw_name = str(request.option("name") or "").strip()
-    if not raw_name:
-        raw_name = ux.ask_text("Module name", default="", required=True, example="backup_engine")
-    try:
-        name = validate_module_name(raw_name)
-    except ScaffoldError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
-        return int(ExitCode.ERROR)
-    raw_path = str(request.option("path") or "").strip()
-    parent = Path(raw_path).expanduser() if raw_path else _default_module_root(chassis)
-    if not parent.is_absolute():
-        parent = Path.cwd() / parent
-    title = str(request.option("title") or "").strip()
-    force = bool(request.flag("force"))
-    directory = parent / name
-    exists = directory.exists() and any(directory.iterdir())
-    if exists and not force:
-        if not ux.interactive:
-            write_line(
-                f"{TAG_ERROR} " + tr("{directory} already holds a module", directory=directory)
-            )
-            write_line(f"{TAG_NOTE} pass --force to replace its files")
-            return int(ExitCode.ERROR)
-        if not ux.confirm(tr("Replace existing module {name}?", name=name), default=False):
-            write_line(f"{TAG_NOTE} nothing written")
-            return int(ExitCode.SUCCESS)
-    try:
-        result = scaffold_module(
-            parent,
-            name,
-            title=title,
-            force=force,
-            project_root=chassis.paths.root,
-            taken=_commands_beside(chassis, name),
-        )
-    except ScaffoldError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
-        return int(ExitCode.ERROR)
-    rows: list[tuple[str, Any]] = [
-        ("directory", str(result.directory)),
-        ("files", ", ".join(item.name for item in result.created)),
-    ]
-    if result.test_file is not None:
-        rows.append(("test", str(result.test_file)))
-    if request.flag("as_json"):
-        dump_json({"module": name, **result.as_dict()})
-        return int(ExitCode.SUCCESS)
-    write_status(tr("module {name} created", name=name))
-    print_key_values(rows)
-    builtin = Path(chassis.paths.builtin_modules_dir)
-    seen = {builtin.resolve(), *(Path(item) for item in chassis.paths.extra_module_dirs)}
-    if result.directory.parent.resolve() not in seen:
-        write_line(
-            f"{TAG_NOTE} "
-            + tr(
-                "discovery needs {parent} in core.modules.extra_paths or passed as --modules-dir",
-                parent=result.directory.parent,
-            )
-        )
-    write_line(f"{TAG_NOTE} next: kdx modules list")
-    return int(ExitCode.SUCCESS)
-
-
-def _commands_beside(chassis: Chassis, name: str) -> set[str]:
-    """Return every top-level command except those of module *name* (it may be replaced)."""
-    others = (item for item in chassis.registry.ordered() if item.spec.name != name)
-    return {*chassis.reserved_cli, *(cmd.name for item in others for cmd in item.commands)}
-
-
 def _modules_show_command(request: CliRequest) -> int:
     """Show one (or all) modules in detail, initializing on demand."""
     chassis = _chassis(request)
@@ -1378,6 +1291,12 @@ def _may_answer(request: CliRequest, discovery: IpcDiscovery) -> bool:
     return bool(request.option("target")) or discovery.is_process_alive()
 
 
+def _modules_create_command(request: CliRequest) -> int:
+    from .module_create import create_module
+
+    return create_module(request, _chassis(request))
+
+
 def _reload_command(request: CliRequest) -> int:
     """Ask a running daemon to re-read its configuration over the control plane."""
     chassis = _chassis(request)
@@ -1388,9 +1307,8 @@ def _reload_command(request: CliRequest) -> int:
             json_no_daemon(discovery_path)
             return int(ExitCode.SUCCESS)
         write_line(f"{TAG_NOTE} chassis daemon is not running")
-        write_line(
-            f"{TAG_NOTE} " + tr("looked for {discovery_path}", discovery_path=discovery_path)
-        )
+        looked = tr("looked for {discovery_path}", discovery_path=discovery_path)
+        write_line(f"{TAG_NOTE} {looked}")
         write_line(f"{TAG_NOTE} a SIGHUP to the daemon does the same thing")
         return int(ExitCode.SUCCESS)
     try:
@@ -1412,14 +1330,9 @@ def _reload_command(request: CliRequest) -> int:
         dump_json(payload)
         return int(ExitCode.SUCCESS)
     changed = list(payload.get("changed") or [])
-    print_key_values(
-        [
-            ("endpoint", discovery.base_url()),
-            ("reloads", str(payload.get("reloads", 1))),
-            ("keys changed", str(len(changed))),
-            ("changed", ", ".join(changed[:8]) or "(none)"),
-        ]
-    )
+    rows = [("endpoint", discovery.base_url()), ("reloads", str(payload.get("reloads", 1)))]
+    rows += [("keys changed", str(len(changed))), ("changed", ", ".join(changed[:8]) or "(none)")]
+    print_key_values(rows)
     write_status("configuration reloaded; the daemon kept running", tag=TAG_OK)
     return int(ExitCode.SUCCESS)
 

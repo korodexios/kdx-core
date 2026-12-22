@@ -114,7 +114,10 @@ class Walk:
             page.click('a.pin[target="_blank"]')
         own = opened.value
         own.wait_for_selector('[data-area="home"]')
-        self.expect(own.url.split("#")[0].endswith("/app/"), "Open on its own: a tab with the page, signed in")
+        self.expect(
+            own.url.split("#")[0].endswith("/app/"),
+            "Open on its own: a tab with the page, signed in",
+        )
         self.expect(own.locator(".statusbar").count() == 1, "on its own it has its status bar")
         own.close()
 
@@ -150,9 +153,7 @@ class Walk:
             for part, url in (("console", console + "/ui/#/home"), ("application", application)):
                 page.goto("about:blank")
                 page.goto(url)
-                page.wait_for_selector(
-                    "#ribbon .ribbon-item, [data-area=home]"
-                )
+                page.wait_for_selector("#ribbon .ribbon-item, [data-area=home]")
                 page.evaluate(
                     "name => fetch('/api/v1/ui/prefs', {method: 'PATCH', credentials: 'same-origin',"
                     " headers: {'Content-Type': 'application/json'},"

@@ -30,7 +30,6 @@ import urllib.parse
 import urllib.request
 import uuid
 from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import Any
 
 from ...cli.render import dump_json, print_table, tr, write_line
@@ -43,6 +42,7 @@ from ...kernel.diagnostics import DiagnosticCheck, DiagnosticSeverity
 from ...kernel.ipc import IpcRequest, IpcRoute, is_loopback_host
 from ...kernel.outbound import open_url
 from ...version import __version__
+from .target import Target, parse_target
 
 INBOUND_PATH = "/api/v1/webhooks/inbound"
 INBOUND_PREFIX = "inbound"
@@ -57,36 +57,6 @@ MAX_BACKOFF = 30.0
 WORKER_NAME = "kdx-webhooks"
 EVENT_NAME: re.Pattern[str] = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
 OWN_EVENTS = ("webhooks", "webhooks.**")
-
-
-@dataclass(frozen=True, slots=True)
-class Target:
-    """One outbound destination: which events, and where to."""
-
-    pattern: str
-    url: str
-
-    @property
-    def host(self) -> str:
-        return urllib.parse.urlsplit(self.url).hostname or ""
-
-    def masked(self) -> str:
-        """Return the URL without its path or query, which often hold the secret."""
-        parts = urllib.parse.urlsplit(self.url)
-        port = f":{parts.port}" if parts.port else ""
-        return f"{parts.scheme}://{parts.hostname or ''}{port}/..."
-
-
-def parse_target(text: str) -> Target:
-    """Read 'URL' or 'PATTERN URL' ('core.job.** https://n8n.example/webhook/x')."""
-    parts = str(text).split()
-    if not parts or len(parts) > 2:
-        raise ValueError(f"a target is 'URL' or 'PATTERN URL', got {len(parts)} words")
-    pattern, url = ("*", parts[0]) if len(parts) == 1 else (parts[0], parts[1])
-    scheme = urllib.parse.urlsplit(url).scheme.lower()
-    if scheme not in ("http", "https") or not urllib.parse.urlsplit(url).hostname:
-        raise ValueError(f"target URL {Target('*', url).masked()} must be http(s):// with a host")
-    return Target(pattern=pattern.strip(".") or "*", url=url)
 
 
 def sign(secret: str, timestamp: str, body: bytes) -> str:

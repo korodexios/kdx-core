@@ -31,7 +31,7 @@ test("refresh_on prefixes match the start of an event name", () => {
 
 test("media cells accept only paths of this host outside /api/", () => {
   expect(mediaPath("/media/take-1.mp3")).toBe("/media/take-1.mp3");
-  for (const bad of ["https://evil.test/a.mp3", "//evil.test/a.mp3", "/api/v1/x", "/a/../b", 3, null]) {
+  for (const bad of ["https://evil.test/a.mp3", "//evil.test/a.mp3", "/api/v1/x", "/a/../b", "/\\evil.test/a.mp3", "/\t/evil.test/a.mp3", 3, null]) {
     expect(mediaPath(bad)).toBe("");
   }
   expect(mediaKind("/m/a.MP3?v=1")).toBe("audio");

@@ -66,8 +66,7 @@ def _reset(request: CliRequest) -> int:
     paths = chassis.paths
     config = chassis.config
     disposable = [str(item) for item in config.get_list("core.reset.disposable", [])]
-    if not disposable:
-        disposable = [str(paths.data_dir)]
+    disposable = disposable or [str(paths.data_dir)]
     durable = [
         str(paths.durable_dir),
         *(str(item) for item in config.get_list("core.reset.durable", [])),
@@ -86,8 +85,8 @@ def _reset(request: CliRequest) -> int:
     keep = [str(item) for item in config.get_list("core.reset.keep", list(DEFAULT_KEEP))]
     as_json = bool(request.flag("as_json"))
     try:
-        plan = plan_reset(Path(paths.root), disposable, durable, protected, keep)
-        plan = spare(Path(paths.root), plan, _backups(chassis))
+        found = plan_reset(Path(paths.root), disposable, durable, protected, keep)
+        plan = spare(Path(paths.root), found, _backups(chassis))
     except ResetError as exc:
         write_line(f"{TAG_ERROR} {exc}")
         return int(ExitCode.CONFIG_ERROR)
