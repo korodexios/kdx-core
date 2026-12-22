@@ -22,7 +22,7 @@ from .vault import VAULT_NAME, Vault, VaultError
 
 MARK = "kdx-sealed"
 NONCE_BYTES = 12
-SEEN_TASKS = 10_000
+SEEN_TASKS = 1_000_000
 
 
 class QueueSealer:

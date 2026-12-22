@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import textwrap
 import unicodedata
 from typing import Final
 
@@ -13,7 +12,23 @@ LINE_LENGTH: Final[int] = 100
 
 def width(text: str) -> int:
     """Return how many columns *text* takes: a Chinese character or an emoji takes two."""
-    return sum(1 + (unicodedata.east_asian_width(char) in "WF") for char in text)
+    return sum(
+        0 if unicodedata.combining(char) else 1 + (unicodedata.east_asian_width(char) in "WF")
+        for char in text
+    )
+
+
+def wrapped(text: str, room: int) -> list[str]:
+    """Return *text* in parts whose literals take at most *room* columns, cut after a blank."""
+    parts: list[str] = []
+    line = ""
+    for char in text:
+        if line and width(json.dumps(line + char, ensure_ascii=False)) > room:
+            cut = line.rfind(" ") + 1 or len(line)
+            parts.append(line[:cut])
+            line = line[cut:]
+        line += char
+    return [*parts, line]
 
 
 def docstring(indent: str, text: str, name: str) -> str:
@@ -27,11 +42,7 @@ def described(description: str) -> str:
     literal = json.dumps(description, ensure_ascii=False)
     if width(literal) <= LINE_LENGTH - len("    description = "):
         return f"    description = {literal}\n"
-    room = LINE_LENGTH - len('        ""')
-    parts = [description]
-    if width(literal) > room + 2:
-        size = (room - 10) * len(literal) // width(literal)
-        parts = textwrap.wrap(description, size, drop_whitespace=False)
+    parts = wrapped(description, LINE_LENGTH - len("        "))
     lines = "".join(f"        {json.dumps(part, ensure_ascii=False)}\n" for part in parts)
     return f"    description = (\n{lines}    )\n"
 
@@ -41,4 +52,4 @@ def wired(name: str) -> str:
     return "is wired into the chassis" if len(name) <= 32 else "answers"
 
 
-__all__ = ["LINE_LENGTH", "described", "docstring", "width", "wired"]
+__all__ = ["LINE_LENGTH", "described", "docstring", "width", "wired", "wrapped"]

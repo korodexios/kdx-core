@@ -17,6 +17,7 @@ from kdx_core.config.url_secrets import mask_url_credentials
 from kdx_core.kernel.audit import mask_command
 from kdx_core.kernel.database import Database
 from kdx_core.kernel.limiter_state import read_limiter_states
+from kdx_core.kernel.typed_secrets import declare_command, masked_message
 from kdx_core.paths import AppPaths
 from kdx_core.security.sealing import editing
 
@@ -73,10 +74,25 @@ def test_wrong_sql_from_a_module_stays_an_sqlite_error(tmp_path: Path) -> None:
 
 def test_masking_a_long_text_takes_no_longer_than_reading_it() -> None:
     """A viewer's refused command is masked for the audit log: it must not stop the daemon."""
-    for text in ("://" + "a." * 100_000, "a://b:" * 50_000 + "@", "a://b:" * 50_000):
+    declare_command(("users", "add"), ["--password"])
+    for text in (
+        "no" + " a" * 300_000,
+        "://" + "a." * 100_000,
+        "a://b:" * 50_000 + "@",
+        "a://b:" * 50_000,
+    ):
         started = time.monotonic()
-        mask_command(text)
+        mask_command(text, failed=True)
         assert time.monotonic() - started < 2.0
+
+
+def test_a_message_with_many_secrets_is_answered_at_once() -> None:
+    tokens = [word for _ in range(20_000) for word in ("--token", "val")]
+    started = time.monotonic()
+    assert "val" not in masked_message("unknown: " + " ".join(tokens), tokens)
+    other = [word for number in range(20_000) for word in ("--token", f"val{number}")]
+    assert "val" not in masked_message("unknown: " + " ".join(other), other).split()
+    assert time.monotonic() - started < 2.0
 
 
 @pytest.mark.parametrize("text", ["a: !!bool x", "a: !!int ''", "a: !!timestamp x"])
@@ -108,6 +124,8 @@ def test_a_date_that_does_not_exist_is_a_configuration_error(
         ("redis://:12/hunter@h/0", "redis://:#@h/0"),
         ('{"u":"http://a:pw@h/x","m":"a@b"}', '{"u":"http://a:#@h/x","m":"a@b"}'),
         ("http://h:80/x,redis://:pw@h", "http://h:80/x,redis://:#@h"),
+        ("http://h:8080?token=ab@cd", "http://h:#"),
+        ("redis://u:12#hunter@h/0", "redis://u:#@h/0"),
     ],
 )
 def test_a_password_pasted_into_a_url_is_masked_whole(url: str, shown: str) -> None:

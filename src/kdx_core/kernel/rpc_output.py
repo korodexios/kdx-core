@@ -23,6 +23,7 @@ from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from typing import Any, Final
 
+CUT_MARK = "[!] output cut:"
 MAX_CAPTURED_CHARS: Final[int] = 1024 * 1024
 """Most output one delegated call returns; the rest is cut with a note (1 MiB)."""
 
@@ -128,4 +129,4 @@ def captured_text(buffer: io.StringIO) -> str:
     if len(text) <= MAX_CAPTURED_CHARS and not refused:
         return text
     dropped = max(0, len(text) - MAX_CAPTURED_CHARS) + refused
-    return text[:MAX_CAPTURED_CHARS] + f"\n[!] output cut: {dropped} more characters\n"
+    return text[:MAX_CAPTURED_CHARS] + f"\n{CUT_MARK} {dropped} more characters\n"

@@ -664,7 +664,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             namespace=namespace,
             options={"chassis": chassis, "surface": surface},
         )
-        return int(handler(request))
+        return ANSWER.returned(int(handler(request)))
     except KdxError as exc:
         _render_error(exc, verbose=bool(getattr(pre_args, "verbose", False)))
         return int(exc.exit_code)

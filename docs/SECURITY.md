@@ -299,8 +299,8 @@ page tries.
 
 `kdx doctor` reports `secret-vault: kdx.local.vault does not open` and the program keeps
 running without those secrets. The daemon's log names it too, and says which entries do not open.
-While the key is missing no new secret is sealed: `kdx config set` refuses, so putting the key back
-brings everything back. At `strict` a queued task with a sealed field fails its attempt and is tried
+While the key is missing and the vault holds secrets, no new one is sealed: `kdx config set`
+refuses, so putting the key back brings everything back. At `strict` a queued task with a sealed field fails its attempt and is tried
 again; a new task with a secret is refused until those have failed for good or are cancelled. If you have the key file, put it back into `~/.config/kdx/`.
 Otherwise start over: `kdx secrets reset --confirm` deletes the vault; set each secret again
 with `kdx config set KEY VALUE` (they were never readable without the key).

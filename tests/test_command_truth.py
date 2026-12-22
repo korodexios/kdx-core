@@ -24,12 +24,14 @@ from kdx_core.cli.locale_write import may_write, save
 from kdx_core.cli.project_name import RESERVED_NAMES
 from kdx_core.cli.rpc_exit import render_remote_reply
 from kdx_core.cli.scaffold import ScaffoldError, Surroundings, module_command, scaffold_module
+from kdx_core.cli.seeded_lines import LINE_LENGTH, described, width
 from kdx_core.cli.wizard import RootWizard
 from kdx_core.config.layered import coerce_float
 from kdx_core.exceptions import ConfigurationError
 from kdx_core.kernel import prompts
 from kdx_core.kernel.cli_contract import CliArgument, CliCommand
 from kdx_core.kernel.ipc_client import IpcDiscovery, IpcError
+from kdx_core.kernel.rpc_output import CUT_MARK
 from kdx_core.kernel.users import UserStore
 from kdx_core.paths import AppPaths, discover_root
 
@@ -163,6 +165,17 @@ def test_a_refusal_inside_the_daemon_with_json_is_json(capsys: Out) -> None:
         ["[i] one", "[2] two", "end"],
         '{\n "a": 1\n}\n{"b": 2}\n[3]',
     )
+    assert parted(' "hello"\n') == ([], '"hello"')
+    cut = {"ok": True, "result": {"output": f"[\n 1,\n{CUT_MARK} 9 more", "exit_code": 0}}
+    assert render_remote_reply(200, cut, "queue list", ["--json"]) == 1
+    assert capsys.readouterr().out == ""
+
+
+def test_a_module_that_prints_its_json_itself_owes_nothing() -> None:
+    ANSWER.begin(True)
+    assert ANSWER.missing(ANSWER.returned(4)) is None
+    ANSWER.begin(True)
+    assert ANSWER.missing(2) is not None
 
 
 def test_a_feed_that_ends_before_an_event_prints_nothing(
@@ -365,6 +378,13 @@ def test_no_project_is_called_like_a_package_it_installs() -> None:
 def test_a_module_is_not_called_like_a_word_of_python(tmp_path: Path) -> None:
     with pytest.raises(ScaffoldError, match="word of Python"):
         scaffold_module(tmp_path, "class")
+
+
+def test_a_title_of_wide_and_narrow_words_fits() -> None:
+    title = "\u6e2c\u8a66\u6e2c\u8a66 " * 10 + "word " * 20 + "e\u0301" * 90 + '"' * 60
+    lines = described(title).splitlines()
+    assert len(lines) > 3 and max(map(width, lines)) <= LINE_LENGTH
+    assert "".join(json.loads(line) for line in lines[1:-1]) == title
 
 
 @pytest.mark.parametrize("length", [28, 32, 33, 40])

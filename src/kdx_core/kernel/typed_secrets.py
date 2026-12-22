@@ -40,6 +40,8 @@ _DECLARED: set[str] = set()
 _COMMANDS: dict[tuple[str, ...], Strict] = {}
 _PATH_SPLIT = re.compile(r"[./]+")
 _LOCK = threading.Lock()
+MAX_HIDDEN = 100
+"""More different values than this are not searched for in a message: it is not shown."""
 
 
 def declare_flags(flags: Iterable[str]) -> None:
@@ -87,7 +89,8 @@ def known_flags(words: Sequence[object]) -> Strict | None:
         seq.extend(path_parts(text))
         ends.append(len(seq))
     with _LOCK:
-        for size in range(len(seq), 0, -1):
+        longest = max(map(len, _COMMANDS), default=0)
+        for size in range(min(len(seq), longest), 0, -1):
             found = _COMMANDS.get(tuple(seq[:size]))
             if found is not None:
                 at = next((i for i, end in enumerate(ends) if end >= size), len(texts) - 1)
@@ -157,9 +160,11 @@ def masked_message(message: str, tokens: Sequence[str]) -> str:
     Only whole tokens are replaced, as a word on its own or in quotes, so a short value
     such as 'a' does not garble the words around it.
     """
-    for original, masked in zip(tokens, mask_tokens(tokens), strict=True):
-        if original == masked or not original:
-            continue
+    pairs = zip(tokens, mask_tokens(tokens), strict=True)
+    hidden = {original: masked for original, masked in pairs if original and original != masked}
+    if len(hidden) > MAX_HIDDEN:
+        return "the arguments do not parse; they hold too many secrets to quote them"
+    for original, masked in hidden.items():
         edge = r"(?<![^\s'\"]){}(?![^\s'\"])"
         message = re.sub(edge.format(re.escape(original)), str(masked), message)
     return message

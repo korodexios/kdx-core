@@ -19,12 +19,20 @@ class JsonAnswer:
 
     def __init__(self) -> None:
         self.on = False
-        self._answered = False
+        self._answered = self._returned = False
         self._said: list[str] = []
 
     def begin(self, on: bool) -> None:
         """Start watching one command."""
-        self.on, self._answered, self._said = on, False, []
+        self.on, self._answered, self._said, self._returned = on, False, [], False
+
+    def returned(self, code: int) -> int:
+        """Note that the command itself ended with *code*, and return it.
+
+        When it said nothing here, it wrote its answer some other way (``print``), or has none.
+        """
+        self._returned = True
+        return code
 
     def takes(self, message: str, *, raw: bool) -> bool:
         """Return True when *message* belongs on stdout, as the answer or a part of it."""
@@ -45,7 +53,7 @@ class JsonAnswer:
 
     def missing(self, code: int) -> str | None:
         """Return the answer a command that ended with *code* still owes, else None."""
-        owed = self.on and not self._answered
+        owed = self.on and not self._answered and bool(self._said or not self._returned)
         self.on = False
         if not owed:
             return None
@@ -63,23 +71,25 @@ def asks_json(tokens: Sequence[str]) -> bool:
 
 def parted(output: str) -> tuple[list[str], str]:
     """Split a command's captured *output* into the sentences for people and the JSON."""
+    text = output.strip()
+    if _loads(text):
+        return [], text
     said: list[str] = []
     documents: list[str] = []
-    decoder, rest = json.JSONDecoder(), output.strip("\n")
-    while rest:
+    decoder, at = json.JSONDecoder(), 0
+    while at < len(text):
         end = 0
-        if rest[0] in "{[":
+        if text[at] in "{[":
             try:
-                end = decoder.raw_decode(rest)[1]
+                end = decoder.raw_decode(text, at)[1]
             except ValueError:
                 end = 0
-        if end and rest[end : end + 1] in ("", "\n"):
-            documents.append(rest[:end])
-            rest = rest[end:].lstrip("\n")
-            continue
-        line, _, rest = rest.partition("\n")
-        said.append(line)
-    return said, "\n".join(documents)
+        line_end = text.find("\n", end or at)
+        line_end = len(text) if line_end < 0 else line_end
+        found = bool(end) and not text[end:line_end].strip()
+        (documents if found else said).append(text[at:line_end].rstrip())
+        at = line_end + 1
+    return [line for line in said if line], "\n".join(documents)
 
 
 def _untagged(line: str) -> str:
@@ -90,11 +100,13 @@ def _untagged(line: str) -> str:
 
 def _is_json(message: str) -> bool:
     """Return True for a JSON document a module printed with plain write_line."""
-    if message.lstrip()[:1] not in ("{", "["):
-        return False
+    return message.lstrip()[:1] in ("{", "[") and _loads(message)
+
+
+def _loads(text: str) -> bool:
     try:
-        json.loads(message)
-    except ValueError:
+        json.loads(text)
+    except (ValueError, RecursionError):
         return False
     return True
 

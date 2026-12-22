@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..constants import TAG_ERROR, TAG_OK, ExitCode
+from ..kernel.rpc_output import CUT_MARK
 from .json_answer import asks_json, parted
 from .render import dump_json, print_key_values, write_line, write_status
 
@@ -85,7 +86,11 @@ def render_remote_reply(
         return rpc_exit_code(status, payload)
     result = payload.get("result")
     if isinstance(result, Mapping):
-        said, answer = parted(str(result.get("output") or ""))
+        output = str(result.get("output") or "")
+        if f"\n{CUT_MARK}" in output[-200:]:  # half a document is no answer
+            write_line(output[output.rindex(CUT_MARK) :].strip(), stream=sys.stderr)
+            return int(ExitCode.ERROR)
+        said, answer = parted(output)
         for line in said:
             write_line(line, stream=sys.stderr)
         if answer:
