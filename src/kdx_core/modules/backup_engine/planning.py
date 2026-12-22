@@ -29,6 +29,10 @@ class BackupError(ValueError):
         return self.message if not self.hint else f"{self.message} (hint: {self.hint})"
 
 
+class OverBudget(BackupError):
+    """The plan is larger than the limit: the one refusal --force may overrule."""
+
+
 @dataclass(frozen=True, slots=True)
 class BackupSettings:
     """Everything needed to plan a backup, resolved from config plus CLI flags."""
@@ -43,6 +47,7 @@ class BackupSettings:
     stamp: str = ""
     recipient: str = ""  # an age1... key: every file is stored encrypted as <name>.age
     withheld: tuple[Path, ...] = ()  # files no copy may hold, under whatever name a link gives them
+    scratch: Path | None = None  # an owner-only place for a snapshot when the source is read-only
 
     def as_dict(self) -> dict[str, Any]:
         """Return a JSON-friendly view with absolute paths."""
@@ -193,7 +198,7 @@ def build_plan(settings: BackupSettings, *, stamp: str | None = None) -> BackupP
         for name in sorted(files):
             _consider(plan, Path(root) / name, withheld)
     if settings.max_bytes is not None and plan.total_bytes > settings.max_bytes:
-        raise BackupError(
+        raise OverBudget(
             f"backup would copy {plan.total_bytes} bytes, over the {settings.max_bytes} byte limit",
             hint="Raise modules.backup_engine.max_size, pass --max-size, or narrow --include.",
         )

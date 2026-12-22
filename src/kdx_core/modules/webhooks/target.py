@@ -20,7 +20,10 @@ class Target:
     def masked(self) -> str:
         """Return the URL without its path or query, which often hold the secret."""
         parts = urllib.parse.urlsplit(self.url)
-        port = f":{parts.port}" if parts.port else ""
+        try:
+            port = f":{parts.port}" if parts.port else ""
+        except ValueError:  # no number, or no port has it
+            port = ":?"
         return f"{parts.scheme}://{parts.hostname or ''}{port}/..."
 
 
@@ -33,6 +36,8 @@ def parse_target(text: str) -> Target:
     scheme = urllib.parse.urlsplit(url).scheme.lower()
     if scheme not in ("http", "https") or not urllib.parse.urlsplit(url).hostname:
         raise ValueError(f"target URL {Target('*', url).masked()} must be http(s):// with a host")
+    if Target("*", url).masked().endswith(":?/..."):
+        raise ValueError(f"target URL {Target('*', url).masked()} has a port that does not exist")
     return Target(pattern=pattern.strip(".") or "*", url=url)
 
 

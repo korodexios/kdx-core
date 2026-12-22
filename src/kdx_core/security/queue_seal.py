@@ -10,14 +10,15 @@ form, never the secret.
 from __future__ import annotations
 
 import base64
-import os
 import secrets
 from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 from ..config.secret_names import is_secret_key
 from .keystore import KeyStoreError, master_key, project_key_name
 from .level import policy_for
+from .vault import VAULT_NAME, Vault, VaultError
 
 MARK = "kdx-sealed"
 NONCE_BYTES = 12
@@ -26,19 +27,30 @@ NONCE_BYTES = 12
 class QueueSealer:
     """Seal and open the secret values of one project's queue payloads."""
 
-    def __init__(self, key_name: str) -> None:
+    def __init__(self, key_name: str, vault_file: Path | None = None) -> None:
         self._name = key_name
+        self._vault_file = vault_file
 
     def _cipher(self, *, create: bool = False) -> Any:
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-        found = master_key(self._name, create=create)
+        found = master_key(self._name, create=create and not self._vault_waits())
         if found is None:  # a new key would open nothing and hide that the old one is lost
             raise KeyStoreError(
                 f"there is no master key {self._name!r} on this machine",
                 hint="docs/SECURITY.md 'Moving to another machine' brings it back",
             )
         return AESGCM(found.key)
+
+    def _vault_waits(self) -> bool:
+        """Return True while the vault holds secrets of this key: a new one would hide the old."""
+        if self._vault_file is None or not self._vault_file.exists():
+            return False
+        vault = Vault(self._vault_file)
+        try:
+            return vault.key_name() == self._name and bool(vault.sealed_keys())
+        except VaultError:
+            return True
 
     def seal(self, value: Any, key: str = "") -> Any:
         """Return *value* with every secret-keyed leaf replaced by its sealed form."""
@@ -89,6 +101,9 @@ class QueueSealer:
         return replace(task, payload=self.open(task.payload)) if task is not None else None
 
 
-def queue_sealer(config: Any, root: str | os.PathLike[str]) -> QueueSealer | None:
+def queue_sealer(config: Any, paths: Any) -> QueueSealer | None:
     """Return the sealer the level asks for (strict), else None."""
-    return QueueSealer(project_key_name(root)) if policy_for(config).seal_queue else None
+    if not policy_for(config).seal_queue:
+        return None
+    beside = paths.local_config_file or paths.config_file or paths.root / VAULT_NAME
+    return QueueSealer(project_key_name(paths.root), Path(beside).with_name(VAULT_NAME))

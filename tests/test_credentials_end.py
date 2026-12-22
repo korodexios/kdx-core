@@ -121,6 +121,25 @@ def test_a_sign_in_code_ends_with_the_credentials_it_was_made_for(
     assert redeem(chassis, code_of(chassis, boss, user="ana")[1]) == 200
 
 
+@pytest.mark.parametrize("change", ["rotate", "demote", "remove"])
+def test_a_sign_in_code_for_another_ends_with_the_admin_who_made_it(
+    chassis: Chassis, change: str
+) -> None:
+    users = people(chassis)
+    users.add("chief", "admin")
+    boss = users.add("boss", "admin")
+    users.add("ana", "viewer", PASSWORD)
+    status, code = code_of(chassis, boss, user="ana")
+    assert status == 200
+    if change == "rotate":
+        users.rotate("boss")
+    elif change == "demote":
+        users.update("boss", role="viewer")
+    else:
+        users.remove("boss")
+    assert redeem(chassis, code) == 401
+
+
 def test_an_open_socket_of_a_session_ends_with_the_password(chassis: Chassis) -> None:
     users = people(chassis)
     token = users.add("ana", "operator", PASSWORD)

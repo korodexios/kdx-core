@@ -180,15 +180,24 @@ def spare(project_root: Path, plan: ResetPlan, folder: str | os.PathLike[str]) -
     A root that is *folder* itself, or lies in it, was declared disposable by name: it goes.
     """
     base = project_root.resolve()
-    kept = _resolve(base, folder)
-    if not any(kept != root and root in kept.parents for root in (base / r for r in plan.roots)):
+    named = Path(os.path.normpath(project_root / Path(folder).expanduser()))
+    if named.is_relative_to(project_root):  # as written: a link on the way to it stays too
+        named = base / named.relative_to(project_root)
+    roots = [base / root for root in plan.roots]
+    kept = [
+        place
+        for place in dict.fromkeys((_resolve(base, folder), named))
+        if any(root in place.parents for root in roots)
+    ]
+    if not kept:
         return plan
-    entries = tuple(
-        entry
-        for entry in plan.entries
-        if not _inside(base / entry.path, kept) and (base / entry.path) not in kept.parents
-    )
-    return replace(plan, entries=entries, durable=(*plan.durable, _display(base, kept)))
+
+    def goes(path: Path) -> bool:
+        return not any(_inside(path, place) or path in place.parents for place in kept)
+
+    entries = tuple(entry for entry in plan.entries if goes(base / entry.path))
+    durable = (*plan.durable, *(_display(base, place) for place in kept))
+    return replace(plan, entries=entries, durable=durable)
 
 
 def _is_link(path: Path) -> bool:

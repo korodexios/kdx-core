@@ -18,7 +18,7 @@ from ...exceptions import KdxError
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ...owner_only import private_dir
 from ...security.backup_key import restore_secret, show_key
-from .marker import INCOMPLETE_MARKER, MARKERS, SEALED_MARKER, is_incomplete
+from .marker import INCOMPLETE_MARKER, MARKERS, PLAIN_MARKER, SEALED_MARKER, is_incomplete
 
 
 class RestoreError(KdxError):
@@ -111,6 +111,8 @@ def _encrypted(copy: Path, files: list[Path]) -> bool:
 
     if (copy / SEALED_MARKER).is_file():
         return True
+    if (copy / PLAIN_MARKER).is_file():
+        return False
     return bool(files) and all(path.name.endswith(SUFFIX) for path in files)
 
 

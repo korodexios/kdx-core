@@ -31,14 +31,31 @@ def backup_recipient(config: Any, root: str | os.PathLike[str]) -> str:
     """Return the age recipient backups are encrypted to, or '' when the level copies plainly."""
     if not policy_for(config).seal_backups:
         return ""
-    public = key_files(root)[0]
-    if public.is_file():
-        return public.read_text(encoding="utf-8").strip()
+    found = _recipient(root)
+    if found:
+        return found
     name = project_key_name(root)
     with creating(f"{name}-backup"):
-        if public.is_file():  # another run was faster
-            return public.read_text(encoding="utf-8").strip()
-        return _write_pair(root, name)
+        return _recipient(root) or _write_pair(root, name)  # another run may have been faster
+
+
+def _recipient(root: str | os.PathLike[str]) -> str:
+    """Return the recipient on file; '' when there is none or it is not the one of the key here.
+
+    A pair that does not belong together makes copies this machine cannot open. Without the
+    identity (kept elsewhere on purpose) or with one that does not read, the file is all there is.
+    """
+    from .age import read_identity, recipient_text
+
+    public, identity, _ = key_files(root)
+    if not public.is_file():
+        return ""
+    noted = public.read_text(encoding="utf-8").strip()
+    try:
+        mine = recipient_text(read_identity(identity.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KdxError):
+        return noted
+    return noted if noted == mine else ""
 
 
 def _write_pair(root: str | os.PathLike[str], name: str) -> str:

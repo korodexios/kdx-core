@@ -4560,10 +4560,6 @@ msgstr ""
 msgid "{path} cannot be read as JSON: {reason}"
 msgstr ""
 
-#: cli/language.py
-msgid "{path} cannot be read, so it was left alone: {reason}"
-msgstr ""
-
 #: cli/users_repair.py
 msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
 msgstr ""

@@ -36,15 +36,10 @@ from .engine import (
     execute_plan,
     shortfall,
 )
+from .planning import OverBudget
 from .remote_paths import confined
 from .restore import encryption_commands
-from .retention import (
-    PruneReport,
-    RetentionReport,
-    count_copies,
-    describe_retention,
-    prune_copies,
-)
+from .retention import PruneReport, RetentionReport, count_copies, describe_retention, prune_copies
 from .withheld import withheld_files, withhold
 
 DEFAULT_EXCLUDES = (".git", ".venv", "__pycache__", "var", "node_modules", "*.pyc", "*.log")
@@ -456,6 +451,7 @@ class BackupEngineModule(Module):
             if self.context is not None
             else "",
             withheld=self._withheld,
+            scratch=Path(self.context.paths.state_dir) / "scratch" if self.context else None,
         )
 
     def plan(self, **overrides: Any) -> BackupPlan:
@@ -472,9 +468,8 @@ class BackupEngineModule(Module):
     ) -> BackupResult:
         """Execute a plan under the run lock and remember the counters.
 
-        The lock is the chassis primitive, not a private file: it is the same name
-        `kdx doctor` reports, so an operator sees who is copying before asking why a
-        second run was refused.
+        The lock is the chassis primitive, not a private file: `kdx doctor` reports the
+        same name, so an operator sees who is copying before a second run is refused.
         """
         handle = self._acquire_run_lock()
         try:
@@ -483,8 +478,8 @@ class BackupEngineModule(Module):
             self._release_run_lock(handle)
         self._runs += 1
         self._last = result
-        if not result.dry_run and result.complete:  # a short copy replaces no older one
-            report = self._prune_dest(plan.settings.dest, keep=plan.target)
+        if not result.dry_run:  # a short copy replaces only older short ones
+            report = self._prune_dest(plan.settings.dest, plan.target, short=not result.complete)
             self._pruned += report.removed
             self._prune_reclaimed_bytes += report.reclaimed_bytes
         self.bus.publish(
@@ -723,9 +718,10 @@ class BackupEngineModule(Module):
             bytes_copied=result.bytes_copied,
         )
 
-    def _prune_dest(self, dest: Path, *, keep: Path | None = None) -> PruneReport:
+    def _prune_dest(self, dest: Path, keep: Path | None = None, short: bool = False) -> PruneReport:
         """Age copies out of *dest* (retention.py) and announce what went."""
-        report = prune_copies(dest, self._auto_prune_days, keep=keep, logger=self.logger)
+        days, log = self._auto_prune_days, self.logger
+        report = prune_copies(dest, days, keep=keep, short=short, logger=log)
         if report.removed:
             pruned = {
                 "days": self._auto_prune_days,
@@ -1000,14 +996,14 @@ def _say_incomplete(result: BackupResult) -> int:
 
 def _run_command(request: CliRequest) -> int:
     module = _module(request)
-    overrides = _overrides(request)
-    force = bool(request.flag("force"))
     try:
+        overrides = _overrides(request)
         plan = module.plan(**overrides)
     except BackupError as exc:
-        if not force:
+        if not (request.flag("force") and isinstance(exc, OverBudget)):
             write_status(str(exc), tag=TAG_ERROR)
-            write_status("pass --force to copy anyway", tag=TAG_NOTE)
+            if isinstance(exc, OverBudget):
+                write_status("pass --force to copy anyway", tag=TAG_NOTE)
             return int(ExitCode.ERROR)
         write_status(str(exc), tag=TAG_NOTE)
         plan = build_plan(replace(module.settings(**overrides), max_bytes=None))

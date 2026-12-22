@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from kdx_core.kernel.chassis import Chassis
+from kdx_core.modules.webhooks.target import Target, parse_target
 
 from .test_console_role import until
 from .test_console_token import build
@@ -40,6 +41,21 @@ def receiver() -> Iterator[tuple[int, list[bytes]]]:
     threading.Thread(target=serve, daemon=True).start()
     yield server.getsockname()[1], seen
     server.close()
+
+
+@pytest.mark.parametrize("port", ["99999", "abc", "-1"])
+def test_a_port_that_does_not_exist_is_refused_by_name(project_root: Path, port: str) -> None:
+    odd, good = f"shop.** http://127.0.0.1:{port}/secret", "shop.** http://127.0.0.1:9/hook"
+    chassis: Chassis = build(project_root, **{"modules.webhooks.targets": [odd, good]})
+    try:
+        module = chassis.registry.get("webhooks").module  # type: ignore[union-attr]
+        assert [target.url for target in module.targets()] == ["http://127.0.0.1:9/hook"]
+        assert Target("*", odd.split()[1]).masked() == "http://127.0.0.1:?/..."
+        with pytest.raises(ValueError, match="port that does not exist") as caught:
+            parse_target(odd)
+        assert "secret" not in str(caught.value)
+    finally:
+        chassis.shutdown()
 
 
 def test_the_worker_outlives_a_garbled_answer(

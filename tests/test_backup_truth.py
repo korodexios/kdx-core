@@ -177,6 +177,66 @@ def test_an_encrypted_copy_without_a_note_still_opens(tree: Path, tmp_path: Path
     assert (tmp_path / "yes" / "kdx.yml").is_file()
 
 
+def test_a_plain_copy_of_age_files_only_comes_back(tree: Path, tmp_path: Path) -> None:
+    encrypt_file(tree / "kdx.yml", tree / "own.age", recipient_text(new_identity()))
+    (tree / "kdx.yml").unlink()
+    result = copy_of(tree, tmp_path / "dest")
+    assert restore_tree(result.plan.target, tmp_path / "back", None) == 1
+    assert [path.name for path in (tmp_path / "back").iterdir()] == ["own.age"]
+
+
+def idle_database(folder: Path) -> Path:
+    folder.mkdir()
+    link = sqlite3.connect(folder / "a.db")
+    link.execute("PRAGMA journal_mode=WAL")
+    link.execute("CREATE TABLE t (id)")
+    link.commit()
+    link.close()
+    return folder / "a.db"
+
+
+@pytest.mark.parametrize("recipient", ["", recipient_text(SECRET)])
+def test_a_backup_leaves_nothing_beside_an_idle_database(
+    tree: Path, tmp_path: Path, recipient: str
+) -> None:
+    path = idle_database(tree / "data")
+    before = path.read_bytes()
+    assert copy_of(tree, tmp_path / "dest", recipient=recipient).errors == []
+    assert [item.name for item in path.parent.iterdir()] == ["a.db"]
+    assert path.read_bytes() == before
+
+
+@posix
+@unprivileged
+@pytest.mark.parametrize("recipient", ["", recipient_text(SECRET)])
+def test_a_database_in_a_folder_only_read_is_copied(
+    tree: Path, tmp_path: Path, recipient: str
+) -> None:
+    folder = tree / "readonly"
+    folder.mkdir()
+    link = sqlite3.connect(folder / "a.db")
+    link.execute("CREATE TABLE t (id)")
+    link.commit()
+    link.close()
+    folder.chmod(0o555)
+    scratch = tmp_path / "scratch"
+    try:
+        result = copy_of(tree, tmp_path / "dest", recipient=recipient, scratch=scratch)
+    finally:
+        folder.chmod(0o755)
+    assert result.errors == [] and not (scratch.is_dir() and list(scratch.iterdir()))
+    restore_tree(result.plan.target, tmp_path / "back", SECRET if recipient else None)
+    assert sound_schema(tmp_path / "back" / "readonly" / "a.db") == ["t"]
+
+
+def sound_schema(path: Path) -> list[str]:
+    link = sqlite3.connect(path)
+    try:
+        return [name for (name,) in link.execute("SELECT name FROM sqlite_master")]
+    finally:
+        link.close()
+
+
 def test_a_restore_into_the_copy_or_a_file_is_refused(tree: Path, tmp_path: Path) -> None:
     result = copy_of(tree, tmp_path / "dest")
     for target in (result.plan.target / "here", tree / "kdx.yml"):
@@ -198,6 +258,24 @@ def test_retention_never_removes_the_newest_good_copy(tmp_path: Path) -> None:
     report = prune_copies(tmp_path, 7, logger=None)
     assert report.removed == 2
     assert good.is_dir() and recent.is_dir() and not older.exists() and not broken.exists()
+
+
+def test_a_failed_run_ages_out_only_unfinished_copies(tmp_path: Path) -> None:
+    older, good, broken = aged(tmp_path, 30), aged(tmp_path, 20), aged(tmp_path, 10, complete=False)
+    now = aged(tmp_path, 9, complete=False)
+    assert prune_copies(tmp_path, 7, keep=now, short=True, logger=None).removed == 1
+    assert older.is_dir() and good.is_dir() and now.is_dir() and not broken.exists()
+
+
+def test_force_overrules_the_limit_and_nothing_else(
+    project_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = ["--home", str(project_root), "--no-log-file", "--no-color", "backup", "run", "--force"]
+    for wrong in (["--source", str(project_root / "missing")], ["--max-size", "much"]):
+        assert main([*args, *wrong]) == 1
+        said = "".join(capsys.readouterr())
+        assert "unexpected" not in said and "--force" not in said
+    assert main([*args, "--max-size", "1"]) == 0
 
 
 @posix
@@ -261,6 +339,19 @@ def test_a_link_does_not_carry_the_session_key(tree: Path, tmp_path: Path) -> No
         )
     )
     assert [path.name for path in plan.files] == ["kdx.yml"]
+
+
+@posix
+def test_reset_leaves_a_linked_folder_of_backups(project_root: Path, tmp_path: Path) -> None:
+    disk = tmp_path / "disk"
+    disk.mkdir()
+    place = project_root / "var" / "lib" / "backups"
+    place.parent.mkdir(parents=True, exist_ok=True)
+    place.symlink_to(disk, target_is_directory=True)
+    junk = place.with_name("junk")
+    junk.symlink_to(disk, target_is_directory=True)
+    assert main(["--home", str(project_root), "--no-log-file", "reset", "--apply"]) == 0
+    assert place.is_symlink() and not junk.is_symlink()
 
 
 def test_reset_leaves_the_backups(project_root: Path, capsys: pytest.CaptureFixture[str]) -> None:

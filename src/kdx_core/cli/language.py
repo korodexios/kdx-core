@@ -11,13 +11,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-import yaml
-
-from .. import jsonio, yamlio
+from .. import jsonio
+from ..config.editor import ConfigEditError, EditPlan, write_local
 from ..config.layered import ConfigSource
-from ..config.loaders import yaml_problem
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
-from ..fsio import atomic_write_text
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.i18n import (
     AUTO_LOCALE,
@@ -37,6 +34,7 @@ from ..kernel.i18n_extract import (
     tidy_po,
     todo_items,
 )
+from ..security.sealing import editing
 from .locale_refresh import refresh_catalogs
 from .locale_write import may_write, save
 from .render import dump_json, print_key_values, print_table, write_line
@@ -270,24 +268,11 @@ def _set(request: CliRequest) -> int:
         return int(ExitCode.USAGE_ERROR)
     path = _local_file(chassis)
     try:
-        loaded = yamlio.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
-    except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
-        write_line(
-            f"{TAG_ERROR} "
-            + _t(
-                request,
-                "{path} cannot be read, so it was left alone: {reason}",
-                path=path,
-                reason=yaml_problem(exc) if isinstance(exc, yaml.YAMLError) else exc,
-            )
-        )
+        with editing(chassis.paths):  # 'kdx config set' may be writing the same file
+            write_local(path, EditPlan({"core.locale": chosen}, (), {}))
+    except ConfigEditError as exc:
+        write_line(f"{TAG_ERROR} {exc}")
         return int(ExitCode.CONFIG_ERROR)
-    data: dict[str, Any] = dict(loaded) if isinstance(loaded, dict) else {}
-    core = dict(data.get("core") or {}) if isinstance(data.get("core"), dict) else {}
-    core["locale"] = chosen
-    data["core"] = core
-    try:
-        atomic_write_text(path, yaml.safe_dump(data, sort_keys=False, allow_unicode=True))
     except OSError as exc:
         write_line(
             f"{TAG_ERROR} "

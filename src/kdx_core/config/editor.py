@@ -331,18 +331,19 @@ def _drop(tree: dict[str, Any], key: str, *, nested: bool = True) -> bool:
     return found
 
 
-def write_local(path: Path, plan: EditPlan) -> list[str]:
+def write_local(path: Path, plan: EditPlan, *, private: bool = False) -> list[str]:
     """Write *plan* into the local YAML layer; return the keys that were really removed.
 
     Comments in a hand-edited file do not survive a rewrite (YAML has no comment model in
-    PyYAML), which is why only the machine-local, gitignored layer is ever written.
+    PyYAML), which is why only the machine-local, gitignored layer is ever written. *private*:
+    a value is secret although its name does not say so (its module is switched off).
     """
     data = load_local(path)
     for key, value in plan.sets.items():
         _drop(data, key, nested=False)
         _put(data, key, value)
     removed = [key for key in plan.unsets if _drop(data, key)]
-    clear = any(is_secret_key(key) for key in flatten_mapping(data))
+    clear = private or any(is_secret_key(key) for key in flatten_mapping(data))
     text = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
     atomic_write_text(path, text, private=clear)  # a secret in clear text: owner only
     return removed

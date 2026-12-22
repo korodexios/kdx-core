@@ -101,19 +101,22 @@ def _spared(copies: list[tuple[float, Path]]) -> Path | None:
     return next((folder for _, folder in reversed(copies) if not is_incomplete(folder)), None)
 
 
-def prune_copies(dest: Path, days: int, *, keep: Path | None = None, logger: Any) -> PruneReport:
+def prune_copies(
+    dest: Path, days: int, *, keep: Path | None = None, short: bool = False, logger: Any
+) -> PruneReport:
     """Remove the copies in *dest* older than *days*; 0 days removes nothing.
 
     The newest copy that finished stays however old it is, and so does *keep* (the copy a run
-    just made). A copy that would not delete (a permissions problem, a file still open) is
-    reported and stays; the sweep moves on rather than failing over one folder.
+    just made). *short* removes unfinished copies only: a run that failed replaces no good copy,
+    yet its predecessors must not pile up. A copy that would not delete (a permissions problem, a
+    file still open) is reported and stays; the sweep moves on rather than failing over one folder.
     """
     report = PruneReport()
     copies = _copies(dest) if days > 0 else []
     spared = _spared(copies)
     cutoff = time.time() - days * SECONDS_PER_DAY
     for stamp, folder in copies:
-        if stamp >= cutoff or folder in (keep, spared):
+        if stamp >= cutoff or folder in (keep, spared) or (short and not is_incomplete(folder)):
             continue
         report.scanned += 1
         freed = _tree_bytes(folder)

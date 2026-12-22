@@ -100,14 +100,13 @@ def execute_plan(
     """
     simulate = plan.settings.dry_run if dry_run is None else bool(dry_run)
     result = BackupResult(plan=plan, dry_run=simulate, errors=list(plan.unreadable))
-    started = time.perf_counter()
-    reported = started
+    started = reported = time.perf_counter()
     total = len(plan.files)
     source = Path(plan.settings.source)
     if not simulate:
         # Planning only looked: another run may have taken the folder; creating it decides.
         plan.target = claim_target(plan.target)
-        mark_started(plan.target, total, sealed=bool(plan.settings.recipient))
+        mark_started(plan.target, plan.files, sealed=bool(plan.settings.recipient))
     for candidate in plan.files:
         if should_stop is not None and should_stop():
             result.cancelled = True
@@ -120,7 +119,8 @@ def execute_plan(
         try:
             if not simulate:
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                destination = store_file(candidate, destination, plan.settings.recipient)
+                recipient, scratch = plan.settings.recipient, plan.settings.scratch
+                destination = store_file(candidate, destination, recipient, scratch)
             result.bytes_copied += (candidate if simulate else destination).stat().st_size
             result.copied += 1
         except OSError as exc:

@@ -244,8 +244,9 @@ kdx users add scanner --role contributor --only /api/v1/inbox   # a token for on
   gets no session from the sign-in page either: after the right password it answers `403` with
   the reason and `kdx users enable NAME` (a wrong password still gets the plain `401`).
 - **Rotation grace**: after `kdx users rotate` both tokens work until the grace ends, so n8n
-  and scripts can be switched without an outage. Whatever was opened with the old one (a console
-  session, a WebSocket, a feed) ends with it. A grace is at most 365 days; `kdx users list` and `kdx doctor` show the
+  and scripts can be switched without an outage. A console session, a WebSocket or a feed that is
+  open at the moment of the rotation ends and may be opened again with either token; what the old
+  one opens during the grace ends with it. A grace is at most 365 days; `kdx users list` and `kdx doctor` show the
   pending old token and when it was last used.
 - **The shared `core.ipc.token`** is one admin password for everyone that never expires and
   that the audit log cannot tell apart. `kdx doctor` warns about it; give each person and

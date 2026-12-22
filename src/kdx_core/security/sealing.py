@@ -112,6 +112,6 @@ def unseal_local(local_file: Path) -> list[str]:
     opened = vault.values()
     if opened:
         load_local(local_file)
-        write_local(local_file, EditPlan(opened, (), {}))
+        write_local(local_file, EditPlan(opened, (), {}), private=True)
         vault.remove(list(opened))
     return sorted(opened)

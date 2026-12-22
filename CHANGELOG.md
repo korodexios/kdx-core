@@ -6,7 +6,7 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 ## [Unreleased]
 
 The whole core was reviewed: access, data and secrets, running, commands, the console and the project
-pages, and quality. This version closes what the review found. Read "For existing projects": a few
+pages, and quality. This version fixes what the review found. Read "For existing projects": a few
 answers and exit codes tell the truth now where they did not.
 
 ### Security
@@ -16,7 +16,7 @@ answers and exit codes tell the truth now where they did not.
   ignore them, and `kdx doctor` reports `secrets-in-git` in an old one. See below what to do.
 - What a rotated-out token opened (a console session, a WebSocket, an event feed) ends with its
   grace. A new password ends open sockets and feeds too. A one-time sign-in code dies with the
-  credentials it was made with. A new account does not inherit the jobs and preferences of a removed
+  credentials it was made with, and with the admin who made it for somebody else. A new account does not inherit the jobs and preferences of a removed
   one of the same name.
 - `kdx wiki new --lang` and `kdx wiki show --lang` take a language, not a path: an operator could
   write new `.md` files outside the project.
@@ -27,7 +27,7 @@ answers and exit codes tell the truth now where they did not.
 - The Vue and React pages showed a command's secret arguments in clear text and saved them in the
   preferences. They are masked, sent in the request body only and never saved.
 - A syntax error in a configuration file no longer quotes the line, which could hold a secret, in the
-  log. More names count as secrets (`tokens`, `pwd`, `jwt`, `smtp_pass` ...), and more of a URL is
+  log. More names count as secrets (`secrets`, `pwd`, `jwt`, `smtp_pass` ...), and more of a URL is
   masked.
 - Child processes no longer get the daemon's secrets under a project's own `KDX_` prefix or aliases
   either. Control codes in the audit log are spelled out. Unsealed secrets are written to an
@@ -44,8 +44,8 @@ answers and exit codes tell the truth now where they did not.
   and the TLS key went into the copy.
 - `kdx reset --apply` leaves the folder of the backups alone. A named pipe no longer hangs an
   encrypted backup. Encrypted copies keep the mode and the time of a file. A project's own `*.age`
-  file can be restored. Two first backups at once agree on one key, and a missing `.backup.pub` is
-  made from the key instead of replacing it.
+  file can be restored. Two first backups at once agree on one key, and a `.backup.pub`
+  that is missing or belongs to another key is made from the key.
 
 ### Fixed: running
 
@@ -53,7 +53,7 @@ answers and exit codes tell the truth now where they did not.
   missing refuses new secrets instead of losing the old ones, and the daemon says so when it starts.
 - A finished queue task whose ending could not be written stayed `running` and ran again at each
   start. The ending is written later. `NaN`, huge numbers and wrong types in a task answer `400`.
-- One bad part no longer takes the rest along: a webhook target that does not speak HTTP, a module or
+- One bad part no longer takes the rest along: a webhook target that does not speak HTTP or has an impossible port, a module or
   handler that calls `sys.exit()`, a client that stops reading, an idle connection during a stop, a
   damaged side file, a deeply nested configuration file.
 - A calendar rule whose next day is far away (`fri 13`) no longer runs on every tick, and a slot keeps

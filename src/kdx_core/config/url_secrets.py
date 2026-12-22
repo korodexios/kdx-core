@@ -7,7 +7,8 @@ from typing import Any
 
 from ..constants import REDACTION
 
-_PASSWORD = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)([^/\s:@]*):([^/\s@]+)@")
+_PASSWORD = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)([^/\s:@]*):(?!\d{1,5}[/?#])([^\s\"'<>]+)@")
+"""Up to the last '@', a '/' included: people paste passwords as they are. ':8080/' is a port."""
 _TOKEN = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)([\w.~%-]{20,})@")
 """'https://<token>@host': nobody has a user name this long ('ssh://git@host' stays)."""
 _QUERY = re.compile(

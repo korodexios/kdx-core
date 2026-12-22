@@ -6,7 +6,7 @@ session cookie (``POST /api/v1/ui/login``) and drops it from the address at once
 token reaches an address bar, the browser history or a terminal's scrollback; a code left
 there is already spent or expired. Codes live only in the daemon's memory, as SHA-256
 hashes: a restart voids every code still out, and so does a new token or password of the person
-it is for, or their removal.
+it is for or of the admin who made it, or the removal of either.
 """
 
 from __future__ import annotations
@@ -47,27 +47,24 @@ class LoginCodes:
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock
         self._lock = threading.Lock()
-        self._codes: dict[str, tuple[str, float, str]] = {}
+        self._codes: dict[str, tuple[str, float, Callable[[], bool]]] = {}
 
-    def issue(self, name: str, stands_on: str = "") -> str:
-        """Return a new code that signs *name* in while their credentials are *stands_on*."""
+    def issue(self, name: str, holds: Callable[[], bool] = lambda: True) -> str:
+        """Return a new code that signs *name* in as long as *holds* answers True."""
         code = secrets.token_urlsafe(24)
         now = self._clock()
         with self._lock:
             self._codes = {key: item for key, item in self._codes.items() if item[1] > now}
             while len(self._codes) >= MAX_PENDING:
                 self._codes.pop(next(iter(self._codes)))
-            self._codes[_digest(code)] = (name, now + CODE_SECONDS, stands_on)
+            self._codes[_digest(code)] = (name, now + CODE_SECONDS, holds)
         return code
 
-    def redeem(self, code: str, stands_on: Callable[[str], str] = lambda _: "") -> str | None:
-        """Return who *code* signs in and spend it; None when unknown, spent or expired.
-
-        *stands_on* names a person's credentials now: other ones than at ``issue`` void the code.
-        """
+    def redeem(self, code: str) -> str | None:
+        """Return who *code* signs in and spend it; None when unknown, spent, expired or void."""
         with self._lock:
             found = self._codes.pop(_digest(str(code or "")), None)
-        if found is None or found[1] <= self._clock() or stands_on(found[0]) != found[2]:
+        if found is None or found[1] <= self._clock() or not found[2]():
             return None
         return found[0]
 
@@ -81,11 +78,18 @@ def _server(context: CoreContext) -> Any:
     return getattr(context.chassis, "ipc", None)
 
 
-def _credentials(context: CoreContext, name: str) -> str:
-    """Return what *name* signs in with now, as stored; '' for the owner or nobody."""
+def _standing(context: CoreContext, *names: str) -> tuple[tuple[str, str, bool], ...]:
+    """Return what these people sign in with and may do; any change of it voids a code.
+
+    The person a code is for is not enough: an admin who is removed must not keep a way in
+    that they made for somebody else.
+    """
     users = getattr(_server(context), "users", None)
-    user = users.get(name) if users is not None else None
-    return credentials_of(user) if user is not None else ""
+    found = [users.get(name) if users is not None else None for name in names]
+    return tuple(
+        (credentials_of(user), user.role, bool(user.paths)) if user is not None else ("", "", False)
+        for user in found
+    )
 
 
 def _code_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -> Any:
@@ -109,8 +113,9 @@ def _code_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) ->
         users = getattr(_server(context), "users", None)
         if wanted != OWNER_NAME and (users is None or users.get(wanted) is None):
             return 404, {"error": f"no user named {wanted!r}"}
+    before = _standing(context, wanted, caller.name)
     return {
-        "code": codes.issue(wanted, _credentials(context, wanted)),
+        "code": codes.issue(wanted, lambda: _standing(context, wanted, caller.name) == before),
         "user": wanted,
         "expires_in": CODE_SECONDS,
     }
@@ -124,7 +129,7 @@ def _login_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -
     if not allows(context, "link"):
         return 403, {"error": "sign-in links are off", "hint": "core.ui.sign_in"}
     code = str(request.argument("code", "") or "")
-    name = codes.redeem(code, lambda who: _credentials(context, who))
+    name = codes.redeem(code)
     server, limits = _server(context), session_limits(context.config)
     key = (
         signing_key(

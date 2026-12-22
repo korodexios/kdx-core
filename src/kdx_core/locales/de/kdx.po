@@ -4562,10 +4562,6 @@ msgstr "{path} existiert bereits"
 msgid "{path} cannot be read as JSON: {reason}"
 msgstr "{path} kann nicht als JSON gelesen werden: {reason}"
 
-#: cli/language.py
-msgid "{path} cannot be read, so it was left alone: {reason}"
-msgstr "{path} kann nicht gelesen werden und blieb unverändert: {reason}"
-
 #: cli/users_repair.py
 msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
 msgstr "{path} hat sich geändert, während Sie sich entschieden haben; nichts wurde geschrieben: 'kdx users repair' erneut ausführen"
@@ -4731,6 +4727,9 @@ msgstr "{verb}; dieser Token wird nur jetzt angezeigt - gib ihn privat weiter"
 
 #~ msgid "reloads"
 #~ msgstr "Neuladevorgänge"
+
+#~ msgid "{path} cannot be read, so it was left alone: {reason}"
+#~ msgstr "{path} kann nicht gelesen werden und blieb unverändert: {reason}"
 
 #~ msgid "{slug} is not a page name: lower-case letters, digits, '-', '_', up to two folders"
 #~ msgstr "{slug} ist kein Seitenname: Kleinbuchstaben, Ziffern, '-', '_', höchstens zwei Ordner"

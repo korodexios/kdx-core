@@ -16,11 +16,13 @@ import yaml
 from kdx_core.cli.entry import main
 from kdx_core.config.editor import EditPlan, write_local
 from kdx_core.config.layered import LayeredConfig
+from kdx_core.paths import AppPaths
 from kdx_core.security import keystore
 from kdx_core.security.age import new_identity, read_identity, recipient_text
 from kdx_core.security.backup_key import backup_recipient, key_files, show_key
 from kdx_core.security.keystore import KeyStoreError, key_dir, locate, project_key_name
-from kdx_core.security.sealing import clear_secrets, seal_local
+from kdx_core.security.queue_seal import queue_sealer
+from kdx_core.security.sealing import clear_secrets, seal_local, unseal_local
 from kdx_core.security.vault import Vault, VaultError, sealed_layer
 
 posix = pytest.mark.skipif(os.name == "nt", reason="POSIX modes")
@@ -104,6 +106,45 @@ def test_an_identity_without_its_recipient_is_kept(project_root: Path) -> None:
     assert backup_recipient(strict, project_root) == recipient
     assert identity.read_bytes() == before
     assert recipient_text(read_identity(before.decode())) == recipient
+
+
+def test_a_recipient_of_another_key_is_replaced(project_root: Path) -> None:
+    strict = LayeredConfig(file_values={"core.security.level": "strict"})
+    recipient = backup_recipient(strict, project_root)
+    public, identity, _ = key_files(project_root)
+    other = recipient_text(new_identity())
+    public.write_text(other + "\n", encoding="utf-8")
+    assert backup_recipient(strict, project_root) == recipient
+    assert public.read_text(encoding="utf-8").strip() == recipient
+    public.write_text(other + "\n", encoding="utf-8")
+    identity.unlink()  # kept elsewhere on purpose: the recipient alone is enough for a backup
+    assert backup_recipient(strict, project_root) == other
+
+
+def test_a_queued_secret_makes_no_key_over_a_lost_one(project_root: Path, file_store: None) -> None:
+    vault = Vault(project_root / "kdx.local.vault")
+    vault.put({SECRET: "old"})
+    key = key_dir() / f"{project_key_name(project_root)}.key"
+    away = key.rename(key.with_suffix(".away"))
+    keystore.forget()
+    strict = LayeredConfig(file_values={"core.security.level": "strict"})
+    sealer = queue_sealer(strict, AppPaths(root=project_root))
+    assert sealer is not None
+    with pytest.raises(KeyStoreError, match="no master key"):
+        sealer.seal({"password": "x"})
+    assert locate(project_key_name(project_root)) is None
+    away.rename(key)
+    assert sealer.open(sealer.seal({"password": "x"})) == {"password": "x"}
+    assert vault.values() == {SECRET: "old"}
+
+
+def test_unsealing_a_declared_secret_keeps_the_file_private(
+    project_root: Path, file_store: None
+) -> None:
+    Vault(project_root / "kdx.local.vault").put({"modules.gone.address": "https://u:p@h/x"})
+    local = project_root / "kdx.local.yml"
+    assert unseal_local(local) == ["modules.gone.address"]
+    assert os.name == "nt" or local.stat().st_mode & 0o077 == 0
 
 
 def test_a_new_identity_asks_for_its_phrase_again(project_root: Path) -> None:

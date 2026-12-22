@@ -15,7 +15,7 @@ import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
 
-from ...owner_only import SQLITE_SIBLINGS, private_file
+from ...owner_only import SQLITE_SIBLINGS, private_dir, private_file
 
 HEADER = b"SQLite format 3\x00"
 SNAPSHOT_PREFIX = ".kdx-snapshot-"
@@ -38,6 +38,10 @@ def database_of(path: Path) -> str:
     return ""
 
 
+def _siblings(source: Path) -> bool:
+    return any(source.with_name(source.name + suffix).exists() for suffix in SQLITE_SIBLINGS)
+
+
 def copy_database(source: Path, target: Path) -> None:
     """Write one consistent moment of the database *source* to *target*, with its mode and time.
 
@@ -49,15 +53,21 @@ def copy_database(source: Path, target: Path) -> None:
         _snapshot(source, target)
     except sqlite3.Error as exc:
         target.unlink(missing_ok=True)
-        if any(source.with_name(source.name + suffix).exists() for suffix in SQLITE_SIBLINGS):
+        if _siblings(source):
             raise OSError(f"SQLite could not copy it: {exc}") from exc
         shutil.copyfile(source, target)
     shutil.copystat(source, target)
 
 
 def _snapshot(source: Path, target: Path) -> None:
+    # Reading a write-ahead database makes its -wal and -shm, and only a connection that may
+    # write removes them again. With one of them there already, somebody else looks after them.
+    mode = "ro" if _siblings(source) else "rw"
     reading = sqlite3.connect(
-        f"{source.resolve().as_uri()}?mode=ro", uri=True, timeout=BUSY_SECONDS, isolation_level=None
+        f"{source.resolve().as_uri()}?mode={mode}",
+        uri=True,
+        timeout=BUSY_SECONDS,
+        isolation_level=None,
     )
     try:
         # The open read transaction fixes the moment; a lock that stays raises here instead of
@@ -74,16 +84,18 @@ def _snapshot(source: Path, target: Path) -> None:
 
 
 @contextlib.contextmanager
-def steady(source: Path) -> Iterator[Path]:
+def steady(source: Path, scratch: Path | None = None) -> Iterator[Path]:
     """Yield a file to encrypt for *source*: itself, or a snapshot beside it for a database.
 
     The snapshot is clear text, so it stays next to the clear database it came from and never
-    in the backup's destination.
+    in the backup's destination. In a folder this account only reads it goes to *scratch*.
     """
     if not is_database(source):
         yield source
         return
-    snapshot = source.with_name(f"{SNAPSHOT_PREFIX}{os.getpid()}-{secrets.token_hex(4)}")
+    beside = source.parent
+    folder = beside if scratch is None or os.access(beside, os.W_OK) else private_dir(scratch)
+    snapshot = folder / f"{SNAPSHOT_PREFIX}{os.getpid()}-{secrets.token_hex(4)}"
     try:
         copy_database(source, snapshot)
         yield snapshot

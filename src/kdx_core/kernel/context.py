@@ -154,7 +154,7 @@ class CoreContext:
         """
         if self.queue is None:
             self.queue = JobQueue(self.paths.durable_dir / "jobs" / "queue.sqlite3")
-            self.queue.sealer = queue_sealer(self.config, self.paths.root)
+            self.queue.sealer = queue_sealer(self.config, self.paths)
         return self.queue
 
     def db(self, name: str = DEFAULT_DATABASE) -> Database:
