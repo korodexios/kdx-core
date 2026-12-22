@@ -211,6 +211,31 @@ def test_logs_follow_streams_appended_lines(capsys, tmp_path: Path) -> None:
     assert "streamed marker" in captured.out
 
 
+def test_a_line_written_while_follow_starts_is_shown_once(
+    capsys, tmp_path: Path, monkeypatch
+) -> None:
+    from kdx_core.logging import engine as log_api
+
+    assert main([*base_args(tmp_path), "run", "--once"]) == int(ExitCode.SUCCESS)
+    log_path = tmp_path / "var" / "log" / "kdx.log"
+    real = log_api.tail_lines
+
+    def busy(*args, **kwargs) -> list[str]:
+        def write(text: str) -> None:
+            with log_path.open("a", encoding="utf-8") as handle:
+                handle.write(f"2026-10-20 12:00:00 [INFO   ] kdx.probe: {text}\n")
+
+        write("just before")
+        lines = real(*args, **kwargs)
+        write("just after")
+        return lines
+
+    monkeypatch.setattr(log_api, "tail_lines", busy)
+    assert main([*base_args(tmp_path), "logs", "-f", "--timeout", "0.3", "--raw"]) == 0
+    out = capsys.readouterr().out
+    assert out.count("just before") == out.count("just after") == 1
+
+
 def test_logs_command_is_offered_by_the_wizard(project_root) -> None:
     from kdx_core.cli.commands import core_commands
     from kdx_core.kernel.chassis import Chassis, ChassisOptions

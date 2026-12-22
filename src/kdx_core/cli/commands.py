@@ -856,9 +856,9 @@ def _logs_command(request: CliRequest) -> int:
     if follow:
         poll = chassis.config.get_float("core.logs.poll_interval", 0.5)
         tailer = LogTailer(log_path, poll_interval=poll)
-        for line in tail_lines(log_path, min(count, 10)):
+        end = tailer.seek_end()  # first: a line written meanwhile is followed, not lost
+        for line in tail_lines(log_path, min(count, 10), end=end):
             emit(line)
-        tailer.seek_end()
         deadline = time.monotonic() + timeout if timeout is not None and timeout > 0 else None
         note(f"following {log_path} (Ctrl-C to stop)")
         interrupted = False

@@ -408,8 +408,8 @@ DEFAULT_POLL_INTERVAL = 0.5
 _TAIL_CHUNK = 8192
 
 
-def tail_lines(path: Path, count: int = DEFAULT_TAIL_LINES) -> list[str]:
-    """Return the last *count* lines of *path* without reading the whole file.
+def tail_lines(path: Path, count: int = DEFAULT_TAIL_LINES, *, end: int | None = None) -> list[str]:
+    """Return the last *count* lines of *path* (up to byte *end*) without reading all of it.
 
     A missing or unreadable file yields an empty list: the CLI decides what the
     operator deserves to hear, the helper never raises.
@@ -418,7 +418,7 @@ def tail_lines(path: Path, count: int = DEFAULT_TAIL_LINES) -> list[str]:
         return []
     target = Path(path)
     try:
-        size = target.stat().st_size
+        size = target.stat().st_size if end is None else min(target.stat().st_size, end)
     except OSError:
         return []
     if size == 0:
@@ -438,9 +438,7 @@ def tail_lines(path: Path, count: int = DEFAULT_TAIL_LINES) -> list[str]:
             if position == 0 and seen > wanted:
                 break
         blob = b"".join(reversed(chunks))
-    decoded = blob.decode(ENCODING, errors="replace")
-    lines = decoded.splitlines()
-    return lines[-wanted:]
+    return blob.decode(ENCODING, errors="replace").splitlines()[-wanted:]
 
 
 ROTATION_STAMP: Final[str] = "%Y%m%d-%H%M%S"
@@ -511,13 +509,14 @@ class LogTailer:
         self._inode: int | None = None
         self._partial = ""
 
-    def seek_end(self) -> None:
-        """Start following from the end of the current file."""
+    def seek_end(self) -> int:
+        """Start following from the end of the current file; return that position."""
         self._partial = ""
         with contextlib.suppress(OSError):
             stat = self.path.stat()
             self._position = int(stat.st_size)
             self._inode = int(stat.st_ino)
+        return self._position
 
     def read_new(self) -> list[str]:
         """Return complete lines appended since the last call."""

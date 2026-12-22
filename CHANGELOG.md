@@ -32,6 +32,10 @@ every project on it has to follow the steps below when it moves to this version.
 - CI can publish a tag to PyPI through trusted publishing. It is off until the repository variable
   `PUBLISH_TO_PYPI` is `true`.
 
+### Fixed
+
+- `kdx logs -f` no longer misses a line written at the moment it starts.
+
 ### Migration
 
 1. Before the update, while the old version is still installed, remove the service by its present
