@@ -266,7 +266,9 @@ def test_a_damaged_vault_is_said_at_start(
     assert "sealed settings are missing" in said and "None" not in said.split("sealed settings")[1]
 
 
-@pytest.mark.parametrize("content", [b"\xff\xfe\x00", b"[" * 50_000, b"{"])
+@pytest.mark.parametrize(
+    "content", [b"\xff\xfe\x00", b"[" * 50_000, b"{"], ids=["bytes", "deep", "cut"]
+)
 def test_damaged_preferences_are_set_aside(tmp_path: Path, content: bytes) -> None:
     store = PrefsStore(tmp_path)
     path = store.path_for("ann")

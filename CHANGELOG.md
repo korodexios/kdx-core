@@ -47,6 +47,8 @@ a few answers and exit codes tell the truth now where they did not.
   always stays; where none finished, the newest and the fullest unfinished ones do.
 - `kdx backup run --exclude X` adds to the configured excludes; it replaced them, so the live token
   and the TLS key went into the copy.
+- A lock file is not copied. On Windows nobody can read one that is held, so a backup of `var/`
+  would have failed there.
 - `kdx reset --apply` leaves the folder of the backups alone. A named pipe no longer hangs an
   encrypted backup. Encrypted copies keep the mode and the time of a file. A project's own `*.age`
   file can be restored. Two first backups at once agree on one key, and a `.backup.pub` that is

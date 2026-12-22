@@ -308,7 +308,7 @@ def test_closing_never_waits_for_a_client_that_does_not_read() -> None:
     ours, theirs = socket.socketpair()
     ours.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
     link = WebSocket(ours.makefile("rb"), ours.makefile("wb"), ours)
-    stuck = threading.Thread(target=lambda: _swallow(link, b"x" * 8_000_000), daemon=True)
+    stuck = threading.Thread(target=lambda: _swallow(link), daemon=True)
     stuck.start()
     time.sleep(0.2)
     assert stuck.is_alive(), "the writer holds the lock"
@@ -334,7 +334,7 @@ def test_a_client_over_the_send_limit_is_cut_off() -> None:
 
     threading.Thread(target=read, daemon=True).start()
     with pytest.raises(WebSocketClosed):
-        link.send_bytes(b"x" * 8_000_000)
+        flood(link)
     assert ended.wait(5), "the reader still waits for a client that was given up"
     theirs.settimeout(5)
     while theirs.recv(65536):
@@ -342,9 +342,15 @@ def test_a_client_over_the_send_limit_is_cut_off() -> None:
     theirs.close()
 
 
-def _swallow(link: WebSocket, data: bytes) -> None:
+def flood(link: WebSocket) -> None:
+    """Send more than any buffer takes; Windows takes one send whole, whatever its size."""
+    for _ in range(64):
+        link.send_bytes(b"x" * 1_000_000)
+
+
+def _swallow(link: WebSocket) -> None:
     try:
-        link.send_bytes(data)
+        flood(link)
     except Exception:
         return
 
@@ -364,7 +370,11 @@ def test_an_idle_connection_does_not_eat_the_stop_budget(project_root: Path) -> 
 # -- damaged files -----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("content", ['{"users": [1]}', "[1, 2]", "[" * 50_000, ""])
+@pytest.mark.parametrize(
+    "content",
+    ['{"users": [1]}', "[1, 2]", "[" * 50_000, ""],
+    ids=["row", "list", "deep", "empty"],
+)
 def test_a_damaged_usage_note_locks_nobody_out(project_root: Path, content: str) -> None:
     chassis = build(project_root)
     try:

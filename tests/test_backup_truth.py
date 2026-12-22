@@ -321,7 +321,7 @@ def test_a_short_copy_fails_and_replaces_nothing(
 def test_excluding_more_keeps_the_usual_excludes(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    for name in ("var/chassis.ipc", "var/tls/key.pem", "skip.txt", "keep.txt"):
+    for name in ("var/chassis.ipc", "var/tls/key.pem", "var/chassis.lock", "skip.txt"):
         (project_root / name).parent.mkdir(parents=True, exist_ok=True)
         (project_root / name).write_text("x", encoding="utf-8")
     args = ["--home", str(project_root), "--no-log-file", "backup", "run", "--json"]
@@ -331,6 +331,7 @@ def test_excluding_more_keeps_the_usual_excludes(
         target = Path(json.loads(out[out.index("{") : out.rindex("}") + 1])["target"])
         names = {path.name for path in target.rglob("*")}
         assert not names & {"chassis.ipc", "key.pem", "skip.txt"}, more
+        assert not names & {"backup_engine.lock", "chassis.lock"}, more
 
 
 @posix

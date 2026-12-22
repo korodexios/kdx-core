@@ -66,7 +66,6 @@ class BackupEngineModule(Module):
         self._dest = Path("backups")
         self._include: tuple[str, ...] = ("*",)
         self._exclude: tuple[str, ...] = DEFAULT_EXCLUDES
-        self._withheld: tuple[Path, ...] = ()
         self._max_bytes: int | None = None
         self._dry_run = False
         self._follow_symlinks = False
@@ -117,7 +116,6 @@ class BackupEngineModule(Module):
         exclude = self.config.get_list("exclude", list(DEFAULT_EXCLUDES))
         self._include = tuple(str(item) for item in include) or ("*",)
         self._exclude = tuple(str(item) for item in exclude)
-        self._withheld = withheld_files(context.paths)
         raw_max = self.config.get_str("max_size", "")
         self._max_bytes = parse_size(raw_max) if raw_max.strip() else None
         self._dry_run = bool(self.config.get_bool("dry_run", False))
@@ -438,11 +436,12 @@ class BackupEngineModule(Module):
         source = Path(str(clean.get("source", self._source)))
         exclude = tuple(clean["exclude"]) if clean.get("exclude") else self._exclude
         exclude += tuple(clean.get("also_exclude") or ())
+        withheld = withheld_files(self.context.paths) if self.context is not None else ()
         return BackupSettings(
             source=source,
             dest=Path(str(clean.get("dest", self._dest))),
             include=tuple(clean["include"]) if clean.get("include") else self._include,
-            exclude=withhold(exclude, source, self._withheld),  # never the session secret
+            exclude=withhold(exclude, source, withheld),  # never the session secret
             max_bytes=clean.get("max_bytes", self._max_bytes),
             dry_run=bool(clean.get("dry_run", self._dry_run)),
             follow_symlinks=bool(clean.get("follow_symlinks", self._follow_symlinks)),
@@ -450,7 +449,7 @@ class BackupEngineModule(Module):
             recipient=backup_recipient(self.context.config, self.context.paths.root)
             if self.context is not None
             else "",
-            withheld=self._withheld,
+            withheld=withheld,
             scratch=Path(self.context.paths.state_dir) / "scratch" if self.context else None,
         )
 

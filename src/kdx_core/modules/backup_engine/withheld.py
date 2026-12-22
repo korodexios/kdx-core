@@ -1,7 +1,8 @@
 """Files a backup never copies, whatever its include and exclude lists say.
 
 ``var/chassis.ipc`` holds the running daemon's own token and ``var/tls/key.pem`` its TLS key.
-Both belong to this machine: a restored project makes new ones.
+Both belong to this machine: a restored project makes new ones. A lock file says who runs here
+now, and on Windows nobody else can read one that is held.
 
 ``data/session.key`` and ``data/owner.key`` key the console's session cookies. Next to
 ``users.json`` in a stolen backup they would mint a valid session, so they never leave the
@@ -30,6 +31,8 @@ def withheld_files(paths: Any) -> tuple[Path, ...]:
         base / OWNER_FILE,
         state / DISCOVERY_NAME,
         state / "tls" / "key.pem",
+        paths.lock_file,
+        *(paths.locks_dir / name for name in paths.named_lock_files()),
     )
 
 

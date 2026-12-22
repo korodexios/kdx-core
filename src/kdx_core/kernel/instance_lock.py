@@ -108,7 +108,7 @@ def pid_alive(pid: int) -> bool:
     detected. There the answer comes from ``OpenProcess`` instead - the same
     primitive ``tasklist`` uses - which is stdlib ``ctypes``, no extra package.
     """
-    if pid <= 0:
+    if not 0 < pid <= 0xFFFFFFFF:  # no system has more; a damaged file may say so
         return False
     if _current_platform() == "win32":  # pragma: no cover - Windows only
         return _pid_alive_windows(pid)
