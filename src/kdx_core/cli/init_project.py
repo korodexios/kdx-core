@@ -8,9 +8,11 @@ is real, importable, lint-clean code: no placeholder bodies, no empty functions.
 from __future__ import annotations
 
 import json
+import keyword
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,7 @@ from ..security.host_state import HOST_STATE
 from ..validate import ValidationResult
 from ..version import __version__ as CORE_VERSION
 from .container import container_files
+from .scaffold import MAX_NAME
 from .seed_quality import coverage_config, pre_commit_config, rules_test, size_ratchet_test
 from .seed_web import ci_tail
 from .ui_app import (
@@ -32,9 +35,11 @@ from .ui_app import (
 )
 
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
-RAW_NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
+RAW_NAME_PATTERN = re.compile(r"^[A-Za-z](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$")
 RESERVED_NAMES = frozenset(
     {"build", "dist", "docs", "kdx", "kdx_core", "kdx_ext", "src", "tests", "tools"}
+    | {*keyword.kwlist, *keyword.softkwlist, *sys.stdlib_module_names}  # never importable
+    | {"cryptography", "pytest", "rich", "ruff", "yaml"}  # what the project itself installs
 )
 DEFAULT_AUTHOR = "Korodexios"
 SEED_WEB_ROOT = Path(__file__).resolve().parent.parent / "resources" / "seed" / "web"
@@ -189,11 +194,15 @@ def validate_project_name(text: str) -> ValidationResult:
             "letters, digits, '-' or '_', starting with a letter",
             f"{raw!r} is not a usable project name",
         )
+    if len(raw) > MAX_NAME:
+        return ValidationResult.rejected(
+            f"at most {MAX_NAME} characters", f"{raw[:MAX_NAME]!r}... is too long"
+        )
     package = raw.lower().replace("-", "_")
     if package in RESERVED_NAMES:
         return ValidationResult.rejected(
-            "a name that is not reserved by the chassis",
-            f"{raw!r} collides with the chassis itself",
+            "a name nothing else uses",
+            f"{raw!r} collides with the chassis, Python or a package it needs",
         )
     if not NAME_PATTERN.match(package):
         return ValidationResult.rejected("lower_case package name", f"{raw!r} cannot be a package")
@@ -323,7 +332,7 @@ def prompt_project(
     author_value = str(author).strip()
     if not author_value:
         author_value = ux.ask_text("Author / owner", default=default_author())
-    ecosystem_value = ecosystem_key(ecosystem)
+    ecosystem_value = ecosystem_key(ecosystem) or ecosystem  # unknown: project_from_inputs says so
     if not ecosystem and not ui:
         chosen = ux.ask_choice("Target ecosystem", ECOSYSTEM_LABELS, default=ECOSYSTEM_LABELS[0])
         ecosystem_value = ecosystem_key(chosen) or "python"
@@ -342,13 +351,24 @@ def prompt_project(
     )
 
 
+def _made_just_now(entry: Path) -> bool:
+    """Return True for the run folders this very command made in an empty folder."""
+    if entry.name not in ("data", "var") or not entry.is_dir():
+        return False
+    return all(item.is_dir() or item.name == "kdx.log" for item in entry.rglob("*"))
+
+
 def init_project(target: Path, project: ProjectTemplate, *, force: bool = False) -> ProjectResult:
     """Write the project tree into *target*; refuse to overwrite without force."""
     destination = Path(target).expanduser()
     files = build_files(project)
     if destination.exists() and not force:
+        if not destination.is_dir():
+            raise ProjectError(f"{destination} is a file", hint="give --path a folder")
         existing = [
-            entry.name for entry in destination.iterdir() if entry.name not in IGNORED_WHEN_CHECKING
+            entry.name
+            for entry in destination.iterdir()
+            if entry.name not in IGNORED_WHEN_CHECKING and not _made_just_now(entry)
         ]
         if existing:
             sample = ", ".join(sorted(existing)[:4])

@@ -20,6 +20,7 @@ from rich.table import Table
 from rich.text import Text
 
 from ..constants import TAG_ASK, TAG_ERROR, TAG_NOTE, TAG_OK, tags_for
+from ..kernel.prompts import interruptible
 from ..kernel.rpc_output import capture_active
 from ..validate import ValidationResult, Validator
 from ..validate import require_float as _require_float
@@ -156,8 +157,9 @@ class UserExperience:
                 self._console.print(prompt_text, end="", markup=False)
                 answer = self._input_fn(prompt_text)
             else:
-                answer = self._console.input(prompt_text, markup=False)
-        except (EOFError, StopIteration, KeyboardInterrupt):
+                with interruptible():
+                    answer = self._console.input(prompt_text, markup=False)
+        except (EOFError, StopIteration):
             self._interactive = False
             self._console.print()
             self.note("input closed; continuing with defaults")

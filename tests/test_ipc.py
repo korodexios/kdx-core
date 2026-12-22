@@ -625,7 +625,8 @@ def request_health(port: int) -> bytes:
                 + chr(10)
             ).encode("utf-8")
         )
-        return connection.recv(65536)
+        with connection.makefile("rb") as reply:  # to the end: one recv may hold only the head
+            return reply.read()
 
 
 @pytest.mark.posix

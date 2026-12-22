@@ -223,7 +223,14 @@ class ThemeDesk:
         return int(ExitCode.SUCCESS)
 
     def _show(self, request: CliRequest) -> int:
-        payload = self.payload(prefs_user(request), request.option("name"))
+        name = request.option("name")
+        if name and name != SYSTEM_THEME:
+            try:
+                self._module.themes.get(str(name))
+            except ThemeError as exc:
+                write_line(f"{TAG_ERROR} {exc}")
+                return int(ExitCode.USAGE_ERROR)
+        payload = self.payload(prefs_user(request), name)
         if request.flag("css"):
             write_line(payload["css"].rstrip("\n"))
         elif request.flag("as_json"):

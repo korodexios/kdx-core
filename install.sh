@@ -22,10 +22,12 @@ YES=0
 DRY=0
 NO_PATH=0
 
+need() { [ -n "${2:-}" ] || { echo "$1 needs a value (try --help)" >&2; exit 2; }; }
+
 while [ $# -gt 0 ]; do
   case "$1" in
-    --lang) LANGUAGE="${2:-}"; shift 2 ;;
-    --source) SOURCE="${2:-}"; shift 2 ;;
+    --lang) need "$@"; LANGUAGE="$2"; shift 2 ;;
+    --source) need "$@"; SOURCE="$2"; shift 2 ;;
     --yes|-y) YES=1; shift ;;
     --dry-run) DRY=1; shift ;;
     --no-path-update) NO_PATH=1; shift ;;
@@ -37,6 +39,10 @@ done
 if [ -z "$LANGUAGE" ]; then
   case "${KDX_LOCALE:-${LC_ALL:-${LANG:-}}}" in sk*) LANGUAGE=sk ;; *) LANGUAGE=en ;; esac
 fi
+case "$LANGUAGE" in
+  sk|en) ;;
+  *) echo "the installer speaks en and sk, not '$LANGUAGE'; going on in English" >&2; LANGUAGE=en ;;
+esac
 
 # Colour only on a terminal that wants it.
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then

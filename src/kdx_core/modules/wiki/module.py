@@ -281,6 +281,7 @@ class WikiModule(Module):
                                 dest="limit",
                                 type="int",
                                 default=20,
+                                maximum=1_000_000,
                                 help="How many entries to show [20].",
                             ),
                             INTERNAL_ARG,

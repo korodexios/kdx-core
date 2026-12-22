@@ -183,6 +183,13 @@ class Database:
             else:
                 enable_wal(connection)
             yield connection
+        except sqlite3.DatabaseError as exc:
+            if type(exc) is not sqlite3.DatabaseError:
+                raise  # a constraint, a locked file, wrong SQL: the caller's to handle
+            raise DatabaseError(
+                f"{self._path} is damaged or no SQLite database: {exc}",
+                hint="put the file back from a backup, or move it away to start a new one",
+            ) from exc
         finally:
             connection.close()
 

@@ -140,7 +140,12 @@ def claim_target(target: Path) -> Path:
     write into one: the second gets a suffix, and retention still reads it as a stamp.
     """
     parent, label = target.parent, target.name
-    parent.mkdir(parents=True, exist_ok=True)
+    try:
+        parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise BackupError(
+            f"backup destination {parent} cannot be made: {exc}", hint="Point --dest at a folder."
+        ) from exc
     head, separator, tail = label.rpartition("-")
     base = head if separator and tail.isdigit() and parse_stamp(head) is not None else label
     candidate, index = target, 0

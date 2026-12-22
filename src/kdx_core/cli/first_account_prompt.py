@@ -16,6 +16,7 @@ from typing import Any
 from ..constants import TAG_ASK, TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.ipc_wire import WILDCARD_HOSTS
 from ..kernel.passwords import PasswordError
+from ..kernel.prompts import ask_line
 from ..kernel.user_passwords import has_admin
 from ..kernel.users import UserError, UserStore, validate_name
 from .password_prompt import ask_new_password
@@ -95,7 +96,7 @@ def _ask_name() -> str:
     shown = f" [{default}]" if default else ""
     while True:
         try:
-            answer = input(f"{TAG_ASK} {tr('Name of the first administrator')}{shown}: ")
+            answer = ask_line(f"{TAG_ASK} {tr('Name of the first administrator')}{shown}: ")
         except EOFError as exc:
             raise UserError("no name given") from exc
         try:

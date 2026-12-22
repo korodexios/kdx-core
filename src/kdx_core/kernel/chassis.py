@@ -24,7 +24,7 @@ from ..constants import (
     TAG_OK,
 )
 from ..events.bus import EventBus
-from ..exceptions import ChassisError, ConfigurationError
+from ..exceptions import ChassisError
 from ..logging.engine import (
     KdxLogger,
     build_logger,
@@ -51,6 +51,7 @@ from .contracts import (
     dedupe_rows,
     verify_contracts,
 )
+from .dependencies import dependency_checks, gate
 from .diagnostics import (
     DiagnosticCheck,
     DiagnosticSeverity,
@@ -438,32 +439,6 @@ class Chassis:
         self.bus.publish("core.initialized", {"modules": len(self.registry)}, source="chassis")
         return self
 
-    def _refuse_strict_discovery(self) -> None:
-        """Refuse the boot when discovery failed and the consumer asked it to.
-
-        'core.modules.strict_discovery' is the gate a project sets when running on an
-        untested chassis is worse than not running: a module that declares a
-        'requires_core' this chassis cannot satisfy, fails to import, breaks the
-        contract, or ships an unreadable manifest is a defect in the pairing, not a
-        detail to log and boot past. The refusal is one line naming the module and
-        what it required, and the exit code is the configuration error a deployment
-        script can branch on. Inspection commands never call this, so 'kdx doctor'
-        and 'kdx status' stay able to report the refusal instead of hiding it.
-        """
-        if not self.config.get_bool("core.modules.strict_discovery", False):
-            return
-        failures = self.discovery.failures
-        if not failures:
-            return
-        detail = failures[0].describe()
-        remaining = len(failures) - 1
-        tail = f"; {remaining} more discovery failure(s)" if remaining else ""
-        self.logger.error(f"{TAG_ERROR} strict discovery: {detail}{tail}")
-        raise ConfigurationError(
-            f"module discovery refused the boot: {detail}{tail}",
-            hint="fix the module, or set core.modules.strict_discovery: false to boot without it",
-        )
-
     def start(self, *, ipc: bool | None = None) -> Chassis:
         """Run module start hooks, open the control plane, and enter the running state."""
         allowed = (ChassisState.INITIALIZED, ChassisState.PREPARED, ChassisState.FAILED)
@@ -473,7 +448,7 @@ class Chassis:
                 hint="Call initialize() before start().",
             )
         end_quiet(self.context.logs.root_logger)  # a daemon keeps its console
-        self._refuse_strict_discovery()
+        gate(self)  # module problems, when strict_discovery is on
         self.ensure_initialized()
         self._acquire_instance_lock()
         note_problem(self.config, self.logger)
@@ -1314,7 +1289,9 @@ class Chassis:
                     module="chassis",
                 )
             )
-        return checks + security_checks(self)  # level, sleeping tokens (security/doctor.py)
+        return (
+            checks + dependency_checks(self) + security_checks(self)
+        )  # level, sleeping tokens (security/doctor.py)
 
     def run_once(self) -> int:
         """Publish a single tick; the frictionless path for CI and smoke tests."""

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -49,10 +51,13 @@ RESERVED_VERBS = frozenset(
         "api",
         "publish",
         "daemon",
+        "secrets",
     }
 )
 """Top-level commands the chassis owns: a module of that name would shadow or be shadowed."""
 
+MAX_NAME = 40
+"""Longest module or project name: the files a name is written into keep their line length."""
 LINE_LENGTH = 100
 """The line length of a seeded project's ruff configuration."""
 
@@ -104,6 +109,8 @@ def validate_module_name(name: str) -> str:
             "a module name is required",
             hint="Use lower_case with digits or underscores, for example 'backup_engine'.",
         )
+    if len(cleaned) > MAX_NAME:
+        raise ScaffoldError(f"a module name has at most {MAX_NAME} characters")
     if not MODULE_NAME_PATTERN.match(cleaned):
         raise ScaffoldError(
             f"{cleaned!r} is not a valid module name",
@@ -129,6 +136,22 @@ def check_not_reserved(parent: Path, name: str) -> Path:
     return parent
 
 
+def module_command(name: str, taken: Collection[str]) -> str:
+    """Return the module's top-level command: its first word, or all of them when that is taken."""
+    for command in (name.split("_")[0], name.replace("_", "-")):
+        if command not in taken:
+            return command
+    raise ScaffoldError(
+        f"the command {name.replace('_', '-')!r} already exists",
+        hint="Pick another module name; 'kdx --help' lists the commands.",
+    )
+
+
+def _one_line(text: str) -> str:
+    """Return *text* fit for one line of a docstring: no line break, no double quote."""
+    return " ".join(str(text).split()).replace("\\", "/").replace('"', "'")
+
+
 def scaffold_module(
     parent: Path,
     name: str,
@@ -136,10 +159,16 @@ def scaffold_module(
     title: str = "",
     force: bool = False,
     project_root: Path | None = None,
+    taken: Collection[str] = (),
 ) -> ScaffoldResult:
-    """Create a working module package in *parent*/*name* and return what was written."""
+    """Create a working module package in *parent*/*name* and return what was written.
+
+    *taken* are the top-level commands the program has already: two owners of one command
+    stop every 'kdx' call, so the module gets another one, or is refused.
+    """
     cleaned = validate_module_name(name)
     parent = check_not_reserved(Path(parent), cleaned)
+    command = module_command(cleaned, {*RESERVED_VERBS, *taken})
     directory = parent / cleaned
     if not parent.exists():
         try:
@@ -157,11 +186,11 @@ def scaffold_module(
         )
     directory.mkdir(parents=True, exist_ok=True)
     class_name = pascal_case(cleaned)
-    description = title.strip() or f"{cleaned} module for the kdx chassis."
+    description = _one_line(title) or f"{cleaned} module for the kdx chassis."
     result = ScaffoldResult(directory=directory, replaced=existed)
     files = {
         "kdx_module.toml": _manifest(cleaned, description),
-        "module.py": _module_source(cleaned, class_name, description),
+        "module.py": _module_source(cleaned, class_name, description, command),
         "__init__.py": _package_source(cleaned, class_name, description),
     }
     for filename, content in files.items():
@@ -185,7 +214,7 @@ def _manifest(name: str, description: str) -> str:
     return (
         "[module]\n"
         f'name = "{name}"\n'
-        f'description = "{description}"\n'
+        f"description = {json.dumps(description, ensure_ascii=False)}\n"
         'version = "0.1.0"\n'
         'entrypoint = "module.MODULE"\n'
         "priority = 100\n"
@@ -204,8 +233,7 @@ def _package_source(name: str, class_name: str, description: str) -> str:
     )
 
 
-def _module_source(name: str, class_name: str, description: str) -> str:
-    command = name.split("_")[0]
+def _module_source(name: str, class_name: str, description: str, command: str) -> str:
     return (
         f'"""{name} module: {description}"""\n\n'
         "from __future__ import annotations\n\n"
@@ -217,7 +245,7 @@ def _module_source(name: str, class_name: str, description: str) -> str:
         f"class {class_name}Module(Module):\n"
         f'    """{description}"""\n\n'
         f'    name = "{name}"\n'
-        f'    description = "{description}"\n'
+        f"    description = {json.dumps(description, ensure_ascii=False)}\n"
         '    version = "0.1.0"\n\n'
         "    reports = 0\n\n"
         "    def init(self, context: Any) -> None:\n"

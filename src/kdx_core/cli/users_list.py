@@ -34,7 +34,10 @@ def opened_by(user: UserRecord, config: Any) -> str:
 
 def when(stamp: float) -> str:
     """Return *stamp* as local time, '-' for never."""
-    return datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M:%S") if stamp else "-"
+    try:
+        return datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M:%S") if stamp else "-"
+    except (OverflowError, OSError, ValueError):  # a year no calendar has
+        return "-"
 
 
 def _as_json(users: list[UserRecord], store: UserStore, config: Any) -> dict[str, Any]:

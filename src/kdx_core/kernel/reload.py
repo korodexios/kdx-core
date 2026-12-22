@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from .ipc import IpcServer
 
 RELOAD_FAILED_EVENT = "core.config.reload_failed"
-_SERIAL = threading.RLock()
+RELOAD_LOCK = threading.RLock()
 
 
 def reload_guarded(chassis: Chassis) -> dict[str, Any]:
@@ -39,7 +39,7 @@ def reload_guarded(chassis: Chassis) -> dict[str, Any]:
     ``{"reloaded": False, "error": ..., "hint": ...}`` and leaves the live configuration,
     the reload counter and every module's view untouched.
     """
-    with _SERIAL:
+    with RELOAD_LOCK:
         try:
             return chassis.reload_config()
         except Exception as caught:  # whatever a broken file raises, the daemon lives on

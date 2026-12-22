@@ -47,8 +47,9 @@ def chassis(project_root):
 
 
 def test_names_are_safe_for_every_manager(chassis) -> None:
-    assert service_name(chassis, "My Service!") == "my-service"
-    assert service_name(chassis, "---") == "kdx-core"
+    for wrong in ("My Service!", "---", "../x"):  # not quietly another name than the one asked for
+        with pytest.raises(ValueError, match="no service name"):
+            service_name(chassis, wrong)
     assert service_name(chassis, None).startswith("kdx")
     for project, name in (
         ("shop", "kdx-shop"),

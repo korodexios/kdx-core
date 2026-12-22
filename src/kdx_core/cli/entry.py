@@ -15,7 +15,7 @@ from ..config.loaders import normalize_alias_mapping
 from ..constants import TAG_ERROR, TAG_NOTE, TRACEBACK_ENV_VAR, ExitCode
 from ..exceptions import CliError, KdxError
 from ..kernel.chassis import Chassis, ChassisOptions, stdin_is_tty
-from ..kernel.cli_contract import CliRequest
+from ..kernel.cli_contract import CliCommand, CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, IpcDiscovery
 from ..logging.quiet import quiet_one_shot
 from ..paths import AppPaths
@@ -27,10 +27,12 @@ from .container_doctor import container_command
 from .conventions import conventions_command
 from .db import db_command
 from .docs_sync import docs_command
+from .json_answer import ANSWER
 from .language import locale_command
 from .limiter import limiter_command
 from .playbook import playbook_command
 from .proposal import proposal_command
+from .reader import console_command
 from .remote import remote_commands
 from .render import set_translator, tr, translated_help, write_line
 from .reset import reset_command
@@ -63,6 +65,7 @@ def build_bootstrap_parser() -> argparse.ArgumentParser:
         prog=DEFAULT_PROG,
         description="kdx-core chassis console.",
         add_help=False,
+        allow_abbrev=False,  # a command's own --module is not the global --modules-dir
         parents=[global_flags()],
     )
 
@@ -478,12 +481,14 @@ def _options(namespace: argparse.Namespace) -> ChassisOptions:
 
 
 def _render_error(exc: KdxError, *, verbose: bool) -> None:
+    ANSWER.failed(exc.message)
     print(exc.render(), file=sys.stderr)
     if verbose or os.environ.get(TRACEBACK_ENV_VAR, "").strip():
         print("".join(traceback.format_exception(exc)).rstrip(), file=sys.stderr)
 
 
 def _render_unexpected(exc: BaseException, *, verbose: bool) -> None:
+    ANSWER.failed(f"unexpected {type(exc).__name__}: {exc}")
     print(f"{TAG_ERROR} unexpected {type(exc).__name__}: {exc}", file=sys.stderr)
     if verbose or os.environ.get(TRACEBACK_ENV_VAR, "").strip():
         print("".join(traceback.format_exception(exc)).rstrip(), file=sys.stderr)
@@ -589,6 +594,26 @@ def _ensure_streams() -> None:
             setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115
 
 
+def _tool_commands() -> tuple[CliCommand, ...]:
+    """Return the command groups that need nothing but the project folder."""
+    return (
+        service_command(),
+        locale_command(),
+        playbook_command(),
+        agents_command(),
+        conventions_command(),
+        docs_command(),
+        brief_command(),
+        proposal_command(),
+        reset_command(),
+        txn_command(),
+        limiter_command(),
+        db_command(),
+        container_command(),
+    )
+
+
+@console_command
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the console client and return the process exit code.
 
@@ -629,23 +654,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             surface.add_command(command)
         surface.add_command(wizard_command())
         surface.add_command(tls_command())
-        for command in (users_command(), secrets_command(), audit_command()):
+        for command in (users_command(), secrets_command(), audit_command(), *remote_commands()):
             surface.add_command(command)
-        for command in remote_commands():
+        for command in _tool_commands():
             surface.add_command(command)
-        surface.add_command(service_command())
-        surface.add_command(locale_command())
-        surface.add_command(playbook_command())
-        surface.add_command(agents_command())
-        surface.add_command(conventions_command())
-        surface.add_command(docs_command())
-        surface.add_command(brief_command())
-        surface.add_command(proposal_command())
-        surface.add_command(reset_command())
-        surface.add_command(txn_command())
-        surface.add_command(limiter_command())
-        surface.add_command(db_command())
-        surface.add_command(container_command())
         chassis.reserved_cli = frozenset(surface.names())
         chassis.collect_cli(surface)
 
@@ -653,6 +665,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             namespace = parser.parse_args(argv)
         except SystemExit as parse_exit:
             return _system_exit_code(parse_exit)
+        ANSWER.begin(bool(getattr(namespace, "as_json", False)))
 
         collisions = chassis.registry.cli_collisions(chassis.reserved_cli)
         if collisions and getattr(namespace, "command", None) != "doctor":
@@ -687,6 +700,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except KdxError as exc:
         _render_error(exc, verbose=bool(getattr(pre_args, "verbose", False)))
         return int(exc.exit_code)
+    except BrokenPipeError:
+        raise  # 'kdx ... | head': console_command answers it
     except KeyboardInterrupt:
         print(f"{TAG_NOTE} interrupted", file=sys.stderr)
         return int(ExitCode.ABORTED)

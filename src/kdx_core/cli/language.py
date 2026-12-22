@@ -38,6 +38,7 @@ from ..kernel.i18n_extract import (
     todo_items,
 )
 from .locale_refresh import refresh_catalogs
+from .locale_write import may_write, save
 from .render import dump_json, print_key_values, print_table, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -309,6 +310,13 @@ def _set(request: CliRequest) -> int:
     return int(ExitCode.SUCCESS)
 
 
+def _no_domain(request: CliRequest, domain: str) -> int:
+    known = ", ".join(sorted(_service(request).domains()))
+    text = "no message domain named {name}; known: {known}"
+    write_line(f"{TAG_ERROR} " + _t(request, text, name=repr(domain), known=known))
+    return int(ExitCode.USAGE_ERROR)
+
+
 def _reports(request: CliRequest) -> list[CatalogReport]:
     service = _service(request)
     domain = request.option("domain", "")
@@ -324,15 +332,7 @@ def _check(request: CliRequest) -> int:
     service = _service(request)
     domain = str(request.option("domain", ""))
     if domain and domain not in service.domains():
-        known = ", ".join(sorted(service.domains()))
-        message = _t(
-            request,
-            "no message domain named {name}; known: {known}",
-            name=repr(domain),
-            known=known,
-        )
-        write_line(f"{TAG_ERROR} {message}")
-        return int(ExitCode.USAGE_ERROR)
+        return _no_domain(request, domain)
     reports = _reports(request)
     incomplete = [report for report in reports if not report.complete]
     if request.flag("as_json"):
@@ -379,15 +379,7 @@ def _extract(request: CliRequest) -> int:
     domain = str(request.option("domain", CORE_DOMAIN))
     directory = service.domains().get(domain)
     if directory is None:
-        known = ", ".join(sorted(service.domains()))
-        message = _t(
-            request,
-            "no message domain named {name}; known: {known}",
-            name=repr(domain),
-            known=known,
-        )
-        write_line(f"{TAG_ERROR} {message}")
-        return int(ExitCode.USAGE_ERROR)
+        return _no_domain(request, domain)
     default_source = Path(__file__).resolve().parent.parent
     source = Path(str(request.option("source", default_source)))
     if not source.is_dir():
@@ -398,6 +390,10 @@ def _extract(request: CliRequest) -> int:
         write_line(
             f"{TAG_ERROR} " + _t(request, "no Python strings to extract under {path}", path=source)
         )
+        return int(ExitCode.USAGE_ERROR)
+    if not request.flag("check_only") and not may_write(
+        directory, domain, sorted(service.domains())
+    ):
         return int(ExitCode.USAGE_ERROR)
     template = directory / f"{domain}.pot"
     wanted = render_pot(domain, messages)
@@ -411,8 +407,7 @@ def _extract(request: CliRequest) -> int:
             + _t(request, "{path} is out of date; run kdx locale extract", path=template)
         )
         return int(ExitCode.CONFIG_ERROR)
-    directory.mkdir(parents=True, exist_ok=True)
-    template.write_text(wanted, encoding="utf-8", newline="\n")
+    save(template, wanted)
     write_line(
         f"{TAG_OK} "
         + _t(request, "{count} strings written to {path}", count=len(messages), path=template)
@@ -443,14 +438,8 @@ def _tidy(request: CliRequest) -> int:
     service = _service(request)
     domain = str(request.option("domain", CORE_DOMAIN))
     if domain not in service.domains():
-        known = ", ".join(sorted(service.domains()))
-        message = _t(
-            request,
-            "no message domain named {name}; known: {known}",
-            name=repr(domain),
-            known=known,
-        )
-        write_line(f"{TAG_ERROR} {message}")
+        return _no_domain(request, domain)
+    if not may_write(service.domains()[domain], domain, sorted(service.domains())):
         return int(ExitCode.USAGE_ERROR)
     total = 0
     for locale in service.locales(domain):
@@ -467,7 +456,7 @@ def _tidy(request: CliRequest) -> int:
         text, _ = tidy_po(text)
         removed = max(0, len(parse_po(before)) - len(parse_po(text))) + len(parse_obsolete(before))
         if text != before:
-            catalog.path.write_text(text, encoding="utf-8", newline="\n")
+            save(catalog.path, text)
         total += removed
         write_line(
             f"{TAG_NOTE} "
@@ -477,22 +466,14 @@ def _tidy(request: CliRequest) -> int:
     return int(ExitCode.SUCCESS)
 
 
-def _target(request: CliRequest) -> tuple[str, str, Path] | int:
+def _target(request: CliRequest, *, writes: bool = True) -> tuple[str, str, Path] | int:
     """Return (domain, locale, catalogue path) or an exit code after saying what is wrong."""
     service = _service(request)
     domain = str(request.option("domain", CORE_DOMAIN))
     directory = service.domains().get(domain)
     locale = normalize_locale(str(request.option("locale", "")))
     if directory is None:
-        known = ", ".join(sorted(service.domains()))
-        message = _t(
-            request,
-            "no message domain named {name}; known: {known}",
-            name=repr(domain),
-            known=known,
-        )
-        write_line(f"{TAG_ERROR} {message}")
-        return int(ExitCode.USAGE_ERROR)
+        return _no_domain(request, domain)
     if not locale or locale == DEFAULT_LOCALE:
         write_line(
             f"{TAG_ERROR} "
@@ -502,6 +483,8 @@ def _target(request: CliRequest) -> tuple[str, str, Path] | int:
                 value=repr(str(request.option("locale", ""))),
             )
         )
+        return int(ExitCode.USAGE_ERROR)
+    if writes and not may_write(directory, domain, sorted(service.domains())):
         return int(ExitCode.USAGE_ERROR)
     return domain, locale, directory / locale / f"{domain}.po"
 
@@ -527,15 +510,14 @@ def _add(request: CliRequest) -> int:
     template = _template(request, domain)
     if template is None:
         return int(ExitCode.CONFIG_ERROR)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(new_po(domain, locale, template), encoding="utf-8", newline="\n")
+    save(path, new_po(domain, locale, template))
     write_line(f"{TAG_OK} " + _t(request, "{path} created", path=path))
     write_line(f"{TAG_NOTE} " + _t(request, "next: kdx locale todo {locale} --json", locale=locale))
     return int(ExitCode.SUCCESS)
 
 
 def _todo(request: CliRequest) -> int:
-    target = _target(request)
+    target = _target(request, writes=False)
     if isinstance(target, int):
         return target
     domain, locale, path = target
@@ -579,7 +561,7 @@ def _todo(request: CliRequest) -> int:
 
 
 def _apply(request: CliRequest) -> int:
-    target = _target(request)
+    target = _target(request, writes=not request.flag("dry_run"))
     if isinstance(target, int):
         return target
     domain, locale, path = target
@@ -603,8 +585,7 @@ def _apply(request: CliRequest) -> int:
         domain, locale, template, current, {str(k): str(v) for k, v in raw.items()}
     )
     if not request.flag("dry_run") and applied:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="\n")
+        save(path, text)
     write_line(
         f"{TAG_OK} "
         + _t(

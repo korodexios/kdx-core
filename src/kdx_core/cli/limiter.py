@@ -10,9 +10,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING, cast
 
-from ..constants import TAG_NOTE, TAG_OK, ExitCode
+from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
-from ..kernel.limiter import LimiterRegistry, read_limiter_states
+from ..kernel.limiter import LimiterRegistry, RateLimiter, read_limiter_states
 from .render import dump_json, print_table, tr, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -20,6 +20,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 LIMITERS_DIR_NAME = "limiters"
 JSON_ARG = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
+MAX_COOLDOWN_DAYS = 3650
 NAME_ARG = CliArgument(("name",), metavar="NAME", help="Limiter name (see 'kdx limiter list').")
 
 
@@ -74,6 +75,15 @@ def _registry(request: CliRequest) -> LimiterRegistry:
     return LimiterRegistry(chassis.paths.durable_dir / LIMITERS_DIR_NAME)
 
 
+def _named(request: CliRequest) -> RateLimiter | None:
+    """Return the limiter the command names, or None after saying that it cannot be one."""
+    try:
+        return _registry(request).get(str(request.option("name")), declared=False)
+    except ValueError as exc:
+        write_line(f"{TAG_ERROR} {exc}")
+        return None
+
+
 def _list(request: CliRequest) -> int:
     rows = read_limiter_states(_registry(request).directory)
     if request.flag("as_json"):
@@ -104,7 +114,11 @@ def _cooldown(request: CliRequest) -> int:
     if hours <= 0 and minutes <= 0:
         write_line(f"{TAG_NOTE} " + tr("give --hours or --minutes"))
         return int(ExitCode.USAGE_ERROR)
-    limiter = _registry(request).get(str(request.option("name")), declared=False)
+    if hours * 60 + minutes > MAX_COOLDOWN_DAYS * 1440:
+        write_line(f"{TAG_ERROR} " + tr("at most {days} days", days=MAX_COOLDOWN_DAYS))
+        return int(ExitCode.USAGE_ERROR)
+    if (limiter := _named(request)) is None:
+        return int(ExitCode.USAGE_ERROR)
     until = limiter.cooldown(hours, minutes=minutes, reason=str(request.option("reason") or ""))
     if request.flag("as_json"):
         dump_json({"name": limiter.name, "cooldown_until": until})
@@ -116,7 +130,8 @@ def _cooldown(request: CliRequest) -> int:
 
 
 def _clear(request: CliRequest) -> int:
-    limiter = _registry(request).get(str(request.option("name")), declared=False)
+    if (limiter := _named(request)) is None:
+        return int(ExitCode.USAGE_ERROR)
     had = limiter.clear_cooldown()
     if request.flag("as_json"):
         dump_json({"name": limiter.name, "was_cooling_down": had})

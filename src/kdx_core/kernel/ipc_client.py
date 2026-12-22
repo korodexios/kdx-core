@@ -101,6 +101,8 @@ class IpcDiscovery:
         text = str(target).strip()
         if not text:
             raise IpcError("no endpoint given", hint="pass --target http://host:port")
+        if any(char.isspace() or not char.isprintable() for char in text):
+            raise IpcError(f"{target!r} is not an address", hint="pass --target http://host:port")
         if "://" not in text:
             text = "http://" + text
         parts = urllib.parse.urlsplit(text)

@@ -21,8 +21,9 @@ from .console_access import console_owns
 from .context import CoreContext
 from .contract import ModuleSpec, ModuleState, check_contract
 from .contracts import ContractRow, contract_rows
+from .dependencies import refuse, unmet
 from .diagnostics import DiagnosticCheck
-from .discovery import DiscoveryReport
+from .discovery import DiscoveryReport, rejected
 from .hooks import CheckCache, call_hook
 from .ipc import IpcRoute, IpcStaticMount
 from .shutdown import Budget
@@ -432,6 +433,7 @@ class ModuleRegistry:
                 added.append(self.register(candidate.instance, candidate.spec))
             except ModuleContractError as exc:
                 self._logger.error(f"rejected module {candidate.spec.name}: {exc.message}")
+                report.failures.append(rejected(candidate, exc))
         return added
 
     def get(self, name: str) -> RegisteredModule | None:
@@ -514,7 +516,9 @@ class ModuleRegistry:
         for record in self.ordered():
             if record.state is not ModuleState.NEW:
                 continue
-            results.append(self._run(record, "init", partial(_call_init, record, context)))
+            why = unmet(record, self._records, ModuleState.INITIALIZED)
+            call = partial(refuse, why) if why else partial(_call_init, record, context)
+            results.append(self._run(record, "init", call))
             if record.initialized:
                 self.collect_declarations(record.spec.name)
         return results
@@ -531,7 +535,9 @@ class ModuleRegistry:
                 continue
             if halt is not None and halt():
                 break
-            results.append(self._run(record, "start", record.module.start))
+            why = unmet(record, self._records, ModuleState.RUNNING)
+            call = partial(refuse, why) if why else record.module.start
+            results.append(self._run(record, "start", call))
         return results
 
     def stop_all(self, timeout: float | None = DEFAULT_STOP_TIMEOUT) -> list[RegisteredModule]:

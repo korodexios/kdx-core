@@ -254,7 +254,7 @@ def test_strict_discovery_refuses_the_boot_with_a_configuration_error(
     assert "module discovery refused the boot" in captured.err
     assert main([*args, "doctor"]) == int(ExitCode.ERROR)
     capsys.readouterr()
-    assert main([*args, "doctor", "--json"]) == int(ExitCode.SUCCESS)
+    assert main([*args, "doctor", "--json"]) == int(ExitCode.ERROR)
     report = load_json(capsys.readouterr().out)
     severities = [
         check["severity"]

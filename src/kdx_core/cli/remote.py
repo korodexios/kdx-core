@@ -11,7 +11,10 @@ import sys
 from typing import Any
 from urllib.parse import quote
 
+import yaml
+
 from .. import yamlio
+from ..config.loaders import yaml_problem
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..jsonio import loads
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
@@ -181,7 +184,14 @@ def _daemon_config_set(request: CliRequest) -> int:
     if value is None:
         write_line(f"{TAG_ERROR} " + tr("give a value: kdx daemon config set KEY VALUE"))
         return int(ExitCode.USAGE_ERROR)
-    return _edit(request, {"set": {key: yamlio.safe_load(str(value))}}, key)
+    try:
+        parsed = yamlio.safe_load(str(value))
+    except yaml.YAMLError as exc:
+        write_line(
+            f"{TAG_ERROR} " + tr("the value is not valid YAML: {why}", why=yaml_problem(exc))
+        )
+        return int(ExitCode.USAGE_ERROR)
+    return _edit(request, {"set": {key: parsed}}, key)
 
 
 def _daemon_config_unset(request: CliRequest) -> int:
@@ -265,7 +275,9 @@ def publish_command() -> CliCommand:
 
 def daemon_command() -> CliCommand:
     """Return 'kdx daemon': logs, configuration and audit of a daemon, local or --target."""
-    lines = CliArgument(("-n", "--lines"), dest="lines", type="int", help="How many [50].")
+    lines = CliArgument(
+        ("-n", "--lines"), dest="lines", type="int", maximum=1_000_000, help="How many [50]."
+    )
     key = CliArgument(("key",), metavar="KEY", help="Configuration key, for example core.locale.")
     return CliCommand(
         name="daemon",

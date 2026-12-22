@@ -103,6 +103,7 @@ def core_commands(chassis: Chassis) -> list[CliCommand]:
                     dest="lines",
                     metavar="N",
                     type="int",
+                    maximum=1_000_000,
                     help="print the last N lines [50]",
                 ),
                 CliArgument(
@@ -482,6 +483,14 @@ def _version_command(request: CliRequest) -> int:
     return int(ExitCode.SUCCESS)
 
 
+def _doctor_verdict(report: dict[str, Any]) -> int:
+    """Return the exit code of 'kdx doctor', the same for people and for --json."""
+    collisions = dict(report.get("cli") or {}).get("collisions")
+    errors = dict(report.get("diagnostics") or {}).get("errors")
+    failed = report["modules"]["failed"] or errors or collisions
+    return int(ExitCode.ERROR if failed else ExitCode.SUCCESS)
+
+
 def _doctor_command(request: CliRequest) -> int:
     """Render the environment inspection report.
 
@@ -499,7 +508,7 @@ def _doctor_command(request: CliRequest) -> int:
     report["language"] = {"locale": language.locale, "available": list(language.locales())}
     if request.flag("as_json"):
         dump_json(report)
-        return int(ExitCode.SUCCESS)
+        return _doctor_verdict(report)
 
     print_section("Chassis")
     print_key_values(
@@ -704,9 +713,7 @@ def _doctor_command(request: CliRequest) -> int:
         write_status("module discovery problems:", tag=TAG_NOTE)
         for failure in report["discovery"]["failures"]:
             write_line(f"  {TAG_ERROR} {failure['name']} [{failure['stage']}] {failure['message']}")
-    if modules["failed"] or diagnostics.get("errors") or collisions:
-        return int(ExitCode.ERROR)
-    return int(ExitCode.SUCCESS)
+    return _doctor_verdict(report)
 
 
 def _modules_list_command(request: CliRequest) -> int:
@@ -1048,7 +1055,12 @@ def _modules_create_command(request: CliRequest) -> int:
             return int(ExitCode.SUCCESS)
     try:
         result = scaffold_module(
-            parent, name, title=title, force=force, project_root=chassis.paths.root
+            parent,
+            name,
+            title=title,
+            force=force,
+            project_root=chassis.paths.root,
+            taken=_commands_beside(chassis, name),
         )
     except ScaffoldError as exc:
         write_line(f"{TAG_ERROR} {exc}")
@@ -1067,7 +1079,8 @@ def _modules_create_command(request: CliRequest) -> int:
     write_status(tr("module {name} created", name=name))
     print_key_values(rows)
     builtin = Path(chassis.paths.builtin_modules_dir)
-    if result.directory.parent.resolve() != builtin.resolve():
+    seen = {builtin.resolve(), *(Path(item) for item in chassis.paths.extra_module_dirs)}
+    if result.directory.parent.resolve() not in seen:
         write_line(
             f"{TAG_NOTE} "
             + tr(
@@ -1077,6 +1090,12 @@ def _modules_create_command(request: CliRequest) -> int:
         )
     write_line(f"{TAG_NOTE} next: kdx modules list")
     return int(ExitCode.SUCCESS)
+
+
+def _commands_beside(chassis: Chassis, name: str) -> set[str]:
+    """Return every top-level command except those of module *name* (it may be replaced)."""
+    others = (item for item in chassis.registry.ordered() if item.spec.name != name)
+    return {*chassis.reserved_cli, *(cmd.name for item in others for cmd in item.commands)}
 
 
 def _modules_show_command(request: CliRequest) -> int:
@@ -1354,12 +1373,20 @@ def _client_discovery(request: CliRequest, chassis: Chassis) -> tuple[IpcDiscove
         return None, discovery_path
 
 
+def _may_answer(request: CliRequest, discovery: IpcDiscovery) -> bool:
+    """Return False only for a local daemon that is gone: a --target has no process here."""
+    return bool(request.option("target")) or discovery.is_process_alive()
+
+
 def _reload_command(request: CliRequest) -> int:
     """Ask a running daemon to re-read its configuration over the control plane."""
     chassis = _chassis(request)
     timeout = float(chassis.config.get_float("core.ipc.timeout", 2.0))
     discovery, discovery_path = _client_discovery(request, chassis)
-    if discovery is None or not discovery.is_process_alive():
+    if discovery is None or not _may_answer(request, discovery):
+        if request.flag("as_json"):
+            json_no_daemon(discovery_path)
+            return int(ExitCode.SUCCESS)
         write_line(f"{TAG_NOTE} chassis daemon is not running")
         write_line(
             f"{TAG_NOTE} " + tr("looked for {discovery_path}", discovery_path=discovery_path)
@@ -1419,7 +1446,7 @@ def _rpc_command(request: CliRequest) -> int:
             return int(ExitCode.USAGE_ERROR)
         args = {str(key): value for key, value in decoded.items()}
     discovery, discovery_path = _client_discovery(request, chassis)
-    if discovery is None or not discovery.is_process_alive():
+    if discovery is None or not _may_answer(request, discovery):
         if request.flag("as_json"):
             return json_no_daemon(discovery_path)
         write_line(f"{TAG_NOTE} no chassis daemon answering; run 'kdx run' first")

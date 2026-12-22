@@ -435,12 +435,16 @@ def _submit(request: CliRequest) -> int:
     except ValueError as exc:
         write_line(f"{TAG_ERROR} " + tr("--payload is not valid JSON: {error}", error=str(exc)))
         return int(ExitCode.USAGE_ERROR)
-    task = _queue(request).submit(
-        str(request.option("kind")),
-        payload,
-        max_attempts=int(request.option("max_attempts") or 3),
-        delay=float(request.option("delay") or 0.0),
-    )
+    try:
+        task = _queue(request).submit(
+            str(request.option("kind")),
+            payload,
+            max_attempts=int(request.option("max_attempts") or 3),
+            delay=float(request.option("delay") or 0.0),
+        )
+    except ValueError as exc:
+        write_line(f"{TAG_ERROR} " + tr("the task was not accepted: {error}", error=str(exc)))
+        return int(ExitCode.USAGE_ERROR)
     if request.flag("as_json"):
         dump_json(task.as_dict())
     else:

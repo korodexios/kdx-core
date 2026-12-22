@@ -39,7 +39,7 @@ every project on it has to follow the steps below when it moves to this version.
 ### Migration
 
 1. Before the update, while the old version is still installed, remove the service by its present
-   name: `kdx service uninstall --name NAME`. Otherwise two services run one project.
+   name: `kdx service uninstall --service NAME`. Otherwise two services run one project.
 2. Uninstall the old distribution first, then install the new one:
    `uv pip uninstall korodexios-core`, then in `pyproject.toml`
    `kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0` and `uv sync` (the tags up

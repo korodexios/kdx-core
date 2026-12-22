@@ -9,11 +9,14 @@ without touching stdin.
 from __future__ import annotations
 
 import argparse
-from collections.abc import Sequence
+from argparse import ArgumentTypeError
+from collections.abc import Callable, Sequence
+from pathlib import Path
 from typing import Any
 
 from ..constants import TAG_NOTE, ExitCode
 from ..kernel.cli_contract import BODY_ONLY, CliArgument, CliCommand, CliRequest
+from ..kernel.cli_numbers import finite_number, whole_number
 from ..validate import require_text
 from .ux import MenuOption, UserExperience
 
@@ -169,10 +172,12 @@ class RootWizard:
         if argument.action in ("store_true", "store_false", "count"):
             fallback = bool(argument.default) if argument.default is not None else False
             return self._ux.confirm(f"{path}: {label}", default=overrides.get(dest, fallback))
-        suggestion = self._suggestion_for(dest)
+        suggestion = self._suggestion_for(dest, path)
         if suggestion:
             return self._ux.ask_choice(f"{path}: {label}", suggestion, default=str(suggestion[0]))
         kind = _TYPE_PROMPTS.get(str(argument.type or ""))
+        if argument.default is None and not argument.choices and _may_stay_empty(argument):
+            return self._ask_optional(label, argument, kind)
         default_text = "" if argument.default is None else str(argument.default)
         if kind == "int":
             return self._ux.ask_int(label, default=int(argument.default or 0))
@@ -195,9 +200,26 @@ class RootWizard:
             )
         return self._ux.ask_text(label, default=default_text)
 
-    def _suggestion_for(self, dest: str) -> list[str]:
-        """Offer friendly choices for well-known argument names."""
-        if dest == "name":
+    def _ask_optional(self, label: str, argument: CliArgument, kind: str | None) -> Any:
+        """Ask for a value the command can do without; Enter leaves it out."""
+        kinds: dict[str, Callable[[str], Any]] = {
+            "int": whole_number,
+            "float": finite_number,
+            "path": Path,
+        }
+        convert = kinds.get(kind or "", str)
+        while text := self._ux.ask_text(f"{label} (Enter: none)", default=""):
+            try:
+                value = convert(text)
+            except (ArgumentTypeError, ValueError) as exc:
+                self._ux.error(str(exc))
+                continue
+            return [value] if argument.nargs in ("*", "+") else value
+        return [] if argument.nargs == "*" else None
+
+    def _suggestion_for(self, dest: str, path: str) -> list[str]:
+        """Offer the loaded modules where the command asks for one ('kdx modules show NAME')."""
+        if dest == "name" and path.partition(" ")[0] in ("modules", "module-reload"):
             registry = getattr(self._context, "registry", None)
             if registry is not None:
                 return list(registry.names())
@@ -205,6 +227,12 @@ class RootWizard:
 
     def __repr__(self) -> str:
         return f"RootWizard(commands={len(self._commands)}, interactive={self._ux.interactive})"
+
+
+def _may_stay_empty(argument: CliArgument) -> bool:
+    if argument.is_positional:
+        return argument.nargs in ("?", "*")
+    return not argument.required
 
 
 def _argument_label(argument: CliArgument, dest: str) -> str:

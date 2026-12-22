@@ -12,6 +12,8 @@ from typing import Any, TypeVar
 
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, tags_for
 from ..kernel.i18n_extract import PLACEHOLDER_VALUES
+from ..kernel.rpc_output import capture_active
+from .json_answer import ANSWER
 
 _TAGS = frozenset({TAG_ERROR, TAG_NOTE, TAG_OK, "[?]", "[!]", "[i]"})
 
@@ -123,6 +125,9 @@ def write_line(message: str = "", *, stream: Any = None, raw: bool = False) -> N
     through (a daemon's output, a log line, a document, a diff): ``running`` stays ``running``
     in every language, so a script can grep it.
     """
+    if stream is None and ANSWER.on and not capture_active():
+        raw = ANSWER.takes(message, raw=raw)
+        stream = None if raw else sys.stderr
     target = sys.stdout if stream is None else stream
     shown = message if raw or target is not sys.stdout else _tr_message(message)
     print(_ascii_tags(printable(shown), target), file=target)
@@ -213,7 +218,7 @@ def print_section(title: str, *, indent: int = 0, stream: Any = None) -> None:
 
 def dump_json(payload: Any, *, stream: Any = None) -> None:
     """Print *payload* as pretty JSON on the UI channel."""
-    write_line(json.dumps(payload, indent=2, sort_keys=True, default=str), stream=stream)
+    write_line(json.dumps(payload, indent=2, sort_keys=True, default=str), stream=stream, raw=True)
 
 
 def format_bool(value: bool) -> str:

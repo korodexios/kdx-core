@@ -7,6 +7,7 @@ from typing import Any
 
 from ..kernel.i18n import parse_po
 from ..kernel.i18n_extract import compose_po
+from .locale_write import save
 
 
 def refresh_catalogs(
@@ -25,7 +26,7 @@ def refresh_catalogs(
         before = catalog.path.read_text(encoding="utf-8")
         text, _, _ = compose_po(domain, locale, wanted, before, {})
         if text != before:
-            catalog.path.write_text(text, encoding="utf-8", newline="\n")
+            save(catalog.path, text)
         had = {entry.msgid for entry in parse_po(before)}
         rows.append((locale, len(set(keys) - had), len(had - set(keys))))
     return rows

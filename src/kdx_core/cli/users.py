@@ -143,6 +143,7 @@ def audit_command() -> CliCommand:
                 dest="lines",
                 type="int",
                 default=50,
+                maximum=1_000_000,
                 help="How many records to show [50].",
             ),
             CliArgument(("--user",), dest="user", help="Only this user's records."),
@@ -243,12 +244,30 @@ def _passwd(request: CliRequest) -> int:
     return _run(act)
 
 
+MAX_GRACE_DAYS = 365
+"""A longer grace is an old token that never ends."""
+
+
+def _has_admin(store: UserStore) -> bool:
+    return any(user.role == "admin" and not user.paths for user in store.users())
+
+
+def _said_when_no_admin(store: UserStore, before: bool) -> int:
+    """Warn when this command took the last admin away; it is allowed here, on the machine."""
+    if before and not _has_admin(store):
+        write_line(f"{TAG_ERROR} " + tr("no admin is left: nobody can sign in as one any more"))
+        write_line(f"{TAG_NOTE} " + tr("make one: kdx users add NAME --role admin --password"))
+    return 0
+
+
 def _remove(request: CliRequest) -> int:
     def act() -> int:
         name = str(request.option("name"))
-        _store(request).remove(name)
+        store = _store(request)
+        before = _has_admin(store)
+        store.remove(name)
         write_line(f"{TAG_OK} " + tr("user {name} removed; their token no longer works", name=name))
-        return 0
+        return _said_when_no_admin(store, before)
 
     return _run(act)
 
@@ -261,9 +280,12 @@ def _grace(request: CliRequest) -> float:
     if not text:
         return float(policy_for(request.context.config).rotate_grace_days * 86_400)
     try:
-        return max(0.0, float(parse_duration(text)))
+        seconds = max(0.0, float(parse_duration(text)))
     except ValueError as exc:
         raise UserError(f"--grace {text!r}: {exc}") from exc
+    if seconds > MAX_GRACE_DAYS * 86_400:
+        raise UserError(f"--grace {text!r}: at most {MAX_GRACE_DAYS} days")
+    return seconds
 
 
 def _rotate(request: CliRequest) -> int:
@@ -310,9 +332,11 @@ def _enable(request: CliRequest) -> int:
 
 def _role(request: CliRequest) -> int:
     def act() -> int:
-        updated = _store(request).set_role(str(request.option("name")), str(request.option("role")))
+        store = _store(request)
+        before = _has_admin(store)
+        updated = store.set_role(str(request.option("name")), str(request.option("role")))
         write_line(f"{TAG_OK} " + tr("{name} is now {role}", name=updated.name, role=updated.role))
-        return 0
+        return _said_when_no_admin(store, before)
 
     return _run(act)
 

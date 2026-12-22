@@ -7,7 +7,9 @@ the local discovery file, or '--target URL --token T' for another machine.
 
 from __future__ import annotations
 
+import json
 import re
+import sys
 import time
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, cast
@@ -339,7 +341,8 @@ def _events(request: CliRequest) -> int:
             if not matches(pattern, name) or (not show_all and ROUTINE_EVENTS.match(name)):
                 continue
             if as_json:
-                dump_json(event)
+                write_line(json.dumps(event, sort_keys=True, default=str), raw=True)
+                sys.stdout.flush()  # a pipe buffers: the reader wants the event now
             else:
                 stamp = time.strftime("%H:%M:%S", time.localtime(float(event.get("at", 0))))
                 write_line(

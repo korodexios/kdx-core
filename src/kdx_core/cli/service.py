@@ -110,10 +110,17 @@ def service_command() -> CliCommand:
     )
 
 
+SERVICE_NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+
+
 def service_name(chassis: Chassis, override: str | None) -> str:
     """Return a service name safe for every service manager: [a-z0-9-], 1-64 chars."""
     name = chassis.project.name if chassis.project else ""
     project = chassis.paths.root.name if name in ("", "kdx") else name  # unnamed: its folder
+    if override and not SERVICE_NAME.fullmatch(override):
+        raise ValueError(
+            tr("{name} is no service name: use a-z, 0-9 and '-' (1-64)", name=repr(override))
+        )
     raw = override or (project if re.match(r"(?i)kdx(?![a-z0-9])", project) else f"kdx-{project}")
     clean = re.sub(r"[^a-z0-9-]+", "-", str(raw).lower()).strip("-")[:64]
     return clean or "kdx-core"
@@ -309,7 +316,11 @@ def _plan(request: CliRequest, *, changes: bool = True) -> ServicePlan | None:
         return _refuse(tr("--system and the unit options need systemd (Linux)"))
     if unit.system and changes and not units.is_root() and not request.flag("print_only"):
         return _refuse(tr("--system changes /etc/systemd/system: run it as root"))
-    return build_plan(chassis, service_name(chassis, request.option("service_name")), unit=unit)
+    try:
+        name = service_name(chassis, request.option("service_name"))
+    except ValueError as exc:
+        return _refuse(str(exc))
+    return build_plan(chassis, name, unit=unit)
 
 
 def _refuse(message: str) -> ServicePlan | None:
@@ -343,8 +354,16 @@ def _install(request: CliRequest) -> int:
         return int(ExitCode.USAGE_ERROR)
     if request.flag("print_only"):
         return _print_plan(plan)
+    fresh = not plan.definition_path.exists()
     plan.definition_path.parent.mkdir(parents=True, exist_ok=True)
     plan.definition_path.write_text(plan.definition, encoding=plan.encoding)
+    if (code := _register(request, plan)) and fresh:
+        plan.definition_path.unlink(missing_ok=True)  # nothing half-installed stays behind
+    return code
+
+
+def _register(request: CliRequest, plan: ServicePlan) -> int:
+    """Run the service manager's commands and report; return the exit code."""
     run = _runner(request)
     for command in plan.install:
         try:

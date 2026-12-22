@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import IntEnum
@@ -167,14 +168,13 @@ def coerce_float(value: Any, *, key: str, source: str) -> float:
     """Coerce *value* to a float, accepting numeric strings."""
     if isinstance(value, bool):
         raise _fail(key, value, source, "a number", "Use a decimal value such as 1.5.")
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        try:
-            return float(value.strip())
-        except ValueError as exc:
-            raise _fail(key, value, source, "a number", "For example: 2.5.") from exc
-    raise _fail(key, value, source, "a number", "For example: 2.5.")
+    try:
+        number = float(value.strip()) if isinstance(value, str) else float(value)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise _fail(key, value, source, "a number", "For example: 2.5.") from exc
+    if not math.isfinite(number):  # nan compares with nothing: a loop on it never ends
+        raise _fail(key, value, source, "a finite number", "For example: 2.5.")
+    return number
 
 
 def coerce_str(value: Any, *, key: str, source: str) -> str:

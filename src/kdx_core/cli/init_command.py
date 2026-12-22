@@ -156,6 +156,9 @@ def _init_command(request: CliRequest) -> int:
         return int(ExitCode.ERROR)
     _report(project, result.root, len(result.files))
     if is_loopback(host):
+        if _text(request, "admin"):
+            write_line(f"{TAG_NOTE} " + tr("--admin is for a console the network reaches: skipped"))
+            write_line(f"{TAG_NOTE} " + tr("the first sign-in on this machine makes the admin"))
         return int(ExitCode.SUCCESS)
     announce_lan(host)
     users = UserStore(result.root / "data" / USERS_FILE_NAME)

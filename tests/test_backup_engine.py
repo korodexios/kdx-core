@@ -190,7 +190,8 @@ def test_cli_backup_plan_reports_missing_source(capsys, project_root) -> None:
         "--json",
     ]
     assert main(args) == int(ExitCode.ERROR)
-    assert "[!]" in capsys.readouterr().out
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["ok"] is False and "does not exist" in answer["error"]
 
 
 def test_same_second_backups_get_incremented_targets(source_tree: Path, tmp_path: Path) -> None:

@@ -181,9 +181,12 @@ def discover_root(
         cursor = cursor.parent
 
     for directory in (cursor, *cursor.parents):
-        for child in sorted(directory.iterdir(), key=lambda item: item.name):
-            if _is_chassis_project_file(child):
-                return directory
+        try:
+            children = sorted(directory.iterdir(), key=lambda item: item.name)
+        except OSError:  # a parent this user may not list holds no project of theirs
+            continue
+        if any(_is_chassis_project_file(child) for child in children):
+            return directory
     return cursor
 
 

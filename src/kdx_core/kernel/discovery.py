@@ -102,6 +102,12 @@ class DiscoveryCandidate:
     instance: Any
 
 
+def rejected(candidate: DiscoveryCandidate, exc: Exception) -> DiscoveryFailure:
+    """Return the failure of a module that loaded and could not be registered."""
+    spec = candidate.spec
+    return DiscoveryFailure(spec.name, "register", str(exc), str(spec.origin or ""))
+
+
 @dataclass(frozen=True, slots=True)
 class DiscoveryOptional:
     """A module skipped because an optional package it wants is not installed.
@@ -445,7 +451,7 @@ class ModuleDiscovery:
             )
             try:
                 return importlib.import_module(dotted)
-            except ImportError as exc:
+            except (ImportError, SystemExit) as exc:
                 raise ModuleDiscoveryError(
                     f"import of {dotted} failed: {exc}",
                     module_name=name,
@@ -463,7 +469,7 @@ class ModuleDiscovery:
                 return load_module(module_name, entry_file, package_dir)
             except ModuleDiscoveryError:
                 raise
-            except Exception as exc:
+            except (Exception, SystemExit) as exc:  # a script's sys.exit() is no way to load
                 raise ModuleDiscoveryError(
                     f"import of {module_name} failed: {type(exc).__name__}: {exc}",
                     module_name=name,
@@ -505,7 +511,7 @@ class ModuleDiscovery:
         if inspect.isclass(resolved):
             try:
                 return resolved()
-            except TypeError as exc:
+            except (Exception, SystemExit) as exc:
                 raise ModuleDiscoveryError(
                     f"class {resolved.__name__} cannot be constructed: {exc}",
                     module_name=name,
@@ -515,7 +521,7 @@ class ModuleDiscovery:
         if callable(resolved) and not _looks_like_module(resolved):
             try:
                 return resolved()
-            except Exception as exc:
+            except (Exception, SystemExit) as exc:
                 raise ModuleDiscoveryError(
                     f"factory failed: {type(exc).__name__}: {exc}",
                     module_name=name,

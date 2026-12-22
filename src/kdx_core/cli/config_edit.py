@@ -7,7 +7,6 @@ audit line records who changed it.
 
 from __future__ import annotations
 
-import getpass
 import sys
 import time
 from dataclasses import replace
@@ -28,7 +27,9 @@ from ..exceptions import KdxError
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.contract import Module
 from ..kernel.ipc import RELOAD_PATH
+from ..kernel.prompts import ask_hidden
 from ..kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
+from ..kernel.reload import RELOAD_LOCK
 from ..kernel.users import Caller
 from ..security.level import policy_for
 from ..security.sealing import save_edit
@@ -220,7 +221,8 @@ def apply_edits(
         chassis.paths = replace(chassis.paths, local_config_file=path)
         chassis.context.paths = chassis.paths
     if reload:
-        chassis.reload_config()
+        with RELOAD_LOCK:  # SIGHUP and another edit reload on other threads
+            chassis.reload_config()
     rows: list[dict[str, Any]] = []
     for key in (*plan.sets, *plan.unsets):
         item = plan.declared[key]
@@ -283,7 +285,7 @@ def _daemon_reload(request: CliRequest, chassis: Chassis) -> bool | None:
 
     timeout = float(chassis.config.get_float("core.ipc.timeout", 2.0))
     discovery, _path = _client_discovery(request, chassis)
-    if discovery is None or not discovery.is_process_alive():
+    if discovery is None or not (request.option("target") or discovery.is_process_alive()):
         return None
     try:
         code, _payload = discovery.request(RELOAD_PATH, method="POST", timeout=timeout)
@@ -314,6 +316,9 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
         return int(ExitCode.SUCCESS)
     for row in report["keys"]:
         verb, shown = ("set", f" = {row['value']}") if row["action"] == "set" else ("removed", "")
+        if not row["changed"]:
+            write_line(f"{TAG_NOTE} " + tr("{key} was not set here", key=row["key"]))
+            continue
         write_line(
             f"{TAG_OK} "
             + tr(
@@ -365,7 +370,7 @@ def typed_value(request: CliRequest, name: str, given: Any, *, ask: bool = False
         raise ConfigEditError(
             f"{name} needs a value", hint="'--stdin' reads it from a pipe: ... | kdx config set KEY"
         )
-    value = sys.stdin.readline().rstrip("\r\n") if piped else getpass.getpass(f"{name}: ")
+    value = sys.stdin.readline().rstrip("\r\n") if piped else ask_hidden(f"{name}: ")
     if not value:
         raise ConfigEditError(f"{name} is empty", hint="'kdx config unset KEY' removes a key")
     return value

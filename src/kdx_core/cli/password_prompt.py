@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import getpass
 import sys
 
 from ..kernel.passwords import PasswordError, check_strength
+from ..kernel.prompts import ask_hidden
 from ..kernel.users import UserError
 from .render import tr
 
@@ -23,8 +23,8 @@ def ask_new_password(stdin: bool) -> str:
     else:
         if not sys.stdin.isatty():
             raise UserError("no terminal; use --password-stdin")
-        password = getpass.getpass(tr("New password: "))
-        if getpass.getpass(tr("Repeat the password: ")) != password:
+        password = ask_hidden(tr("New password: "))
+        if ask_hidden(tr("Repeat the password: ")) != password:
             raise UserError("the two passwords differ")
     try:
         return check_strength(password)

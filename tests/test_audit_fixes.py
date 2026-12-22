@@ -251,26 +251,32 @@ def test_locale_extract_writes_lf_catalogues(
 ) -> None:
     """A text-mode write on Windows turned every newline of a catalogue into CRLF.
 
-    The writes are intercepted, so the package's own catalogues are never touched.
+    It works on a domain of its own: the package's catalogues are never touched.
     """
     from kdx_core.cli.entry import main
+    from kdx_core.kernel.i18n import I18n
 
-    seen: list[tuple[str, Any]] = []
+    locales = tmp_path / "locales"
+    (locales / "sk").mkdir(parents=True)
+    head = 'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n'
+    (locales / "demo.pot").write_text(head, encoding="utf-8")
+    (locales / "sk" / "demo.po").write_text(head, encoding="utf-8")
 
-    def spy(
-        self: Path, data: str, encoding: Any = None, errors: Any = None, newline: Any = None
-    ) -> int:
-        seen.append((self.name, newline))
-        return len(data)
+    def with_demo(configured: str) -> I18n:
+        service = I18n(configured)
+        service.register("demo", locales)
+        return service
 
+    monkeypatch.setattr("kdx_core.kernel.chassis.build_i18n", with_demo)
     source = tmp_path / "source"
     source.mkdir()
     (source / "m.py").write_text("write_line('a brand new text')\n", encoding="utf-8")
-    monkeypatch.setattr(Path, "write_text", spy)
     args = ["--home", str(project_root), "--no-log-file", "--no-color"]
-    assert main([*args, "locale", "extract", "--source", str(source)]) == 0
-    catalogues = [item for item in seen if item[0].endswith((".pot", ".po"))]
-    assert catalogues and all(newline == "\n" for _name, newline in catalogues)
+    options = ["--domain", "demo", "--source", str(source)]
+    assert main([*args, "locale", "extract", *options]) == 0
+    for path in (locales / "demo.pot", locales / "sk" / "demo.po"):
+        data = path.read_bytes()
+        assert b"a brand new text" in data and b"\r" not in data
 
 
 def test_own_host_names_never_ask_dns(monkeypatch: pytest.MonkeyPatch) -> None:
