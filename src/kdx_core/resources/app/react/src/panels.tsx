@@ -245,7 +245,7 @@ function FormFields({ module, panel }: PanelProps) {
           {t("Restore defaults")}
         </button>
       </div>
-      <Output text={output} />
+      <div role="status" aria-busy={busy}><Output text={output} /></div>
     </form>
   );
 }
@@ -280,7 +280,7 @@ function ActionButton({ button }: { button: ButtonSpec }) {
       >
         {armed ? t("Click again to run") : button.label}
       </button>
-      <Output text={output} />
+      <div role="status" aria-busy={busy}><Output text={output} /></div>
     </div>
   );
 }

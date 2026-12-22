@@ -51,6 +51,15 @@ def _sync_directory(directory: Path) -> None:
             os.close(descriptor)
 
 
+def put_in_place(temporary: Path, target: Path) -> None:
+    """Rename a finished file over *target* once its bytes are on the disk: a power cut then
+    leaves the old file or the new one, not an empty one."""
+    with temporary.open("rb+") as handle:
+        os.fsync(handle.fileno())
+    _replace(temporary, target)
+    _sync_directory(target.parent)
+
+
 def _existing_mode(target: Path) -> int | None:
     """Return the permission bits of an existing *target* on POSIX, else None."""
     if os.name == "nt":
@@ -113,4 +122,4 @@ def atomic_write_text(
     return atomic_write_bytes(path, text.encode("utf-8"), private=private, fsync=fsync)
 
 
-__all__ = ["atomic_write_bytes", "atomic_write_text"]
+__all__ = ["atomic_write_bytes", "atomic_write_text", "put_in_place"]

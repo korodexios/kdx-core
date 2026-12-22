@@ -100,3 +100,21 @@ def test_the_words_of_the_app_tiers_are_in_the_catalogue() -> None:
                 continue
             for word in re.findall(r'\bt\((?:"([^"]+)"|\'([^\']+)\')\)', _read(path)):
                 assert "".join(word) in known, (path.name, word)
+
+
+def test_a_finished_command_is_read_out() -> None:
+    shell = _read(STATIC_DIR / "shell.js")
+    assert 'role: "status", "aria-busy": "true"' in shell
+    assert 'card.meta.removeAttribute("aria-busy")' in shell
+    for name, wanted in (
+        ("vue/src/panels/ActionButton.vue", 1),
+        ("vue/src/panels/FormPanel.vue", 1),
+        ("react/src/panels.tsx", 2),
+    ):
+        found = re.findall(r'<div role="status" :?aria-busy=', _read(APP_ROOT / name))
+        assert len(found) == wanted, name
+
+
+def test_a_hint_in_a_field_of_an_app_is_readable() -> None:
+    css = _read(APP_ROOT / "common/src/styles.css")
+    assert "::placeholder { color: var(--kdx-muted); opacity: 1; }" in css

@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..exceptions import KdxError
+from ..fsio import put_in_place
 from ..owner_only import private_dir, private_file
 
 KEY_BYTES = 32
@@ -183,7 +184,7 @@ def _write(store: str, final: Path, name: str, key: bytes) -> None:
     path = final.with_name(f".{final.name}.{os.getpid()}.tmp")
     try:
         _write_to(store, path, name, base64.b64encode(key))
-        os.replace(path, final)
+        put_in_place(path, final)
     finally:
         path.unlink(missing_ok=True)
 

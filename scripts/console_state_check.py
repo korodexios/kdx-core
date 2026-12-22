@@ -233,6 +233,24 @@ class Walk:
         stored = "fetch('/api/v1/ui/prefs').then((r) => r.json()).then((v) => v.layout.favorites)"
         both = {"stock/shelf", "stock/form"} <= set(second.evaluate(stored))
         self.report.expect(both, "two windows that each pin a screen keep both pins")
+        for page, state in ((first, "error"), (second, "ok")):
+            self.open(page, "settings/appearance")
+            field = page.locator(f"#look-state-{state}")
+            field.evaluate(
+                "(e) => { e.value = '#c04a00'; e.dispatchEvent(new Event('change', {bubbles: true})) }"
+            )
+            page.wait_for_timeout(1500)
+        kept = second.evaluate(stored.replace("layout.favorites", "settings.states.colors"))
+        self.report.expect({"error", "ok"} <= set(kept), f"and both status colours ({kept})")
+
+    def role_changed(self) -> None:
+        page = self.person("tom")
+        self.open(page, "stock/form")
+        run = page.locator('#surface form button[type="submit"]')
+        self.report.expect(run.is_enabled(), "an operator may run the form")
+        kdx(self.home, "users", "role", "tom", "viewer")
+        page.wait_for_timeout(22000)
+        self.report.expect(not run.is_enabled(), "made a viewer meanwhile, the open page follows")
 
     def small_things(self) -> None:
         page = self.person("alma")
@@ -270,6 +288,7 @@ def run(base: str, home: Path, out: Path, chromium: str) -> list[str]:
             walk.refreshing_table,
             walk.keyboard,
             walk.two_windows,
+            walk.role_changed,
             walk.small_things,
             walk.ended_elsewhere,
         ):

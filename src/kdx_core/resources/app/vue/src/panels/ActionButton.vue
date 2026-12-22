@@ -32,6 +32,6 @@ async function click() {
     <button type="button" :class="{ danger: button.danger }" :disabled="!command || busy" @click="click">
       {{ armed ? t("Click again to run") : button.label }}
     </button>
-    <pre v-if="output" class="terminal">{{ output }}</pre>
+    <div role="status" :aria-busy="busy"><pre v-if="output" class="terminal">{{ output }}</pre></div>
   </div>
 </template>

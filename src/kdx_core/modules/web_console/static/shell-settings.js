@@ -39,10 +39,26 @@
     return found ? { scheme: found.name, ratio: K.contrast(colour, found.panel) } : null;
   }
 
+  // *stored* with only what this window changed from *before* to *next*
+  function changed(before = {}, next = {}, stored = {}) {
+    const result = { ...stored };
+    new Set([...Object.keys(before), ...Object.keys(next)]).forEach((key) => {
+      if (JSON.stringify(before[key]) === JSON.stringify(next[key])) return;
+      if (next[key] === undefined) delete result[key]; else result[key] = next[key];
+    });
+    return result;
+  }
+
   async function saveStates(next, content) {
-    const clean = { ...next };
-    if (clean.colors && !Object.keys(clean.colors).length) delete clean.colors; // an empty bubbles list stays: no bubbles
-    try { await K.savePrefs({ settings: { states: Object.keys(clean).length ? clean : null } }); } catch (error) { fail(error); return; }
+    const before = statesOf();
+    try {
+      await K.savePrefs((stored) => {
+        const clean = changed(before, next, (stored.settings || {}).states);
+        clean.colors = changed(before.colors, next.colors, ((stored.settings || {}).states || {}).colors);
+        if (!Object.keys(clean.colors).length) delete clean.colors; // an empty bubbles list stays: no bubbles
+        return { settings: { states: Object.keys(clean).length ? clean : null } };
+      });
+    } catch (error) { fail(error); return; }
     K.applyLook();
     K.renderRibbon();
     K.renderSide();
@@ -212,7 +228,7 @@
       listOf(favourites, (id) => id, (index) => { K.changeList("favorites", favourites[index], false); setTimeout(() => renderHomeItems(content), 0); },
         "Nothing pinned yet. The star beside a screen's title pins it to Home."),
       el("h2", { text: "Your buttons" }),
-      listOf(buttons, (own) => `${own.label} - kdx ${own.command}`, (index) => K.savePrefs({ buttons: buttons.filter((_, at) => at !== index) }).then(() => renderHomeItems(content)).catch(fail),
+      listOf(buttons, (own) => `${own.label} - kdx ${own.command}`, (index) => K.savePrefs((stored) => ({ buttons: (stored.buttons || []).filter((own) => own.id !== buttons[index].id) })).then(() => renderHomeItems(content)).catch(fail),
         "No buttons yet. A command form can add itself to Home as a button, with the values you typed."),
       terminal("kdx ui menu --favorite system/daemon --unfavorite system/daemon · kdx ui prefs show")));
   }

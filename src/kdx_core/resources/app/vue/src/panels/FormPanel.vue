@@ -70,6 +70,6 @@ function keepDefaults() {
       <button type="button" @click="keepDefaults">{{ t("Save as default") }}</button>
       <button type="button" @click="values = defaults()">{{ t("Restore defaults") }}</button>
     </div>
-    <pre v-if="output" class="terminal">{{ output }}</pre>
+    <div role="status" :aria-busy="busy"><pre v-if="output" class="terminal">{{ output }}</pre></div>
   </form>
 </template>

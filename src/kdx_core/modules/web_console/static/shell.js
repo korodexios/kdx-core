@@ -1460,7 +1460,7 @@
 
   function runCard(line, host) {
     const output = el("pre", { class: "log", text: "starting…" });
-    const meta = el("div", { class: "muted", text: "running" });
+    const meta = el("div", { class: "muted", role: "status", "aria-busy": "true", text: "running" }); // read out once it is over
     const cancel = el("button", { type: "button", class: "plain", hidden: true, text: "Cancel" });
     const card = el("div", { class: "run" }, [el("div", { class: "row" }, [el("code", { text: `$ ${line}` }), cancel]), output, meta]);
     card.output = output; card.meta = meta; card.cancel = cancel;
@@ -1473,6 +1473,7 @@
     card.cancel.hidden = true;
     card.output.textContent = text;
     card.meta.textContent = meta;
+    card.meta.removeAttribute("aria-busy");
     card.classList.toggle("failed", Boolean(failed));
   }
 
@@ -1551,10 +1552,15 @@
     }
   }
 
+  // *changes* that depend on a whole list or map are a function of what is stored now: another window
+  // may have changed it since this one loaded
   async function savePrefs(changes) {
     const layoutKept = state.prefs.layout;
     saved("saving");
-    try { state.prefs = await api("/api/v1/ui/prefs", { method: "PATCH", body: changes }); } catch (error) { saved("failed"); throw error; }
+    try {
+      if (typeof changes === "function") changes = changes(await api("/api/v1/ui/prefs"));
+      state.prefs = await api("/api/v1/ui/prefs", { method: "PATCH", body: changes });
+    } catch (error) { saved("failed"); throw error; }
     saved("saved");
     state.prefs.layout = Object.assign({}, layoutKept, changes.layout || {});
   }
@@ -1709,7 +1715,7 @@
     label.value = command.path;
     const save = async () => {
       const entry = { id: `b-${Date.now().toString(36)}`, label: label.value.trim() || command.path, command: command.path, args: values, danger: Boolean(command.danger) };
-      try { await savePrefs({ buttons: [...(state.prefs.buttons || []), entry] }); toast(t("The button is on Home")); box.remove(); } catch (error) { toast(error.message, true); }
+      try { await savePrefs((stored) => ({ buttons: [...(stored.buttons || []), entry] })); toast(t("The button is on Home")); box.remove(); } catch (error) { toast(error.message, true); }
     };
     const box = el("div", { class: "row ask-button" }, [el("span", { text: "Label:" }), label,
       el("button", { type: "button", text: "Save", onclick: save }), el("button", { type: "button", class: "plain", text: "Cancel", onclick: () => box.remove() })]);
@@ -1862,9 +1868,19 @@
   // the session is over (signed out elsewhere, the user removed): say it now, not at the next click
   function ended(error) { if (error instanceof AuthError) showGate(error.message); }
 
+  // an admin may change this person's role while the page is open: what it offers follows
+  async function noticeRole() {
+    if (!state.me || !state.me.role) return;
+    const me = await api("/api/v1/whoami");
+    if (!me.role || me.role === state.me.role) return;
+    state.me = { ...state.me, role: me.role };
+    renderRibbon(); renderSide(); renderPanes(); renderDock();
+  }
+
   async function refreshStatus() {
     try {
       state.status = await api("/api/v1/status");
+      await noticeRole();
       const app = state.status.app || {};
       const label = app.state || "online";
       $("state-pill").textContent = t(String(label));

@@ -194,3 +194,18 @@ def test_a_byte_order_mark_does_not_break_a_manifest_or_a_config_file(tmp_path: 
     report = ModuleDiscovery(paths, logger=None).scan()
     assert "probe" in report.names()
     assert not [f for f in report.failures if f.name == "probe"]
+
+
+def test_a_new_key_is_on_the_disk_before_it_gets_its_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Renamed first, a power cut leaves an empty key file and a vault nobody can open."""
+    from kdx_core.security import keystore
+
+    steps: list[str] = []
+    sync, replace = os.fsync, os.replace
+    monkeypatch.setattr(os, "fsync", lambda fd: (steps.append("sync"), sync(fd))[1])
+    monkeypatch.setattr(os, "replace", lambda a, b: (steps.append("name"), replace(a, b))[1])
+    keystore._write("file", tmp_path / "demo.key", "demo", b"k" * 32)
+    assert steps[:2] == ["sync", "name"]
+    assert (tmp_path / "demo.key").stat().st_size > 32
