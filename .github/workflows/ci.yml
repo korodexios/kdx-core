@@ -344,3 +344,27 @@ jobs:
               --notes-file build/release-notes.md
           fi
           gh release view "$tag" | head -12
+
+  # Off until the owner sets the repository variable PUBLISH_TO_PYPI to "true" and names this
+  # workflow and the environment "pypi" as a trusted publisher on PyPI: no token is stored here.
+  # An index never takes the same version twice, so this runs last, after the GitHub release.
+  pypi:
+    name: publish to PyPI
+    needs: [release]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_TO_PYPI == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/kdx-core/
+    permissions:
+      id-token: write
+    steps:
+      - name: Take the build of the release job
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.ref_name }}
+          path: dist/
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1

@@ -7,7 +7,7 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [0.17.0] - 2026-12-22
 
-The core is called `kdx-core`, everywhere. Nothing else changed; there are no old names left, so
+The core is called `kdx-core`, everywhere. There are no old names left, so
 every project on it has to follow the steps below when it moves to this version.
 
 ### Changed
@@ -26,6 +26,11 @@ every project on it has to follow the steps below when it moves to this version.
 | proposals in `<user data>/korodexios/proposals/` | `<user data>/kdx/proposals/` |
 | `core.name` when a project sets none, the MCP server's name, `Server:` header: `korodexios` | `kdx` |
 | repository `korodexios/korodexios-core` | `korodexios/kdx-core` |
+
+### Added
+
+- CI can publish a tag to PyPI through trusted publishing. It is off until the repository variable
+  `PUBLISH_TO_PYPI` is `true`.
 
 ### Migration
 

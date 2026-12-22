@@ -219,11 +219,12 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 82 | `v0.14.0`: `kdx service install --system` - a systemd system unit that starts at boot, ordered with `--after`/`--before`/`--wants`, with `--timeout-stop`; Czech says "admin" | done |
 | 83 | `v0.15.0`: `kdx service install --kill-mode` writes `KillMode=` (a child in flight finishes with `process`); each unit listed once in `After=`/`Wants=`/`Before=` | done |
 | 84 | `v0.16.0`: the console for admins and the application for people (`core.ui.console_role`, `core.ui.port`, `core.ui.home`), tokens for one path (`--only`), amber themes, a project's default theme and `/api/v1/ui/theme.css`, embedded pages that fill the screen | done |
+| 85 | `v0.17.0`: the core is called `kdx-core` everywhere (package, import, command, files, environment, services), and CI can publish to PyPI once the owner turns it on | **delivered** |
 
 ## Next
 
-1. **Publish to an index (parked, owner's choice).** PyPI through trusted publishing is a
-   ~30-minute setup whenever the owner wants it; the name `kdx-core` was unclaimed
+1. **Publish to an index (waits for the owner's account).** The CI job is there and off
+   (`PUBLISH_TO_PYPI`); it needs a trusted publisher on PyPI. The name `kdx-core` was unclaimed
    on PyPI as of 2026-12-22. The git bootstrap is already live in the seed: `kdx init`
    pins the chassis to the repository, so a freshly seeded project installs today without
    waiting for an index.

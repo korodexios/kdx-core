@@ -48,19 +48,19 @@ with no HTML or JavaScript; it follows the system's light or dark theme.
 
 | Document | Audience | What it answers |
 | --- | --- | --- |
-| [docs/TUTORIAL.md](docs/TUTORIAL.md) | humans, new | five minutes from `kdx init` to a running custom module |
-| [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) | humans, operators | every command, flag, exit code, install path, LAN and auth option |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | humans, engineers | microkernel design, config flow, event bus, IPC, signals, API freeze |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | everyone | the phase history and what ships next |
-| [CHANGELOG.md](CHANGELOG.md) | humans, operators | notable changes per release, newest first |
-| [docs/TRANSLATING.md](docs/TRANSLATING.md) | translators, agents | adding a language: `kdx locale add`, `todo`, `apply` |
-| [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) | integrators, agents | MCP for AI agents, n8n/Zapier/Make webhooks in and out, WebSocket, tokens |
-| [docs/SECURITY.md](docs/SECURITY.md) | operators, integrators | the security level, keys, sealed secrets, sign-in, tokens, moving, restoring |
-| [docs/N8N.md](docs/N8N.md) | automation builders | n8n step by step, with two tested example workflows to import |
-| [docs/AGENTS_GUIDE.md](docs/AGENTS_GUIDE.md) | AI agents, LLMs | contract-first reference: golden rules, module blueprint, manifest spec, verification loop |
-| [llms.txt](llms.txt) | AI agents, LLMs | byte-identical mirror of the agent guide, sized for a context window |
-| [AGENTS.md](AGENTS.md) | both | the working agreement: commands, layout, rules, the verification bar |
-| [.agents/skills/](.agents/skills/) | AI agents | playbooks: project setup, CLI wizard UX, verification |
+| [docs/TUTORIAL.md](https://github.com/korodexios/kdx-core/blob/main/docs/TUTORIAL.md) | humans, new | five minutes from `kdx init` to a running custom module |
+| [docs/CLI_REFERENCE.md](https://github.com/korodexios/kdx-core/blob/main/docs/CLI_REFERENCE.md) | humans, operators | every command, flag, exit code, install path, LAN and auth option |
+| [docs/ARCHITECTURE.md](https://github.com/korodexios/kdx-core/blob/main/docs/ARCHITECTURE.md) | humans, engineers | microkernel design, config flow, event bus, IPC, signals, API freeze |
+| [docs/ROADMAP.md](https://github.com/korodexios/kdx-core/blob/main/docs/ROADMAP.md) | everyone | the phase history and what ships next |
+| [CHANGELOG.md](https://github.com/korodexios/kdx-core/blob/main/CHANGELOG.md) | humans, operators | notable changes per release, newest first |
+| [docs/TRANSLATING.md](https://github.com/korodexios/kdx-core/blob/main/docs/TRANSLATING.md) | translators, agents | adding a language: `kdx locale add`, `todo`, `apply` |
+| [docs/INTEGRATIONS.md](https://github.com/korodexios/kdx-core/blob/main/docs/INTEGRATIONS.md) | integrators, agents | MCP for AI agents, n8n/Zapier/Make webhooks in and out, WebSocket, tokens |
+| [docs/SECURITY.md](https://github.com/korodexios/kdx-core/blob/main/docs/SECURITY.md) | operators, integrators | the security level, keys, sealed secrets, sign-in, tokens, moving, restoring |
+| [docs/N8N.md](https://github.com/korodexios/kdx-core/blob/main/docs/N8N.md) | automation builders | n8n step by step, with two tested example workflows to import |
+| [docs/AGENTS_GUIDE.md](https://github.com/korodexios/kdx-core/blob/main/docs/AGENTS_GUIDE.md) | AI agents, LLMs | contract-first reference: golden rules, module blueprint, manifest spec, verification loop |
+| [llms.txt](https://github.com/korodexios/kdx-core/blob/main/llms.txt) | AI agents, LLMs | byte-identical mirror of the agent guide, sized for a context window |
+| [AGENTS.md](https://github.com/korodexios/kdx-core/blob/main/AGENTS.md) | both | the working agreement: commands, layout, rules, the verification bar |
+| [.agents/skills/](https://github.com/korodexios/kdx-core/tree/main/.agents/skills/) | AI agents | playbooks: project setup, CLI wizard UX, verification |
 
 `docs/AGENTS_GUIDE.md` and `llms.txt` are kept byte-identical by a test, so an agent can
 read either and hold the same contract. `kdx init` seeds a tailored `docs/AGENTS_GUIDE.md`
@@ -201,9 +201,9 @@ the LAN (the default port, 18123, avoids the usual 8000/8080/8123 neighbours; ch
   `log.md`, `[[wikilinks]]`) - public `docs/wiki/`, internal git-ignored `docs-dev/wiki/`, one file
   per language (`page.sk.md`); `kdx wiki export` merges it into a wiki or Obsidian vault you run.
 - **Improving the core:** agents draft `kdx proposal` notes instead of editing the core; the
-  owner reviews and sends them (`kdx proposal send`) - see [CONTRIBUTING.md](CONTRIBUTING.md).
+  owner reviews and sends them (`kdx proposal send`) - see [CONTRIBUTING.md](https://github.com/korodexios/kdx-core/blob/main/CONTRIBUTING.md).
 
-See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+See [docs/INTEGRATIONS.md](https://github.com/korodexios/kdx-core/blob/main/docs/INTEGRATIONS.md).
 
 ## Seeding a project
 
@@ -233,8 +233,8 @@ Everything below works from the terminal first; the web console is only an add-o
   `core.ipc.host`), the first person creates the admin account in the browser with a
   6-digit setup code the daemon prints (`kdx ui setup-code`); admins add more people in
   Settings, Users. For a domain behind a reverse proxy set `core.ui.public_url` and
-  `core.ipc.trusted_proxies` - see [docs/SECURITY.md](docs/SECURITY.md) and
-  [docs/TUTORIAL.md](docs/TUTORIAL.md).
+  `core.ipc.trusted_proxies` - see [docs/SECURITY.md](https://github.com/korodexios/kdx-core/blob/main/docs/SECURITY.md) and
+  [docs/TUTORIAL.md](https://github.com/korodexios/kdx-core/blob/main/docs/TUTORIAL.md).
 - **The console for admins, the application for people.** `core.ui.console_role: admin` keeps the
   console, the status, the logs and the configuration from everyone else, on the server;
   `core.ui.port` gives the console a port of its own; `core.ui.home: /app/` leads people to your
@@ -293,15 +293,15 @@ from kdx_core import CliArgument, CliCommand, ConfigField, IpcRoute, Module
 Additive changes are allowed inside `v2`; anything that breaks an import or a signature
 moves the major version. Everything added since `v2` shipped (instance lock, async runtime,
 supervision, IPC routes, config schemas, named locks, scheduler, limiter, child processes,
-durable queue, language service) is additive and exported; [CHANGELOG.md](CHANGELOG.md) has
+durable queue, language service) is additive and exported; [CHANGELOG.md](https://github.com/korodexios/kdx-core/blob/main/CHANGELOG.md) has
 the per release list. The wheel ships a `py.typed` marker.
 
 ## Roadmap
 
-The phase history and what ships next live in [docs/ROADMAP.md](docs/ROADMAP.md). Publishing
+The phase history and what ships next live in [docs/ROADMAP.md](https://github.com/korodexios/kdx-core/blob/main/docs/ROADMAP.md). Publishing
 to an index (PyPI via trusted publishing) is still open; there is no plan for a TUI, the
 terminal CLI and the web console are the two front ends.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/korodexios/kdx-core/blob/main/LICENSE).

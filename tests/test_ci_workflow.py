@@ -157,3 +157,11 @@ def test_macos_gets_every_loopback_alias_the_attack_tests_send_from() -> None:
         used |= set(re.findall(r"_from\((\d+)\)", text))
         used |= set(re.findall(r'"127\.0\.0\.(\d+)"', text)) - {"1"}
     assert used and used <= given, sorted(used - given)
+
+
+def test_pypi_is_off_by_default_last_and_without_a_stored_token() -> None:
+    job = jobs(parsed())["pypi"]
+    assert job["needs"] == ["release"]
+    assert "refs/tags/v" in job["if"] and "vars.PUBLISH_TO_PYPI == 'true'" in job["if"]
+    assert job["permissions"] == {"id-token": "write"} and "secrets." not in str(job)
+    assert job["environment"]["name"] == "pypi"

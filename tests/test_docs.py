@@ -205,8 +205,13 @@ def test_roadmap_records_the_phase_history_and_the_next_step() -> None:
         assert needle in next_section, f"roadmap next lost {needle!r}"
 
 
+def without_repository(text: str) -> str:
+    """The README links by full address (PyPI shows it too); return its links as paths."""
+    return re.sub(r"https://github\.com/korodexios/kdx-core/(?:blob|tree)/main/", "", text)
+
+
 def test_readme_indexes_the_documentation_suite() -> None:
-    readme = read(REPO_ROOT / "README.md")
+    readme = without_repository(read(REPO_ROOT / "README.md"))
     for target in (
         "docs/TUTORIAL.md",
         "docs/CLI_REFERENCE.md",
@@ -224,7 +229,7 @@ def test_internal_links_resolve() -> None:
     pages = [DOCS / name for name in REQUIRED_DOCS]
     pages += [REPO_ROOT / "README.md", REPO_ROOT / "llms.txt", REPO_ROOT / "AGENTS.md"]
     for page in pages:
-        text = read(page)
+        text = without_repository(read(page))
         # llms.txt lives at the repo root but mirrors docs/AGENTS_GUIDE.md, whose
         # relative links are written for that canonical location.
         base = DOCS if page.name == "llms.txt" else page.parent
