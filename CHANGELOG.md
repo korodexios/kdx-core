@@ -5,6 +5,32 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-23
+
+`kdx-core` is on PyPI: `uv tool install kdx-core`.
+
+### Changed
+
+- `kdx init` writes a dependency on the package from PyPI, no longer on the git tag:
+  `kdx-core>=0.20.0,<0.21`. `--chassis-source git` writes the git tag as before. A container of a
+  project from PyPI needs no `git` in its build stage.
+- `--chassis-source index` stops at the next version that may break a project (`<0.21`). It allowed
+  everything up to 1.0, so an update could bring a breaking version unasked.
+- `install.sh` and `install.ps1` install the release from PyPI when they do not run from the
+  repository, and look for `git` only when `--source` names a git address.
+
+### Security
+
+- The CI step that uploads to PyPI is pinned to a commit of its action, not to a branch that can move.
+  The package audit checks the metadata as PyPI does and installs a new project against the built
+  wheel before a release.
+
+### For existing projects
+
+Nothing has to change: a pin to a git tag keeps working. To take the core from PyPI, replace the
+dependency in `pyproject.toml` with `kdx-core>=0.20.0,<0.21`, delete `allow-direct-references` if
+nothing else needs it, and run `uv lock`.
+
 ## [0.19.0] - 2026-12-22
 
 A project decides which MCP tools its agents get, and `kdx service` no longer acts on the wrong

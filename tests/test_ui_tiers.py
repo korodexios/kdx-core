@@ -282,6 +282,6 @@ def test_installers_and_ignore_rules_follow_the_release() -> None:
 
     root = Path(__file__).resolve().parents[1]
     for name in ("install.sh", "install.ps1"):
-        assert f"kdx-core.git@v{__version__}" in (root / name).read_text(encoding="utf-8")
+        assert f'"kdx-core=={__version__}"' in (root / name).read_text(encoding="utf-8")
     ignore = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "data/ui/" in ignore and "data/db/" in ignore  # runtime state stays out of git

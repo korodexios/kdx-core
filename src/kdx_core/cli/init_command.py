@@ -80,7 +80,7 @@ OPTIONS = (
         ("--chassis-source",),
         dest="chassis_source",
         metavar="CHOICE",
-        help="how the project resolves the chassis: git | index [git]",
+        help="how the project resolves the chassis: index | git [index]",
     ),
     CliArgument(
         ("--admin",),
@@ -168,7 +168,8 @@ def _init_command(request: CliRequest) -> int:
 
 
 def _report(project: ProjectTemplate, root: Path, files: int) -> None:
-    from .init_project import CHASSIS_SOURCES, ECOSYSTEMS
+    from .chassis_source import CHASSIS_SOURCES
+    from .init_project import ECOSYSTEMS
 
     write_status(tr("project {name} created", name=project.name))
     print_key_values(

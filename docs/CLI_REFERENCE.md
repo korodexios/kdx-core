@@ -17,13 +17,13 @@ kdx <command> [subcommand] [flags]
 | --- | --- | --- |
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
-| uv tool | `uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.19.0"` | a global `kdx` on PATH, no project involved |
-| git pin, the consumer path | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.19.0"` | the documented pin before an index publish; needs network |
-| git bootstrap, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.19.0"` | what `kdx init --chassis-source git` writes into the seed |
-| pipx, or venv + pip | `pipx install "git+https://github.com/korodexios/kdx-core.git@v0.19.0"`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
-| from an index | `uv pip install kdx-core`, or `pip install kdx-core` | **not published yet**: until it is, this finds nothing (or somebody else's package); then a consumer pins it with `uv lock` |
+| uv tool | `uv tool install kdx-core` | a global `kdx` on PATH, no project involved; the package is `kdx-core`, only the command is `kdx` |
+| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.20.0,<0.21` |
+| pipx, or venv + pip | `pipx install kdx-core`; `python3 -m venv .venv && .venv/bin/pip install kdx-core` | the fallback when uv is absent - and it fails on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
+| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.20.0"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
+| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.20.0"` | the same over ssh |
 
-A consumer project pins the chassis with uv: `uv lock` records the resolved git pin in
+A consumer project pins the chassis with uv: `uv lock` records the resolved version in
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
 carries `uv.lock` and `[tool.uv] package = true`, so `uv sync` builds the chassis in place.
 
@@ -365,7 +365,7 @@ kdx init my_app                       # interactive wizard (name, ecosystem, aut
 kdx init my_app --path ../my_app --minimal --yes
 kdx init my_app --ecosystem fullstack # adds web/ static client and web-ui skill
 kdx init my_app --force               # write into a directory that already holds files
-kdx init my_app --chassis-source index # how the project resolves the chassis
+kdx init my_app --chassis-source git   # the chassis from its release tag instead of PyPI
 kdx init my_app --ipc-host 127.0.0.1 --yes   # the console only on this computer (the default)
 kdx init NAME --ipc-host 0.0.0.0 --admin ADMIN --password-stdin   # open to the network, first admin from stdin
 ```
@@ -382,13 +382,12 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 `docs/AGENTS_GUIDE.md`, `docs/ARCHITECTURE.md`, `.agents/skills/`, a first module, and
 smoke tests. It passes `make check` on arrival.
 
-The chassis dependency is pinned to the repository by default
-(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.19.0`), so a fresh
-venv can `pip install -e .` the seeded project before any index publish. Pass
-`--chassis-source index` once the package is on an index; an unknown choice is refused
-with a hint. A git pin needs network and uv at install time - `uv venv`,
-`uv sync --extra dev`, then `uv run <name> run` - which is what the seed prints as its next
-step, with `pip install -e '.[dev]' && <name> run` as the one-line fallback.
+The chassis dependency comes from PyPI (`kdx-core>=0.20.0,<0.21`): from the version that wrote the
+seed up to the next one that may break it. `--chassis-source git` pins the release tag instead
+(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.20.0`), which needs `git` at
+install time; an unknown choice is refused with a hint. The seed prints its next step:
+`uv sync --extra dev && uv run <name> run`, with `pip install -e '.[dev]' && <name> run` as the
+fallback without uv.
 
 ## `kdx wizard`
 
@@ -716,7 +715,7 @@ binds `0.0.0.0` on the fixed port 18123 (the seeded `kdx.yml` uses the ephemeral
 published port cannot use), so `compose.yaml` refuses to start without `KDX_TOKEN` and publishes
 only `127.0.0.1:${KDX_PORT:-18123}` on the host; widen that only behind TLS and a firewall.
 `/app/var` (logs, locks) and `/app/data` (databases, queue, GUI preferences) are named volumes,
-so state survives `docker compose down` and an image rebuild. With the default git chassis source
+so state survives `docker compose down` and an image rebuild. With `--chassis-source git`
 the build stage installs `git`. `kdx ui doctor` reports the container engines found and whether
 it runs inside a container (then there is no display, so headed tests are skipped).
 

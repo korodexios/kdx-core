@@ -319,6 +319,7 @@ def test_bootstrap_leads_with_uv_and_the_new_keys_are_documented() -> None:
         "uv venv",
         "uv sync --extra dev",
         "uv run kdx",
+        "uv tool install kdx-core",
         'uv tool install "git+',
         "uv pip install",
         "kdx-core.git@v",

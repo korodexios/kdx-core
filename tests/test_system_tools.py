@@ -43,7 +43,7 @@ def test_owner_only_acl_grants_the_current_account_alone(
     import kdx_core.system_tools as tools
 
     seen: list[list[str]] = []
-    monkeypatch.setattr(tools.getpass, "getuser", lambda: "kleo")
+    monkeypatch.setattr(tools.getpass, "getuser", lambda: "jana")
     monkeypatch.setenv("SYSTEMROOT", r"C:\Windows")
 
     def run(argv: list[str], **_: object) -> _Completed:
@@ -58,7 +58,7 @@ def test_owner_only_acl_grants_the_current_account_alone(
             str(tmp_path),
             "/inheritance:r",
             "/grant:r",
-            "kleo:F",
+            "jana:F",
         ]
     ]
 
@@ -68,7 +68,7 @@ def test_owner_only_acl_reports_a_failing_tool(
 ) -> None:
     import kdx_core.system_tools as tools
 
-    monkeypatch.setattr(tools.getpass, "getuser", lambda: "kleo")
+    monkeypatch.setattr(tools.getpass, "getuser", lambda: "jana")
     monkeypatch.setattr(tools.subprocess, "run", lambda *a, **k: _Completed(5))
     assert tools.owner_only_acl(tmp_path) is False
 

@@ -222,14 +222,16 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 85 | `v0.17.0`: the core is called `kdx-core` everywhere (package, import, command, files, environment, services), and CI can publish to PyPI once the owner turns it on | done |
 | 86 | `v0.18.0`: the whole core reviewed: sign-ins and secrets end when they should, backups of live databases are whole, `--json` and exit codes tell the truth, the console and the project pages work on a phone and by keyboard | **delivered** |
 | 87 | `v0.19.0`: a switch for single MCP tools (`modules.mcp.tools_off`), and `kdx service` with a wrong name changes nothing and names the right one | **delivered** |
+| 88 | `v0.20.0`: `kdx-core` is on PyPI: install commands, the installers and `kdx init` take it from there; the publishing step is pinned to a commit and the package is checked and installed before a release | **delivered** |
 
 ## Next
 
-1. **Publish to an index (waits for the owner's account).** The CI job is there and off
-   (`PUBLISH_TO_PYPI`); it needs a trusted publisher on PyPI. The name `kdx-core` was unclaimed
-   on PyPI as of 2026-12-22. The git bootstrap is already live in the seed: `kdx init`
-   pins the chassis to the repository, so a freshly seeded project installs today without
-   waiting for an index.
+Nothing is scheduled; macOS as a release bar is open (below).
+
+Closed in `v0.20.0`: **Publish to an index.** The job `pypi` in `.github/workflows/ci.yml` uploads
+the wheel and sdist of a `v*` tag to PyPI after the GitHub release, as a trusted publisher (no stored
+token), in the environment `pypi`, when the repository variable `PUBLISH_TO_PYPI` is `true`. `kdx init`
+takes the chassis from PyPI; `--chassis-source git` stays for a pin to the release tag.
 
 Closed since `v0.3.1`: **Windows, in CI and on real hardware.** The CI legs are green
 (`mypy --platform win32` clean, the Windows job passes `make check`), and the manual
@@ -249,8 +251,8 @@ in `.github/workflows/ci.yml` and update `tests/test_ci_workflow.py`.
 
 A `v*` tag is the release trigger: the tag runs the full matrix, the package audit, and
 then the `release` job, which builds `uv build` artifacts and attaches the wheel and
-sdist to a GitHub Release. Moving a tag is allowed before `1.0`; after a tag is public,
-the next release is a new version, not a moved tag. A patch on the `0.2` line ships under the
+sdist to a GitHub Release. PyPI never takes the same version twice, so a published
+tag is never moved: a mistake is fixed by the next version (and the broken one is yanked on PyPI). A patch on the `0.2` line ships under the
 same frozen `v2` surface: fixes and documented invariants, no new export, no changed
 signature, no renamed configuration key.
 

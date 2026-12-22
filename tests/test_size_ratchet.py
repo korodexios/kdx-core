@@ -20,7 +20,7 @@ ARGUMENTS = 5
 FILES: dict[str, int] = {
     "cli/commands.py": 1486,
     "cli/entry.py": 693,
-    "cli/init_project.py": 1661,
+    "cli/init_project.py": 1638,
     "cli/language.py": 585,
     "cli/proposal.py": 498,
     "cli/service.py": 405,
@@ -84,7 +84,7 @@ FUNCTIONS: dict[str, int] = {
     "cli/init_project.py::_docs_architecture": 132,
     "cli/init_project.py::_i18n_source": 69,
     "cli/init_project.py::_pyproject": 55,
-    "cli/init_project.py::_readme": 109,
+    "cli/init_project.py::_readme": 107,
     "cli/init_project.py::_smoke_test": 107,
     "cli/init_project.py::build_files": 46,
     "cli/init_project.py::project_from_inputs": 76,

@@ -11,11 +11,11 @@
 #   ./install.sh --yes           answer yes to every question
 #   ./install.sh --dry-run       show every step, run nothing
 #   ./install.sh --no-path-update  do not let uv edit your PATH / shell profile
-#   ./install.sh --source SRC    install SRC instead of this folder / the released tag
+#   ./install.sh --source SRC    install SRC instead of this folder / the release on PyPI
 
 set -eu
 
-RELEASE_SOURCE="kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.19.0"
+RELEASE_SOURCE="kdx-core==0.20.0"
 SOURCE=""
 LANGUAGE=""
 YES=0
@@ -65,8 +65,8 @@ msg() {
     sk:pyok) echo "Python nájdený - použije sa:" ;;
     sk:pyno) echo "Python 3.11+ v počítači nie je - uv ho pre nástroj stiahne (nič sa nemení v celom systéme)." ;;
     sk:gitok) echo "git nájdený:" ;;
-    sk:gitno) echo "git sa nenašiel - treba ho len na inštaláciu z git tagu. Nainštaluj ho alebo inštaluj z lokálneho priečinka." ;;
-    sk:gitnot) echo "git: pri lokálnej inštalácii netreba" ;;
+    sk:gitno) echo "git sa nenašiel - zvolený zdroj ho potrebuje. Nainštaluj ho alebo spusti inštalátor bez --source." ;;
+    sk:gitnot) echo "git: pri tejto inštalácii netreba" ;;
     sk:kdxok) echo "kdx je už nainštalovaný - tento beh ho aktualizuje:" ;;
     sk:kdxno) echo "kdx ešte nie je nainštalovaný - nainštaluje sa" ;;
     sk:uvno) echo "uv (inštalátor nástrojov pre Python) sa nenašiel." ;;
@@ -100,8 +100,8 @@ msg() {
     en:pyok) echo "Python found - will be used:" ;;
     en:pyno) echo "No Python 3.11+ on this computer - uv will fetch one for the tool (nothing system-wide changes)." ;;
     en:gitok) echo "git found:" ;;
-    en:gitno) echo "git not found - needed only to install from the git tag. Install it or install from a local folder." ;;
-    en:gitnot) echo "git: not needed for a local install" ;;
+    en:gitno) echo "git not found - the chosen source needs it. Install it or run this without --source." ;;
+    en:gitnot) echo "git: not needed for this install" ;;
     en:kdxok) echo "kdx is already installed - this run will update it:" ;;
     en:kdxno) echo "kdx is not installed yet - it will be installed" ;;
     en:uvno) echo "uv (the Python tool installer) was not found." ;;
@@ -164,7 +164,7 @@ if [ -n "$py_found" ]; then ok "$(msg pyok) $py_found"; else info "$(msg pyno)";
 # current folder may be any other project.
 here=$(cd "$(dirname "$0")" && pwd)
 own_source() { case "$0" in *install.sh) grep -qs '^name = "kdx-core"' "$here/pyproject.toml" ;; *) false ;; esac; }
-if [ -z "$SOURCE" ] && ! own_source || case "$SOURCE" in *git+*) true ;; *) false ;; esac; then
+if case "$SOURCE" in *git+*) true ;; *) false ;; esac; then
   if command -v git >/dev/null 2>&1; then ok "$(msg gitok) $(command -v git)"; else bad "$(msg gitno)"; fi
 else
   info "$(msg gitnot)"

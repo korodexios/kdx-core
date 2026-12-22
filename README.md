@@ -15,11 +15,12 @@ clients that talk to the same core and never reimplement it.
   starts with the command `kdx`
 - **Python:** 3.11+ (developed on 3.13), `uv`-first, `venv` + `pip` compatible
 - **Bootstrap:** uv (Astral) owns the environment - `uv venv`, `uv sync --extra dev`,
-  `uv run kdx ...`, `uv tool install` from the git tag, `uv lock` for a consumer's own pins
+  `uv run kdx ...`, `uv tool install kdx-core`, `uv lock` for a consumer's own pins
 - **Dependencies:** `pyyaml` (config files), `rich` (the wizard layer)
-- **Release:** `v0.19.0`, core API frozen at `v2`
+- **Release:** `v0.20.0`, core API frozen at `v2`
 
-**Install in one go:** `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) - a guided,
+**Install:** `uv tool install kdx-core` (or `pipx install kdx-core`), then `kdx init my_service`.
+In a copy of this repository `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) is a guided,
 coloured installer in English or Slovak (`--dry-run` shows the steps without running them).
 
 ---
@@ -99,13 +100,17 @@ kdx rpc --follow backup run      # run inside the daemon with live output; kdx j
 kdx service install              # start the daemon at logon (Task Scheduler / systemd / launchd)
 ```
 
-Pin the chassis the way a consumer project does, entirely with uv:
+Install the chassis from [PyPI](https://pypi.org/project/kdx-core/), entirely with uv:
 
 ```bash
-uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.19.0"   # a global kdx on PATH
-uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.19.0"
-uv lock                          # and 'uv add' for this project's own pinned dependencies
+uv tool install kdx-core         # a global kdx on PATH
+uv add kdx-core                  # a dependency of your project ('uv pip install kdx-core' without one)
+uv lock                          # records the exact version
+uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.20.0"   # the same from the release tag
 ```
+
+The package is called `kdx-core`; only the command is called `kdx`. While the version is `0.x`, a new
+middle number may break a project, so cap it: `kdx-core>=0.20.0,<0.21`.
 
 Without uv, `python3 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"`
 still works - until the interpreter is PEP 668 `EXTERNALLY-MANAGED` and ships no `pip` and
@@ -214,10 +219,10 @@ See [docs/INTEGRATIONS.md](https://github.com/korodexios/kdx-core/blob/main/docs
 reads, and `.mcp.json`), `docs/`, `.agents/skills/`,
 `src/<pkg>/cli.py`, a first module with a manifest, and smoke tests that boot the
 chassis in-process. Nothing is a placeholder: the generated tree passes `ruff`, strict
-`mypy`, and `pytest` on arrival, and its chassis dependency is pinned to the
-repository, so `uv pip install -e .` (or plain `pip install -e .`) works before any index
-publish; `kdx init --chassis-source index` switches the pin to the index. A git pin needs
-network and uv at install time - that is the one thing `--chassis-source git` asks for. The project owns its user-facing language through
+`mypy`, and `pytest` on arrival, and its chassis dependency comes from
+PyPI, from the version that wrote the project up to the next one that may break it.
+`kdx init --chassis-source git` pins the release tag of the repository instead (that needs `git` at
+install time). The project owns its user-facing language through
 `i18n.translate()` (stdlib gettext, source strings as the fallback), so the chassis
 stays locale-neutral and English logs and IPC payloads stay machine-readable.
 
@@ -300,9 +305,8 @@ the per release list. The wheel ships a `py.typed` marker.
 
 ## Roadmap
 
-The phase history and what ships next live in [docs/ROADMAP.md](https://github.com/korodexios/kdx-core/blob/main/docs/ROADMAP.md). Publishing
-to an index (PyPI via trusted publishing) is still open; there is no plan for a TUI, the
-terminal CLI and the web console are the two front ends.
+The phase history and what ships next live in [docs/ROADMAP.md](https://github.com/korodexios/kdx-core/blob/main/docs/ROADMAP.md). There
+is no plan for a TUI, the terminal CLI and the web console are the two front ends.
 
 ## License
 

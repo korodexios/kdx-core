@@ -178,7 +178,7 @@ NOTES: list[dict[str, str]] = [
             "Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container "
             "fix'). Podman compose providers were not tried; Windows containers (the Windows "
             "engine) are not supported - the image is Linux. The build stage needs network "
-            "access (package index, and git for the default git chassis source)."
+            "access (package index, and git with --chassis-source git)."
         ),
     },
     {

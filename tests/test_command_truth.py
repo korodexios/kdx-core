@@ -34,6 +34,7 @@ from kdx_core.kernel.ipc_client import IpcDiscovery, IpcError
 from kdx_core.kernel.rpc_output import CUT_MARK
 from kdx_core.kernel.users import UserStore
 from kdx_core.paths import AppPaths, discover_root
+from kdx_core.version import __version__
 
 from .test_ipc import base_args
 from .test_wizard import FakeContext, make_ux
@@ -606,4 +607,21 @@ def test_the_installer_piped_into_a_shell_installs_no_foreign_project(tmp_path: 
     assert str(tmp_path) not in "".join(
         line for line in done.stdout.splitlines() if "uv tool install" in line
     )
-    assert "uv tool install --force kdx-core @ git+" in done.stdout
+    assert f"uv tool install --force kdx-core=={__version__}" in done.stdout
+    assert "git: not needed" in done.stdout  # an index install asks for no git
+
+
+@pytest.mark.posix
+def test_the_installer_looks_for_git_only_when_the_source_needs_it(tmp_path: Path) -> None:
+    source = "kdx-core @ git+https://github.com/korodexios/kdx-core.git"
+    done = subprocess.run(
+        ["sh", str(ROOT / "install.sh"), "--dry-run", "--yes", "--lang", "en", "--source", source],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "HOME": str(tmp_path)},
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert "git: not needed" not in done.stdout
+    assert "git found" in done.stdout or "git not found" in done.stderr

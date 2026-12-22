@@ -165,3 +165,13 @@ def test_pypi_is_off_by_default_last_and_without_a_stored_token() -> None:
     assert "refs/tags/v" in job["if"] and "vars.PUBLISH_TO_PYPI == 'true'" in job["if"]
     assert job["permissions"] == {"id-token": "write"} and "secrets." not in str(job)
     assert job["environment"]["name"] == "pypi"
+    # The step that may publish runs reviewed code: a branch or tag of the action could move.
+    publish = job["steps"][-1]["uses"]
+    assert re.fullmatch(r"pypa/gh-action-pypi-publish@[0-9a-f]{40}", publish), publish
+
+
+def test_the_package_audit_checks_what_an_index_would_take() -> None:
+    """An index never takes a version twice: metadata and a real install are proved before."""
+    script = "\n".join(str(step.get("run", "")) for step in jobs(parsed())["package"]["steps"])
+    assert "twine check --strict dist/*" in script
+    assert "--find-links dist /tmp/kdx-audit-seed" in script

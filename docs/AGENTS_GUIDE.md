@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `kdx-core` |
 | Import root | `kdx_core` |
 | Console script | `kdx` |
-| Version | `0.19.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.20.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface, cryptography for sealed secrets and backups) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` |
 | Env prefix | `KDX_` |
@@ -25,7 +25,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Project identity | `core.project.name`, `core.project.version`, `core.project.contract_dir` (default `contracts` under the home): one triple, answered from keys the chassis already reads when a project stays silent, and printed identically by `kdx doctor`, `kdx status --json`, and `kdx contracts check` |
 | Sentinels | `core.config.sentinels` (default `[]`) and a module's `ConfigField(key=..., sentinel=...)`: a layer carrying a declared token has no opinion, so the value falls through to the layer below and its source reads `inherit sentinel`; `kdx config show` prints `(unset)`, never the token as a value |
 | Contracts | the optional `contracts()` hook and `ChassisOptions.project_contracts` declare `path`/`sha256`/`classification`/`merge_policy` rows; `kdx contracts check` hashes them and exits `3` on drift or a missing file, and the chassis rewrites nothing |
-| Bootstrap | uv (Astral) first: `uv venv`, `uv sync --extra dev`, `uv run kdx ...`, `uv tool install "git+https://github.com/korodexios/kdx-core.git"`; `python3 -m venv` + `pip` is the documented fallback |
+| Bootstrap | uv (Astral) first: `uv venv`, `uv sync --extra dev`, `uv run kdx ...`, `uv tool install kdx-core`; `python3 -m venv` + `pip` is the documented fallback |
 | Layout | `kernel/` infrastructure, `modules/` pure discovery root, `cli/` thin clients |
 | State dir | `var/` (logs, `chassis.ipc`, `chassis.lock`); never committed |
 | Instance lock | `var/chassis.lock` in the state dir; a second daemon on the same root exits `1` |

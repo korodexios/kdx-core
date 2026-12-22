@@ -233,6 +233,10 @@ jobs:
           uv export --frozen --no-dev --no-hashes --no-emit-project -o build/runtime-req.txt
           uvx pip-audit -r build/runtime-req.txt --strict
 
+      - name: Check the metadata the way an index does (twine)
+        shell: bash
+        run: uvx twine check --strict dist/*
+
       - name: Audit the artifacts
         shell: bash
         run: |
@@ -280,6 +284,11 @@ jobs:
           test -f /tmp/kdx-audit-seed/pyproject.toml
           test -f /tmp/kdx-audit-seed/docs/AGENTS_GUIDE.md
           /tmp/kdx-audit/bin/kdx --home /tmp/kdx-audit-seed modules list --no-log-file
+          # The new project names this version on the index; here the built wheel stands in for it.
+          uv venv /tmp/kdx-audit-project --python 3.13
+          uv pip install --python /tmp/kdx-audit-project/bin/python \
+            --find-links dist /tmp/kdx-audit-seed
+          /tmp/kdx-audit-project/bin/audit-probe version --no-log-file
 
   release:
     name: release artifacts
@@ -348,6 +357,7 @@ jobs:
   # Off until the owner sets the repository variable PUBLISH_TO_PYPI to "true" and names this
   # workflow and the environment "pypi" as a trusted publisher on PyPI: no token is stored here.
   # An index never takes the same version twice, so this runs last, after the GitHub release.
+  # The publishing action is pinned to a commit: a branch or tag of it could be moved.
   pypi:
     name: publish to PyPI
     needs: [release]
@@ -367,4 +377,4 @@ jobs:
           path: dist/
 
       - name: Publish
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

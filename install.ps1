@@ -9,7 +9,7 @@
 
 .PARAMETER Source
   What to install. Default: this folder when run from the repository, otherwise the
-  released git tag.
+  release on PyPI.
 
 .PARAMETER Language
   en or sk. Default: your Windows display language, else en.
@@ -40,7 +40,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new() } catch { }  # so ✓ and diacritics display
-$ReleaseSource = "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.19.0"
+$ReleaseSource = "kdx-core==0.20.0"
 
 if (-not $Language) {
     $Language = if ((Get-UICulture).TwoLetterISOLanguageName -eq "sk") { "sk" } else { "en" }
@@ -58,8 +58,8 @@ $Text = @{
         pyok    = "Python {0} found - will be used ({1})"
         pyno    = "No Python 3.11+ on this computer - uv will fetch one for the tool (nothing system-wide changes)."
         gitok   = "git found: {0}"
-        gitno   = "git not found - needed only to install from the git tag. Install it from https://git-scm.com/ or install from a local folder."
-        gitnot  = "git: not needed for a local install"
+        gitno   = "git not found - the chosen source needs it. Install it from https://git-scm.com/ or run this without -Source."
+        gitnot  = "git: not needed for this install"
         kdxok   = "kdx is already installed ({0}) - this run will update it"
         kdxno   = "kdx is not installed yet - it will be installed"
         uvno    = "uv (the Python tool installer) was not found."
@@ -94,8 +94,8 @@ $Text = @{
         pyok    = "Python {0} nájdený - použije sa ({1})"
         pyno    = "Python 3.11+ v počítači nie je - uv ho pre nástroj stiahne (nič sa nemení v celom systéme)."
         gitok   = "git nájdený: {0}"
-        gitno   = "git sa nenašiel - treba ho len na inštaláciu z git tagu. Nainštaluj ho z https://git-scm.com/ alebo inštaluj z lokálneho priečinka."
-        gitnot  = "git: pri lokálnej inštalácii netreba"
+        gitno   = "git sa nenašiel - zvolený zdroj ho potrebuje. Nainštaluj ho z https://git-scm.com/ alebo spusti inštalátor bez -Source."
+        gitnot  = "git: pri tejto inštalácii netreba"
         kdxok   = "kdx je už nainštalovaný ({0}) - tento beh ho aktualizuje"
         kdxno   = "kdx ešte nie je nainštalovaný - nainštaluje sa"
         uvno    = "uv (inštalátor nástrojov pre Python) sa nenašiel."
@@ -162,10 +162,7 @@ try {
         }
     }
     if ($found) { Write-Ok ($T.pyok -f $found[0], $found[1]) } else { Write-Info $T.pyno }
-    if (-not $Source -and -not (Test-Path (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "pyproject.toml"))) {
-        $git = Get-Command git -ErrorAction SilentlyContinue
-        if ($git) { Write-Ok ($T.gitok -f $git.Source) } else { Write-Warn $T.gitno }
-    } elseif ($Source -match "^(git\+|.*@ git)") {
+    if ($Source -match "^(git\+|.*@ git)") {
         $git = Get-Command git -ErrorAction SilentlyContinue
         if ($git) { Write-Ok ($T.gitok -f $git.Source) } else { Write-Warn $T.gitno }
     } else { Write-Info $T.gitnot }

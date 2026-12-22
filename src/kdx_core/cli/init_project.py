@@ -17,6 +17,7 @@ from typing import Any
 from ..kernel.ui_tiers import PACKAGE_MANAGERS, tier_names
 from ..security.host_state import HOST_STATE
 from ..version import __version__ as CORE_VERSION
+from .chassis_source import CHASSIS_SOURCE_DEFAULT, CHASSIS_SOURCES, chassis_dependency
 from .container import container_files
 from .project_name import validate_project_name
 from .seed_quality import coverage_config, pre_commit_config, rules_test, size_ratchet_test
@@ -36,18 +37,6 @@ SEED_WEB_ROOT = Path(__file__).resolve().parent.parent / "resources" / "seed" / 
 SEED_APP_ROOT = Path(__file__).resolve().parent.parent / "resources" / "seed" / "app"
 """The seeded app module as real files; @TITLE@, @PACKAGE@ and @SCRIPT@ are filled in."""
 EXAMPLE_MODULES = ("heartbeat", "backup_engine")
-CHASSIS_REPOSITORY: str = "https://github.com/korodexios/kdx-core"
-"""A git+https reference installs the chassis before any index publish."""
-
-CHASSIS_SOURCES: dict[str, str] = {
-    "git": f"kdx-core @ git+{CHASSIS_REPOSITORY}.git@v{CORE_VERSION}",
-    # A seed uses the API of the chassis that wrote it, so the floor is this version.
-    "index": f"kdx-core>={CORE_VERSION},<1.0",
-}
-"""How a seeded project names its chassis dependency."""
-
-CHASSIS_SOURCE_DEFAULT = "git"
-
 COVERAGE_FLOOR = 80
 """Coverage floor a seeded project starts with: under what the skeleton measures."""
 ECOSYSTEMS: dict[str, str] = {
@@ -404,18 +393,8 @@ def build_files(project: ProjectTemplate) -> dict[str, str]:
     return files
 
 
-def _chassis_dependency(project: ProjectTemplate) -> tuple[str, str]:
-    """Return (requirement, comment) naming the chassis dependency."""
-    requirement = CHASSIS_SOURCES.get(
-        project.chassis_source, CHASSIS_SOURCES[CHASSIS_SOURCE_DEFAULT]
-    )
-    if project.chassis_source == "index":
-        return (requirement, "resolved from a package index")
-    return (requirement, "pinned to the chassis repository: not on an index yet")
-
-
 def _pyproject(project: ProjectTemplate) -> str:
-    requirement, comment = _chassis_dependency(project)
+    requirement, comment = chassis_dependency(project.chassis_source)
     return "\n".join(
         [
             "[build-system]",
@@ -548,10 +527,8 @@ def _readme(project: ProjectTemplate) -> str:
         f"{project.script} status         # query the running daemon",
         fence,
         "",
-        f"The chassis dependency is pinned to @BT@{CHASSIS_REPOSITORY}@BT@, so the "
-        "chassis arrives straight from the repository: @BT@pip install -e .@BT@ works "
-        "before the chassis is on an index. Pass @BT@--chassis-source index@BT@ for the "
-        "index pin instead.",
+        f"The chassis dependency is @BT@{chassis_dependency(project.chassis_source)[0]}@BT@ in "
+        "@BT@pyproject.toml@BT@; @BT@uv.lock@BT@ records the exact version.",
         "",
         "## Layout",
         "",

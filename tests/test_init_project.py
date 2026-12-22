@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from kdx_core.cli.chassis_source import index_requirement
 from kdx_core.cli.commands import core_commands
 from kdx_core.cli.entry import main
 from kdx_core.cli.init_project import (
@@ -27,6 +28,7 @@ from kdx_core.cli.init_project import (
 from kdx_core.constants import ExitCode
 from kdx_core.kernel.chassis import Chassis, ChassisOptions
 from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.version_match import version_satisfies
 from kdx_core.paths import AppPaths
 from kdx_core.version import __version__
 
@@ -255,17 +257,25 @@ def test_generated_project_passes_its_own_checks(tmp_path: Path) -> None:
 
 
 def test_chassis_dependency_follows_the_source_choice() -> None:
-    """A seeded project must resolve the chassis today, not after an index publish."""
-    git = build_files(project_from_inputs("git_child"))  # type: ignore[arg-type]
+    """A seed takes the chassis from the index; a git source pins the release tag."""
+    git = build_files(project_from_inputs("git_child", chassis_source="git"))  # type: ignore[arg-type]
     index = build_files(project_from_inputs("index_child", chassis_source="index"))  # type: ignore[arg-type]
-    assert "git+https://github.com/korodexios/kdx-core.git@v" in git["pyproject.toml"]
-    floor = f"kdx-core>={__version__},<1.0"
+    assert f"git+https://github.com/korodexios/kdx-core.git@v{__version__}" in git["pyproject.toml"]
+    floor = index_requirement(__version__)
     assert floor not in git["pyproject.toml"]
     assert floor in index["pyproject.toml"]
     assert "git+" not in index["pyproject.toml"]
-    assert project_from_inputs("dflt").chassis_source == "git"  # type: ignore[arg-type]
+    assert project_from_inputs("dflt").chassis_source == "index"  # type: ignore[arg-type]
     with pytest.raises(ProjectError, match="unknown chassis source"):
         project_from_inputs("bad", chassis_source="svn")  # type: ignore[arg-type]
+
+
+def test_the_index_requirement_stops_before_a_release_that_may_break() -> None:
+    """While 0.x a MINOR may break a project, so a new one must not take it unasked."""
+    assert index_requirement("0.20.3") == "kdx-core>=0.20.3,<0.21"
+    assert index_requirement("0.9.0") == "kdx-core>=0.9.0,<0.10"
+    assert index_requirement("1.4.2") == "kdx-core>=1.4.2,<2"
+    assert version_satisfies(__version__, index_requirement(__version__).removeprefix("kdx-core"))
 
 
 def test_free_text_fields_never_break_the_pyproject() -> None:

@@ -59,12 +59,14 @@ Version lives in `src/kdx_core/version.py` (single source of truth).
 - Never commit control-plane users or the audit log (see commit f78f747); keep
   `var/` and runtime state out of git.
 
-## Current state (2026-12-22)
+## Current state (2026-12-23)
 
+- Since `0.20.0` a `v*` tag also publishes to PyPI (job `pypi`, on while the repository variable
+  `PUBLISH_TO_PYPI` is `true`; the owner approves it in the environment `pypi`). A version there can
+  never be replaced: tag only what is finished.
 - Latest release: see `CHANGELOG.md`. The core got its present name in `0.17.0`.
 - Open, owner decides: macOS back as a release bar (`docs/ROADMAP.md`, "Open: macOS as a
-  release bar"; job `portability` runs macOS and Windows but holds no release); publishing to
-  PyPI (the CI job is there, off until the repository variable `PUBLISH_TO_PYPI` is `true`);
+  release bar"; job `portability` runs macOS and Windows but holds no release);
   local CI on own hardware is only an idea.
 - Not done on purpose: a lazy package `__init__` (would speed only `--version`-like calls).
 - Decided: `core.ui.console_role` is `viewer` by default, so a viewer sees the console and its
