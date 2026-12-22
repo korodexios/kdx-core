@@ -599,6 +599,9 @@ administrator rights:
 | Linux | systemd user unit `~/.config/systemd/user/<name>.service` (`loginctl enable-linger USER` to start at boot without logging in) | `Restart=on-failure` |
 | macOS | LaunchAgent `~/Library/LaunchAgents/local.kdx.<name>.plist` | `KeepAlive` on failure |
 
+Without `--name` the service is called `kdx-<project>`; a project already called `kdx-...` keeps
+its name, and one without a name takes its folder's, so two projects never share a service.
+
 The daemon runs as `<python> -m kdx_core --home <root> run`, so it keeps working when
 the `kdx` shim is not on `PATH`; its output goes to the rotating log (`kdx logs`).
 `--service NAME` picks another name, for several projects on one machine.

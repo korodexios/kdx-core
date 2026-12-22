@@ -14,7 +14,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Import root | `kdx_core` |
 | Console script | `kdx` |
 | Version | `0.17.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
-| Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
+| Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface, cryptography for sealed secrets and backups) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` |
 | Env prefix | `KDX_` |
 | Mapping defaults | a mapping-valued chassis key is a namespace: `core.env.aliases.NAME` is a valid chassis path |

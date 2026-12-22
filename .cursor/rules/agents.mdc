@@ -63,6 +63,13 @@ kdx logs -n 50    # the rotating log file, no POSIX tail required
 6. **Crash-proof CLI.** Numbered menus, `[default]` in brackets, `while True`
    validation loops, `[✓] [?] [!] [i]` tags, `--yes` plus non-TTY detection.
 7. **Stdlib first.** A new dependency needs a paragraph of justification, not a line.
+8. **A limited admin is not an admin.** Before a caller acts for somebody else or changes who
+   may do what (people, settings, sign-in links, other people's jobs), ask `caller.full_admin`,
+   never `caller.allows("admin")`: a token limited to some paths could lift its own limit.
+9. **The console starts closed.** Every route and command of a chassis module belongs to the
+   console and needs `core.ui.console_role`; what people below that role may use is listed in
+   `APPLICATION_ROUTES` (`kernel/console_access.py`). A command that takes a path must not reach
+   the daemon's own secrets in `var/` and `data/`.
 
 ## Versioning
 
@@ -85,7 +92,7 @@ kdx logs -n 50    # the rotating log file, no POSIX tail required
 Coverage is a ratchet, not a report: `make check` runs `pytest --cov` with
 `--cov-fail-under=91`, under the measured total (92.1% at v0.9.25), so a new untested
 branch fails the bar. `pytest-cov` is a dev-extra tool only - the runtime stays
-PyYAML and rich.
+PyYAML, rich and cryptography.
 
 Quote the failing command before and after the fix. `make check` is the bar;
 `kdx init` output must stay lint-clean, type-clean, and runnable. The console installs

@@ -137,7 +137,8 @@ non-TTY stdin and forces `core.cli.interactive=false`. Development shortcuts:
   `POST /api/v1/rpc` to the running daemon and exit with its code.
 - **Zero stubs.** Every branch runs. `kdx init` writes a project whose own `make check`
   is green on arrival, with a smoke test that boots the chassis in-process.
-- **Stdlib first.** PyYAML parses configuration, rich drives the terminal; everything
+- **Stdlib first.** PyYAML parses configuration, rich drives the terminal, cryptography
+  seals secrets and backups; everything
   else is the standard library. A new dependency needs a paragraph of justification.
 - **Headless first.** The CLI is a thin client of the same in-process core the web console or a
   REST client will use. Modules never write to stdout.

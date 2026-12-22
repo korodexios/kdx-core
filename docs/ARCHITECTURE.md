@@ -477,7 +477,8 @@ any name `lock_name()` refuses are not locks and never look stale (`v0.2.5`).
   chassis owns the directories; modules own what they write inside them.
 - **No plugin isolation.** A module runs in-process; the contract and the timeout are
   the isolation.
-- **Stdlib first.** PyYAML and rich exist for config parsing and the terminal surface;
+- **Stdlib first.** PyYAML, rich and cryptography exist for config parsing, the terminal
+  surface and sealed secrets;
   everything else is the standard library.
 - **Headless first.** The CLI is a thin client of the declarative command tree;
   the web console is an add-on on the same tree. No TUI is planned.

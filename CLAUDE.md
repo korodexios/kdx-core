@@ -9,7 +9,7 @@ Keep it short: per-release history goes to `CHANGELOG.md`, not here.
 ## Project in one line
 
 Headless microkernel chassis that seeds every kdx project. Python >= 3.11,
-runtime deps only PyYAML + rich. Console entry point: `kdx`.
+runtime deps only PyYAML, rich and cryptography. Console entry point: `kdx`.
 Version lives in `src/kdx_core/version.py` (single source of truth).
 
 ## Working preferences
@@ -35,13 +35,19 @@ Version lives in `src/kdx_core/version.py` (single source of truth).
   person reads; never command/flag names, `--json`, logs, stderr, exit codes, the
   `[✓] [?] [!] [i]` tags or config keys. Never `git checkout` the locales folder to undo an
   extract: it discards the branch's translations.
+  The web domain is kept by hand: never run `kdx locale extract --domain kdx-web`, it drops the
+  texts that live in the JavaScript. Add new ones to `kdx-web.pot` and every `kdx-web.po`.
 
 ## Releasing (owner's decision, 2026-11-30, versioning 2026-12-09)
 
 - **One release per request.** When work the owner asked for is done and `make check` passes,
-  commit it, merge it into `main`, bump the version, tag it and push, in one go; then report in
-  a few plain sentences. The phases of one request are commits on its feature branch, not
-  releases of their own: a plan of six phases ends in one version, not six.
+  bump the version, merge into `main` and push `main`; wait until CI on `main` is green, only
+  then tag and push the tag (decided 2026-12-22); then report in a few plain sentences. CI builds
+  the release from the tag, and a published tag is not moved, so a fault has to show before it.
+- **`make check` in one process, exit code read.** Tests split into parallel parts are fine while
+  working, but they miss tests that influence each other; `v0.16.0` failed in CI that way.
+- The phases of one request are commits on its feature branch, not releases of their own: a
+  plan of six phases ends in one version, not six.
 - **Number by AGENTS.md "Versioning"** (MAJOR.MINOR.PATCH, 0.x rules). A release that only
   touches docs, tests or CI gets no version at all.
 - A macOS CI job that got no runner is GitHub's capacity, not a fault.
@@ -53,14 +59,16 @@ Version lives in `src/kdx_core/version.py` (single source of truth).
 - Never commit control-plane users or the audit log (see commit f78f747); keep
   `var/` and runtime state out of git.
 
-## Current state (2026-12-09)
+## Current state (2026-12-22)
 
-- Latest release: see `CHANGELOG.md`.
+- Latest release: see `CHANGELOG.md`. The core got its present name in `0.17.0`.
 - Open, owner decides: macOS back as a release bar (`docs/ROADMAP.md`, "Open: macOS as a
   release bar"; job `portability` runs macOS and Windows but holds no release); publishing to
-  PyPI; local CI on own hardware is only an idea.
+  PyPI (the CI job is there, off until the repository variable `PUBLISH_TO_PYPI` is `true`);
+  local CI on own hardware is only an idea.
 - Not done on purpose: a lazy package `__init__` (would speed only `--version`-like calls).
-- Decided: a viewer keeps seeing bus events; the CLI's PyYAML import coupling stays.
+- Decided: `core.ui.console_role` is `viewer` by default, so a viewer sees the console and its
+  events until the owner of a project raises it; the CLI's PyYAML import coupling stays.
 
 ## Environment notes
 
