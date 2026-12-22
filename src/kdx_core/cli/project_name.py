@@ -12,13 +12,13 @@ from .scaffold import MAX_NAME
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 RAW_NAME_PATTERN = re.compile(r"^[A-Za-z](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$")
 RESERVED_NAMES = frozenset(
-    {"build", "dist", "docs", "kdx", "kdx_core", "kdx_ext", "src", "tests", "tools"}
+    {"build", "dist", "docs", "kdx", "kdx_core", "kdx_ext", "src", "test", "tests", "tools"}
     | {*keyword.kwlist, *keyword.softkwlist, *sys.stdlib_module_names}  # never importable
     | {"ast_serialize", "cffi", "colorama", "coverage", "cryptography", "hatchling", "iniconfig"}
     | {"librt", "markdown_it", "markdown_it_py", "mdurl", "mypy", "mypy_extensions", "packaging"}
     | {"pathspec", "pluggy", "pycparser", "pygments", "pytest", "pytest_cov", "pyyaml", "rich"}
     | {"ruff", "tomli", "tomlkit", "trove_classifiers", "types_pyyaml", "typing_extensions"}
-    | {"yaml"}  # with the two lines above: what a project installs, tests/test_project_names.py
+    | {"yaml"}  # with the two lines above: what a project installs, tests/test_command_truth.py
 )
 
 

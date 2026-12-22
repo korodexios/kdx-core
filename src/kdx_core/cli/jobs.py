@@ -19,6 +19,7 @@ from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.ipc import JOBS_PATH, SHUTDOWN_PATH, IpcDiscovery
 from .event_line import write_event
 from .follow_stop import StopSignals, stop_code, until_stopped
+from .json_answer import ANSWER
 from .render import dump_json, print_table, tr, write_line
 from .rpc_exit import json_no_daemon
 
@@ -352,10 +353,11 @@ def _events(request: CliRequest) -> int:
         else:
             write_line(f"{TAG_ERROR} " + tr("the event feed ended: {exc}", exc=exc))
         return int(ExitCode.ERROR)
-    if (stopped := stop_code(signals)) is not None:
-        return stopped
-    write_line(f"{TAG_NOTE} the daemon closed the feed (it is stopping)")
-    return 0
+    stopped = stop_code(signals)
+    if stopped is None:
+        write_line(f"{TAG_NOTE} the daemon closed the feed (it is stopping)")
+    ANSWER.begin(False)  # a feed that ended before its first event owes no answer
+    return stopped or 0
 
 
 def _stop(request: CliRequest) -> int:

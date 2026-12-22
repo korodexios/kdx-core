@@ -61,8 +61,9 @@ def test_a_required_secret_may_come_in_the_body(chassis: Chassis) -> None:
     assert (made.name, made.password, made.level) == ("pear", "tree", 3)
     made = chassis._rpc_namespace(command, {"name": "pear", "password": "tree", "level": 3})
     assert (made.name, made.password, made.level) == ("pear", "tree", 3)
-    with pytest.raises(LookupError):
-        chassis._rpc_namespace(command, tokens)
+    for missing in ({}, {"password": None}, {"password": []}):
+        with pytest.raises(LookupError):
+            chassis._rpc_namespace(command, {**tokens, **missing})
 
 
 def test_a_wiki_page_in_a_language_still_works(chassis: Chassis, project_root: Path) -> None:

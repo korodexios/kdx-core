@@ -594,7 +594,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     _ensure_streams()
     argv = list(sys.argv[1:] if argv is None else argv)
-
+    ANSWER.begin(asks_json(argv))  # a refusal before the start is an answer, too
     bootstrap = build_bootstrap_parser()
     try:
         pre_args, extra_args = bootstrap.parse_known_args(argv)
@@ -602,10 +602,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _system_exit_code(bootstrap_exit)
 
     if getattr(pre_args, "version", False):
+        ANSWER.begin(False)
         write_line(format_version())
         return int(ExitCode.SUCCESS)
 
-    ANSWER.begin(asks_json(argv))  # a broken configuration is an answer, too
     chassis: Chassis | None = None
     try:
         if getattr(pre_args, "remote", False):

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..constants import TAG_ERROR, TAG_OK, ExitCode
-from .json_answer import asks_json
+from .json_answer import asks_json, parted
 from .render import dump_json, print_key_values, write_line, write_status
 
 
@@ -76,18 +76,20 @@ def render_remote_reply(
 ) -> int:
     """Print what 'kdx --remote' shows and return its exit code.
 
-    With ``--json`` in *argv* that is the command's own output and nothing else.
+    With ``--json`` in *argv* that is the JSON the command answered and nothing else.
 
-    A script parses that stdout, so the footer is dropped and an error goes to stderr.
+    A script parses that stdout, so the footer is dropped and a sentence goes to stderr.
     """
     if not asks_json(argv):
         render_rpc_reply(payload, command, as_json=False)
         return rpc_exit_code(status, payload)
     result = payload.get("result")
     if isinstance(result, Mapping):
-        output = str(result.get("output") or "").rstrip("\n")
-        if output:
-            write_line(output, raw=True)
+        said, answer = parted(str(result.get("output") or ""))
+        for line in said:
+            write_line(line, stream=sys.stderr)
+        if answer:
+            write_line(answer, raw=True)
     elif payload.get("ok"):
         dump_json(result)
     if not payload.get("ok"):

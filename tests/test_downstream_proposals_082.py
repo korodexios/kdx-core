@@ -177,7 +177,7 @@ def test_a_seeded_project_is_format_clean(tmp_path: Path, name: str, ui: str) ->
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
-    for module in ("gpu", "inventory_of_many_devices"):
+    for module in ("gpu", "inventory_of_many_devices", "rack_" * 7 + "units"):
         parent = next((tmp_path / "src").iterdir()) / "modules"
         scaffold_module(parent, module, title="What it does.", within=Surroundings(tmp_path))
     for command in (["check"], ["format", "--check"]):

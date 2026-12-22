@@ -19,8 +19,10 @@ import pytest
 from kdx_core.cli import entry, jobs, reader
 from kdx_core.cli.entry import main
 from kdx_core.cli.init_project import ProjectError, project_from_inputs, validate_project_name
+from kdx_core.cli.json_answer import ANSWER, parted
 from kdx_core.cli.locale_write import may_write, save
 from kdx_core.cli.project_name import RESERVED_NAMES
+from kdx_core.cli.rpc_exit import render_remote_reply
 from kdx_core.cli.scaffold import ScaffoldError, Surroundings, module_command, scaffold_module
 from kdx_core.cli.wizard import RootWizard
 from kdx_core.config.layered import coerce_float
@@ -141,6 +143,39 @@ def test_a_failure_with_json_is_json(project_root: Path, capsys: Out) -> None:
         captured = capsys.readouterr()
         answer = json.loads(captured.out)
         assert code != 0 and answer["ok"] is False and answer["error"], argv
+        assert argv[0] != "proposal" or "zzz" in answer["error"]
+
+
+def test_a_wrong_global_option_with_json_is_json(project_root: Path, capsys: Out) -> None:
+    assert main([*base_args(project_root), "status", "--ipc-port", "abc", "--json"]) == 2
+    assert json.loads(capsys.readouterr().out)["ok"] is False
+    assert main(["--version", "--json"]) == 0
+    assert '"ok"' not in capsys.readouterr().out
+
+
+def test_a_refusal_inside_the_daemon_with_json_is_json(capsys: Out) -> None:
+    said = "[!] unknown theme 'zzz'\n"
+    reply = {"ok": True, "result": {"output": said, "path": "ui theme set", "exit_code": 2}}
+    assert render_remote_reply(200, reply, "ui theme set", ["zzz", "--json"]) == 2
+    shown = capsys.readouterr()
+    assert shown.out == "" and "zzz" in shown.err
+    assert parted('[i] one\n{\n "a": 1\n}\n[2] two\n{"b": 2}\n[3]\nend') == (
+        ["[i] one", "[2] two", "end"],
+        '{\n "a": 1\n}\n{"b": 2}\n[3]',
+    )
+
+
+def test_a_feed_that_ends_before_an_event_prints_nothing(
+    monkeypatch: pytest.MonkeyPatch, capsys: Out
+) -> None:
+    feed: Any = SimpleNamespace(events=lambda _path: iter(()), base_url=lambda: "")
+    monkeypatch.setattr(jobs, "connect", lambda _request: feed)
+    quiet = SimpleNamespace(shutdown_requested=False, signal_number=None)
+    monkeypatch.setattr(jobs, "_signals", lambda _request: quiet)
+    request: Any = SimpleNamespace(option=lambda _name: None, flag=lambda name: name == "as_json")
+    ANSWER.begin(True)
+    assert jobs._events(request) == 0
+    assert ANSWER.missing(0) is None and capsys.readouterr().out == ""
 
 
 def test_a_broken_configuration_with_json_is_json(project_root: Path, capsys: Out) -> None:
@@ -154,7 +189,8 @@ def test_a_broken_configuration_with_json_is_json(project_root: Path, capsys: Ou
 
 def test_help_with_json_stays_help(project_root: Path, capsys: Out) -> None:
     assert main([*base_args(project_root), "status", "--json", "--help"]) == 0
-    assert capsys.readouterr().out.startswith("usage:")
+    shown = capsys.readouterr().out
+    assert shown.startswith("usage:") and '"ok"' not in shown
 
 
 def test_ctrl_d_at_a_password_ends_the_command(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -197,7 +233,8 @@ def test_events_print_one_json_object_per_line(
     feed = [{"name": "a.b", "payload": {"x": 1}}, {"name": "a.c", "payload": {}}]
     daemon = SimpleNamespace(events=lambda _path: iter(feed), base_url=lambda: "http://x")
     monkeypatch.setattr(jobs, "connect", lambda _request: daemon)
-    monkeypatch.setattr(jobs, "_signals", lambda _request: None)
+    quiet = SimpleNamespace(shutdown_requested=False, signal_number=None)
+    monkeypatch.setattr(jobs, "_signals", lambda _request: quiet)
     monkeypatch.setattr(jobs, "until_stopped", lambda events, _signals: events)
     monkeypatch.setattr(jobs, "stop_code", lambda _signals: 0)
     options: dict[str, Any] = {"pattern": "a.*", "as_json": True}
@@ -336,7 +373,9 @@ def test_a_long_name_or_title_seeds_lines_that_fit(tmp_path: Path, length: int) 
     if ruff is None:
         pytest.skip("ruff is not installed")
     name = ("ab_" * 20)[: length - 1] + "c"
-    for number, title in enumerate(["", "word " * (length // 2) + "end", "word " * 50 + "end"]):
+    for number, title in enumerate(
+        ["", "word " * (length // 2) + "end", "word " * 50 + "end", "\u6e2c" * 44, "\u6e2c" * 150]
+    ):
         scaffold_module(tmp_path / str(number), name, title=title)
     width = ["--isolated", "--line-length", "100", str(tmp_path)]
     for args in (["check", "--select", "E,F,I"], ["format", "--check"]):
@@ -355,7 +394,9 @@ def test_the_command_of_a_switched_off_module_stays_its_own(project_root: Path) 
     assert 'name="order-zeta"' in (folder / "order_zeta" / "module.py").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("name", ["class", "import", "json", "stat", "rich", "a-", "x" * 80])
+@pytest.mark.parametrize(
+    "name", ["class", "import", "test", "json", "stat", "rich", "a-", "x" * 80]
+)
 def test_a_project_name_must_be_importable(name: str) -> None:
     assert not validate_project_name(name).ok
     with pytest.raises(ProjectError):

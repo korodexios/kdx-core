@@ -61,6 +61,27 @@ def asks_json(tokens: Sequence[str]) -> bool:
     return "--json" in (own[: own.index("--")] if "--" in own else own)
 
 
+def parted(output: str) -> tuple[list[str], str]:
+    """Split a command's captured *output* into the sentences for people and the JSON."""
+    said: list[str] = []
+    documents: list[str] = []
+    decoder, rest = json.JSONDecoder(), output.strip("\n")
+    while rest:
+        end = 0
+        if rest[0] in "{[":
+            try:
+                end = decoder.raw_decode(rest)[1]
+            except ValueError:
+                end = 0
+        if end and rest[end : end + 1] in ("", "\n"):
+            documents.append(rest[:end])
+            rest = rest[end:].lstrip("\n")
+            continue
+        line, _, rest = rest.partition("\n")
+        said.append(line)
+    return said, "\n".join(documents)
+
+
 def _untagged(line: str) -> str:
     for tag in _TAGS:
         line = line.removeprefix(tag)

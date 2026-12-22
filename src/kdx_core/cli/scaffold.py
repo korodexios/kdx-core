@@ -359,6 +359,8 @@ def _write_test(
     imported = f"from {dotted}.{name}.module import MODULE\n"
     if len(imported) > LINE_LENGTH + 1:  # what 'ruff format' makes of a long import
         imported = imported.replace("import MODULE", "import (\n    MODULE,\n)")
+        if imported.index("\n") > LINE_LENGTH:  # nothing is left to wrap
+            imported = imported.replace("import (", "import (  # noqa: E501", 1)
     gap = "" if dotted.startswith("kdx_core.") else "\n"
     content = (
         f'"""Smoke tests for the {name} module."""\n\n'
