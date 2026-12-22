@@ -439,7 +439,29 @@ def test_the_installer_speaks_when_asked_for_an_unknown_language(tmp_path: Path)
             [*script, *more], capture_output=True, text=True, env=env, timeout=60, check=False
         )
 
-    assert "Step 1" in run("--lang", "de").stdout
+    said = run("--lang", "de").stdout
+    assert "Step 1" in said
+    assert "Installed." not in said and "nothing was changed" in said
     missing = run("--lang")
     assert missing.returncode == 2 and "needs a value" in missing.stderr
     assert io.StringIO(missing.stderr).readline().startswith("--lang")
+
+
+@pytest.mark.posix
+def test_the_installer_piped_into_a_shell_installs_no_foreign_project(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "shop"\n', encoding="utf-8")
+    done = subprocess.run(
+        ["sh", "-s", "--", "--dry-run", "--yes"],
+        input=(ROOT / "install.sh").read_text(encoding="utf-8"),
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        env={**os.environ, "HOME": str(tmp_path)},
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert str(tmp_path) not in "".join(
+        line for line in done.stdout.splitlines() if "uv tool install" in line
+    )
+    assert "uv tool install --force kdx-core @ git+" in done.stdout

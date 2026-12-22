@@ -43,6 +43,7 @@ demo_app/
 Prove it to yourself:
 
 ```bash
+uv sync --extra dev                 # the tools the checks need, in the project's own .venv
 make check                          # ruff, mypy --strict, pytest
 kdx --home . modules list           # discovery found your module
 kdx --home . run --once             # boot, one tick, clean stop, exit 0

@@ -196,8 +196,7 @@ try {
     Write-Info $T.doing
     Invoke-Step "uv tool install --force `"$Source`"" { uv tool install --force "$Source" }
     if (-not $DryRun -and -not $NoPathUpdate) { Invoke-Step "uv tool update-shell" { uv tool update-shell; $global:LASTEXITCODE = 0 } }
-    Write-Ok $T.done
-    Write-Info $T.path
+    if (-not $DryRun) { Write-Ok $T.done; Write-Info $T.path }
 
     # --- 3. verify ----------------------------------------------------------
     Write-Step $T.s3

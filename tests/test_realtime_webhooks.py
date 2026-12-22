@@ -399,6 +399,8 @@ def webhook_chassis(project_root: Path, targets: list[str], **extra: Any) -> Cha
         )
     )
     chassis.initialize()
+    module = module_of(chassis)  # one object per process: it still counts for the test before
+    module.delivered = module.failed = module.dropped = module.received = 0
     return chassis
 
 

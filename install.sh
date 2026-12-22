@@ -160,8 +160,11 @@ for candidate in python3 python; do
   fi
 done
 if [ -n "$py_found" ]; then ok "$(msg pyok) $py_found"; else info "$(msg pyno)"; fi
+# The folder this script lies in, when that is the kdx core: piped into sh, "$0" is the shell and the
+# current folder may be any other project.
 here=$(cd "$(dirname "$0")" && pwd)
-if [ -z "$SOURCE" ] && [ ! -f "$here/pyproject.toml" ] || case "$SOURCE" in *git+*) true ;; *) false ;; esac; then
+own_source() { case "$0" in *install.sh) grep -qs '^name = "kdx-core"' "$here/pyproject.toml" ;; *) false ;; esac; }
+if [ -z "$SOURCE" ] && ! own_source || case "$SOURCE" in *git+*) true ;; *) false ;; esac; then
   if command -v git >/dev/null 2>&1; then ok "$(msg gitok) $(command -v git)"; else bad "$(msg gitno)"; fi
 else
   info "$(msg gitnot)"
@@ -183,15 +186,13 @@ fi
 
 step "$(msg s2)"
 if [ -z "$SOURCE" ]; then
-  here=$(cd "$(dirname "$0")" && pwd)
-  if [ -f "$here/pyproject.toml" ]; then SOURCE="$here"; else SOURCE="$RELEASE_SOURCE"; fi
+  if own_source; then SOURCE="$here"; else SOURCE="$RELEASE_SOURCE"; fi
 fi
 info "$(msg src) $SOURCE"
 info "$(msg doing)"
 run uv tool install --force "$SOURCE"
 [ "$DRY" -eq 0 ] && { [ "$NO_PATH" -eq 1 ] || uv tool update-shell >/dev/null 2>&1 || true; bin=$(uv tool dir --bin 2>/dev/null || echo "$HOME/.local/bin"); PATH="$bin:$PATH"; export PATH; }
-ok "$(msg done)"
-info "$(msg path)"
+[ "$DRY" -eq 1 ] || { ok "$(msg done)"; info "$(msg path)"; }
 
 step "$(msg s3)"
 if [ "$DRY" -eq 0 ]; then

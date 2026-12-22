@@ -5,16 +5,18 @@ from __future__ import annotations
 import os
 import signal
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from kdx_core.kernel import caller_check
+from kdx_core.kernel.ipc_hosts import origin_refusal
 from kdx_core.kernel.project import project_identity
 from kdx_core.security import age
 
-from .test_console_token import TOKEN_HEADER, build, call
+from .test_console_token import TOKEN, TOKEN_HEADER, build, call
 
 
 @pytest.mark.parametrize(
@@ -58,6 +60,9 @@ def test_guessing_tokens_is_slowed_down(project_root: Path) -> None:
             for n in range(caller_check.GUESS_LIMIT + 1)
         ]
         assert seen[:-1] == [401] * caller_check.GUESS_LIMIT and seen[-1] == 429
+        later = time.monotonic() + caller_check.GUESS_WINDOW + 1
+        assert caller_check.throttled(chassis.ipc, "127.0.0.1") > 0
+        assert caller_check.throttled(chassis.ipc, "127.0.0.1", now=later) == 0, "it ends"
     finally:
         chassis.shutdown()
 
@@ -88,3 +93,22 @@ def test_the_doctor_reports_a_damaged_queue_file(project_root: Path, capsys: Any
     store.write_bytes(b"garbage" * 200)
     assert main(command) == 1
     assert "queue.sqlite3 cannot be read" in capsys.readouterr().out
+
+
+def test_another_port_of_this_machine_is_another_origin() -> None:
+    assert origin_refusal("http://127.0.0.1:8000", "127.0.0.1:8000") is None
+    assert origin_refusal("http://127.0.0.1:9000", "127.0.0.1:8000") is not None
+    assert origin_refusal("http://127.0.0.1", "127.0.0.1:8000") is not None
+
+
+def test_a_listed_origin_never_acts_with_the_session_cookie(project_root: Path) -> None:
+    app = "https://app.example.test"
+    chassis = build(project_root, **{"core.ipc.cors_origins": [app]})
+    try:
+        _, body, _ = call(chassis, "POST", "/api/v1/ui/login-code", {TOKEN_HEADER: TOKEN}, {})
+        _, _, answer = call(chassis, "POST", "/api/v1/ui/login", {}, {"code": body["code"]})
+        cookie = {"Cookie": answer.headers["Set-Cookie"].split(";")[0]}
+        assert call(chassis, "GET", "/api/v1/jobs", cookie)[0] == 200
+        assert call(chassis, "GET", "/api/v1/jobs", {**cookie, "Origin": app})[0] == 401
+    finally:
+        chassis.shutdown()

@@ -70,6 +70,8 @@ answers and exit codes tell the truth now where they did not.
   optional values be empty.
 - `kdx module new` and `kdx init` refuse names that would break the project. `kdx locale extract`,
   `add`, `apply` and `tidy` never write into the installed core.
+- `install.sh` piped into a shell installs the released core, never a project in the current folder,
+  and its dry run no longer says "Installed.".
 - Removing or demoting the last admin gives a warning. A project without a name of its own goes by its
   folder's (every one was `kdx`, with one shared folder of proposals).
 
@@ -81,6 +83,8 @@ answers and exit codes tell the truth now where they did not.
   a page signed in with a token, a mistyped address opens the start page, colours follow the theme.
 - The Vue and React pages say why a command was refused, say "Loading…", show times and sizes in
   words and have "Sign out".
+- Two windows of one person keep each other's pins, own buttons and status colours. An open page
+  follows a changed role. A screen reader hears how a command ended.
 
 ### Added
 
@@ -102,7 +106,8 @@ answers and exit codes tell the truth now where they did not.
    `data/ui/`, `data/txn/`. If the files were ever committed:
    `git rm --cached data/session.key data/owner.key data/users.json`, delete the two `.key` files,
    restart the daemon (everybody signs in again) and give each user a new token
-   (`kdx users rotate NAME --now`) and password (`kdx users passwd NAME`). The old commits still hold the keys; they are worthless then.
+   (`kdx users rotate NAME --now`) and password (`kdx users passwd NAME`). The old commits still hold the keys; they are worthless
+   then.
 2. Scripts: `kdx backup run` ends with `1` when a file could not be copied, `kdx doctor --json` with
    `1` when it found an error, and refusals with `--json` are JSON on stdout. An option must be
    written in full.

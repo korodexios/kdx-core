@@ -41,6 +41,7 @@ class HeartbeatModule(Module):
     def init(self, context: CoreContext) -> None:
         """Read the configured interval from the module's scoped configuration."""
         super().init(context)
+        self._ticks, self._last_beat = 0, None  # one object serves every chassis of a process
         self._interval = max(MIN_INTERVAL, self.config.get_float("interval", DEFAULT_INTERVAL))
         self.logger.debug("heartbeat configured", interval_seconds=round(self._interval, 3))
 
