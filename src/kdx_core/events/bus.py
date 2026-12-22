@@ -169,7 +169,7 @@ class EventBus:
                 try:
                     subscription.handler(event)
                     delivered += 1
-                except Exception as exc:
+                except (Exception, SystemExit) as exc:
                     self._bump("errors")
                     if self._logger is not None:
                         self._logger.warning(

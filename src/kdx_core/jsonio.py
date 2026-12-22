@@ -10,6 +10,7 @@ and too-deep input all arrive as the same ``ValueError`` the callers already han
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -45,3 +46,23 @@ def load_path(path: str | Path, *, max_bytes: int | None = None) -> Any:
     with Path(path).open("rb") as handle:
         raw = handle.read() if max_bytes is None else handle.read(max_bytes + 1)
     return loads(raw, max_bytes=max_bytes)
+
+
+def dumps(payload: Any) -> str:
+    """Return *payload* as JSON every client can read: NaN and Infinity travel as null.
+
+    Python writes them as bare words, which is not JSON; one measured value like that made a
+    whole answer unreadable in a browser.
+    """
+    try:
+        return json.dumps(payload, default=str, allow_nan=False)
+    except ValueError:  # rare, so the copy without them is made only now
+        return json.dumps(_finite(json.loads(json.dumps(payload, default=str))))
+
+
+def _finite(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {key: _finite(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_finite(item) for item in value]
+    return None if isinstance(value, float) and not math.isfinite(value) else value

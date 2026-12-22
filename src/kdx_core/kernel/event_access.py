@@ -8,9 +8,9 @@ chassis, the console and the WebSocket share this one gate.
 
 from __future__ import annotations
 
-import json
 from typing import TYPE_CHECKING, Any
 
+from .. import jsonio
 from .audit import shown_to
 from .console_access import application_event, console_role, current_door, reads_console
 from .live_caller import LiveCaller, Revoked
@@ -69,4 +69,4 @@ class EventGate:
             frame = self.frame(event)
         except Revoked:  # the user was removed, or their token changed
             return None
-        return f"data: {json.dumps(frame, default=str)}\n\n".encode() if frame else b""
+        return f"data: {jsonio.dumps(frame)}\n\n".encode() if frame else b""

@@ -11,8 +11,7 @@ import sys
 from typing import Any
 from urllib.parse import quote
 
-import yaml
-
+from .. import yamlio
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..jsonio import loads
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
@@ -182,7 +181,7 @@ def _daemon_config_set(request: CliRequest) -> int:
     if value is None:
         write_line(f"{TAG_ERROR} " + tr("give a value: kdx daemon config set KEY VALUE"))
         return int(ExitCode.USAGE_ERROR)
-    return _edit(request, {"set": {key: yaml.safe_load(str(value))}}, key)
+    return _edit(request, {"set": {key: yamlio.safe_load(str(value))}}, key)
 
 
 def _daemon_config_unset(request: CliRequest) -> int:

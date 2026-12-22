@@ -14,6 +14,7 @@ survives a restart. ``kdx doctor`` and ``kdx limiter list`` read the same files.
 from __future__ import annotations
 
 import json
+import math
 import random
 import threading
 import time
@@ -22,6 +23,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
 
+from .. import jsonio
 from ..exceptions import KdxError
 from ..fsio import atomic_write_text
 from .locks import NamedLock, lock_name
@@ -278,7 +280,7 @@ class RateLimiter:
     def _load(self, now: float) -> dict[str, Any]:
         state: dict[str, Any] = {}
         try:
-            loaded = json.loads(self._state_file.read_text(encoding="utf-8"))
+            loaded = _sound(jsonio.load_path(self._state_file))
             if isinstance(loaded, dict):
                 state = loaded
         except (OSError, ValueError):
@@ -327,6 +329,21 @@ class _Exclusive:
             self._guard.release()
 
 
+def _sound(state: Any) -> Any:
+    """Return *state* without the numbers that are none: a damaged file must not stop a call."""
+    if not isinstance(state, dict):
+        return state
+    numbers = ("used", "calls", "daily_budget", "min_interval", "jitter", "cooldown_until")
+    kept = dict(state)
+    for key in (*numbers, "last_call"):
+        value = kept.get(key)
+        if value is None or isinstance(value, bool):
+            continue
+        if not isinstance(value, int | float) or not math.isfinite(value):
+            del kept[key]
+    return kept
+
+
 def _describe(name: str, state: dict[str, Any], now: float) -> dict[str, Any]:
     """Return the JSON view of one limiter state; *now* decides what is still running."""
     budget = state.get("daily_budget")
@@ -360,7 +377,7 @@ def read_limiter_states(directory: Path, *, now: float | None = None) -> list[di
         return rows
     for item in sorted(directory.glob(f"*{STATE_SUFFIX}")):
         try:
-            state = json.loads(item.read_text(encoding="utf-8"))
+            state = _sound(jsonio.load_path(item))
         except (OSError, ValueError):
             continue
         if not isinstance(state, dict):

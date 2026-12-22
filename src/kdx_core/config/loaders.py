@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from .. import jsonio
+from .. import jsonio, yamlio
 from ..constants import (
     ENCODING,
     ENV_LIST_SEPARATOR,
@@ -97,7 +97,7 @@ def load_config_file(path: Path) -> dict[str, Any]:
                 hint="Install the dependency: pip install pyyaml.",
             ) from exc
         try:
-            data: Any = yaml.safe_load(text)
+            data: Any = yamlio.safe_load(text)
         except yaml.YAMLError as exc:
             raise ConfigFileError(
                 f"{path.name} is not valid YAML: {yaml_problem(exc)}",

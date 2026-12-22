@@ -14,20 +14,21 @@ so two workers - even in two processes - never take the same task.
 from __future__ import annotations
 
 import contextlib
-import json
+import math
 import os
 import socket
 import sqlite3
 import threading
 import time
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
 
 from ..owner_only import private_database
+from .database import enable_wal
 from .instance_lock import pid_alive
 from .proc_start import started_after
+from .queue_task import MAX_TEXT, PermanentJobError, QueueTask, payload_text, result_text, task_of
 
 __all__ = ["ACTIVE_STATES", "FINAL_STATES", "STATES", "JobQueue", "PermanentJobError", "QueueTask"]
 
@@ -35,12 +36,11 @@ STATES: Final[tuple[str, ...]] = ("queued", "running", "done", "failed", "cancel
 FINAL_STATES: Final[frozenset[str]] = frozenset({"done", "failed", "cancelled"})
 ACTIVE_STATES: Final[frozenset[str]] = frozenset({"queued", "running"})
 DEFAULT_MAX_ATTEMPTS: Final[int] = 3
+MAX_ATTEMPTS: Final[int] = 1000
 DEFAULT_BACKOFF: Final[float] = 30.0
 MAX_BACKOFF: Final[float] = 3600.0
-MAX_TEXT: Final[int] = 4000
 _REQUEUE = "UPDATE tasks SET state='queued', run_after=?, error=? WHERE id=?"
 _FAILED = "UPDATE tasks SET state='failed', finished_at=?, error=? WHERE id=?"
-"""Longest result or error text kept per task; the log carries the rest."""
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS tasks (
@@ -86,83 +86,6 @@ def _owner_alive(owner: str, claimed_at: float | None = None) -> bool:
     return pid != os.getpid() and pid_alive(pid) and not reused
 
 
-class PermanentJobError(Exception):
-    """Raised by a handler when retrying cannot help: the task fails at once."""
-
-
-@dataclass(frozen=True, slots=True)
-class QueueTask:
-    """One task as stored."""
-
-    id: int
-    kind: str
-    payload: Any
-    state: str
-    attempts: int
-    max_attempts: int
-    run_after: float
-    created_at: float
-    started_at: float | None
-    finished_at: float | None
-    result: Any
-    error: str | None
-    user: str
-    owner: str = ""
-    """'host:pid' of the process that claimed the task last; empty until claimed."""
-
-    def as_dict(self) -> dict[str, Any]:
-        """Return the task as JSON."""
-        return {
-            "id": self.id,
-            "kind": self.kind,
-            "payload": self.payload,
-            "state": self.state,
-            "attempts": self.attempts,
-            "max_attempts": self.max_attempts,
-            "run_after": round(self.run_after, 3),
-            "created_at": round(self.created_at, 3),
-            "started_at": None if self.started_at is None else round(self.started_at, 3),
-            "finished_at": None if self.finished_at is None else round(self.finished_at, 3),
-            "result": self.result,
-            "error": self.error,
-            "user": self.user or None,
-            "owner": self.owner or None,
-        }
-
-
-def _loads(text: str | None) -> Any:
-    if text is None:
-        return None
-    try:
-        return json.loads(text)
-    except ValueError:
-        return text
-
-
-def _row(row: sqlite3.Row) -> QueueTask:
-    return QueueTask(
-        id=int(row["id"]),
-        kind=str(row["kind"]),
-        payload=_loads(row["payload"]),
-        state=str(row["state"]),
-        attempts=int(row["attempts"]),
-        max_attempts=int(row["max_attempts"]),
-        run_after=float(row["run_after"]),
-        created_at=float(row["created_at"]),
-        started_at=row["started_at"],
-        finished_at=row["finished_at"],
-        result=_loads(row["result"]),
-        error=row["error"],
-        user=str(row["user"] or ""),
-        owner=str(row["owner"] or ""),
-    )
-
-
-def _text(value: Any) -> str:
-    text = json.dumps(value, default=str, sort_keys=True)
-    return text if len(text) <= MAX_TEXT else json.dumps({"truncated": text[:MAX_TEXT]})
-
-
 class JobQueue:
     """The queue file plus the handlers registered for it in this process."""
 
@@ -172,6 +95,7 @@ class JobQueue:
         self._handlers: dict[str, Callable[[QueueTask], Any]] = {}
         self._guard = threading.Lock()
         self._ready = False
+        self._unsettled: list[Callable[[], QueueTask]] = []
         self.on_register: Callable[[], None] | None = None
         self.sealer: Any = None  # security/queue_seal.QueueSealer at strict
         """Called after every handle(); the job_queue module uses it to start pumping."""
@@ -223,7 +147,7 @@ class JobQueue:
         connection.row_factory = sqlite3.Row
         try:
             if create and not self._ready:
-                connection.execute("PRAGMA journal_mode=WAL")
+                enable_wal(connection)
                 connection.executescript(_SCHEMA)
                 present = {row["name"] for row in connection.execute("PRAGMA table_info(tasks)")}
                 for column, statement in _MIGRATIONS:
@@ -247,7 +171,9 @@ class JobQueue:
         name = str(kind).strip()
         if not name:
             raise ValueError("a queued task needs a kind")
-        attempts = max(1, int(max_attempts))
+        attempts = min(MAX_ATTEMPTS, max(1, int(max_attempts)))
+        if not math.isfinite(delay):
+            raise ValueError(f"the delay of a task must be a finite number, got {delay}")
         now = float(self._clock())
         with self._guard, self._connect() as db:
             cursor = db.execute(
@@ -255,9 +181,7 @@ class JobQueue:
                 " VALUES (?, ?, ?, ?, ?, ?)",
                 (
                     name,
-                    json.dumps(
-                        payload if self.sealer is None else self.sealer.seal(payload), default=str
-                    ),
+                    payload_text(payload if self.sealer is None else self.sealer.seal(payload)),
                     attempts,
                     now + max(0.0, delay),
                     now,
@@ -291,10 +215,14 @@ class JobQueue:
                 )
                 task = self._one(db, int(row["id"]))
                 db.execute("COMMIT")
-                return task if self.sealer is None else self.sealer.opened(task)
             except BaseException:
                 db.execute("ROLLBACK")
                 raise
+        try:
+            return task if self.sealer is None else self.sealer.opened(task)
+        except Exception as exc:  # the key is not here: that is this attempt's failure
+            self.fail(task.id, f"the payload does not open: {type(exc).__name__}: {exc}")
+            return None
 
     def complete(self, task_id: int, result: Any = None) -> None:
         """Mark a running task done and keep *result*."""
@@ -302,7 +230,7 @@ class JobQueue:
             db.execute(
                 "UPDATE tasks SET state='done', finished_at=?, result=?, error=NULL WHERE"
                 " id=? AND state='running'",
-                (self._clock(), _text(result), task_id),
+                (self._clock(), result_text(result), task_id),
             )
 
     def fail(
@@ -320,7 +248,7 @@ class JobQueue:
                 current = self._one(db, task_id)
                 if current.state == "running":  # a late report never revives a settled task
                     retry = not permanent and current.attempts < current.max_attempts
-                    wait = min(MAX_BACKOFF, backoff * (2 ** max(0, current.attempts - 1)))
+                    wait = min(MAX_BACKOFF, backoff * 2 ** min(32, max(0, current.attempts - 1)))
                     db.execute(
                         _REQUEUE if retry else _FAILED,
                         (now + wait if retry else now, error[:MAX_TEXT], task_id),
@@ -407,7 +335,7 @@ class JobQueue:
                 rows = db.execute(
                     "SELECT * FROM tasks ORDER BY id DESC LIMIT ?", (max(1, int(limit)),)
                 ).fetchall()
-        return [_row(row) for row in rows]
+        return [task_of(row) for row in rows]
 
     def stats(self) -> dict[str, int]:
         """Return how many tasks are in each state."""
@@ -442,19 +370,44 @@ class JobQueue:
         return None if task is None else self.execute(task, backoff=backoff)
 
     def execute(self, task: QueueTask, *, backoff: float = DEFAULT_BACKOFF) -> QueueTask:
-        """Run a claimed *task* with its handler and settle it: done, requeued, or failed."""
+        """Run a claimed *task* with its handler and settle it: done, requeued, or failed.
+
+        How it ended is known before it is written down: a full disk or a locked file at that
+        moment raises, and :meth:`settle_pending` writes the same ending later, so finished
+        work is not done a second time.
+        """
+        settle = self._ended(task, backoff)
+        try:
+            return settle()
+        except (OSError, sqlite3.Error):
+            self._unsettled.append(settle)
+            raise
+
+    def _ended(self, task: QueueTask, backoff: float) -> Callable[[], QueueTask]:
+        """Run the handler; return the call that records how it ended."""
         handler = self._handlers.get(task.kind)
         if handler is None:  # pragma: no cover - claim() only takes registered kinds
-            return self.fail(task.id, f"no handler for {task.kind!r}", permanent=True)
+            return lambda: self.fail(task.id, f"no handler for {task.kind!r}", permanent=True)
         try:
             result = handler(task)
-        except PermanentJobError as exc:
-            return self.fail(task.id, f"{type(exc).__name__}: {exc}", permanent=True)
-        except Exception as exc:
-            return self.fail(task.id, f"{type(exc).__name__}: {exc}", backoff=backoff)
-        self.complete(task.id, result)
-        if (settled := self.get(task.id)) is None:
-            raise RuntimeError(f"queue task {task.id} vanished after complete() wrote it")
+        except (Exception, SystemExit) as exc:  # sys.exit() in a handler ends the task, no more
+            error, permanent = f"{type(exc).__name__}: {exc}", isinstance(exc, PermanentJobError)
+            return lambda: self.fail(task.id, error, permanent=permanent, backoff=backoff)
+        return lambda: self._done(task.id, result)
+
+    def _done(self, task_id: int, result: Any) -> QueueTask:
+        self.complete(task_id, result)
+        if (settled := self.get(task_id)) is None:
+            raise RuntimeError(f"queue task {task_id} vanished after complete() wrote it")
+        return settled
+
+    def settle_pending(self) -> list[QueueTask]:
+        """Write down the endings that could not be written when their tasks ended."""
+        settled = []
+        while self._unsettled:
+            with contextlib.suppress(KeyError, RuntimeError):  # the record is gone: nothing to do
+                settled.append(self._unsettled[0]())  # still failing: it stays first in line
+            self._unsettled.pop(0)
         return settled
 
     @staticmethod
@@ -462,4 +415,4 @@ class JobQueue:
         row = db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
         if row is None:
             raise KeyError(task_id)
-        return _row(row)
+        return task_of(row)

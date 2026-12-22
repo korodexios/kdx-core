@@ -42,7 +42,8 @@ def reload_guarded(chassis: Chassis) -> dict[str, Any]:
     with _SERIAL:
         try:
             return chassis.reload_config()
-        except KdxError as exc:
+        except Exception as caught:  # whatever a broken file raises, the daemon lives on
+            exc = caught if isinstance(caught, KdxError) else _unexpected(caught)
             chassis.logger.warning(
                 f"configuration reload refused, keeping the running one: {exc.message}"
             )
@@ -50,6 +51,11 @@ def reload_guarded(chassis: Chassis) -> dict[str, Any]:
                 RELOAD_FAILED_EVENT, {"error": type(exc).__name__}, source="chassis"
             )
             return {"reloaded": False, "error": exc.message, "hint": exc.hint or ""}
+
+
+def _unexpected(exc: Exception) -> KdxError:
+    name = type(exc).__name__
+    return ConfigurationError(f"{name}: {exc}", hint="undo the last change to the settings files")
 
 
 class IpcLists(TypedDict):
@@ -138,7 +144,7 @@ def check_modules(chassis: Chassis, config: LayeredConfig) -> None:
     for name, hook in _hooks(chassis, "check_config_reload"):
         try:
             answer = hook(config.child(f"modules.{name}"))
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             answer = f"{type(exc).__name__}: {exc}"
         if answer:
             refusals.append(f"{name}: {answer}")
@@ -155,11 +161,11 @@ def notify_modules(chassis: Chassis, new: LayeredConfig, old: LayeredConfig) -> 
     for name, hook in _hooks(chassis, "on_config_reload"):
         try:
             hook(new.child(f"modules.{name}"))
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             for back_name, back in reversed([*done, (name, hook)]):
                 try:
                     back(old.child(f"modules.{back_name}"))
-                except Exception as again:  # keep restoring the others
+                except (Exception, SystemExit) as again:  # keep restoring the others
                     chassis.logger.error(
                         f"module {back_name} did not take the old view back: "
                         f"{type(again).__name__}: {again}",
@@ -229,10 +235,12 @@ def apply_config_reload(
 
 
 def serve_reload_request(chassis: Chassis) -> dict[str, Any] | None:
-    """Serve a pending SIGHUP reload; None when none is pending. The flag is always cleared."""
+    """Serve a pending SIGHUP reload; None when none is pending.
+
+    The flag is cleared first: a request that arrives while the files are being read is about
+    a later change, and gets a reload of its own.
+    """
     if not chassis.signals.reload_requested:
         return None
-    try:
-        return reload_guarded(chassis)
-    finally:
-        chassis.signals.clear_reload()
+    chassis.signals.clear_reload()
+    return reload_guarded(chassis)

@@ -30,6 +30,7 @@ from typing import Any, Final
 
 import yaml
 
+from ... import yamlio
 from .page_names import TYPE_DIRS, page_path, split_name, valid_slug
 
 __all__ = [
@@ -140,7 +141,7 @@ def _header(text: str) -> tuple[dict[str, Any], str, list[str]]:
     if end == -1:
         return {}, text, ["the header has no closing '---'"]
     try:
-        loaded = yaml.safe_load(text[4:end]) or {}
+        loaded = yamlio.safe_load(text[4:end]) or {}
     except yaml.YAMLError as exc:
         return {}, text[end + 4 :].lstrip("\r\n"), [f"the header is not YAML: {exc}"]
     header = loaded if isinstance(loaded, dict) else {}

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
+import sqlite3
 import threading
+from argparse import ArgumentTypeError
 from typing import Any
 
 from ...cli.render import dump_json, print_table, tr, write_line
@@ -11,6 +14,7 @@ from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...kernel.audit import shown_to
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
+from ...kernel.cli_numbers import finite_number, whole_number
 from ...kernel.contract import Module
 from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.metrics import Sample
@@ -255,6 +259,9 @@ class JobQueueModule(Module):
         if alive:
             self.logger.warning("queue tasks outlived the stop timeout", tasks=alive)
         self._live = []
+        if context is not None:
+            with contextlib.suppress(OSError, sqlite3.Error):  # the last chance to write it
+                context.job_queue().settle_pending()
         super().stop()
 
     def workers(self) -> dict[str, threading.Thread]:
@@ -273,6 +280,11 @@ class JobQueueModule(Module):
 
     def _pump(self, queue: JobQueue) -> None:
         """Start due tasks, up to the limit; cheap and thread-free when nothing is due."""
+        try:
+            for settled in queue.settle_pending():
+                self._report(settled)
+        except (OSError, sqlite3.Error):
+            return  # still no room to write: logged when the task ended, tried at the next poll
         if self._stop.is_set() or not queue.kinds() or not queue.exists:
             return
         self._live = [thread for thread in self._live if thread.is_alive()]
@@ -291,8 +303,12 @@ class JobQueueModule(Module):
         try:
             settled = queue.execute(task, backoff=self._backoff)
         except Exception as exc:
-            self.logger.error(f"queue task {task.id} could not be settled: {exc}")
+            self.logger.error(f"queue task {task.id} ended but was not recorded yet: {exc}")
             return
+        self._report(settled)
+
+    def _report(self, settled: QueueTask) -> None:
+        """Count, log and publish how one task ended."""
         with self._ran_guard:
             self._ran += 1
         self.logger.info(
@@ -330,13 +346,16 @@ class JobQueueModule(Module):
         if not kind:
             return (400, {"error": 'a task needs a "kind"'})
         caller = request.caller
-        task = queue.submit(
-            kind,
-            body.get("payload"),
-            max_attempts=_int(body.get("max_attempts", 3)) or 3,
-            delay=float(body.get("delay") or 0.0),
-            user="" if caller is None else caller.name,
-        )
+        try:
+            task = queue.submit(
+                kind,
+                body.get("payload"),
+                max_attempts=whole_number(body.get("max_attempts") or 3),
+                delay=finite_number(body.get("delay") or 0.0),
+                user="" if caller is None else caller.name,
+            )
+        except (ArgumentTypeError, TypeError, ValueError) as exc:
+            return (400, {"error": f"the task was not accepted: {exc}"})
         return (202, task.as_dict())
 
     def _cancel_route(self, request: IpcRequest) -> Any:
@@ -366,8 +385,8 @@ def _queue_samples(queue: JobQueue) -> list[Sample]:
 
 def _int(value: Any) -> int:
     try:
-        return int(value)
-    except (TypeError, ValueError):
+        return whole_number(value)
+    except (ArgumentTypeError, TypeError, ValueError, OverflowError):
         return 0
 
 

@@ -17,7 +17,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import hashlib
-import json
+import os
 import socket
 import struct
 import threading
@@ -59,6 +59,12 @@ TOKEN_PROTOCOL_PREFIX: Final[str] = "kdx.token."
 """A browser cannot set headers on a WebSocket, so it may offer its token as a subprotocol."""
 
 
+CLOSE_WAIT: Final[float] = 0.5
+"""Seconds a close waits for the client to take the close frame."""
+SEND_TIMEOUT: Final[float] = 30.0
+"""Seconds one message may wait for a client that does not read, as for an HTTP answer."""
+
+
 def accept_key(key: str) -> str:
     """Return the Sec-WebSocket-Accept value for a client's Sec-WebSocket-Key."""
     digest = hashlib.sha1((str(key).strip() + WS_GUID).encode("ascii")).digest()
@@ -86,6 +92,32 @@ class WebSocketClosed(Exception):
         super().__init__(f"websocket closed ({code}) {reason}".strip())
         self.code = int(code)
         self.reason = str(reason)
+
+
+def _frame(opcode: int, payload: bytes) -> bytes:
+    """Return one unmasked, final server frame."""
+    header = bytearray([0x80 | (opcode & 0x0F)])
+    length = len(payload)
+    if length < 126:
+        header.append(length)
+    elif length < 1 << 16:
+        header.append(126)
+        header += struct.pack("!H", length)
+    else:
+        header.append(127)
+        header += struct.pack("!Q", length)
+    return bytes(header) + payload
+
+
+def limit_sends(connection: socket.socket, seconds: float = SEND_TIMEOUT) -> None:
+    """Give up on a client that takes nothing for *seconds*; waiting to read stays unlimited."""
+    limit = (
+        struct.pack("@L", int(seconds * 1000))
+        if os.name == "nt"
+        else struct.pack("@ll", int(seconds), 0)
+    )
+    with contextlib.suppress(OSError):
+        connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDTIMEO, limit)
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,21 +175,34 @@ class WebSocket:
 
     def send_json(self, payload: Any) -> None:
         """Send *payload* as one JSON text message."""
-        self.send_text(json.dumps(payload, default=str))
+        self.send_text(jsonio.dumps(payload))
 
     def ping(self, data: bytes = b"") -> None:
         """Send a ping; the client answers with a pong the reader swallows."""
         self._send(OP_PING, bytes(data)[:125])
 
-    def close(self, code: int = CLOSE_NORMAL, reason: str = "") -> None:
-        """Send a close frame (once) and wake a reader blocked on the socket."""
+    def close(
+        self, code: int = CLOSE_NORMAL, reason: str = "", *, wait: float = CLOSE_WAIT
+    ) -> None:
+        """Send a close frame (once) and wake a reader blocked on the socket.
+
+        A client that stopped reading may hold a writer, so the frame is a courtesy that gets
+        *wait* seconds: the caller may be the tick loop, a request or the shutdown.
+        """
         if self._closed.is_set():
             return
         self._closed.set()
         self.close_code = int(code)
         body = struct.pack("!H", int(code)) + str(reason).encode("utf-8")[:120]
-        with contextlib.suppress(OSError, ValueError):
-            self._write_frame(OP_CLOSE, body)
+        if self._write_lock.acquire(timeout=max(0.0, wait)):
+            try:
+                with contextlib.suppress(OSError, ValueError):
+                    if self._connection is not None:
+                        self._connection.settimeout(max(0.01, wait))
+                    self._writer.write(_frame(OP_CLOSE, body))
+                    self._writer.flush()
+            finally:
+                self._write_lock.release()
         if self._connection is not None:
             with contextlib.suppress(OSError):
                 self._connection.shutdown(socket.SHUT_RDWR)
@@ -172,18 +217,8 @@ class WebSocket:
             raise WebSocketClosed(CLOSE_GOING_AWAY, str(exc)) from exc
 
     def _write_frame(self, opcode: int, payload: bytes) -> None:
-        header = bytearray([0x80 | (opcode & 0x0F)])
-        length = len(payload)
-        if length < 126:
-            header.append(length)
-        elif length < 1 << 16:
-            header.append(126)
-            header += struct.pack("!H", length)
-        else:
-            header.append(127)
-            header += struct.pack("!Q", length)
         with self._write_lock:
-            self._writer.write(bytes(header) + payload)
+            self._writer.write(_frame(opcode, payload))
             self._writer.flush()
 
     # -- receiving -----------------------------------------------------------------

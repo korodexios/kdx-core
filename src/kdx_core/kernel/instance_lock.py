@@ -238,7 +238,13 @@ class InstanceLock:
         if self._descriptor is not None:
             return self
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        descriptor = os.open(str(self._path), os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            descriptor = os.open(str(self._path), os.O_RDWR | os.O_CREAT, 0o600)
+        except OSError as exc:
+            raise InstanceLockError(
+                f"the instance lock at {self._path} cannot be opened: {exc.strerror or exc}",
+                hint="It belongs to the user the daemon runs as; check its owner and mode.",
+            ) from exc
         try:
             self._lock_descriptor(descriptor)
         except OSError as exc:

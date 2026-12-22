@@ -20,6 +20,7 @@ from kdx_core.cli.entry import main
 from kdx_core.constants import IPC_SCHEMA_VERSION, ExitCode
 from kdx_core.kernel import ipc as ipc_module
 from kdx_core.kernel import ipc_handler
+from kdx_core.kernel import process_memory as process_memory_module
 from kdx_core.kernel.chassis import Chassis, ChassisOptions, ChassisState
 from kdx_core.kernel.ipc import (
     DEFAULT_ROUTE_METHODS,
@@ -513,7 +514,7 @@ def test_control_plane_answers_a_windows_style_static_request(tmp_path: Path) ->
 def test_linux_memory_probe_is_cached_at_import(monkeypatch: pytest.MonkeyPatch) -> None:
     """The probe answers from a constant: no platform import per status snapshot."""
     assert sys_is_linux() is IS_LINUX
-    monkeypatch.setattr(ipc_module, "IS_LINUX", not IS_LINUX)
+    monkeypatch.setattr(process_memory_module, "IS_LINUX", not IS_LINUX)
     assert sys_is_linux() is (not IS_LINUX)
     assert "import platform" not in inspect.getsource(sys_is_linux)
 
@@ -774,7 +775,7 @@ def test_a_descriptor_that_vanished_mid_request_ends_the_connection(
 def test_a_real_fault_is_not_swept_under_a_closed_socket(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> None:
-    """The handler hides only a socket that closed; a real fault still reaches the operator."""
+    """The handler hides only a socket that closed; a real fault is answered and logged."""
     server, _ = make_server(tmp_path)
     server.logger = RecordingLogger()
 
@@ -782,9 +783,10 @@ def test_a_real_fault_is_not_swept_under_a_closed_socket(
         raise ValueError("not a socket")
 
     monkeypatch.setattr(ipc_handler._ControlHandler, "_route", not_a_socket)
-    request_health(int(server.discovery.port))  # type: ignore[union-attr]
-    captured = capfd.readouterr()
-    assert "ValueError" in captured.err, "socketserver reports the fault the handler raised"
+    answer = request_health(int(server.discovery.port))  # type: ignore[union-attr]
+    assert b" 500 " in answer and b"ValueError" in answer and b"not a socket" not in answer
+    assert capfd.readouterr().err == ""
+    assert [line for line in server.logger.lines if "ValueError: not a socket" in line[1]]
     assert not [line for line in server.logger.lines if "socket closed" in line[1]]
     server.stop()
 

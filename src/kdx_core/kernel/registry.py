@@ -585,7 +585,7 @@ class ModuleRegistry:
             sink: list[CliCommand] = []
             try:
                 record.module.register_cli(_RecordingSurface(surface, sink))
-            except Exception as exc:
+            except (Exception, SystemExit) as exc:
                 self._logger.error(
                     f"module {record.spec.name} contributed no commands: "
                     f"{type(exc).__name__}: {exc}"

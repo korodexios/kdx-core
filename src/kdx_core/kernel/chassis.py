@@ -35,6 +35,7 @@ from ..logging.engine import (
 from ..logging.quiet import QUIET, console_level, end_quiet
 from ..paths import AppPaths
 from ..security.doctor import security_checks
+from ..security.vault import note_problem
 from ..version import CORE_API_VERSION, __version__, format_version
 from .async_runtime import AsyncRuntime
 from .audit import AUDIT_FILE_NAME, AuditLog, mask_argv
@@ -70,6 +71,7 @@ from .ipc import (
     IpcStaticMount,
     new_token,
     process_memory,
+    start_hint,
 )
 from .jobs import Job, JobRegistry
 from .limiter import LimiterRegistry
@@ -78,7 +80,7 @@ from .process import ProcessSupervisor
 from .project import ProjectIdentity, project_identity
 from .registry import ModuleRegistry
 from .reload import ipc_lists, reload_guarded, serve_reload_request, switch_config
-from .rpc_output import capture_output, captured_text
+from .rpc_output import capture_output, captured_text, run_handler
 from .scheduler import TaskScheduler
 from .shutdown import Budget
 from .signals import SignalCoordinator, signal_name
@@ -474,6 +476,7 @@ class Chassis:
         self._refuse_strict_discovery()
         self.ensure_initialized()
         self._acquire_instance_lock()
+        note_problem(self.config, self.logger)
         if (runtime := self.async_runtime) is not None:
             runtime.start()
         self.registry.start_all(lambda: self.signals.shutdown_requested)
@@ -547,7 +550,7 @@ class Chassis:
         except (OSError, IpcError) as exc:
             self.logger.warning(
                 f"{TAG_ERROR} ipc control plane unavailable: {exc}",
-                hint=getattr(exc, "hint", None) or "set core.ipc.port to 0 for an ephemeral port",
+                hint=getattr(exc, "hint", None) or start_hint(exc),
             )
             return self
         self.ipc = server
@@ -1104,7 +1107,7 @@ class Chassis:
 
         def run() -> dict[str, Any]:
             with capture_output(buffer) as captured:
-                exit_code = int(handler(request))
+                exit_code = run_handler(handler, request)
             return {
                 "command": cleaned,
                 "exit_code": exit_code,
@@ -1330,6 +1333,7 @@ class Chassis:
 
     def shutdown(self) -> int:
         """Stop modules, restore signals, close log handlers; return the exit code."""
+        self.signals.flush_notes()
         code = int(self.exit_code)
         served = self.logger if self.state is ChassisState.RUNNING else self.logger.child(QUIET)
         reason = (
@@ -1343,13 +1347,13 @@ class Chassis:
             source="chassis",
         )
         budget = Budget(self.config.get_float("core.lifecycle.stop_timeout", 5.0))
-        self.stop_ipc(timeout=budget.left())
+        self.stop_ipc(timeout=budget.share(0.5))  # a slow request leaves modules their half
         self._stop_jobs(timeout=budget.left())
         self._stop_children(timeout=budget.left())
         self.stop_scheduler(timeout=budget.left())
         self.registry.stop_all(timeout=budget.left())
         if self.async_runtime is not None:
-            self.async_runtime.stop()
+            self.async_runtime.stop(timeout=budget.left() or None)
         self._release_named_locks()
         self._release_instance_lock()
         self.state = ChassisState.STOPPED

@@ -19,6 +19,7 @@ message and event (live_caller.py): a removed user or a rotated token closes the
 
 from __future__ import annotations
 
+import contextlib
 import queue
 import re
 import threading
@@ -33,9 +34,10 @@ from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.ipc_paths import RPC_PATH
 from ...kernel.jobs import JobLimitError
 from ...kernel.live_caller import Revoked
+from ...kernel.shutdown import Budget
 from ...kernel.token_paths import opens
 from ...kernel.users import Caller, acting_as
-from ...kernel.websocket import IpcWebSocket, WebSocket, WebSocketClosed
+from ...kernel.websocket import CLOSE_WAIT, IpcWebSocket, WebSocket, WebSocketClosed
 from ...version import __version__
 
 WS_PATH = "/api/v1/ws"
@@ -98,8 +100,9 @@ class RealtimeModule(Module):
         self._closing.set()
         with self._lock:
             sockets = list(self._sockets)
+        patience = Budget(CLOSE_WAIT)  # shared: many stalled clients must not add up
         for socket_ in sockets:
-            socket_.close(1001, "the chassis is stopping")
+            socket_.close(1001, "the chassis is stopping", wait=patience.left())
         super().stop()
 
     def health(self) -> dict[str, Any]:
@@ -178,7 +181,9 @@ class Session:
                 subscription.unsubscribe(module.bus)
             self.subscriptions.clear()
             module.track(self.socket, False)
-            self.outbox.put(None)
+            self.socket.close()  # a writer stuck on a slow client ends now
+            with contextlib.suppress(queue.Full):  # full: the writer finds the socket closed
+                self.outbox.put_nowait(None)
             writer.join(timeout=2.0)
 
     def send(self, message: dict[str, Any]) -> None:

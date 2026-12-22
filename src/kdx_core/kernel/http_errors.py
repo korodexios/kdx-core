@@ -62,3 +62,25 @@ class PlainErrors:
                 self.wfile.write(body)
         except OSError:
             pass  # the client is gone; nothing to tell
+
+
+class FaultAnswer:
+    """Mixin: an error no route caught becomes one log line and a 500, once per request."""
+
+    _begun = False
+
+    def send_response(self, code: int, message: str | None = None) -> None:
+        """Begin an answer, and remember that there is one."""
+        self._begun = True
+        super().send_response(code, message)  # type: ignore[misc]
+
+    def answer_fault(self, exc: Exception, path: str) -> None:
+        """Say 500 without the reason: exception text can carry paths and values."""
+        handler: Any = self
+        ipc, name = handler.server.kdx_ipc, type(exc).__name__
+        ipc.count_error()
+        if ipc.logger is not None:
+            ipc.logger.error(f"{handler.command} {path} failed: {name}: {exc}")
+        if not self._begun:
+            hint = "the daemon's log has the details; 'kdx doctor' checks its files"
+            handler._reply(500, {"error": f"{path} failed ({name})", "hint": hint})

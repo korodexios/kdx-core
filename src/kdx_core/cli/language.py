@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import yaml
 
-from .. import jsonio
+from .. import jsonio, yamlio
 from ..config.layered import ConfigSource
 from ..config.loaders import yaml_problem
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
@@ -269,7 +269,7 @@ def _set(request: CliRequest) -> int:
         return int(ExitCode.USAGE_ERROR)
     path = _local_file(chassis)
     try:
-        loaded = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
+        loaded = yamlio.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         write_line(
             f"{TAG_ERROR} "

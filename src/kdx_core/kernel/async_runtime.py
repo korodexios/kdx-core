@@ -100,7 +100,8 @@ class AsyncRuntime:
             loop.call_soon_threadsafe(loop.stop)
         if thread is not None and thread.is_alive():
             thread.join(timeout=max(0.05, limit))
-        if not loop.is_closed():
+        stuck = thread is not None and thread.is_alive()
+        if not loop.is_closed() and not stuck:  # closing a loop that still runs raises
             loop.close()
         if self._logger is not None:
             self._logger.debug(

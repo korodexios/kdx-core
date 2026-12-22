@@ -16,14 +16,14 @@ from __future__ import annotations
 
 import contextlib
 import random
-import re
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
 from typing import Any, Final
 
 from .calendar import CalendarSpec, parse_days, parse_spec, parse_time
+from .scheduler_clock import WallWatch
+from .scheduler_task import MAX_ERROR_LENGTH, ScheduledTask, task_name, truncate_error
 
 __all__ = [
     "MAX_ERROR_LENGTH",
@@ -32,108 +32,16 @@ __all__ = [
     "TASK_RUN_EVENT",
     "ScheduledTask",
     "TaskScheduler",
+    "task_name",
+    "truncate_error",
 ]
 
 TASK_RUN_EVENT = "core.task.run"
 TASK_FAILED_EVENT = "core.task.failed"
 DEFAULT_POLL_INTERVAL: float = 0.05
-MAX_ERROR_LENGTH: Final[int] = 500
-"""Longest task error the scheduler keeps: the traceback belongs in the log."""
 SECONDS_PER_DAY: Final[float] = 86400.0
 MAX_NAME_SUFFIX: Final[int] = 1000
 """How far task-name suffixes are numbered before the scheduler calls it a leak."""
-_NAME_PATTERN = re.compile(r"[^a-z0-9_.-]+")
-
-
-def truncate_error(text: str, limit: int = MAX_ERROR_LENGTH) -> str:
-    """Return *text* capped at *limit* characters, marked as truncated.
-
-    A task that fails every tick would otherwise carry one ever-longer string in
-    every status snapshot and every 'kdx doctor' run; the detail is in the log.
-    """
-    clean = str(text)
-    if len(clean) <= limit:
-        return clean
-    return clean[: max(1, limit - 1)].rstrip() + "\u2026"
-
-
-def task_name(value: Any, fallback: str = "task") -> str:
-    """Return a safe, readable task name for *value*.
-
-    A task name is a label, not a file name: it shows up in events, in 'kdx
-    doctor', and in repr() output, so it is normalised rather than rejected.
-    """
-    text = str(value or "").strip()
-    if not text:
-        return fallback
-    cleaned = _NAME_PATTERN.sub("_", text).strip("_")
-    return cleaned or fallback
-
-
-@dataclass(slots=True)
-class ScheduledTask:
-    """One declared periodic task and everything known about its runs."""
-
-    name: str
-    interval_seconds: float
-    callback: Callable[[], Any]
-    repeat: bool = True
-    first_delay: float | None = None
-    module: str = ""
-    next_due: float = 0.0
-    runs: int = 0
-    failures: int = 0
-    last_run: float | None = None
-    last_duration_ms: float = 0.0
-    last_error: str = ""
-    enabled: bool = True
-    done: bool = False
-    jitter: float = 0.0
-    """Fraction of the interval each wait is randomly stretched or shortened by."""
-    calendar: CalendarSpec | None = None
-    """Set by schedule_at: the next run is a wall-clock slot, not an interval away."""
-    constraint: CalendarSpec | None = None
-    """Set by schedule(window=..., days=...): a due moment outside it moves into it."""
-
-    def __post_init__(self) -> None:
-        self.last_error = truncate_error(str(self.last_error))
-        if not str(self.name).strip():
-            raise ValueError("a scheduled task needs a name")
-        if not callable(self.callback):
-            raise ValueError(f"task {self.name!r} needs a callable callback")
-        if float(self.interval_seconds) <= 0:
-            raise ValueError(
-                f"task {self.name!r} needs a positive interval_seconds, got {self.interval_seconds}"
-            )
-
-    def record_error(self, text: str) -> str:
-        """Store *text*, capped, as this task's last error and return what was kept."""
-        self.last_error = truncate_error(text)
-        return self.last_error
-
-    @property
-    def overdue(self) -> bool:
-        """Return True when the task is due right now (not done, not disabled)."""
-        return bool(self.enabled) and not self.done
-
-    def as_dict(self) -> dict[str, Any]:
-        """Return a JSON-friendly view shown by 'kdx doctor' and status."""
-        return {
-            "name": self.name,
-            "interval_seconds": round(float(self.interval_seconds), 6),
-            "repeat": bool(self.repeat),
-            "runs": int(self.runs),
-            "failures": int(self.failures),
-            "last_run": round(self.last_run, 3) if self.last_run is not None else None,
-            "last_duration_ms": round(float(self.last_duration_ms), 3),
-            "last_error": self.last_error,
-            "enabled": bool(self.enabled),
-            "done": bool(self.done),
-            "module": self.module,
-            "jitter": round(float(self.jitter), 6),
-            "calendar": self.calendar.describe() if self.calendar else None,
-            "constraint": self.constraint.describe() if self.constraint else None,
-        }
 
 
 class TaskScheduler:
@@ -163,6 +71,7 @@ class TaskScheduler:
         self._clock = clock
         self._wall = wall_clock
         self._rng = rng or random.Random()
+        self._watch = WallWatch(clock, wall_clock)
         self._enabled = bool(enabled)
         self._poll = max(0.01, float(poll_interval))
         self._source = source
@@ -299,8 +208,9 @@ class TaskScheduler:
         *spec* is days plus a time or a window - 'mon 03:00', 'mon,thu 02:00-05:00',
         '1st 04:30', 'weekdays 06:00', or just '03:00' for every day. A window picks a
         random instant inside it for every run, which is the jitter a weekly job wants.
-        The slot is computed from the wall clock, so a restart never shifts it; an
-        instance that was down at the slot runs the next one, not the missed one.
+        The slot is computed from the wall clock, so a restart, a suspend or a corrected
+        date never shifts it. An instance that was down at the slot runs the next one, not
+        the missed one; a machine that slept through it runs it on waking.
         """
         if not callable(callback):
             raise TypeError(f"schedule_at({spec!r}, callback) needs a callable")
@@ -331,8 +241,22 @@ class TaskScheduler:
         """Return *interval* stretched or shortened by up to *jitter* of itself."""
         return max(0.0, interval * (1.0 + self._rng.uniform(-jitter, jitter)))
 
+    def _follow_wall_clock(self) -> None:
+        """Move the calendar tasks when the wall clock jumped (scheduler_clock.py)."""
+        with self._guard:
+            if not (moved := self._watch.jumped()):
+                return
+            now = float(self._clock())
+            for task in self._tasks.values():
+                if task.calendar is not None:
+                    task.next_due -= moved
+                elif task.constraint is not None:
+                    due = max(task.next_due, now)
+                    task.next_due = self._constrain(task_constraint=task.constraint, due=due)
+
     def _until_slot(self, calendar: CalendarSpec) -> float:
         """Return seconds from now to the next slot of *calendar*."""
+        self._follow_wall_clock()
         wall = float(self._wall())
         return max(0.0, calendar.next_after(wall, self._rng) - wall)
 
@@ -349,6 +273,7 @@ class TaskScheduler:
     def _after_run(self, task: ScheduledTask, moment: float) -> float:
         """Return when *task* is next due after a run that happened at *moment*."""
         if task.calendar is not None:
+            self._follow_wall_clock()
             return moment + task.calendar.after_run(self._wall(), moment, task.next_due, self._rng)
         wait = self._spread(float(task.interval_seconds), task.jitter)
         return self._constrain(task_constraint=task.constraint, due=moment + wait)
@@ -411,6 +336,7 @@ class TaskScheduler:
 
     def pending(self, *, now: float | None = None) -> list[ScheduledTask]:
         """Return the tasks due at *now*; the scheduler's clock decides by default."""
+        self._follow_wall_clock()
         moment = float(self._clock() if now is None else now)
         return [
             task
@@ -451,11 +377,6 @@ class TaskScheduler:
                 # An earlier callback withdrew this task, or replaced it under the
                 # same name: the withdrawal is a decision, not a missed beat.
                 continue
-            if self._stop.is_set():
-                # Shutdown commenced while this task waited its turn: launching a
-                # fresh callback now would start work the stop() budget cannot wait
-                # for, so the sweep stops here with the queue still full.
-                break
             if self.run_task(task.name, now=moment):
                 ran.append(task.name)
         return ran

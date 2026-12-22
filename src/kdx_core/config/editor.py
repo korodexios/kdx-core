@@ -21,6 +21,7 @@ from typing import Any, Final
 
 import yaml
 
+from .. import yamlio
 from ..fsio import atomic_write_text
 from .defaults import CORE_DEFAULTS
 from .keys import MODULE_SCOPE
@@ -169,7 +170,7 @@ def _parse(field: ConfigField, text: str) -> Any:
     if field.kind is ConfigKind.LIST:
         if raw.startswith("["):
             try:
-                loaded = yaml.safe_load(raw)
+                loaded = yamlio.safe_load(raw)
             except yaml.YAMLError as exc:
                 raise ConfigEditError(
                     f"{field.key} is not a valid list: {yaml_problem(exc)}"
@@ -180,7 +181,7 @@ def _parse(field: ConfigField, text: str) -> Any:
         return [item.strip() for item in raw.split(",") if item.strip()]
     if field.kind in (ConfigKind.ANY, ConfigKind.MAPPING):
         try:
-            return yaml.safe_load(raw)
+            return yamlio.safe_load(raw)
         except yaml.YAMLError as exc:
             raise ConfigEditError(f"{field.key} is not valid YAML: {yaml_problem(exc)}") from exc
     return text if field.kind in (ConfigKind.STR, ConfigKind.PATH) else raw
@@ -284,7 +285,7 @@ def load_local(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
     try:
-        loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
+        loaded = yamlio.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         reason = yaml_problem(exc) if isinstance(exc, yaml.YAMLError) else exc
         raise ConfigEditError(f"{path} cannot be read, so it was left alone: {reason}") from exc

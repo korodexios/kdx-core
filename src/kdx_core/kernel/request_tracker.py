@@ -9,14 +9,18 @@ account when the daemon stops.
 
 from __future__ import annotations
 
+import contextlib
 import socketserver
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from http.server import ThreadingHTTPServer
 from typing import Any
 
 from . import http_guard
+
+ARRIVING = 0.1
+"""Seconds a stop waits for a connection that has not sent its request yet."""
 
 
 class TrackedHTTPServer(ThreadingHTTPServer):
@@ -27,6 +31,7 @@ class TrackedHTTPServer(ThreadingHTTPServer):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         self._busy = 0
+        self._answering = 0
         self.turned_away = 0
         self._idle = threading.Condition()
         super().__init__(*args, **kwargs)
@@ -73,19 +78,39 @@ class TrackedHTTPServer(ThreadingHTTPServer):
             self._busy -= 1
             self._idle.notify_all()
 
-    @property
-    def busy(self) -> int:
-        """Return how many requests (streams included) are being served right now."""
+    @contextlib.contextmanager
+    def answering_one(self) -> Iterator[None]:
+        """Count one request from its headers to its answer: this is what a stop waits for."""
         with self._idle:
-            return self._busy
+            self._answering += 1
+        try:
+            yield
+        finally:
+            with self._idle:
+                self._answering -= 1
+                self._idle.notify_all()
+
+    @property
+    def answering(self) -> int:
+        """Return how many requests (streams included) are being answered right now."""
+        with self._idle:
+            return self._answering
 
     def wait_idle(self, streams: Callable[[], int], timeout: float) -> bool:
-        """Wait up to *timeout* seconds until only streams are left; return whether it did."""
-        deadline = time.monotonic() + max(0.0, float(timeout))
+        """Wait up to *timeout* seconds until only streams are left; return whether it did.
+
+        A connection that sent no request (browsers keep a spare one open) gets ARRIVING
+        seconds, enough for a request already on its way, and then does not count.
+        """
+        began = time.monotonic()
+        deadline = began + max(0.0, float(timeout))
         with self._idle:
-            while self._busy - streams() > 0:
-                remaining = deadline - time.monotonic()
+            while True:
+                now, open_streams = time.monotonic(), streams()
+                arriving = self._busy > open_streams and now - began < ARRIVING
+                if self._answering <= open_streams and not arriving:
+                    return True
+                remaining = deadline - now
                 if remaining <= 0:
                     return False
-                self._idle.wait(min(remaining, 0.1))
-        return True
+                self._idle.wait(min(remaining, 0.05))

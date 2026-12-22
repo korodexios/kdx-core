@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import signal
 import threading
 import time
+from collections import deque
 from collections.abc import Callable
 from types import FrameType
 from typing import Final, NoReturn
@@ -86,6 +88,8 @@ class SignalCoordinator:
         self._count = 0
         self._reload_count = 0
         self._clean_stop = False
+        self._handling = 0
+        self._notes: deque[tuple[Callable[..., None], str, dict[str, object]]] = deque()
         self._console_release: Callable[[], None] | None = None
 
     def install(self) -> tuple[int, ...]:
@@ -131,6 +135,7 @@ class SignalCoordinator:
 
     def uninstall(self) -> None:
         """Restore the handlers that were live before install()."""
+        self.flush_notes()
         with self._lock:
             for signum, previous in list(self._previous.items()):
                 try:
@@ -147,7 +152,7 @@ class SignalCoordinator:
     def _build_handler(self, signum: int) -> Callable[[int, FrameType | None], None]:
         def _handler(number: int, _frame: FrameType | None) -> None:
             self.force_if_repeated(int(number) or signum)
-            self.record(int(number) or signum)
+            self._from_handler(self.record, int(number) or signum)
 
         return _handler
 
@@ -162,15 +167,26 @@ class SignalCoordinator:
         if first is None or time.monotonic() - first < FORCE_AFTER_SECONDS:
             return
         name = signal_name(int(signum))
-        self._logger.warning(f"{TAG_NOTE} second {name} while stopping: exiting now", signal=name)
-        logging.shutdown()
+        with contextlib.suppress(RuntimeError):  # it may interrupt a log write: exit anyway
+            self._logger.warning(
+                f"{TAG_NOTE} second {name} while stopping: exiting now", signal=name
+            )
+            logging.shutdown()
         self._force_exit(128 + _canonical_signal(int(signum)))
 
     def _build_reload_handler(self, signum: int) -> Callable[[int, FrameType | None], None]:
         def _handler(number: int, _frame: FrameType | None) -> None:
-            self.record_reload(int(number) or signum)
+            self._from_handler(self.record_reload, int(number) or signum)
 
         return _handler
+
+    def _from_handler(self, record: Callable[[int], None], signum: int) -> None:
+        """Record a signal without logging; handlers nest, so the marker is a count."""
+        self._handling += 1
+        try:
+            record(signum)
+        finally:
+            self._handling -= 1
 
     def record_reload(self, signum: int | None = None) -> None:
         """Record a reload request; the daemon keeps running."""
@@ -178,12 +194,9 @@ class SignalCoordinator:
             self._reload_count += 1
             count = self._reload_count
         name = signal_name(int(signum)) if signum is not None else "RELOAD"
-        self._logger.info(
-            f"{TAG_NOTE} configuration reload requested by {name}",
-            signal=name,
-            reloads=count,
-        )
         self._reload_event.set()
+        text = f"{TAG_NOTE} configuration reload requested by {name}"
+        self._note(self._logger.info, text, signal=name, reloads=count)
 
     @property
     def reload_requested(self) -> bool:
@@ -223,15 +236,28 @@ class SignalCoordinator:
                 self._signal_number = _canonical_signal(int(signum))
             count = self._count
         name = signal_name(int(signum))
-        if first:
-            self._logger.info(f"{TAG_NOTE} abort requested by {name}", signal=name)
-        else:
-            self._logger.debug(
-                "repeat signal ignored; shutdown already running",
-                signal=name,
-                count=count,
-            )
         self._event.set()
+        if first:
+            self._note(self._logger.info, f"{TAG_NOTE} abort requested by {name}", signal=name)
+        else:
+            text = "repeat signal ignored; shutdown already running"
+            self._note(self._logger.debug, text, signal=name, count=count)
+
+    def _note(self, say: Callable[..., None], text: str, **fields: object) -> None:
+        """Log *text* now, or from the loop when this runs inside a signal handler.
+
+        A handler interrupts whatever the main thread does, also the write of a log line, and
+        a second write into the same buffer from there raises and would end the daemon.
+        """
+        self._notes.append((say, text, fields))
+        if not self._handling:
+            self.flush_notes()
+
+    def flush_notes(self) -> None:
+        """Log what the signal handlers left to say."""
+        while self._notes:
+            say, text, fields = self._notes.popleft()
+            say(text, **fields)
 
     def request_shutdown(self, signum: int | None = None) -> None:
         """Trigger the shutdown path programmatically (tests, CLI flags)."""
@@ -282,7 +308,10 @@ class SignalCoordinator:
 
     def wait(self, timeout: float | None = None) -> bool:
         """Wait up to *timeout* seconds for a shutdown request."""
-        return self._event.wait(timeout)
+        self.flush_notes()
+        arrived = self._event.wait(timeout)
+        self.flush_notes()
+        return arrived
 
     def describe(self) -> str:
         """Return the one-line status shown by 'kdx doctor'."""

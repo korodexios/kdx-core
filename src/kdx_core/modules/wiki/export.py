@@ -30,6 +30,7 @@ from typing import Any, Final
 
 import yaml
 
+from ... import yamlio
 from ...fsio import atomic_write_text
 from .pages import (
     CODE,
@@ -140,7 +141,7 @@ def _rewrite_header(text: str, names: Mapping[str, str], raw_reference: str) -> 
     if end == -1:
         return text
     try:
-        header = yaml.safe_load(text[4:end]) or {}
+        header = yamlio.safe_load(text[4:end]) or {}
     except yaml.YAMLError:
         return text
     if not isinstance(header, dict):

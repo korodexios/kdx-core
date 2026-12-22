@@ -108,7 +108,7 @@ _ALLOWED_ACTIONS = frozenset(
 )
 
 
-def _enable_wal(connection: sqlite3.Connection) -> None:
+def enable_wal(connection: sqlite3.Connection) -> None:
     """Switch to WAL once; switching needs an exclusive lock and ignores the busy timeout.
 
     Several first connections opening a new file at the same moment would otherwise fail
@@ -181,7 +181,7 @@ class Database:
             if readonly:
                 connection.set_authorizer(_read_only_authorizer)  # after our own PRAGMA above
             else:
-                _enable_wal(connection)
+                enable_wal(connection)
             yield connection
         finally:
             connection.close()

@@ -97,8 +97,10 @@ class UsageLog:
             raw = jsonio.load_path(self.path)
         except (OSError, ValueError):
             return {}
-        users = raw.get("users", {}) if isinstance(raw, dict) else {}
-        found = {str(name): _parse(item) for name, item in dict(users).items()}
+        users = raw.get("users") if isinstance(raw, dict) else None
+        if not isinstance(users, dict):  # only notes: a damaged file is no notes, not a fault
+            return {}
+        found = {str(name): _parse(item) for name, item in users.items()}
         return {name: usage for name, usage in found.items() if usage is not None}
 
     def _read(self) -> dict[str, Usage]:

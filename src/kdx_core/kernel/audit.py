@@ -38,6 +38,15 @@ DEFAULT_MAX_BYTES: Final[int] = 5 * 1024 * 1024
 _LOG = logging.getLogger("kdx.audit")
 
 
+def _own_line(path: Path, line: str) -> str:
+    """Return *line*, on a line of its own when the file does not end with a newline."""
+    with path.open("rb") as handle:
+        if not handle.seek(0, os.SEEK_END):
+            return line
+        handle.seek(-1, os.SEEK_END)
+        return line if handle.read(1) == b"\n" else "\n" + line
+
+
 class AuditLog:
     """Appends audit records as JSON lines; safe to call from any thread."""
 
@@ -48,6 +57,7 @@ class AuditLog:
         self.records = 0
         self.failures = 0
         self._lost = 0  # records lost in the outage going on now
+        self._tail_unknown = True  # another process may have died in the middle of a write
 
     def record(
         self,
@@ -83,6 +93,8 @@ class AuditLog:
                 if fresh:  # owner-only before the first record, not after it
                     self.path.touch(mode=0o600)
                     restrict_to_owner(self.path)
+                if self._tail_unknown:  # a torn record must not swallow this one too
+                    line = _own_line(self.path, line)
                 with self.path.open("a", encoding="utf-8", newline="\n") as handle:
                     handle.write(line)
                 self._written()
@@ -90,6 +102,7 @@ class AuditLog:
                 self._failed(exc)
 
     def _written(self) -> None:
+        self._tail_unknown = False
         self.records += 1
         if self._lost:
             _LOG.warning("audit log is written again; %d record(s) were lost", self._lost)
@@ -97,6 +110,7 @@ class AuditLog:
 
     def _failed(self, exc: OSError) -> None:
         # Counted, never raised into the request; said once per outage, not once per record.
+        self._tail_unknown = True
         self.failures += 1
         self._lost += 1
         if self._lost == 1:

@@ -14,7 +14,6 @@ import contextlib
 import hmac
 import json
 import os
-import sys
 import threading
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -24,7 +23,6 @@ from typing import Any
 
 from ..constants import IPC_SCHEMA_VERSION
 from ..fsio import atomic_write_text
-from ..units import page_size
 from ..version import CORE_API_VERSION
 from .audit import AuditLog, rpc_answer
 from .caller_check import identify as identify_caller
@@ -66,7 +64,6 @@ from .ipc_wire import (
     DEFAULT_ROUTE_METHODS,
     DISCOVERY_NAME,
     HTTP_METHODS,
-    IS_LINUX,
     MAX_IPC_PAYLOAD_BYTES,
     MAX_STREAMS,
     STATIC_METHODS,
@@ -84,6 +81,7 @@ from .ipc_wire import (
     presented_token,
 )
 from .jobs import JobLimitError
+from .process_memory import IS_LINUX, process_memory, sys_is_linux
 from .users import Caller, UserStore
 
 """Longest single path segment a static mount will look at."""
@@ -134,56 +132,11 @@ it: no foreign page may frame the console and steer a click onto 'Stop daemon'. 
 module that answers with its own Content-Security-Policy keeps it unchanged."""
 
 
-if sys.platform == "win32":  # pragma: no cover - Windows only
-
-    def _ru_maxrss() -> int | None:
-        """Return peak resident memory; Windows answers no ru_maxrss to a caller."""
-        return None
-
-else:
-    import resource
-
-    def _ru_maxrss() -> int | None:
-        """Return peak resident memory in the unit this platform reports it in."""
-        try:
-            return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
-        except (OSError, ValueError):
-            return None
-
-
-def process_memory() -> dict[str, Any]:
-    """Return this process's resident memory, best effort, cross-platform."""
-    result: dict[str, Any] = {"rss_bytes": None, "rss": "-", "source": "unavailable"}
-    statm = Path("/proc/self/statm")
-    try:
-        if statm.is_file():
-            resident_pages = int(statm.read_text(encoding="utf-8").split()[1])
-            rss = max(0, resident_pages) * page_size()
-            result.update(rss_bytes=rss, rss=_human_bytes(rss), source="proc/statm")
-            return result
-    except (OSError, ValueError, IndexError):
-        return result
-    usage = _ru_maxrss()
-    if usage is not None:
-        scale = 1 if IS_LINUX else 1024
-        rss = int(usage) * scale
-        result.update(rss_bytes=rss, rss=_human_bytes(rss), source="getrusage")
-    return result
-
-
-def sys_is_linux() -> bool:
-    """Return True when ru_maxrss is already reported in bytes (Linux).
-
-    Answered from a constant computed once at import: a status snapshot or a
-    heartbeat tick must not pay for importing and calling :mod:'platform'.
-    """
-    return IS_LINUX
-
-
-def _human_bytes(value: float) -> str:
-    from ..units import format_bytes
-
-    return format_bytes(int(value))
+def start_hint(exc: BaseException) -> str:
+    """Return what to do about a control plane that did not start: the port, or the disk."""
+    if getattr(exc, "filename", None):
+        return "make that file writable (space, permissions) and restart the daemon"
+    return "set core.ipc.port to 0 for an ephemeral port"
 
 
 @dataclass(slots=True)
@@ -591,7 +544,9 @@ class IpcServer:
         if servers:  # streams are counted together, so the ports are waited for together
             first, others = servers[0], servers[1:]
             with contextlib.suppress(Exception):
-                first.wait_idle(lambda: self.open_streams - sum(s.busy for s in others), timeout)
+                first.wait_idle(
+                    lambda: self.open_streams - sum(s.answering for s in others), timeout
+                )
         for server in servers:
             with contextlib.suppress(Exception):
                 server.server_close()
@@ -814,9 +769,13 @@ class IpcServer:
 
     def _remove_discovery(self) -> None:
         target = self._options.discovery_path
-        if target is not None:
-            with contextlib.suppress(OSError):
-                target.unlink()
+        if target is None:
+            return
+        written = IpcDiscovery.load(target)
+        if written is not None and written.pid != os.getpid():
+            return  # another daemon's announcement: 'kdx stop' must still find that one
+        with contextlib.suppress(OSError):
+            target.unlink()
 
 
 __all__ = [

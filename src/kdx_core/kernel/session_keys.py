@@ -18,6 +18,7 @@ import base64
 import contextlib
 import itertools
 import json
+import logging
 import secrets
 import threading
 import time
@@ -27,6 +28,7 @@ from typing import Any
 
 from ..fsio import atomic_write_bytes
 
+_LOG = logging.getLogger("kdx.sessions")
 SECRET_BYTES = 32
 DAY = 86_400
 _LOCK = threading.Lock()
@@ -102,6 +104,8 @@ def ring(
         known = _RINGS.get(str(path))
         keys = known[1] if known is not None and known[0] == stamp else _decode(_IO["read"](path))
         changed = not keys or bool(rotate_days and now - keys[0][0] >= rotate_days * DAY)
+        if not keys and stamp is not None:
+            _LOG.warning("%s was not readable; every console session has to sign in again", path)
         if changed:
             keys = [(now, secrets.token_bytes(SECRET_BYTES)), *keys]
         if keep_seconds:  # a key is dropped once its successor is older than the overlap

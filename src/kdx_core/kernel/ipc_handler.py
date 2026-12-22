@@ -13,11 +13,12 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
+from .. import jsonio
 from .caller_check import throttled
 from .client_origin import client_address
 from .console_access import EVERY_DOOR, through_door
 from .core_routes import serve_jobs, serve_rpc
-from .http_errors import PlainErrors
+from .http_errors import FaultAnswer, PlainErrors
 from .http_files import (
     IpcFile,
     copy_file,
@@ -60,7 +61,7 @@ from .request_gate import landing, refused, visible_contract
 from .request_tracker import TrackedHTTPServer
 from .ui_session import credentials, renewal_header, with_renewal
 from .users import Caller, acting_as, from_control_plane, label_agent
-from .websocket import IpcWebSocket, WebSocket, accept_key, offered_protocols
+from .websocket import IpcWebSocket, WebSocket, accept_key, limit_sends, offered_protocols
 
 if TYPE_CHECKING:
     from .ipc import IpcServer
@@ -101,7 +102,7 @@ def _is_teardown_error(exc: BaseException) -> bool:
     return isinstance(exc, OSError) and int(getattr(exc, "errno", 0) or 0) in _TEARDOWN_ERRNOS
 
 
-class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHandler):
+class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHandler):
     """Routes the chassis control plane, the module routes, and the token check."""
 
     protocol_version = "HTTP/1.1"
@@ -153,16 +154,18 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         """Answer one request, and swallow only a socket that closed while answering it.
 
         The chassis stops while a client may still be mid-request. A pipe or descriptor
-        that vanished is recorded and ends this connection; any other error is left to
-        rise, because a handler that hides a real fault answers nothing at all.
+        that vanished is recorded and ends this connection; any other error is logged and
+        answered with 500, because a dropped connection reads as "no daemon here".
         """
-        try:
-            self._route(method)
-        except OSError as exc:
-            if not _is_teardown_error(exc):
-                raise
-            self.close_connection = True
-            self._note_socket_gone(exc, f"{method} dispatch")
+        with cast("_ControlServer", self.server).answering_one():
+            try:
+                self._route(method)
+            except Exception as exc:
+                self.close_connection = True
+                if isinstance(exc, OSError) and _is_teardown_error(exc):
+                    self._note_socket_gone(exc, f"{method} dispatch")
+                else:
+                    self.answer_fault(exc, normalize_route_path(self.path))
 
     def _route(self, method: str) -> None:
         server = cast("_ControlServer", self.server)
@@ -367,7 +370,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         )
         try:
             result = route.handler(request)
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             ipc.count_error()
             if ipc.logger is not None:
                 ipc.logger.error(
@@ -544,6 +547,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             # The request timeout guards a stalled HTTP request; an idle WebSocket is normal.
             with contextlib.suppress(OSError):
                 self.connection.settimeout(None)
+                limit_sends(self.connection)
             socket_ = WebSocket(
                 cast("Any", self.rfile),
                 cast("Any", self.wfile),
@@ -606,7 +610,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
 
     def _reply(self, code: int, payload: Any, *, content_type: str = CONTENT_JSON) -> None:
         """Answer with a JSON body, the control plane's default rendering."""
-        raw = json.dumps(payload, default=str).encode("utf-8")
+        raw = jsonio.dumps(payload).encode("utf-8")
         self._send(code, raw, content_type)
 
     def _send(

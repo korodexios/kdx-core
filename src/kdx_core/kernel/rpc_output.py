@@ -19,7 +19,7 @@ import io
 import sys
 import threading
 import weakref
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from typing import Any, Final
 
@@ -101,6 +101,23 @@ def capture_output(buffer: io.StringIO | None = None) -> Iterator[io.StringIO]:
         yield buffer
     finally:
         _BUFFER.reset(token)
+
+
+def exit_code_of(request: SystemExit) -> int:
+    """Return the exit code ``sys.exit(...)`` asked for, by Python's own rules."""
+    if request.code is None:
+        return 0
+    return request.code if isinstance(request.code, int) else 1
+
+
+def run_handler(handler: Callable[[Any], Any], request: Any) -> int:
+    """Run a delegated command's handler; ``sys.exit()`` in it is its exit code, as in a shell."""
+    try:
+        return int(handler(request))
+    except SystemExit as exc:
+        if isinstance(exc.code, str):  # sys.exit("why"): a shell shows it, so the reply does
+            print(exc.code)
+        return exit_code_of(exc)
 
 
 def captured_text(buffer: io.StringIO) -> str:

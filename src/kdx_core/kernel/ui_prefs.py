@@ -37,6 +37,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from .. import jsonio
 from ..config.secret_names import is_secret_key
 from .ui_personal import (
     LAYOUT_KEYS,
@@ -205,13 +206,11 @@ class PrefsStore:
     def _load(self, user: str | None) -> dict[str, Any]:
         path = self.path_for(user)
         try:
-            raw = path.read_text(encoding="utf-8")
-        except FileNotFoundError:
-            return empty_prefs()
+            raw = path.read_bytes()
         except OSError:
             return empty_prefs()
         try:
-            return validate_prefs(json.loads(raw))
+            return validate_prefs(jsonio.loads(raw))
         except (ValueError, PrefsError):
             with contextlib.suppress(OSError):
                 os.replace(path, path.with_suffix(".bad"))

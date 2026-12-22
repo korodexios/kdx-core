@@ -17,6 +17,7 @@ import contextlib
 import os
 import signal
 import subprocess
+import time
 from typing import Any, Final
 
 from ..system_tools import windows_tool
@@ -38,11 +39,14 @@ def group_flags() -> dict[str, Any]:
 def end_group(process: subprocess.Popen[Any], grace: float = TERM_GRACE) -> None:
     """End *process* and everything it started: polite first, then for good."""
     _polite(process)
-    try:
+    deadline = time.monotonic() + grace
+    with contextlib.suppress(subprocess.TimeoutExpired):
         process.wait(timeout=grace)
-        return
-    except subprocess.TimeoutExpired:
-        pass
+        # The leader is gone; what it started has the rest of the grace, then ends too.
+        while _group_alive(process.pid) and time.monotonic() < deadline:
+            time.sleep(0.02)
+        if not _group_alive(process.pid):
+            return
     _forced(process)
     with contextlib.suppress(OSError):
         process.kill()  # the child itself, should the group call have missed it
@@ -64,6 +68,19 @@ def _polite(process: subprocess.Popen[Any]) -> None:
         return
     with contextlib.suppress(ProcessLookupError, PermissionError):
         _killpg(process.pid, signal.SIGTERM)
+
+
+def _group_alive(pgid: int) -> bool:
+    """Return True while a process of the group is left (POSIX; False on Windows)."""
+    if os.name == "nt":
+        return False
+    try:
+        _killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True  # macOS says so about a group of zombies too: the deadline ends the wait
+    return True
 
 
 def _forced(process: subprocess.Popen[Any]) -> None:

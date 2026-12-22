@@ -190,7 +190,7 @@ class JobRegistry:
         # The state flips last, so a reader that sees 'done' also sees the finish time.
         try:
             result = call()
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             job.error = f"{type(exc).__name__}: {exc}"
             job.finished_at = time.time()
             job.state = "cancelled" if job.cancel.is_set() else "failed"

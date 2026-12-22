@@ -79,7 +79,7 @@ class _LockHandle:
             return self.lock
         try:
             self.lock = reserved.acquire(timeout=self.timeout, blocking=self.blocking)
-        except LockTimeoutError:
+        except BaseException:  # busy, or a file that could not be opened this once
             # The reservation was this call's alone: hand the name back so the
             # registry never lists a lock nobody holds.
             self.registry.release(self.name)

@@ -22,11 +22,8 @@ the start-up of whatever owns the manager, before it accepts work.
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import json
-import os
 import secrets
-import stat
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -37,12 +34,13 @@ from .. import jsonio
 from ..fsio import atomic_write_bytes, atomic_write_text
 from ..paths import id_path
 from .locks import NamedLockRegistry
+from .txn_files import file_hash, put_back, sha256_bytes, shape_of
 
 SCHEMA: Final[int] = 1
 LOCK_NAME: Final[str] = "txn"
 LOCK_TIMEOUT: Final[float] = 30.0
 LOCK_DIR: Final[str] = ".locks"
-IN_FLIGHT: Final[tuple[str, ...]] = ("prepared", "backed_up", "applied", "committed")
+IN_FLIGHT: Final[tuple[str, ...]] = ("prepared", "backed_up", "applied", "committed", "undoing")
 TERMINAL: Final[tuple[str, ...]] = ("finalized", "rolled_back", "undone")
 MAX_JOURNAL_BYTES: Final[int] = 16 * 1024 * 1024
 
@@ -124,11 +122,6 @@ class RecoveryOutcome:
         return {"id": self.txn_id, "action": self.action, "detail": self.detail}
 
 
-def sha256_bytes(data: bytes) -> str:
-    """Return the hex SHA-256 of *data*."""
-    return hashlib.sha256(data).hexdigest()
-
-
 class TransactionManager:
     """Run, recover, and undo file transactions under *root*, journalled in *journal_dir*."""
 
@@ -200,9 +193,10 @@ class TransactionManager:
                         self._set_phase(journal, "finalized")
                         outcomes.append(RecoveryOutcome(txn_id, "finalized"))
                     else:
+                        ended = "undone" if journal["phase"] == "undoing" else "rolled_back"
                         self._compensate(journal)
-                        self._set_phase(journal, "rolled_back")
-                        outcomes.append(RecoveryOutcome(txn_id, "rolled_back"))
+                        self._set_phase(journal, ended)
+                        outcomes.append(RecoveryOutcome(txn_id, ended))
                 except TxnError as exc:
                     outcomes.append(RecoveryOutcome(txn_id, "failed", str(exc)))
         return outcomes
@@ -211,18 +205,20 @@ class TransactionManager:
         """Take back a finalized transaction, or refuse if its result has moved.
 
         Each touched file must still hash to what the transaction left (or be absent, for a
-        delete). If any does not, nothing is changed and ``result-changed`` is raised.
+        delete). If any does not, nothing is changed and ``result-changed`` is raised. An undo
+        that stopped half-way (a full disk) is finished by the next one or by :meth:`recover`.
         """
         with self._locked():
             journal = self._read(txn_id)
             if journal["phase"] == "undone":
                 raise self._error("already-undone", id=txn_id)
-            if journal["phase"] != "finalized":
+            if journal["phase"] not in ("finalized", "undoing"):
                 raise self._error("not-undoable", id=txn_id, phase=journal["phase"])
+            fine = ("before", "after") if journal["phase"] == "undoing" else ("after",)
             for op in journal["ops"]:
-                target = self._target(str(op["path"]))
-                if _hash(target) != op["after"]:
+                if file_hash(self._target(str(op["path"]))) not in [op[side] for side in fine]:
                     raise self._error("result-changed", id=txn_id, path=op["path"])
+            self._set_phase(journal, "undoing")
             self._compensate(journal)
             self._set_phase(journal, "undone")
             return self._receipt(journal)
@@ -265,10 +261,10 @@ class TransactionManager:
                 {
                     "path": relative,
                     "action": op.action,
-                    "before": _hash(target),
+                    "before": file_hash(target),
                     "after": sha256_bytes(op.content) if op.action == "write" else None,
                     "backup": None,
-                    **_shape(target),
+                    **shape_of(target),
                     "_content": op.content,
                 }
             )
@@ -340,7 +336,7 @@ class TransactionManager:
 
     def _verify(self, journal: dict[str, Any], planned: list[dict[str, Any]]) -> None:
         for op in journal["ops"]:
-            if _hash(self._target(op["path"])) != op["after"]:
+            if file_hash(self._target(op["path"])) != op["after"]:
                 raise self._error("verify-failed", path=op["path"])
 
     def _compensate(self, journal: dict[str, Any]) -> None:
@@ -348,7 +344,7 @@ class TransactionManager:
         folder = self._backup_dir(journal["id"], create=False)
         for op in reversed(journal["ops"]):
             target = self._target(op["path"])
-            if _hash(target) == op["before"] and target.is_symlink() == bool(op.get("link")):
+            if file_hash(target) == op["before"] and target.is_symlink() == bool(op.get("link")):
                 continue
             if op["before"] is None:
                 with contextlib.suppress(FileNotFoundError):
@@ -360,7 +356,7 @@ class TransactionManager:
             data = source.read_bytes()
             if sha256_bytes(data) != op["before"]:
                 raise self._error("backup-corrupt", path=op["path"])
-            _put_back(target, data, op)
+            put_back(target, data, op)
 
     # -- journal -----------------------------------------------------------------------
 
@@ -427,39 +423,6 @@ class TransactionManager:
 
 def _no_checkpoint(phase: str) -> None:
     return None
-
-
-def _hash(path: Path) -> str | None:
-    try:
-        return sha256_bytes(path.read_bytes())
-    except FileNotFoundError:
-        return None
-    except IsADirectoryError:
-        return None
-
-
-def _shape(target: Path) -> dict[str, Any]:
-    """Return the mode of *target* and, for a symbolic link, where it points."""
-    try:
-        return {
-            "mode": stat.S_IMODE(target.stat().st_mode),
-            "link": os.readlink(target) if target.is_symlink() else None,
-        }
-    except OSError:
-        return {"mode": None, "link": None}
-
-
-def _put_back(target: Path, data: bytes, op: Mapping[str, Any]) -> None:
-    """Restore one file as it was: a link as a link, a file with the mode it had."""
-    if op.get("link"):
-        with contextlib.suppress(FileNotFoundError):
-            target.unlink()
-        target.symlink_to(str(op["link"]))
-        return
-    mode = op.get("mode")
-    atomic_write_bytes(target, data, private=mode is not None and not mode & 0o077)
-    if mode is not None:
-        os.chmod(target, mode)
 
 
 def _dump(journal: Mapping[str, Any]) -> str:

@@ -16,7 +16,7 @@ from dataclasses import replace
 from typing import Any
 
 from ..config.secret_names import is_secret_key
-from .keystore import master_key, project_key_name
+from .keystore import KeyStoreError, master_key, project_key_name
 from .level import policy_for
 
 MARK = "kdx-sealed"
@@ -29,11 +29,15 @@ class QueueSealer:
     def __init__(self, key_name: str) -> None:
         self._name = key_name
 
-    def _cipher(self) -> Any:
+    def _cipher(self, *, create: bool = False) -> Any:
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-        found = master_key(self._name)
-        assert found is not None  # create=True always returns a key or raises
+        found = master_key(self._name, create=create)
+        if found is None:  # a new key would open nothing and hide that the old one is lost
+            raise KeyStoreError(
+                f"there is no master key {self._name!r} on this machine",
+                hint="docs/SECURITY.md 'Moving to another machine' brings it back",
+            )
         return AESGCM(found.key)
 
     def seal(self, value: Any, key: str = "") -> Any:
@@ -53,7 +57,7 @@ class QueueSealer:
         import json
 
         nonce = secrets.token_bytes(NONCE_BYTES)
-        sealed = self._cipher().encrypt(
+        sealed = self._cipher(create=True).encrypt(
             nonce, json.dumps(item, default=str).encode(), str(name).encode()
         )
         return {MARK: base64.b64encode(nonce + sealed).decode()}

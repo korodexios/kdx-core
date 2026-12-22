@@ -349,7 +349,10 @@ class WebhooksModule(Module):
             if item is None:
                 return
             target, event, delivery = item
-            self.deliver(target, event, delivery, stop=stop)
+            try:
+                self.deliver(target, event, delivery, stop=stop)
+            except Exception as exc:  # one odd target must not end the others' deliveries
+                self.logger.error(f"delivery to {target.masked()} failed: {type(exc).__name__}")
 
     def deliver(
         self,

@@ -184,5 +184,11 @@ def sealed_layer(
         if closed:
             raise vault._shut(closed)
     except VaultError as exc:
-        return merged, f"{exc.message}. {exc.hint}"
+        return merged, f"{exc.message}. {exc.hint or ''}".strip()
     return merged, ""
+
+
+def note_problem(config: Any, logger: Any) -> None:
+    """Log once per start that sealed values are missing: without them webhooks go unsigned."""
+    if problem := sealed_layer({}, config.local_config_file or config.config_file)[1]:
+        logger.error(f"sealed settings are missing, their keys read as unset: {problem}")

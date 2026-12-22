@@ -69,8 +69,9 @@ def test_a_number_no_database_holds_is_a_wrong_argument(
 
 
 def test_theme_check_reads_only_the_project_for_a_remote_operator(
-    chassis: Chassis, project_root: Path, tmp_path: Path
+    chassis: Chassis, project_root: Path, tmp_path_factory: pytest.TempPathFactory
 ) -> None:
+    tmp_path = tmp_path_factory.mktemp("elsewhere")
     outside, page = tmp_path / "outside.html", project_root / "page.html"
     for file in (outside, page, project_root / "data" / "inner.html"):
         file.parent.mkdir(parents=True, exist_ok=True)

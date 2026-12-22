@@ -34,8 +34,8 @@ WEEKDAYS_LONG: Final[dict[str, str]] = {
 }
 _MONTH_DAY = re.compile(r"^(\d{1,2})(?:st|nd|rd|th)?$")
 _TIME = re.compile(r"^(\d{1,2}):(\d{2})$")
-_LOOKAHEAD_DAYS: Final[int] = 400
-"""How far ahead a slot is searched: more than a year covers 'the 31st' and 'Feb 29'-free specs."""
+_LOOKAHEAD_DAYS: Final[int] = 640
+"""How far ahead a slot is searched: 'mon 31' can be 609 days away, and nothing is rarer."""
 
 
 def parse_time(text: str) -> time:
@@ -136,7 +136,7 @@ class CalendarSpec:
             if span <= 0:
                 continue
             return low.timestamp() + chooser.uniform(0.0, span)
-        raise ValueError("the calendar spec never matches a day within the next 400 days")
+        raise ValueError("the calendar spec never matches a day within its longest gap")
 
     def after_run(
         self, wall: float, moment: float, due: float, rng: random.Random | None = None

@@ -27,3 +27,7 @@ class Budget:
         if self._end is None:
             return 0.0
         return max(MIN_STEP_SECONDS, self._end - time.monotonic())
+
+    def share(self, part: float) -> float:
+        """Return *part* (0..1) of what is left: a step others must not go short because of."""
+        return self.left() * part
