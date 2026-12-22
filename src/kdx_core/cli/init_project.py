@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ..kernel.ui_tiers import PACKAGE_MANAGERS, tier_names
+from ..security.host_state import HOST_STATE
 from ..validate import ValidationResult
 from ..version import __version__ as CORE_VERSION
 from .container import container_files
@@ -1244,19 +1245,11 @@ def _gitignore() -> str:
             ".env",
             ".env.local",
             "kdx.local.*",
-            "data/users.json",
-            "data/users.json.tmp.*",
-            "data/users.json.lock",
-            "data/audit.jsonl",
-            "data/audit.jsonl.1",
-            "data/jobs/",
-            "data/limiters/",
-            "data/db/",
+            *HOST_STATE,
             "node_modules/",
             "web/dist/",
             "web/test-results/",
             "web/playwright-report/",
-            "data/ui/",
             "*.mo",
             "# internal developer notes and the internal wiki (kdx wiki)",
             "docs-dev/",

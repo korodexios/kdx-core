@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import os
-import shutil
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, replace
-from datetime import datetime
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Final, cast
 
@@ -26,7 +24,7 @@ from ...security.backup_key import backup_recipient
 from ...units import format_bytes
 from ...validate import parse_size
 from .engine import (
-    STAMP_FORMAT,
+    EXCLUDE_HINT,
     BackupError,
     BackupPlan,
     BackupResult,
@@ -36,11 +34,17 @@ from .engine import (
     describe_plan,
     describe_result,
     execute_plan,
-    parse_stamp,
+    shortfall,
 )
-from .marker import is_incomplete
 from .remote_paths import confined
 from .restore import encryption_commands
+from .retention import (
+    PruneReport,
+    RetentionReport,
+    count_copies,
+    describe_retention,
+    prune_copies,
+)
 from .withheld import withheld_files, withhold
 
 DEFAULT_EXCLUDES = (".git", ".venv", "__pycache__", "var", "node_modules", "*.pyc", "*.log")
@@ -49,72 +53,6 @@ COMPLETED_EVENT = "backup.completed"
 PRUNED_EVENT = "backup.pruned"
 SWEEP_TASK: Final[str] = "auto_sweep"
 PRUNE_TASK: Final[str] = "auto_prune"
-SECONDS_PER_DAY: Final[float] = 86_400.0
-
-
-@dataclass(slots=True)
-class PruneReport:
-    """What one retention pass removed, how many copies it looked at, and what it freed.
-
-    Reclaimed bytes are the sizes of the files the pass deleted, measured before the
-    folder is gone: a retention sweep is space accounting an operator can check with
-    'kdx doctor' against the destination it just thinned.
-    """
-
-    removed: int = 0
-    scanned: int = 0
-    reclaimed_bytes: int = 0
-
-
-@dataclass(slots=True)
-class RetentionReport:
-    """The retention policy, the copies standing in the destination, and the sweep record.
-
-    'expired_now' counts the standing copies the current window says the next sweep
-    would remove; the sweep counters name this process, so a running daemon's own
-    record answers through 'kdx status', 'kdx doctor', or 'kdx --remote backup
-    retention', which runs the report inside the daemon.
-    """
-
-    dest: str = ""
-    window_days: int = 0
-    sweep_interval_seconds: float = 0.0
-    sweep_scheduled: bool = False
-    copies_standing: int = 0
-    copies_bytes: int = 0
-    expired_now: int = 0
-    oldest_stamp: str = ""
-    newest_stamp: str = ""
-    sweeps: int = 0
-    last_sweep_seconds_ago: float | None = None
-    last_sweep_removed: int = 0
-    removed_total: int = 0
-    reclaimed_bytes: int = 0
-    refusals: int = 0
-    incomplete: int = 0  # copies that never finished ('.kdx-incomplete'); not in copies_standing
-
-    def as_dict(self) -> dict[str, Any]:
-        """Return the machine shape: raw bytes plus a human rendering of each total."""
-        return {
-            "dest": self.dest,
-            "window_days": self.window_days,
-            "sweep_interval_seconds": self.sweep_interval_seconds,
-            "sweep_scheduled": self.sweep_scheduled,
-            "copies_standing": self.copies_standing,
-            "copies_bytes": self.copies_bytes,
-            "copies_human": format_bytes(self.copies_bytes),
-            "expired_now": self.expired_now,
-            "oldest_stamp": self.oldest_stamp,
-            "newest_stamp": self.newest_stamp,
-            "sweeps": self.sweeps,
-            "last_sweep_seconds_ago": self.last_sweep_seconds_ago,
-            "last_sweep_removed": self.last_sweep_removed,
-            "removed_total": self.removed_total,
-            "reclaimed_bytes": self.reclaimed_bytes,
-            "reclaimed_human": format_bytes(self.reclaimed_bytes),
-            "refusals": self.refusals,
-            "incomplete": self.incomplete,
-        }
 
 
 class BackupEngineModule(Module):
@@ -504,6 +442,7 @@ class BackupEngineModule(Module):
         clean = {key: value for key, value in overrides.items() if value not in (None, "")}
         source = Path(str(clean.get("source", self._source)))
         exclude = tuple(clean["exclude"]) if clean.get("exclude") else self._exclude
+        exclude += tuple(clean.get("also_exclude") or ())
         return BackupSettings(
             source=source,
             dest=Path(str(clean.get("dest", self._dest))),
@@ -516,6 +455,7 @@ class BackupEngineModule(Module):
             recipient=backup_recipient(self.context.config, self.context.paths.root)
             if self.context is not None
             else "",
+            withheld=self._withheld,
         )
 
     def plan(self, **overrides: Any) -> BackupPlan:
@@ -543,13 +483,18 @@ class BackupEngineModule(Module):
             self._release_run_lock(handle)
         self._runs += 1
         self._last = result
-        if not result.dry_run:
+        if not result.dry_run and result.complete:  # a short copy replaces no older one
             report = self._prune_dest(plan.settings.dest, keep=plan.target)
             self._pruned += report.removed
             self._prune_reclaimed_bytes += report.reclaimed_bytes
         self.bus.publish(
             COMPLETED_EVENT,
-            {"target": str(plan.target), "copied": result.copied, "dry_run": result.dry_run},
+            {
+                "target": str(plan.target),
+                "copied": result.copied,
+                "dry_run": result.dry_run,
+                "errors": len(result.errors),
+            },
             source=self.name,
         )
         return result
@@ -769,6 +714,8 @@ class BackupEngineModule(Module):
             )
             return
         self._sweeps += 1
+        if result.errors:  # the scheduler keeps it, so 'kdx doctor' names the sweep that fails
+            raise BackupError(f"backup sweep incomplete: {shortfall(result)}", hint=EXCLUDE_HINT)
         self.logger.info(
             f"{TAG_OK} backup sweep copied",
             target=str(result.plan.target),
@@ -776,57 +723,17 @@ class BackupEngineModule(Module):
             bytes_copied=result.bytes_copied,
         )
 
-    @staticmethod
-    def _stamp_time(label: str) -> float | None:
-        """Return the moment *label* names, when it is a stamp this chassis would write.
-
-        A same-second sibling ('<stamp>-1') counts as well: the run that made it wrote it.
-        """
-        return parse_stamp(label)
-
     def _prune_dest(self, dest: Path, *, keep: Path | None = None) -> PruneReport:
-        """Remove stamped copies older than 'auto_prune_days' under *dest* and report it.
-
-        Only a directory directly inside the destination whose own name is a backup stamp is
-        a candidate, so a folder the operator put there by hand is never deleted, and the
-        copy a run just made is kept by naming it in *keep*. A copy that would not delete
-        (a permissions problem, a file still open) is reported and stays; the sweep moves
-        on rather than failing a maintenance pass over one folder.
-        """
-        report = PruneReport()
-        days = self._auto_prune_days
-        if days <= 0 or not dest.is_dir():
-            return report
-        cutoff = time.time() - days * SECONDS_PER_DAY
-        for child in sorted(dest.iterdir()):
-            if not child.is_dir() or child == keep:
-                continue
-            stamp = self._stamp_time(child.name)
-            if stamp is None or stamp >= cutoff:
-                continue
-            report.scanned += 1
-            freed = _tree_bytes(child)
-            try:
-                shutil.rmtree(child)
-            except OSError as exc:
-                self.logger.warning(
-                    f"{TAG_NOTE} backup copy stayed", copy=str(child), reason=str(exc)
-                )
-                continue
-            report.removed += 1
-            report.reclaimed_bytes += freed
+        """Age copies out of *dest* (retention.py) and announce what went."""
+        report = prune_copies(dest, self._auto_prune_days, keep=keep, logger=self.logger)
         if report.removed:
             pruned = {
-                "days": days,
+                "days": self._auto_prune_days,
                 "removed": report.removed,
                 "reclaimed_bytes": report.reclaimed_bytes,
             }
             self.bus.publish(PRUNED_EVENT, pruned, source=self.name)
         return report
-
-    def _prune_old_copies(self, dest: Path, *, keep: Path | None = None) -> int:
-        """Remove expired copies under *dest* and return how many went; 0 keeps every copy."""
-        return self._prune_dest(dest, keep=keep).removed
 
     def retention_report(self) -> RetentionReport:
         """Answer 'what has the retention policy done?' in one honest pass.
@@ -853,30 +760,7 @@ class BackupEngineModule(Module):
             reclaimed_bytes=self._prune_reclaimed_bytes,
             refusals=self._prune_refusals,
         )
-        dest = self._dest
-        if dest.is_dir():
-            days = self._auto_prune_days
-            cutoff = time.time() - days * SECONDS_PER_DAY if days > 0 else None
-            oldest: float | None = None
-            newest: float | None = None
-            for child in sorted(dest.iterdir()):
-                if not child.is_dir():
-                    continue
-                stamp = self._stamp_time(child.name)
-                if stamp is None or is_incomplete(child):
-                    report.incomplete += stamp is not None
-                    continue
-                report.copies_standing += 1
-                report.copies_bytes += _tree_bytes(child)
-                if cutoff is not None and stamp < cutoff:
-                    report.expired_now += 1
-                if oldest is None or stamp < oldest:
-                    oldest = stamp
-                if newest is None or stamp > newest:
-                    newest = stamp
-            if oldest is not None and newest is not None:
-                report.oldest_stamp = datetime.fromtimestamp(oldest).strftime(STAMP_FORMAT)
-                report.newest_stamp = datetime.fromtimestamp(newest).strftime(STAMP_FORMAT)
+        count_copies(report, self._dest)
         return report
 
     def _prune_check(self) -> DiagnosticCheck:
@@ -1003,23 +887,6 @@ class BackupEngineModule(Module):
         )
 
 
-def _tree_bytes(directory: Path) -> int:
-    """Return the bytes held under *directory*, best effort, measured before it is removed.
-
-    A retention sweep claims the sizes of the files it deleted as reclaimed space: that is
-    what the operator can check against the folder that thinned, not the filesystem's free
-    space, which any other process can move underneath the measurement.
-    """
-    total = 0
-    for root, _dirs, names in os.walk(directory):
-        for name in names:
-            try:
-                total += (Path(root) / name).stat().st_size
-            except OSError:
-                continue
-    return total
-
-
 def _plan_arguments() -> tuple[CliArgument, ...]:
     return (
         CliArgument(
@@ -1080,7 +947,7 @@ def _overrides(request: CliRequest) -> dict[str, Any]:
         "source": confined(request, "source", _module(request)._source),
         "dest": confined(request, "dest", _module(request)._dest),
         "include": list(include) if include else None,
-        "exclude": list(exclude) if exclude else None,
+        "also_exclude": list(exclude) if exclude else None,
         "max_bytes": max_bytes,
         "dry_run": True if request.flag("dry_run") else None,
     }
@@ -1118,6 +985,19 @@ def _report_progress(result: BackupResult, total: int) -> None:
     sys.stdout.flush()
 
 
+def _exit_code(result: BackupResult) -> int:
+    """Return 0 only for a copy that holds everything the plan named."""
+    if result.cancelled:
+        return int(ExitCode.ABORTED)
+    return int(ExitCode.ERROR if result.errors else ExitCode.SUCCESS)
+
+
+def _say_incomplete(result: BackupResult) -> int:
+    write_status(tr("the copy is incomplete: {what}", what=shortfall(result)), tag=TAG_ERROR)
+    write_status(tr(EXCLUDE_HINT), tag=TAG_NOTE)
+    return _exit_code(result)
+
+
 def _run_command(request: CliRequest) -> int:
     module = _module(request)
     overrides = _overrides(request)
@@ -1147,7 +1027,7 @@ def _run_command(request: CliRequest) -> int:
         return int(ExitCode.ERROR)
     if request.flag("as_json"):
         dump_json(result.as_dict())
-        return int(ExitCode.ABORTED if result.cancelled else ExitCode.SUCCESS)
+        return _exit_code(result)
     print_section("Backup result")
     print_key_values(describe_result(result))
     if result.cancelled:
@@ -1159,47 +1039,15 @@ def _run_command(request: CliRequest) -> int:
             ),
             tag=TAG_NOTE,
         )
-        return int(ExitCode.ABORTED)
+        return _exit_code(result)
+    if result.errors:
+        return _say_incomplete(result)
     tag = TAG_NOTE if result.dry_run else TAG_OK
     write_status(
         f"{result.copied} file(s) {'would be' if result.dry_run else ''} copied".replace("  ", " "),
         tag=tag,
     )
     return int(ExitCode.SUCCESS)
-
-
-def describe_retention(report: RetentionReport) -> list[tuple[str, Any]]:
-    """Render the retention report as operator rows."""
-    if report.window_days > 0:
-        window = f"{report.window_days} day(s)"
-    else:
-        window = "off (copies age out only as copies land)"
-    if report.sweep_interval_seconds > 0:
-        sweep = f"every {report.sweep_interval_seconds} s"
-        sweep += " (on the clock)" if report.sweep_scheduled else " (no clock yet)"
-    else:
-        sweep = "only as a copy lands"
-    rows: list[tuple[str, Any]] = [
-        ("destination", report.dest),
-        ("window", window),
-        ("sweep", sweep),
-        ("copies standing", f"{report.copies_standing} ({format_bytes(report.copies_bytes)})"),
-        ("unfinished copies", report.incomplete),
-        ("oldest / newest", f"{report.oldest_stamp or '-'} / {report.newest_stamp or '-'}"),
-        ("past the window now", report.expired_now),
-        ("sweeps run", report.sweeps),
-        (
-            "last sweep",
-            "never"
-            if report.last_sweep_seconds_ago is None
-            else f"{report.last_sweep_seconds_ago} s ago ({report.last_sweep_removed} removed)",
-        ),
-        ("removed in total", report.removed_total),
-        ("reclaimed", format_bytes(report.reclaimed_bytes)),
-    ]
-    if report.refusals:
-        rows.append(("sweeps stepped aside", report.refusals))
-    return rows
 
 
 def _retention_command(request: CliRequest) -> int:
@@ -1271,7 +1119,7 @@ def _configure_command(request: CliRequest) -> int:
         return int(ExitCode.ERROR)
     print_section("Backup result")
     print_key_values(describe_result(result))
-    return int(ExitCode.SUCCESS)
+    return _say_incomplete(result) if result.errors else int(ExitCode.SUCCESS)
 
 
 MODULE = BackupEngineModule()

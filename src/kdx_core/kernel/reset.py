@@ -14,7 +14,7 @@ from __future__ import annotations
 import os
 import stat as stat_module
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Final
 
@@ -174,6 +174,23 @@ def plan_reset(
     )
 
 
+def spare(project_root: Path, plan: ResetPlan, folder: str | os.PathLike[str]) -> ResetPlan:
+    """Return *plan* without *folder* (the backups): it lies in a disposable root, yet it stays.
+
+    A root that is *folder* itself, or lies in it, was declared disposable by name: it goes.
+    """
+    base = project_root.resolve()
+    kept = _resolve(base, folder)
+    if not any(kept != root and root in kept.parents for root in (base / r for r in plan.roots)):
+        return plan
+    entries = tuple(
+        entry
+        for entry in plan.entries
+        if not _inside(base / entry.path, kept) and (base / entry.path) not in kept.parents
+    )
+    return replace(plan, entries=entries, durable=(*plan.durable, _display(base, kept)))
+
+
 def _is_link(path: Path) -> bool:
     """Return True for a symbolic link or a Windows junction; neither is ever followed."""
     if path.is_symlink():
@@ -269,4 +286,5 @@ __all__ = [
     "ResetResult",
     "apply_reset",
     "plan_reset",
+    "spare",
 ]

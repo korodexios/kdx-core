@@ -34,7 +34,7 @@ from ...kernel.ui_theme import (
     root_rule,
 )
 from ...kernel.users import current_caller
-from .caller_rules import prefs_user
+from .caller_rules import prefs_user, project_file
 from .personal_commands import PREFS_ARGS
 from .theme_choices import choices
 
@@ -252,7 +252,7 @@ class ThemeDesk:
         target, page = str(request.option("target") or ""), str(request.option("page") or "")
         try:
             if page:
-                return _check_page(request, Path(page).expanduser())
+                return _check_page(request, project_file(request, Path(page).expanduser()))
             if not target:
                 raise ThemeError("name a theme or a theme file, or a page with --page PATH")
             return self._check_theme(request, target)
@@ -262,7 +262,8 @@ class ThemeDesk:
 
     def _check_theme(self, request: CliRequest, target: str) -> int:
         level, path = str(request.option("level", "AA")), Path(target)
-        if path.suffix in (".css", ".json") and path.is_file():
+        if path.suffix in (".css", ".json"):
+            path = project_file(request, path)
             tokens = complete(parse_theme(path.read_text("utf-8"), path.suffix, path.name))
         else:
             tokens = self._module.themes.get(target).tokens

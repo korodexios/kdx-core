@@ -6,12 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from kdx_core.config.layered import (
-    LayeredConfig,
-    is_secret_key,
-    redact_for_display,
-    redact_value,
-)
+from kdx_core.config.layered import LayeredConfig, redact_for_display, redact_value
 from kdx_core.config.loaders import (
     apply_env_aliases,
     load_dotenv_layer,
@@ -30,6 +25,7 @@ from kdx_core.config.schema import (
     schema_from_mapping,
     summarize_issues,
 )
+from kdx_core.config.secret_names import is_secret_key
 from kdx_core.exceptions import ConfigFileError, ConfigValueError
 from kdx_core.kernel.audit import redact_detail
 

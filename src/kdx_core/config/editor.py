@@ -24,8 +24,9 @@ import yaml
 from ..fsio import atomic_write_text
 from .defaults import CORE_DEFAULTS
 from .keys import MODULE_SCOPE
-from .layered import is_secret_key
+from .loaders import flatten_mapping, yaml_problem
 from .schema import ConfigField, ConfigKind, ConfigSchema
+from .secret_names import is_secret_key
 from .ui_fields import CONSOLE_ROLE_KEY, CONSOLE_ROLES, HOME_KEY, ui_problem
 
 __all__ = [
@@ -34,6 +35,7 @@ __all__ = [
     "Declared",
     "EditPlan",
     "declared_keys",
+    "load_local",
     "plan_edits",
     "write_local",
 ]
@@ -63,7 +65,6 @@ _CORE_RANGES: Final[dict[str, tuple[float | None, float | None]]] = {
 """Sane bounds, so a typo cannot write a local layer the next boot trips over."""
 
 _UPPERCASE: Final[frozenset[str]] = frozenset({"core.log.level"})
-_MISSING: Final[object] = object()
 
 
 class ConfigEditError(ValueError):
@@ -170,7 +171,9 @@ def _parse(field: ConfigField, text: str) -> Any:
             try:
                 loaded = yaml.safe_load(raw)
             except yaml.YAMLError as exc:
-                raise ConfigEditError(f"{field.key} is not a valid list: {exc}") from exc
+                raise ConfigEditError(
+                    f"{field.key} is not a valid list: {yaml_problem(exc)}"
+                ) from exc
             if not isinstance(loaded, list):
                 raise ConfigEditError(f"{field.key} must be a list")
             return loaded
@@ -179,7 +182,7 @@ def _parse(field: ConfigField, text: str) -> Any:
         try:
             return yaml.safe_load(raw)
         except yaml.YAMLError as exc:
-            raise ConfigEditError(f"{field.key} is not valid YAML: {exc}") from exc
+            raise ConfigEditError(f"{field.key} is not valid YAML: {yaml_problem(exc)}") from exc
     return text if field.kind in (ConfigKind.STR, ConfigKind.PATH) else raw
 
 
@@ -271,7 +274,8 @@ def _refuse_secret(item: Declared, sealed: bool) -> None:
         )
 
 
-def _load(path: Path) -> dict[str, Any]:
+def load_local(path: Path) -> dict[str, Any]:
+    """Return the local layer as written; ConfigEditError when the editor must leave it alone."""
     if path.suffix.lower() not in (".yml", ".yaml"):
         raise ConfigEditError(
             f"{path.name} is not YAML, so the editor leaves it alone",
@@ -282,7 +286,8 @@ def _load(path: Path) -> dict[str, Any]:
     try:
         loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
-        raise ConfigEditError(f"{path} cannot be read, so it was left alone: {exc}") from exc
+        reason = yaml_problem(exc) if isinstance(exc, yaml.YAMLError) else exc
+        raise ConfigEditError(f"{path} cannot be read, so it was left alone: {reason}") from exc
     if loaded is None:
         return {}
     if not isinstance(loaded, dict):
@@ -302,24 +307,27 @@ def _put(tree: dict[str, Any], key: str, value: Any) -> None:
     cursor[parts[-1]] = value
 
 
-def _drop(tree: dict[str, Any], key: str) -> bool:
-    parts = key.split(".")
-    trail: list[tuple[dict[str, Any], str]] = []
-    cursor = tree
-    for part in parts[:-1]:
-        child = cursor.get(part)
-        if not isinstance(child, dict):
-            return False
-        trail.append((cursor, part))
-        cursor = child
-    if parts[-1] not in cursor:
-        return False
-    del cursor[parts[-1]]
-    for parent, name in reversed(trail):  # prune the tables this left empty
-        if parent[name]:
-            break
-        del parent[name]
-    return True
+def _drop(tree: dict[str, Any], key: str, *, nested: bool = True) -> bool:
+    """Remove *key* however it is spelled ('a: {b: ..}', 'a.b: ..', 'a: {b.c: ..}').
+
+    Tables this leaves empty go too. Without *nested* the plain spelling, one table per part,
+    stays where it is: a new value then takes its place.
+    """
+    parts, found = key.split("."), False
+    for size in range(1, len(parts) + 1):
+        name, rest = ".".join(parts[:size]), ".".join(parts[size:])
+        plain = nested or size > 1
+        if name not in tree:
+            continue
+        if not rest:
+            found = plain or found
+            if plain:
+                del tree[name]
+        elif isinstance(tree[name], dict) and _drop(tree[name], rest, nested=plain):
+            found = True
+            if not tree[name]:
+                del tree[name]
+    return found
 
 
 def write_local(path: Path, plan: EditPlan) -> list[str]:
@@ -328,10 +336,12 @@ def write_local(path: Path, plan: EditPlan) -> list[str]:
     Comments in a hand-edited file do not survive a rewrite (YAML has no comment model in
     PyYAML), which is why only the machine-local, gitignored layer is ever written.
     """
-    data = _load(path)
-    literal = {key for key in (*plan.sets, *plan.unsets) if data.pop(key, _MISSING) is not _MISSING}
+    data = load_local(path)
     for key, value in plan.sets.items():
+        _drop(data, key, nested=False)
         _put(data, key, value)
-    removed = [key for key in plan.unsets if _drop(data, key) or key in literal]
-    atomic_write_text(path, yaml.safe_dump(data, sort_keys=False, allow_unicode=True))
+    removed = [key for key in plan.unsets if _drop(data, key)]
+    clear = any(is_secret_key(key) for key in flatten_mapping(data))
+    text = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
+    atomic_write_text(path, text, private=clear)  # a secret in clear text: owner only
     return removed

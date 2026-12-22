@@ -29,9 +29,6 @@ from .layered import (
     coerce_list,
     coerce_path,
     coerce_str,
-    declare_secret_keys,
-    is_secret_key,
-    mask_url_credentials,
     redact_for_display,
     redact_value,
 )
@@ -61,6 +58,8 @@ from .schema import (
     schema_from_mapping,
     summarize_issues,
 )
+from .secret_names import declare_secret_keys, is_secret_key
+from .url_secrets import mask_url_credentials
 
 __all__ = [
     "CORE_DEFAULTS",

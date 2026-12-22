@@ -21,6 +21,7 @@ from .mapping import join_key
 
 _ENV_KEY_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_.\-]*$")
 _COMMENT_MARKERS = (" #", "\t#")
+_QUOTED = re.compile(r"'[^']{2,}'|\"[^\"]{2,}\"")
 
 
 def read_text(path: Path) -> str:
@@ -71,6 +72,18 @@ def unflatten_mapping(flat: Mapping[str, Any]) -> dict[str, Any]:
     return nested
 
 
+def yaml_problem(exc: Exception) -> str:
+    """Return what is wrong with a YAML text and where, without quoting it.
+
+    PyYAML shows the line it stopped at, and that line may hold a secret; the message goes to
+    the log and to the console, where people read who may not see the file.
+    """
+    mark = getattr(exc, "problem_mark", None) or getattr(exc, "context_mark", None)
+    problem = str(getattr(exc, "problem", None) or getattr(exc, "reason", None) or "not readable")
+    problem = _QUOTED.sub("...", problem)
+    return f"{problem} (line {mark.line + 1}, column {mark.column + 1})" if mark else problem
+
+
 def load_config_file(path: Path) -> dict[str, Any]:
     """Load a YAML or JSON config file into flat dotted keys."""
     suffix = path.suffix.lower()
@@ -87,7 +100,7 @@ def load_config_file(path: Path) -> dict[str, Any]:
             data: Any = yaml.safe_load(text)
         except yaml.YAMLError as exc:
             raise ConfigFileError(
-                f"{path.name} is not valid YAML: {exc}",
+                f"{path.name} is not valid YAML: {yaml_problem(exc)}",
                 hint="Check indentation; YAML forbids tabs.",
             ) from exc
     elif suffix == ".json":
@@ -290,14 +303,14 @@ def parse_dotenv_pairs(path: Path) -> list[tuple[str, str]]:
             line = line[len("export ") :].lstrip()
         if "=" not in line:
             raise ConfigFileError(
-                f"{path.name}:{lineno} is not a KEY=VALUE pair: {line!r}",
+                f"{path.name}:{lineno} is not a KEY=VALUE pair",
                 hint="Write one assignment per line; leave blank lines out.",
             )
         key, raw_value = line.split("=", 1)
         key = key.strip()
         if not _ENV_KEY_PATTERN.match(key):
             raise ConfigFileError(
-                f"{path.name}:{lineno} has an invalid key name: {key!r}",
+                f"{path.name}:{lineno} has an invalid key name",
                 hint="Keys use letters, digits, underscores, dots, and dashes.",
             )
         pairs.append((key, raw_value.strip()))

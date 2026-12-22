@@ -12,16 +12,17 @@ nothing without the master key, which stays in ``~/.config/kdx`` or the OS key s
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
-import os
 import secrets
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .. import jsonio
 from ..exceptions import KdxError
-from ..owner_only import private_file
-from .keystore import KeyStoreError, master_key, project_key_name
+from ..fsio import atomic_write_text
+from .keystore import KEY_NAME, KeyStoreError, master_key, project_key_name
 
 if TYPE_CHECKING:  # pragma: no cover - typing only; loaded on first use to keep startup fast
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -35,6 +36,8 @@ MOVED_HINT = (
     "machine run 'kdx secrets unseal' first), or start over with 'kdx secrets reset' "
     "and set the secrets again"
 )
+
+RESET_HINT = "start over with 'kdx secrets reset' and set the secrets again"
 
 
 class VaultError(KdxError):
@@ -55,16 +58,18 @@ class Vault:
         if not self.path.exists():
             return {"schema": SCHEMA, "key": project_key_name(self.path.parent), "entries": {}}
         try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
+            data = jsonio.load_path(self.path)
         except (OSError, ValueError) as exc:
             raise VaultError(f"{self.path} cannot be read: {exc}") from exc
         if not isinstance(data, dict) or not isinstance(data.get("entries"), dict):
             raise VaultError(f"{self.path} is not a kdx vault")
+        if not isinstance(data.get("key"), str) or KEY_NAME.fullmatch(data["key"]) is None:
+            raise VaultError(f"{self.path} names no master key", hint=RESET_HINT)
         return data
 
     def key_name(self) -> str:
         """Return the name of the master key this vault opens with."""
-        return str(self._document().get("key") or project_key_name(self.path.parent))
+        return str(self._document()["key"])
 
     def sealed_keys(self) -> list[str]:
         """Return the sealed key names; no decryption."""
@@ -86,35 +91,46 @@ class Vault:
 
     def values(self) -> dict[str, Any]:
         """Return every sealed value, decrypted; VaultError when any does not open."""
-        if not self.path.exists():
-            return {}
-        document = self._document()
-        entries = dict(document["entries"])
-        if not entries:
-            return {}
-        from cryptography.exceptions import InvalidTag
-
-        name = str(document.get("key"))
-        cipher = self._cipher(name, create=False)
-        opened: dict[str, Any] = {}
-        for key, sealed in entries.items():
-            try:
-                blob = base64.b64decode(str(sealed), validate=True)
-                plain = cipher.decrypt(blob[:NONCE_BYTES], blob[NONCE_BYTES:], key.encode())
-            except (ValueError, InvalidTag) as exc:
-                raise VaultError(
-                    f"{key} in {self.path.name} does not open with the key '{name}'",
-                    hint=MOVED_HINT.format(name=name),
-                ) from exc
-            opened[key] = json.loads(plain)
+        opened, closed = self.readable()
+        if closed:
+            raise self._shut(closed)
         return opened
 
+    def readable(self) -> tuple[dict[str, Any], list[str]]:
+        """Return the values that open, and the keys of those that do not."""
+        if not self.path.exists():
+            return {}, []
+        document = self._document()
+        entries = document["entries"]
+        if not entries:
+            return {}, []
+        cipher = self._cipher(document["key"], create=False)
+        opened: dict[str, Any] = {}
+        for key, sealed in entries.items():
+            with contextlib.suppress(ValueError):  # InvalidTag too, see _open
+                opened[key] = _open(cipher, key, sealed)
+        return opened, sorted(set(entries) - set(opened))
+
+    def _shut(self, closed: list[str]) -> VaultError:
+        name = self.key_name()
+        return VaultError(
+            f"{', '.join(closed)} in {self.path.name} does not open with the key '{name}'",
+            hint=MOVED_HINT.format(name=name),
+        )
+
     def put(self, items: Mapping[str, Any]) -> None:
-        """Seal *items* (dotted key -> value) into the vault, replacing older values."""
+        """Seal *items* (dotted key -> value) into the vault, replacing older values.
+
+        Refused while an entry that stays does not open: a new master key would lock it out for
+        good, and a vault under two keys opens with neither.
+        """
         if not items:
             return
         document = self._document()
-        cipher = self._cipher(str(document["key"]), create=True)
+        staying = set(document["entries"]) - set(items)
+        if staying and (closed := sorted(staying & set(self.readable()[1]))):
+            raise self._shut(closed)
+        cipher = self._cipher(document["key"], create=not staying)
         for key, value in items.items():
             nonce = secrets.token_bytes(NONCE_BYTES)
             sealed = cipher.encrypt(nonce, json.dumps(value).encode(), str(key).encode())
@@ -134,11 +150,18 @@ class Vault:
         return gone
 
     def _save(self, document: dict[str, Any]) -> None:
-        temporary = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
-        private_file(temporary).write_text(
-            json.dumps(document, indent=1, sort_keys=True), encoding="utf-8"
-        )
-        os.replace(temporary, self.path)
+        atomic_write_text(self.path, json.dumps(document, indent=1, sort_keys=True), private=True)
+
+
+def _open(cipher: AESGCM, key: str, sealed: object) -> Any:
+    """Return the value sealed under *key*; ValueError when it does not open."""
+    from cryptography.exceptions import InvalidTag
+
+    blob = base64.b64decode(str(sealed), validate=True)
+    try:
+        return json.loads(cipher.decrypt(blob[:NONCE_BYTES], blob[NONCE_BYTES:], key.encode()))
+    except InvalidTag as exc:
+        raise ValueError(f"{key} does not open") from exc
 
 
 def sealed_layer(
@@ -147,15 +170,19 @@ def sealed_layer(
     """Return the local layer with the vault's values on top, and what went wrong if anything.
 
     The vault sits next to *beside* (the local layer, else the config file). A vault that
-    does not open never stops the program: its keys stay unset and the problem is returned
+    does not open never stops the program: those keys stay unset and the problem is returned
     for 'kdx doctor' to explain.
     """
     merged = dict(local_values)
     vault_file = beside.parent / VAULT_NAME if beside is not None else None
     if vault_file is None or not vault_file.exists():
         return merged, ""
+    vault = Vault(vault_file)
     try:
-        merged.update(Vault(vault_file).values())
+        opened, closed = vault.readable()
+        merged.update(opened)
+        if closed:
+            raise vault._shut(closed)
     except VaultError as exc:
         return merged, f"{exc.message}. {exc.hint}"
     return merged, ""

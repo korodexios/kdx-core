@@ -10,10 +10,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, cast
 
+from ..config.editor import ConfigEditError
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..security import keystore
-from ..security.sealing import clear_secrets, seal_local, unseal_local
+from ..security.keystore import KeyStoreError
+from ..security.sealing import clear_secrets, editing, seal_local, unseal_local
 from ..security.vault import VAULT_NAME, Vault, VaultError
 from .config_edit import local_file
 from .render import dump_json, print_table, tr, write_line
@@ -79,8 +81,8 @@ def _chassis(request: CliRequest) -> Chassis:
 def _run(request: CliRequest, act: Callable[[Chassis], int]) -> int:
     try:
         return act(_chassis(request))
-    except VaultError as exc:
-        write_line(f"{TAG_ERROR} {exc.message}")
+    except (VaultError, KeyStoreError, ConfigEditError) as exc:
+        write_line(f"{TAG_ERROR} {exc.args[0]}")
         if exc.hint:
             write_line(f"{TAG_NOTE} {exc.hint}")
         return int(ExitCode.ERROR)
@@ -119,7 +121,8 @@ def _list(request: CliRequest) -> int:
 
 def _seal(request: CliRequest) -> int:
     def act(chassis: Chassis) -> int:
-        moved = seal_local(local_file(chassis))
+        with editing(chassis.paths):
+            moved = seal_local(local_file(chassis))
         write_line(f"{TAG_OK} " + tr("{count} secret(s) sealed", count=len(moved)))
         return 0
 
@@ -128,7 +131,8 @@ def _seal(request: CliRequest) -> int:
 
 def _unseal(request: CliRequest) -> int:
     def act(chassis: Chassis) -> int:
-        moved = unseal_local(local_file(chassis))
+        with editing(chassis.paths):
+            moved = unseal_local(local_file(chassis))
         write_line(f"{TAG_OK} " + tr("{count} secret(s) back in clear text", count=len(moved)))
         return 0
 
@@ -141,7 +145,8 @@ def _reset(request: CliRequest) -> int:
         if not request.flag("confirm"):
             write_line(f"{TAG_ERROR} " + tr("this deletes {path}; add --confirm", path=vault))
             return int(ExitCode.USAGE_ERROR)
-        vault.unlink(missing_ok=True)
+        with editing(chassis.paths):
+            vault.unlink(missing_ok=True)
         keystore.forget()
         write_line(f"{TAG_OK} " + tr("vault deleted; set the secrets again with 'kdx config set'"))
         return 0

@@ -21,8 +21,9 @@ from kdx_core.cli.init_project import build_files, project_from_inputs
 from kdx_core.cli.rpc_exit import render_remote_reply
 from kdx_core.cli.scaffold import scaffold_module
 from kdx_core.config import ConfigField, ConfigKind, ConfigSchema, LayeredConfig
-from kdx_core.config.layered import declare_secret_keys, redact_for_display
+from kdx_core.config.layered import redact_for_display
 from kdx_core.config.mapping import PathKey
+from kdx_core.config.secret_names import declare_secret_keys
 from kdx_core.exceptions import ConfigValueError
 from kdx_core.kernel.module_reload import reload_module
 from kdx_core.kernel.process import ProcessError, ProcessSupervisor

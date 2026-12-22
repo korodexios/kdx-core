@@ -441,19 +441,16 @@ class WikiModule(Module):
     def _new(self, request: CliRequest) -> int:
         slug = str(request.option("slug") or "").strip().strip("/")
         if not valid_slug(slug):
-            write_line(
-                f"{TAG_ERROR} "
-                + tr(
-                    "{slug} is not a page name: lower-case letters, "
-                    "digits, '-', '_', up to two folders",
-                    slug=slug,
-                )
-            )
-            return int(ExitCode.USAGE_ERROR)
+            return _bad_slug(slug)
         scope = self._scope(request)
         language = str(request.option("language") or self.default_language())
         page_type = str(request.option("page_type") or "").strip() or "page"
-        path = page_path(self.directory(scope), slug, language, self.default_language(), page_type)
+        default = self.default_language()
+        try:
+            path = page_path(self.directory(scope), slug, language, default, page_type)
+        except ValueError:
+            write_line(f"{TAG_ERROR} " + tr("{language} is not a language code", language=language))
+            return int(ExitCode.USAGE_ERROR)
         if path.exists():
             write_line(f"{TAG_ERROR} " + tr("{path} already exists", path=path))
             return int(ExitCode.ERROR)
@@ -494,15 +491,7 @@ class WikiModule(Module):
         directory = self.directory(scope)
         slug = str(request.option("slug") or "").strip() or _slugify(source.stem)
         if not valid_slug(slug) or "/" in slug:
-            write_line(
-                f"{TAG_ERROR} "
-                + tr(
-                    "{slug} is not a page name: lower-case letters, "
-                    "digits, '-', '_', up to two folders",
-                    slug=slug,
-                )
-            )
-            return int(ExitCode.USAGE_ERROR)
+            return _bad_slug(slug)
         raw = directory / RAW_DIR / f"{slug}{source.suffix.lower()}"
         page = page_path(
             directory, slug, self.default_language(), self.default_language(), "source"
@@ -783,6 +772,13 @@ class WikiModule(Module):
                 + tr("{count} change(s) written to {path}", count=len(done), path=plan.folder)
             )
         return int(ExitCode.SUCCESS)
+
+
+def _bad_slug(slug: str) -> int:
+    """Say what a page name looks like; the exit code of a wrong one."""
+    words = "{slug} is not a page name: lower-case letters, digits, '-', '_', up to two folders"
+    write_line(f"{TAG_ERROR} " + tr(words, slug=slug))
+    return int(ExitCode.USAGE_ERROR)
 
 
 def _print_plan(plan: dict[str, Any]) -> None:

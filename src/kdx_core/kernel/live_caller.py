@@ -3,8 +3,9 @@
 An HTTP request is identified once and ends; a WebSocket or an event feed stays open for
 hours. Checking the caller only at connect would let a user removed with 'kdx users remove',
 or demoted with 'kdx users role', keep acting and keep receiving events until they leave. So
-every message, and every event before it is delivered, asks the store again: a removed user or
-a rotated token ends the connection, a changed role applies to the next message.
+every message, and every event before it is delivered, asks the store again: a removed user, a
+rotated token (after its grace) or, for a session, a new password ends the connection; a changed
+role applies to the next message.
 
 The shared token cannot change while the daemon runs, so the owner is never re-checked.
 """
@@ -12,13 +13,15 @@ The shared token cannot change while the daemon runs, so the owner is never re-c
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
 from typing import Any
 
+from .caller_proof import holds, token_proof
 from .users import Caller, UserStore, caller_of
 
 
 class Revoked(Exception):
-    """The connection's user was removed or their token rotated."""
+    """The connection's user was removed, or what let them in no longer does."""
 
 
 class LiveCaller:
@@ -30,7 +33,8 @@ class LiveCaller:
         self._lock = threading.Lock()
         self._revoked = False
         record = self._users.get(caller.name) if self._users is not None and caller else None
-        self._token_hash = record.token_hash if record is not None else ""
+        found = token_proof(record) if record is not None else ""
+        self._proof = (caller.proof if caller is not None else "") or found
 
     @property
     def caller(self) -> Caller | None:
@@ -48,11 +52,11 @@ class LiveCaller:
             if self._users is None or self._caller is None:
                 return self._caller
             record = self._lookup(self._caller.name)
-            if record is None or record.token_hash != self._token_hash:
+            if record is None or not holds(self._proof, record):
                 self._revoked = True
                 raise Revoked
             if (record.role, record.paths) != (self._caller.role, self._caller.paths):
-                self._caller = caller_of(record)
+                self._caller = replace(caller_of(record), proof=self._proof)
             return self._caller
 
     def _lookup(self, name: str) -> Any:

@@ -37,7 +37,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from ..config.layered import is_secret_key
+from ..config.secret_names import is_secret_key
 from .ui_personal import (
     LAYOUT_KEYS,
     MAX_TEXT,
@@ -182,6 +182,11 @@ class PrefsStore:
                 current[section] = fresh[section]
             self._save(user, current)
             return current
+
+    def forget(self, user: str) -> None:
+        """Delete *user*'s file: the account is gone, and a later one of the name is not theirs."""
+        with self._lock, contextlib.suppress(OSError):
+            self.path_for(user).unlink()
 
     def _panels(self) -> dict[str, str]:
         try:

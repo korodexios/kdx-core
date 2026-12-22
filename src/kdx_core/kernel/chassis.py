@@ -40,6 +40,7 @@ from .async_runtime import AsyncRuntime
 from .audit import AUDIT_FILE_NAME, AuditLog, mask_argv
 from .browser_features import requested
 from .cli_contract import CliCommand, CliRequest, CliSurface, add_command_arguments, rpc_parse_error
+from .cli_numbers import whole_number
 from .console_access import command_refusal, may_know_job, reads_console
 from .context import CoreContext
 from .contracts import (
@@ -142,15 +143,14 @@ def _checked_rpc_element(name: str, action: argparse.Action, value: Any) -> Any:
     convert = action.type if callable(action.type) else str
     if isinstance(value, bool) and convert is not bool:
         raise TypeError(f"{name} takes a value, not {value!r}")
-    if not (convert in (int, float) and isinstance(value, int | float)):
-        try:
-            value = convert(str(value))
-        except (TypeError, ValueError, argparse.ArgumentTypeError) as exc:
-            raise TypeError(f"{name}: invalid value {value!r} ({exc})") from exc
-    elif convert is int and isinstance(value, float):
+    if convert is whole_number and isinstance(value, float):
         if not value.is_integer():
             raise TypeError(f"{name} takes an integer, not {value!r}")
         value = int(value)
+    try:
+        value = convert(str(value))
+    except (TypeError, ValueError, argparse.ArgumentTypeError) as exc:
+        raise TypeError(f"{name}: invalid value {value!r} ({exc})") from exc
     if action.choices is not None and value not in action.choices:
         options = ", ".join(repr(choice) for choice in action.choices)
         raise TypeError(f"{name}: invalid choice {value!r} (choose from {options})")
@@ -974,7 +974,7 @@ class Chassis:
         job = self.jobs.submit(
             command,
             prepare,
-            user=caller.name if caller is not None else "",
+            caller=caller,
             on_start=lambda started: self.bus.publish(
                 JOB_STARTED_EVENT,
                 {"id": started.id, "command": started.command},
@@ -986,10 +986,10 @@ class Chassis:
     def cancel_job(self, job_id: str) -> dict[str, Any] | None:
         """Ask a job to stop; None when unknown. Only its owner or an admin may ask."""
         job = self.jobs.get(job_id)
-        if job is None or not may_know_job(job.user, self.config):
+        if job is None or not may_know_job(job, self.config):
             return None
         caller = current_caller()
-        if caller is not None and not caller.full_admin and caller.name != job.user:
+        if caller is not None and not caller.full_admin and not job.owned_by(caller):
             raise PermissionError(
                 f"{job_id} was started by {job.user or 'the daemon'}; only they or an "
                 "admin may cancel it"
@@ -1010,7 +1010,7 @@ class Chassis:
             if job is None:
                 return None
             caller = current_caller()
-            theirs = caller is None or caller.name == job.user
+            theirs = caller is None or job.owned_by(caller)
             whole = caller is not None and caller.full_admin and reads_console(caller, "admin")
             return job.as_dict() if theirs or whole else None
         return {

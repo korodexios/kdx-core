@@ -11,13 +11,15 @@ configured and nothing about the key ever sits in the project folder.
 from __future__ import annotations
 
 import base64
+import contextlib
 import os
+import re
 import secrets
 import shutil
 import subprocess
 import sys
 import threading
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,6 +34,8 @@ RECOVERY = (
     "'kdx secrets reset' and set the secrets again"
 )
 _TIMEOUT = 20
+LOCK_SECONDS = 60.0
+KEY_NAME = re.compile(r"[\w-]{1,200}")
 _LOCK = threading.Lock()
 _CACHE: dict[Path, bytes] = {}
 
@@ -66,11 +70,32 @@ def key_dir(environ: Mapping[str, str] | None = None) -> Path:
 def locate(name: str, environ: Mapping[str, str] | None = None) -> MasterKey | None:
     """Return where the key *name* lives, without reading or making it."""
     folder = key_dir(environ)
+    if KEY_NAME.fullmatch(name) is None:
+        raise KeyStoreError(f"{name!r} is not a key name")
     for store in STORES:
         path = folder / f"{name}{SUFFIXES[store]}"
-        if path.exists():
-            return MasterKey(store, path)
+        try:
+            path.stat()
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        except OSError as exc:
+            raise KeyStoreError(f"{path} cannot be read: {exc.strerror or exc}") from exc
+        return MasterKey(store, path)
     return None
+
+
+@contextlib.contextmanager
+def creating(name: str, environ: Mapping[str, str] | None = None) -> Iterator[Path]:
+    """Hold the lock under which one process at a time makes a key; yield the key folder.
+
+    Two first runs at once would otherwise each make a key and seal with their own: whatever
+    the loser sealed is lost with it.
+    """
+    from ..kernel.locks import NamedLock  # only here: reading a key needs no kernel
+
+    folder = private_dir(key_dir(environ))
+    with NamedLock(folder / f"{name}.lock", name="key").acquire(timeout=LOCK_SECONDS):
+        yield folder
 
 
 def choose(wanted: str = "auto") -> str:
@@ -103,19 +128,27 @@ def master_key(
             return MasterKey(found.store, found.path, _CACHE[found.path])
         if not create:
             return None
-        store = choose(wanted)
-        path = private_dir(key_dir(environ)) / f"{name}{SUFFIXES[store]}"
-        key = secrets.token_bytes(KEY_BYTES)
-        try:
-            _write(store, path, name, key)
-        except (OSError, subprocess.SubprocessError, KeyStoreError):
-            if store == "file":
-                raise
-            path.unlink(missing_ok=True)
-            store, path = "file", path.with_suffix(SUFFIXES["file"])
-            _write(store, path, name, key)
-        _CACHE[path] = key
-        return MasterKey(store, path, key)
+        with creating(name, environ) as folder:
+            made = locate(name, environ)
+            if made is None:
+                made = _make(folder, name, choose(wanted))
+            _CACHE[made.path] = made.key or _read(made, name)
+            return MasterKey(made.store, made.path, _CACHE[made.path])
+
+
+def _make(folder: Path, name: str, store: str) -> MasterKey:
+    """Make a key in *store*, or in a file when that store refuses it."""
+    key = secrets.token_bytes(KEY_BYTES)
+    path = folder / f"{name}{SUFFIXES[store]}"
+    try:
+        _write(store, path, name, key)
+    except (OSError, subprocess.SubprocessError, KeyStoreError):
+        if store == "file":
+            raise
+        path.unlink(missing_ok=True)
+        store, path = "file", folder / f"{name}{SUFFIXES['file']}"
+        _write(store, path, name, key)
+    return MasterKey(store, path, key)
 
 
 def forget() -> None:
@@ -145,8 +178,17 @@ def _keychain(*args: str) -> bytes:
     return bytes(done.stdout)
 
 
-def _write(store: str, path: Path, name: str, key: bytes) -> None:
-    text = base64.b64encode(key)
+def _write(store: str, final: Path, name: str, key: bytes) -> None:
+    """Put the key where *store* keeps it; its file appears whole or not at all."""
+    path = final.with_name(f".{final.name}.{os.getpid()}.tmp")
+    try:
+        _write_to(store, path, name, base64.b64encode(key))
+        os.replace(path, final)
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def _write_to(store: str, path: Path, name: str, text: bytes) -> None:
     if store == "systemd-creds":
         if _creds(["encrypt", f"--name=kdx-{name}", "-", str(path)], text) is None:
             raise KeyStoreError("systemd-creds could not seal the key")
@@ -173,9 +215,9 @@ def _read(found: MasterKey, name: str) -> bytes:
     elif found.store == "dpapi":  # pragma: no cover - Windows
         from .dpapi import unprotect
 
-        raw = unprotect(found.path.read_bytes())
+        raw = unprotect(_bytes(found.path))
     else:
-        raw = found.path.read_bytes()
+        raw = _bytes(found.path)
     try:
         key = base64.b64decode((raw or b"").strip(), validate=True)
     except ValueError:
@@ -186,3 +228,13 @@ def _read(found: MasterKey, name: str) -> bytes:
             hint=RECOVERY.format(folder=found.path.parent),
         )
     return key
+
+
+def _bytes(path: Path) -> bytes:
+    try:
+        return path.read_bytes()
+    except OSError as exc:
+        raise KeyStoreError(
+            f"the master key {path} cannot be read: {exc.strerror or exc}",
+            hint="it must belong to the account the project runs as (mode 0600)",
+        ) from exc

@@ -24,7 +24,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, Final, Unpack
 
-from ..config.layered import mask_url_credentials
+from ..config.url_secrets import mask_url_credentials
 from ..exceptions import KdxError
 from .audit import redact_detail
 from .process_group import end_group, group_flags, reap

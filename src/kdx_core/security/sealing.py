@@ -9,15 +9,21 @@ never in neither.
 
 from __future__ import annotations
 
+import contextlib
+from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ..config.editor import EditPlan, write_local
-from ..config.layered import is_secret_key
+from ..config.editor import ConfigEditError, EditPlan, load_local, write_local
+from ..config.layered import ConfigSource
 from ..config.loaders import load_config_file
+from ..config.secret_names import is_secret_key
+from ..exceptions import LockTimeoutError
 from .level import DEFAULT_LEVEL, LEVEL_KEY, POLICIES
 from .vault import VAULT_NAME, Vault
+
+EDIT_SECONDS = 15.0
 
 
 def seal_plan(plan: EditPlan, vault_file: Path) -> EditPlan:
@@ -39,15 +45,41 @@ def seal_plan(plan: EditPlan, vault_file: Path) -> EditPlan:
     )
 
 
-def prepare(plan: EditPlan, local_file: Path, sealed: bool) -> EditPlan:
+@contextlib.contextmanager
+def editing(paths: Any) -> Iterator[None]:
+    """Hold the one lock under which the local layer and the vault change together.
+
+    Both are read, changed and written back, so a second process (or the console beside a
+    terminal) in between would lose what the first one wrote.
+    """
+    try:
+        lock = paths.lock("config-edit", timeout=EDIT_SECONDS, metadata={"job": "config edit"})
+    except LockTimeoutError as exc:
+        raise ConfigEditError("the settings are being changed by another process") from exc
+    with lock:
+        yield
+
+
+def save_edit(chassis: Any, local_file: Path, plan: EditPlan, sealed: bool) -> list[str]:
+    """Write *plan*: secrets to the vault, the rest to *local_file*; return the removed keys."""
+    below = chassis.config.values_of(ConfigSource.FILE).get(LEVEL_KEY, DEFAULT_LEVEL)
+    with editing(chassis.paths):
+        return write_local(local_file, prepare(plan, local_file, sealed, below=str(below)))
+
+
+def prepare(
+    plan: EditPlan, local_file: Path, sealed: bool, *, below: str = DEFAULT_LEVEL
+) -> EditPlan:
     """Return the part of *plan* for kdx.local.yml once the secrets went where they belong.
 
     A change of core.security.level first moves the secrets already written (seal or
     unseal), before the new level is saved: when the vault does not open, nothing changes.
+    *below* is the level that applies once the local layer no longer names one.
     """
-    level = plan.sets.get(LEVEL_KEY)
+    load_local(local_file)  # refused here, before the vault changes
+    level = plan.sets.get(LEVEL_KEY, below if LEVEL_KEY in plan.unsets else None)
     if level is not None:
-        wanted = POLICIES.get(str(level), POLICIES[DEFAULT_LEVEL]).seal_secrets
+        wanted = POLICIES.get(str(level).strip().lower(), POLICIES[DEFAULT_LEVEL]).seal_secrets
         if wanted and not sealed:
             seal_local(local_file)
         elif sealed and not wanted:
@@ -58,7 +90,7 @@ def prepare(plan: EditPlan, local_file: Path, sealed: bool) -> EditPlan:
 
 def clear_secrets(local_file: Path) -> dict[str, Any]:
     """Return the secret keys kdx.local.yml holds in clear text, with their values."""
-    if not local_file.is_file() or local_file.suffix.lower() not in (".yml", ".yaml"):
+    if not local_file.is_file():
         return {}
     values = load_config_file(local_file)
     return {key: value for key, value in values.items() if is_secret_key(key)}
@@ -68,6 +100,7 @@ def seal_local(local_file: Path) -> list[str]:
     """Move every clear-text secret of kdx.local.yml into the vault; return their keys."""
     found = clear_secrets(local_file)
     if found:
+        load_local(local_file)  # a file the editor leaves alone (JSON) is refused first
         Vault(local_file.parent / VAULT_NAME).put(found)
         write_local(local_file, EditPlan({}, tuple(found), {}))
     return sorted(found)
@@ -78,6 +111,7 @@ def unseal_local(local_file: Path) -> list[str]:
     vault = Vault(local_file.parent / VAULT_NAME)
     opened = vault.values()
     if opened:
+        load_local(local_file)
         write_local(local_file, EditPlan(opened, (), {}))
         vault.remove(list(opened))
     return sorted(opened)

@@ -27,7 +27,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from ..config.layered import is_secret_key
+from ..config.secret_names import is_secret_key
 from .ui_extras import unknown_keys
 
 _SECRET = re.compile(r"^[a-z][a-z0-9_]{0,31}$")

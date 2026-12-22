@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...config.layered import is_secret_key
+from ...config.secret_names import is_secret_key
 from ...kernel.cli_contract import CliArgument
 
 

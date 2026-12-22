@@ -24,7 +24,9 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import secrets
+import stat
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -266,6 +268,7 @@ class TransactionManager:
                     "before": _hash(target),
                     "after": sha256_bytes(op.content) if op.action == "write" else None,
                     "backup": None,
+                    **_shape(target),
                     "_content": op.content,
                 }
             )
@@ -321,7 +324,7 @@ class TransactionManager:
             if op["before"] is None:
                 continue
             name = str(index)
-            atomic_write_bytes(folder / name, target.read_bytes())
+            atomic_write_bytes(folder / name, target.read_bytes(), private=True)
             op["backup"] = name
         self._write(journal)
 
@@ -345,7 +348,7 @@ class TransactionManager:
         folder = self._backup_dir(journal["id"], create=False)
         for op in reversed(journal["ops"]):
             target = self._target(op["path"])
-            if _hash(target) == op["before"]:
+            if _hash(target) == op["before"] and target.is_symlink() == bool(op.get("link")):
                 continue
             if op["before"] is None:
                 with contextlib.suppress(FileNotFoundError):
@@ -357,7 +360,7 @@ class TransactionManager:
             data = source.read_bytes()
             if sha256_bytes(data) != op["before"]:
                 raise self._error("backup-corrupt", path=op["path"])
-            atomic_write_bytes(target, data)
+            _put_back(target, data, op)
 
     # -- journal -----------------------------------------------------------------------
 
@@ -433,6 +436,30 @@ def _hash(path: Path) -> str | None:
         return None
     except IsADirectoryError:
         return None
+
+
+def _shape(target: Path) -> dict[str, Any]:
+    """Return the mode of *target* and, for a symbolic link, where it points."""
+    try:
+        return {
+            "mode": stat.S_IMODE(target.stat().st_mode),
+            "link": os.readlink(target) if target.is_symlink() else None,
+        }
+    except OSError:
+        return {"mode": None, "link": None}
+
+
+def _put_back(target: Path, data: bytes, op: Mapping[str, Any]) -> None:
+    """Restore one file as it was: a link as a link, a file with the mode it had."""
+    if op.get("link"):
+        with contextlib.suppress(FileNotFoundError):
+            target.unlink()
+        target.symlink_to(str(op["link"]))
+        return
+    mode = op.get("mode")
+    atomic_write_bytes(target, data, private=mode is not None and not mode & 0o077)
+    if mode is not None:
+        os.chmod(target, mode)
 
 
 def _dump(journal: Mapping[str, Any]) -> str:

@@ -3,7 +3,8 @@
 The command lists first and deletes only with ``--apply``. The roots come from
 configuration: ``core.reset.disposable`` (default: the data directory, ``var/lib``),
 ``core.reset.durable`` (extra roots that must never be touched, on top of the durable
-directory ``data/``), and ``core.reset.keep`` (file names that stay, ``.gitkeep``).
+directory ``data/``), and ``core.reset.keep`` (file names that stay, ``.gitkeep``). The folder
+the backups go to stays too, although its default place is in ``var/lib``.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING, cast
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, IpcDiscovery
-from ..kernel.reset import DEFAULT_KEEP, ResetError, ResetPlan, apply_reset, plan_reset
+from ..kernel.reset import DEFAULT_KEEP, ResetError, ResetPlan, apply_reset, plan_reset, spare
 from .render import dump_json, print_table, tr, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -52,6 +53,14 @@ def _chassis(request: CliRequest) -> Chassis:
     return cast("Chassis", request.options.get("chassis") or request.context.chassis)
 
 
+def _backups(chassis: Chassis) -> str:
+    """Return where the backups go: under var/lib by default, but not disposable."""
+    return str(
+        chassis.config.get_str("modules.backup_engine.dest", "")
+        or Path(chassis.paths.data_dir) / "backups"
+    )
+
+
 def _reset(request: CliRequest) -> int:
     chassis = _chassis(request)
     paths = chassis.paths
@@ -78,6 +87,7 @@ def _reset(request: CliRequest) -> int:
     as_json = bool(request.flag("as_json"))
     try:
         plan = plan_reset(Path(paths.root), disposable, durable, protected, keep)
+        plan = spare(Path(paths.root), plan, _backups(chassis))
     except ResetError as exc:
         write_line(f"{TAG_ERROR} {exc}")
         return int(ExitCode.CONFIG_ERROR)

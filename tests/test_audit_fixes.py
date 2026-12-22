@@ -14,15 +14,11 @@ import pytest
 from kdx_core.cli import commands as core_commands
 from kdx_core.cli.service import _task_xml
 from kdx_core.cli.systemd_unit import UnitOptions, unit_text
-from kdx_core.config.layered import (
-    declare_secret_keys,
-    is_secret_key,
-    mask_url_credentials,
-    redact_for_display,
-    redact_value,
-)
+from kdx_core.config.layered import redact_for_display, redact_value
 from kdx_core.config.schema import ConfigField, ConfigSchema
+from kdx_core.config.secret_names import declare_secret_keys, is_secret_key
 from kdx_core.config.unloaded import declare_loaded_modules
+from kdx_core.config.url_secrets import mask_url_credentials
 from kdx_core.kernel.cli_contract import CliRequest
 from kdx_core.kernel.ipc import (
     MAX_STREAMS,
@@ -220,7 +216,7 @@ def test_two_runs_planned_for_one_folder_never_share_it(tmp_path: Path) -> None:
     assert third.target.name == "2026-11-06T10-00-00-2"
 
 
-def test_a_file_that_vanishes_before_a_dry_run_is_an_error_not_a_crash(tmp_path: Path) -> None:
+def test_a_file_that_vanishes_before_a_dry_run_is_counted_not_a_crash(tmp_path: Path) -> None:
     source = tmp_path / "src"
     source.mkdir()
     doomed = source / "gone.txt"
@@ -228,7 +224,7 @@ def test_a_file_that_vanishes_before_a_dry_run_is_an_error_not_a_crash(tmp_path:
     plan = build_plan(BackupSettings(source=source, dest=tmp_path / "dest", dry_run=True))
     doomed.unlink()
     result = execute_plan(plan)
-    assert result.copied == 0 and result.errors and "gone.txt" in result.errors[0]
+    assert result.copied == 0 and result.vanished == 1 and result.complete
 
 
 # -- service definitions ----------------------------------------------------------------

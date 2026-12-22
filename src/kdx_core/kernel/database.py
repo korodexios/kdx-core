@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from ..exceptions import KdxError
-from ..owner_only import private_database
+from ..owner_only import private_database, private_file
 
 DB_DIR_NAME = "db"
 DEFAULT_DATABASE = "main"
@@ -338,6 +338,7 @@ class Database:
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists():
             raise DatabaseError(f"{target} already exists", hint="pick another file name")
+        private_file(target)
         with self.connect(readonly=True) as source:
             destination = sqlite3.connect(target)
             try:

@@ -124,11 +124,16 @@ def add_shop(project_root: Path) -> None:
 
 
 def fetch(
-    port: int, method: str, path: str, token: str = "", body: Any = None
+    port: int,
+    method: str,
+    path: str,
+    token: str = "",
+    body: Any = None,
+    more: dict[str, str] | None = None,
 ) -> tuple[int, Any, dict[str, str]]:
     """Return (status, decoded body, headers) of one request to *port*."""
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-    headers = {TOKEN_HEADER: token} if token else {}
+    headers = {**({TOKEN_HEADER: token} if token else {}), **(more or {})}
     payload = None if body is None else json.dumps(body)
     if payload is not None:
         headers["Content-Type"] = "application/json"
@@ -317,7 +322,7 @@ class Feed:
 class Socket(Feed):
     """The same over the WebSocket, which also sends commands."""
 
-    def __init__(self, port: int, token: str) -> None:
+    def __init__(self, port: int, token: str, cookie: str = "") -> None:
         self.names, self.replies = [], []
         self.ended = threading.Event()
         self.raw = socket.create_connection(("127.0.0.1", port), timeout=10)
@@ -329,7 +334,7 @@ class Socket(Feed):
             "Connection: Upgrade",
             f"Sec-WebSocket-Key: {key}",
             "Sec-WebSocket-Version: 13",
-            f"{TOKEN_HEADER}: {token}",
+            f"Cookie: {cookie}" if cookie else f"{TOKEN_HEADER}: {token}",
         )
         self.raw.sendall(("\r\n".join(lines) + "\r\n\r\n").encode())
         self.file = self.raw.makefile("rb")

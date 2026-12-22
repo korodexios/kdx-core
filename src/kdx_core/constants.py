@@ -121,6 +121,7 @@ SECRET_KEY_SEGMENTS: Final[frozenset[str]] = frozenset(
         "private_key",
         "auth_token",
         "dsn",
+        "secrets",
     }
 )
 """Key segments that mark a value as sensitive when it is a non-empty string."""
@@ -138,6 +139,9 @@ SECRET_KEY_WORDS: Final[frozenset[str]] = frozenset(
         "dsn",
         "cookie",
         "bearer",
+        "passwords",
+        "pwd",
+        "jwt",
     }
 )
 """Single words that name a secret inside a snake_case key segment."""
@@ -158,6 +162,11 @@ SECRET_KEY_COMPOUNDS: Final[tuple[str, ...]] = (
     "master_key",
     "license_key",
     "connection_string",
+    "hmac_key",
+    "ssh_key",
+    "smtp_pass",
+    "db_pass",
+    "user_pass",
 )
 """Two-word secret names that survive inside a longer segment such as
 'modules.backup.aws_access_key_id'."""

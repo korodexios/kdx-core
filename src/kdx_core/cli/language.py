@@ -15,7 +15,9 @@ import yaml
 
 from .. import jsonio
 from ..config.layered import ConfigSource
+from ..config.loaders import yaml_problem
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
+from ..fsio import atomic_write_text
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.i18n import (
     AUTO_LOCALE,
@@ -275,7 +277,7 @@ def _set(request: CliRequest) -> int:
                 request,
                 "{path} cannot be read, so it was left alone: {reason}",
                 path=path,
-                reason=exc,
+                reason=yaml_problem(exc) if isinstance(exc, yaml.YAMLError) else exc,
             )
         )
         return int(ExitCode.CONFIG_ERROR)
@@ -284,7 +286,7 @@ def _set(request: CliRequest) -> int:
     core["locale"] = chosen
     data["core"] = core
     try:
-        path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        atomic_write_text(path, yaml.safe_dump(data, sort_keys=False, allow_unicode=True))
     except OSError as exc:
         write_line(
             f"{TAG_ERROR} "

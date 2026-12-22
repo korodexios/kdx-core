@@ -19,6 +19,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import hmac
+import http.client
 import json
 import queue
 import re
@@ -387,8 +388,8 @@ class WebhooksModule(Module):
                     status = int(response.status)
             except urllib.error.HTTPError as exc:
                 status, error = int(exc.code), f"HTTP {exc.code}"
-            except (OSError, ValueError) as exc:
-                status, error = 0, str(exc)
+            except (OSError, ValueError, http.client.HTTPException) as exc:
+                status, error = 0, str(exc) or type(exc).__name__
             if 200 <= status < 300:
                 self.delivered += 1
                 return (True, status, "")

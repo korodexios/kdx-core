@@ -13,8 +13,10 @@ import os
 from pathlib import Path
 from typing import Any
 
-from ..owner_only import private_dir, private_file
-from .keystore import key_dir, project_key_name
+from ..exceptions import KdxError
+from ..fsio import atomic_write_text
+from ..owner_only import private_file
+from .keystore import creating, key_dir, project_key_name
 from .level import policy_for
 
 
@@ -29,34 +31,44 @@ def backup_recipient(config: Any, root: str | os.PathLike[str]) -> str:
     """Return the age recipient backups are encrypted to, or '' when the level copies plainly."""
     if not policy_for(config).seal_backups:
         return ""
-    public, identity, _ = key_files(root)
+    public = key_files(root)[0]
     if public.is_file():
         return public.read_text(encoding="utf-8").strip()
-    from .age import identity_text, new_identity, recipient_text
+    name = project_key_name(root)
+    with creating(f"{name}-backup"):
+        if public.is_file():  # another run was faster
+            return public.read_text(encoding="utf-8").strip()
+        return _write_pair(root, name)
 
-    secret = new_identity()
-    private_dir(public.parent)
-    private_file(identity).write_text(
-        f"# kdx backup identity for {project_key_name(root)}; 'kdx backup key' shows the "
-        f"recovery phrase\n{identity_text(secret)}\n",
-        encoding="utf-8",
-    )
-    private_file(public).write_text(recipient_text(secret) + "\n", encoding="utf-8")
+
+def _write_pair(root: str | os.PathLike[str], name: str) -> str:
+    """Make the identity unless there is one, then the recipient that belongs to it."""
+    from .age import identity_text, new_identity, read_identity, recipient_text
+
+    public, identity, shown = key_files(root)
+    if identity.is_file():  # brought here without its .pub: it still opens the old copies
+        secret = read_identity(identity.read_text(encoding="utf-8"))
+    else:
+        secret = new_identity()
+        shown.unlink(missing_ok=True)  # a new phrase, which nobody has seen
+        note = f"# kdx backup identity for {name}; 'kdx backup key' shows the recovery phrase"
+        atomic_write_text(identity, f"{note}\n{identity_text(secret)}\n", private=True)
+    atomic_write_text(public, recipient_text(secret) + "\n", private=True)
     return recipient_text(secret)
 
 
 def show_key(root: str | os.PathLike[str]) -> dict[str, str] | None:
     """Return the identity file, recipient and recovery phrase; note that it was shown."""
-    public, identity, shown = key_files(root)
+    _, identity, shown = key_files(root)
     if not identity.is_file():
         return None
-    from .age import phrase_of, read_identity
+    from .age import phrase_of, read_identity, recipient_text
 
     secret = read_identity(identity.read_text(encoding="utf-8"))
     private_file(shown)
     return {
         "identity": str(identity),
-        "recipient": public.read_text(encoding="utf-8").strip(),
+        "recipient": recipient_text(secret),
         "phrase": phrase_of(secret),
     }
 
@@ -69,10 +81,13 @@ def restore_secret(
 
     if phrase:
         return secret_from_phrase(phrase)
-    path = Path(key_file) if key_file else key_files(root)[1]
-    if not path.is_file():
+    path = Path(key_file).expanduser() if key_file else key_files(root)[1]
+    if not key_file and not path.is_file():
         return None
-    return read_identity(path.read_text(encoding="utf-8"))
+    try:
+        return read_identity(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as exc:
+        raise KdxError(f"{path} is no key file that can be read: {exc}") from exc
 
 
 def phrase_unseen(config: Any, root: str | os.PathLike[str]) -> bool:

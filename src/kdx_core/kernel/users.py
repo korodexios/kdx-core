@@ -24,14 +24,13 @@ decide what the control plane lets a caller ask for, not what the process may to
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import hmac
 import secrets
 import threading
 import time
 from collections.abc import Iterator, Sequence
 from contextvars import ContextVar
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from email.message import Message
 from pathlib import Path
 from typing import Any, Final
@@ -63,6 +62,7 @@ from .user_names import (
 )
 from .user_records import UserRecord as UserRecord
 from .user_records import damaged_message, parse_records, records_text
+from .user_records import hash_token as hash_token
 
 AGENT_NAME: Final[str] = "mcp-agent"
 """The name an AI agent is audited under, when it acts through the shared token."""
@@ -89,15 +89,6 @@ def role_allows(role: str, required: str) -> bool:
     return role_rank(role) >= role_rank(required) >= 0
 
 
-def hash_token(token: str) -> str:
-    """Return the stored form of a token: its SHA-256, hex encoded.
-
-    Tokens are 256 random bits, so a fast hash is the right one: there is no dictionary
-    to grind through, and the comparison stays cheap on every request.
-    """
-    return hashlib.sha256(str(token).encode("utf-8")).hexdigest()
-
-
 @dataclass(frozen=True, slots=True)
 class Caller:
     """Who is asking, as the control plane established it for one request."""
@@ -110,6 +101,10 @@ class Caller:
     """The only path prefixes this caller's token opens (token_paths.py); empty: no limit."""
     holder: str = ""
     """The person's own role when *role* is an agent's ceiling: it decides what they may read."""
+    proof: str = field(default="", repr=False, compare=False)
+    """What they showed to be let in (caller_proof.py); never shown to anyone."""
+    since: float = field(default=0.0, repr=False, compare=False)
+    """When the account was made: a later one of the same name is somebody else."""
 
     def allows(self, required: str) -> bool:
         """Return True when this caller holds at least *required*."""
@@ -137,7 +132,7 @@ class Caller:
 
 def caller_of(user: UserRecord) -> Caller:
     """Return *user* as a caller, with the limit of their token: the one way to make one."""
-    return Caller(user.name, user.role, "user", user.paths)
+    return Caller(user.name, user.role, "user", user.paths, since=user.created_at)
 
 
 def agent_headers(agent: bool) -> dict[str, str]:
@@ -275,6 +270,9 @@ class UserStore:
             self._keep_an_admin(str(name), "", keep_admin)
             del self._users[str(name)]
             self._write()
+        from .ui_prefs import PrefsStore  # only here: every command imports this module
+
+        PrefsStore(self.path.with_name("ui")).forget(str(name))  # nobody inherits them
 
     def rotate(self, name: str, grace: float = 0.0) -> str:
         """Replace the token of *name*; the old one keeps working *grace* seconds (0: none)."""

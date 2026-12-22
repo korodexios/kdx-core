@@ -23,7 +23,8 @@ import threading
 from collections.abc import Iterable, Sequence
 from typing import NamedTuple
 
-from ..config.layered import is_secret_key, redact_value
+from ..config.layered import redact_value
+from ..config.secret_names import is_secret_key
 from ..constants import REDACTION
 
 

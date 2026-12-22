@@ -9,6 +9,8 @@ terminal (no caller) keeps both.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from ...kernel.cli_contract import CliRequest
 from ...kernel.users import OWNER_NAME
 
@@ -20,6 +22,26 @@ def refuse_over_rpc(request: CliRequest) -> None:
             "'kdx ui' runs only in a terminal on the daemon's machine: it prints an admin "
             "sign-in link and opens a browser there"
         )
+
+
+def project_file(request: CliRequest, path: Path) -> Path:
+    """Return *path* for a command that reads it; a remote caller names only project files.
+
+    Which files exist on the machine, and what var/ and data/ hold, is an admin's to know.
+    """
+    caller = request.caller
+    if caller is None or caller.full_admin:
+        return path
+    paths = request.context.paths
+    root = Path(paths.root).resolve()
+    given = (root / path.expanduser()).resolve()
+    closed = [Path(folder).resolve() for folder in (paths.state_dir, paths.durable_dir)]
+    if not given.is_relative_to(root) or any(given.is_relative_to(folder) for folder in closed):
+        raise PermissionError(
+            f"{path} is not allowed over the control plane: {caller.name} ({caller.role}) may "
+            "name only files of the project (an admin without a limit may name any)"
+        )
+    return given
 
 
 def prefs_user(request: CliRequest) -> str:

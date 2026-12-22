@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import re
-import threading
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import IntEnum
@@ -14,15 +12,13 @@ from ..constants import (
     ENV_PREFIX,
     KEY_SEPARATOR,
     REDACTION,
-    SECRET_KEY_COMPOUNDS,
-    SECRET_KEY_SEGMENTS,
-    SECRET_KEY_WORDS,
 )
 from ..exceptions import ConfigurationError, ConfigValueError
 from ..security.vault import sealed_layer
 from . import keys as key_rules
 from .aliases import alias_entries, aliases_from
 from .defaults import CORE_DEFAULTS, with_runtime_defaults
+from .env_names import declare_environment
 from .loaders import (
     load_config_file,
     load_dotenv_layer,
@@ -31,7 +27,9 @@ from .loaders import (
     unflatten_mapping,
 )
 from .mapping import coerce_mapping, prune_shadowed, read_mapping
+from .secret_names import is_secret_key
 from .unloaded import is_unloaded_module_key
+from .url_secrets import mask_url_credentials
 
 _TRUE_TOKENS = frozenset({"1", "true", "yes", "y", "on", "enabled"})
 _FALSE_TOKENS = frozenset({"0", "false", "no", "n", "off", "disabled", ""})
@@ -87,63 +85,6 @@ class ConfigEntry:
         return (self.key, _render_value(value), self.source.label())
 
 
-_DECLARED_SECRETS: set[str] = set()
-_DECLARED_LOCK = threading.Lock()
-
-URL_CREDENTIALS: re.Pattern[str] = re.compile(
-    r"(?i)\b([a-z][a-z0-9+.-]*://)([^/\s:@]*):([^/\s@]+)@"
-)
-"""'scheme://user:password@host' - the password part is what redaction hides."""
-
-
-def declare_secret_keys(keys: Iterable[str]) -> None:
-    """Mark *keys* (full dotted names) as sensitive, whatever their names look like.
-
-    A module says ``ConfigField("targets", secret=True)`` when the value is a secret its
-    name does not betray - a webhook URL, a connection string. The registry declares the
-    full key here when it collects the schema, so 'kdx config show', the web console,
-    and the audit mask it like any 'token' or 'password'. The set only grows: a key
-    once known to be secret stays masked for the life of the process.
-    """
-    cleaned = {str(key).strip().lower() for key in keys if str(key).strip()}
-    if cleaned:
-        with _DECLARED_LOCK:
-            _DECLARED_SECRETS.update(cleaned)
-
-
-def declared_secret_keys() -> frozenset[str]:
-    """Return every key a schema declared sensitive in this process."""
-    with _DECLARED_LOCK:
-        return frozenset(_DECLARED_SECRETS)
-
-
-def is_secret_key(key: str) -> bool:
-    """Return True when *key* names a value that should not be printed in clear.
-
-    A key is sensitive when any of its dot-separated segments names a secret
-    (token, password, api_key, ...). Matching runs on whole segments, on the
-    snake_case words inside a segment, and on two-word compounds, so
-    'core.ipc.auth' stays readable while 'core.ipc.token', 'modules.x.api_key'
-    and 'modules.backup.aws_access_key_id' are all masked. A key a module schema
-    declared ``secret=True`` is sensitive too (see :func:`declare_secret_keys`).
-    """
-    lowered = str(key).strip().lower()
-    declared = declared_secret_keys()
-    if lowered in declared or any(lowered.startswith(f"{name}.") for name in declared):
-        return True
-    segments = [part.strip() for part in lowered.split(KEY_SEPARATOR) if part.strip()]
-    for segment in segments:
-        if segment in SECRET_KEY_SEGMENTS:
-            return True
-        words = [word for word in segment.split("_") if word]
-        if any(word in SECRET_KEY_WORDS for word in words):
-            return True
-        joined = f"_{'_'.join(words)}_"
-        if any(marker in joined for marker in SECRET_KEY_COMPOUNDS):
-            return True
-    return False
-
-
 def redact_value(value: Any, *, marker: str = REDACTION) -> Any:
     """Return *marker* for a value that carries content; a bool never carries one."""
     if value is None or isinstance(value, bool):
@@ -155,20 +96,6 @@ def redact_value(value: Any, *, marker: str = REDACTION) -> Any:
     if isinstance(value, Mapping) and not value:
         return value
     return marker
-
-
-def mask_url_credentials(value: Any, *, marker: str = REDACTION) -> Any:
-    """Return *value* with the password of every 'scheme://user:password@' URL masked.
-
-    A connection string such as 'postgres://app:hunter2@db/app' hides its secret in a
-    key whose name ('database_url') says nothing about it; the shape of the value does.
-    Strings, and lists of strings, are rewritten; anything else is returned unchanged.
-    """
-    if isinstance(value, str):
-        return URL_CREDENTIALS.sub(lambda match: f"{match[1]}{match[2]}:{marker}@", value)
-    if isinstance(value, list | tuple):
-        return [mask_url_credentials(item, marker=marker) for item in value]
-    return value
 
 
 def redact_for_display(key: str, value: Any) -> Any:
@@ -375,12 +302,12 @@ class LayeredConfig:
         aliases = aliases_from(
             cli_overrides, local_values, file_values, env, prefix=resolved_prefix
         )
+        declare_environment(resolved_prefix, aliases)
         dotenv_values, dotenv_origins = (
             load_dotenv_layer(env_file, resolved_prefix, aliases) if env_file else ({}, {})
         )
         live_values, live_origins = load_environment_layer(env, resolved_prefix, aliases)
-        env_layer: dict[str, Any] = dict(dotenv_values)
-        env_layer.update(live_values)  # a real environment variable beats the .env file
+        env_layer = {**dotenv_values, **live_values}  # the real environment beats the .env file
         env_origins = {**dotenv_origins, **live_origins}
         return cls(
             defaults=with_runtime_defaults(runtime_defaults or {}),

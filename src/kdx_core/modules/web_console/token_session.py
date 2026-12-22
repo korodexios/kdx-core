@@ -15,11 +15,20 @@ from collections.abc import Callable
 from typing import Any
 
 from ...config.layered import LayeredConfig
+from ...kernel.caller_proof import in_grace
 from ...kernel.client_origin import request_secure
 from ...kernel.context import CoreContext
 from ...kernel.ipc import TOKEN_HEADER, IpcRequest, IpcResponse, IpcRoute
 from ...kernel.owner_secret import shared_base
-from ...kernel.ui_session import cookie_line, cookie_name, mint, session_limits, signing_key
+from ...kernel.ui_session import (
+    cookie_line,
+    cookie_name,
+    grace_key,
+    mint,
+    session_limits,
+    signing_key,
+)
+from ...kernel.users import Caller
 from ...validate import parse_duration
 from .sign_in_settings import allows
 
@@ -73,10 +82,13 @@ def cookie_seconds(policy: dict[str, Any], wanted: int, *, persistent: bool, idl
     return min(seconds, cap) if cap else seconds
 
 
-def _key(name: str, context: CoreContext, limits: tuple[int, int, int]) -> str:
-    """Return the key that signs *name*'s session."""
+def _key(caller: Caller, context: CoreContext, limits: tuple[int, int, int]) -> str:
+    """Return the key that signs *caller*'s session: a rotated-out token's ends with its grace."""
     server = getattr(context.chassis, "ipc", None)
-    return signing_key(name, shared_base(server), getattr(server, "users", None), limits)
+    users = getattr(server, "users", None)
+    if in_grace(caller.proof):
+        return grace_key(caller.name, users, limits)
+    return signing_key(caller.name, shared_base(server), users, limits)
 
 
 def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) -> Any:
@@ -109,9 +121,10 @@ def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) 
         idle=idle,
         persistent=bool(request.argument("persistent", True)),
     )
-    value = mint(
-        request.caller.name, _key(request.caller.name, context, limits), seconds, idle=idle, cap=cap
-    )
+    key = _key(request.caller, context, limits)
+    if not key:  # removed, or the grace ended, since the token was checked
+        return 401, {"error": "a valid token is needed first"}
+    value = mint(request.caller.name, key, seconds, idle=idle, cap=cap)
     return IpcResponse.text(
         json.dumps({"authenticated": True, "max_age": seconds}),
         content_type="application/json",

@@ -11,13 +11,14 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from ...cli.config_edit import typed_value
 from ...cli.render import tr, write_line
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...exceptions import KdxError
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ...owner_only import private_dir
 from ...security.backup_key import restore_secret, show_key
-from .marker import INCOMPLETE_MARKER, is_incomplete
+from .marker import INCOMPLETE_MARKER, MARKERS, SEALED_MARKER, is_incomplete
 
 
 class RestoreError(KdxError):
@@ -53,7 +54,8 @@ def encryption_commands(module_name: str) -> tuple[CliCommand, ...]:
                     ("--phrase",),
                     dest="phrase",
                     metavar="PHRASE",
-                    help="The recovery phrase 'kdx backup key' showed.",
+                    help="The recovery phrase 'kdx backup key' showed; '-' asks for it, or "
+                    "reads it from a pipe, so it stays out of the process list.",
                 ),
             ),
         ),
@@ -70,25 +72,46 @@ def restore_tree(copy: Path, target: Path, secret: bytes | None) -> int:
         raise RestoreError(
             f"{copy} did not finish ({INCOMPLETE_MARKER})", hint="restore an older copy"
         )
+    if target.exists() and not target.is_dir():
+        raise RestoreError(f"{target} is not a folder", hint="name a new or empty folder")
     if target.exists() and any(target.iterdir()):
         raise RestoreError(f"{target} is not empty", hint="name a new or empty folder")
-    written = 0
-    for path in sorted(copy.rglob("*")):
-        if path.is_symlink() or not path.is_file():
-            continue
-        relative = path.relative_to(copy)
-        folder = private_dir(target / relative.parent)
-        if path.name.endswith(SUFFIX):
-            if secret is None:
-                raise RestoreError(
-                    "this copy is encrypted",
-                    hint='pass --key FILE or --phrase "..." (kdx backup key)',
-                )
-            decrypt_file(path, folder / path.name[: -len(SUFFIX)], secret)
+    if target.resolve().is_relative_to(copy.resolve()):
+        raise RestoreError(f"{target} is inside the copy", hint="name a folder outside it")
+    files = [
+        path
+        for path in sorted(copy.rglob("*"))
+        if path.is_file()
+        and not path.is_symlink()
+        and path.relative_to(copy).as_posix() not in MARKERS
+    ]
+    encrypted = _encrypted(copy, files)
+    if encrypted and secret is None:
+        raise RestoreError(
+            "this copy is encrypted", hint='pass --key FILE or --phrase "..." (kdx backup key)'
+        )
+    for path in files:
+        folder = private_dir(target / path.relative_to(copy).parent)
+        if secret is not None and encrypted and path.name.endswith(SUFFIX):
+            written = folder / path.name[: -len(SUFFIX)]
+            decrypt_file(path, written, secret)
+            shutil.copystat(path, written)
         else:
             shutil.copy2(path, folder / path.name)
-        written += 1
-    return written
+    return len(files)
+
+
+def _encrypted(copy: Path, files: list[Path]) -> bool:
+    """Return True when the backup encrypted this copy; False leaves the project's .age files be.
+
+    A copy says so itself (marker.py). One made before 0.18 does not: there every file of an
+    encrypted copy ends in .age, while a plain copy that holds nothing else is not a project.
+    """
+    from ...security.age import SUFFIX
+
+    if (copy / SEALED_MARKER).is_file():
+        return True
+    return bool(files) and all(path.name.endswith(SUFFIX) for path in files)
 
 
 def _root(request: CliRequest) -> Path:
@@ -113,11 +136,12 @@ def _key_command(request: CliRequest) -> int:
 
 
 def _restore_command(request: CliRequest) -> int:
+    phrase = str(request.option("phrase") or "")
     try:
         secret = restore_secret(
             _root(request),
             str(request.option("key_file") or ""),
-            str(request.option("phrase") or ""),
+            typed_value(request, "--phrase", None, ask=True) if phrase == "-" else phrase,
         )
         count = restore_tree(
             Path(str(request.option("copy"))), Path(str(request.option("target"))), secret
@@ -127,8 +151,15 @@ def _restore_command(request: CliRequest) -> int:
         if exc.hint:
             write_line(f"{TAG_NOTE} {exc.hint}")
         return int(ExitCode.ERROR)
+    except (OSError, ValueError) as exc:
+        write_line(f"{TAG_ERROR} {exc}")
+        return int(ExitCode.ERROR)
     write_line(
         f"{TAG_OK} "
         + tr("{count} file(s) restored into {target}", count=count, target=request.option("target"))
     )
+    if left := sum(1 for _ in Path(str(request.option("target"))).rglob("*.age")):
+        write_line(
+            f"{TAG_NOTE} " + tr("{count} .age file(s) were restored as they are", count=left)
+        )
     return int(ExitCode.SUCCESS)

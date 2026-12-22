@@ -159,8 +159,18 @@ def unit_note(options: UnitOptions, user: str) -> str:
 
 def _quote(part: str) -> str:
     # '%' starts a systemd specifier ('%h', '%u'); a literal one is written '%%'.
+    if not part.isprintable():  # a line break would start a setting of its own
+        raise ValueError(tr("{path} holds a control character", path=repr(part)))
     escaped = part.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
     return '"' + escaped + '"'
+
+
+def _exec(command: Sequence[str]) -> list[str]:
+    # '$NAME' in an argument is a variable to systemd; the program's own path is taken as it is.
+    return [
+        _quote(part) if at == 0 else _quote(part).replace("$", "$$")
+        for at, part in enumerate(command)
+    ]
 
 
 def _once(names: Sequence[str]) -> tuple[str, ...]:
@@ -170,7 +180,7 @@ def _once(names: Sequence[str]) -> tuple[str, ...]:
 
 def _value(text: str) -> str:
     """Return *text* safe for a plain systemd setting: specifiers escaped, one line."""
-    return str(text).replace("%", "%%").replace("\n", " ")
+    return str(text).replace("%", "%%").replace("\r", " ").replace("\n", " ")
 
 
 def unit_text(name: str, command: Sequence[str], root: Path, options: UnitOptions) -> str:
@@ -192,7 +202,7 @@ def unit_text(name: str, command: Sequence[str], root: Path, options: UnitOption
             "[Service]",
             "Type=simple",
             f"WorkingDirectory={_value(str(root))}",
-            f"ExecStart={' '.join(_quote(part) for part in command)}",
+            f"ExecStart={' '.join(_exec(command))}",
             "Restart=on-failure",
             "RestartSec=5",
             "KillSignal=SIGTERM",

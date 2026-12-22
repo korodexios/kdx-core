@@ -13,7 +13,8 @@ from typing import Any
 from ..kernel.caller_check import DAY, asleep
 from ..kernel.diagnostics import DiagnosticCheck, DiagnosticSeverity, diagnostic_check
 from .console_doctor import console_checks
-from .keystore import locate, project_key_name
+from .host_state import git_checks
+from .keystore import KeyStoreError, locate, project_key_name
 from .level import DEFAULT_LEVEL, LEVEL_KEY, LEVELS, configured_level, policy_for
 
 WARN_DAYS = 14
@@ -107,8 +108,11 @@ def shared_token_checks(config: Any) -> list[DiagnosticCheck]:
 
 def security_summary(config: Any, root: str | Path) -> str:
     """Return the one status line: the level and where the master key lives."""
-    found = locate(project_key_name(root))
-    where = f"{found.store} ({found.path})" if found else "not made yet"
+    try:
+        found = locate(project_key_name(root))
+        where = f"{found.store} ({found.path})" if found else "not made yet"
+    except KeyStoreError as exc:
+        where = f"unreadable: {exc.message}"
     return f"level {policy_for(config).level}, master key {where}"
 
 
@@ -168,4 +172,5 @@ def security_checks(chassis: Any) -> list[DiagnosticCheck]:
         *token_checks(config, chassis.users),
         *vault_checks(config, local),
         *backup_key_checks(config, Path(chassis.paths.root)),
+        *git_checks(Path(chassis.paths.root), Path(chassis.paths.durable_dir)),
     ]

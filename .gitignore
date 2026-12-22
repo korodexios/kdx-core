@@ -31,18 +31,16 @@ CLAUDE.local.md
 .env.local
 kdx.local.*
 
-# Control-plane users and the audit log: per-host security state, never committed
-data/users.json
-data/users.json.tmp.*
-data/users.json.lock
-data/audit.jsonl
-data/audit.jsonl.1
-
-# Queue and limiter state: per-host runtime state, not source
+# Per-host state, never committed (the same lines as security/host_state.py): session keys,
+# control-plane users, the audit log, queue, limiters, databases, preferences, transactions
+data/*.key
+data/users.*
+data/audit.jsonl*
 data/jobs/
 data/limiters/
-data/ui/
 data/db/
+data/ui/
+data/txn/
 
 # Internal notes (Slovak, owner only; never published)
 docs-dev/

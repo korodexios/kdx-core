@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -9,6 +10,15 @@ from typing import Any
 
 from .token_paths import clean_paths
 from .user_names import validate_name, validate_role
+
+
+def hash_token(token: str) -> str:
+    """Return the stored form of a token: its SHA-256, hex encoded.
+
+    Tokens are 256 random bits, so a fast hash is the right one: there is no dictionary
+    to grind through, and the comparison stays cheap on every request.
+    """
+    return hashlib.sha256(str(token).encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)

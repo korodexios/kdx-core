@@ -40,7 +40,7 @@ class SecurityPolicy:
     rotate_grace_days: int
     """'kdx users rotate' keeps the old token working this many days."""
     seal_secrets: bool
-    """Secrets in the configuration and the session key are encrypted at rest."""
+    """Secrets in the configuration are encrypted at rest."""
     seal_queue: bool
     """Values under secret keys in queued task payloads are encrypted at rest."""
     seal_backups: bool

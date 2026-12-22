@@ -7,6 +7,8 @@ audit line records who changed it.
 
 from __future__ import annotations
 
+import getpass
+import sys
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -18,7 +20,6 @@ from ..config.editor import (
     Declared,
     declared_keys,
     plan_edits,
-    write_local,
 )
 from ..config.layered import ConfigSource, redact_for_display
 from ..config.schema import ConfigKind
@@ -30,7 +31,8 @@ from ..kernel.ipc import RELOAD_PATH
 from ..kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
 from ..kernel.users import Caller
 from ..security.level import policy_for
-from ..security.sealing import prepare
+from ..security.sealing import save_edit
+from ..security.vault import VAULT_NAME
 from .first_account_prompt import announce_lan
 from .render import dump_json, print_key_values, print_table, tr, write_line
 
@@ -55,7 +57,19 @@ def edit_commands() -> tuple[CliCommand, ...]:
             module_name="core",
             args=(
                 CliArgument(("key",), metavar="KEY", help="A dotted key, e.g. core.log.level."),
-                CliArgument(("value",), metavar="VALUE", help="The new value."),
+                CliArgument(
+                    ("value",),
+                    metavar="VALUE",
+                    nargs="?",
+                    help="The new value. Without it kdx asks and shows nothing, so a secret "
+                    "stays out of the shell history and the process list.",
+                ),
+                CliArgument(
+                    ("--stdin",),
+                    dest="from_stdin",
+                    action="store_true",
+                    help="Read the value from standard input (one line).",
+                ),
                 _MODULE,
                 _JSON,
             ),
@@ -201,7 +215,7 @@ def apply_edits(
         sealed=(sealed := policy_for(chassis.config).seal_secrets),
     )
     path = local_file(chassis)
-    removed = write_local(path, prepare(plan, path, sealed))
+    removed = save_edit(chassis, path, plan, sealed)
     if chassis.paths.local_config_file is None:  # not there at boot: teach reload the path
         chassis.paths = replace(chassis.paths, local_config_file=path)
         chassis.context.paths = chassis.paths
@@ -221,21 +235,27 @@ def apply_edits(
                 "value": _plain(redact_for_display(key, plan.sets.get(key))) if adding else None,
                 "applied": "shadowed" if shadowed else applied,
                 "changed": adding or key in removed,
+                "file": VAULT_NAME if adding and sealed and item.secret else path.name,
             }
         )
-    audit = getattr(chassis, "audit", None)
-    if audit is not None:
-        audit.record(
-            "config",
-            caller=caller,
-            outcome="ok",
-            command="config edit",
-            detail={
-                "set": {row["key"]: row["value"] for row in rows if row["action"] == "set"},
-                "unset": [row["key"] for row in rows if row["action"] == "unset"],
-            },
-        )
+    _record_edit(chassis, caller, rows)
     return {"file": str(path), "reloaded": reload, "at": round(time.time(), 3), "keys": rows}
+
+
+def _record_edit(chassis: Chassis, caller: Caller | None, rows: list[dict[str, Any]]) -> None:
+    audit = getattr(chassis, "audit", None)
+    if audit is None:
+        return
+    audit.record(
+        "config",
+        caller=caller,
+        outcome="ok",
+        command="config edit",
+        detail={
+            "set": {row["key"]: row["value"] for row in rows if row["action"] == "set"},
+            "unset": [row["key"] for row in rows if row["action"] == "unset"],
+        },
+    )
 
 
 _NOTES = {
@@ -301,7 +321,7 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
                 key=row["key"],
                 shown=shown,
                 verb=verb,
-                file=report["file"],
+                file=str(Path(report["file"]).with_name(row["file"])),
             )
         )
         write_line(f"{TAG_NOTE} " + _note_text(row["applied"]))
@@ -330,8 +350,35 @@ def _proxy_advice(chassis: Chassis, report: dict[str, Any]) -> None:
         write_line(f"{TAG_NOTE} " + tr(FIX, command=FIX_COMMAND))
 
 
+def typed_value(request: CliRequest, name: str, given: Any, *, ask: bool = False) -> str:
+    """Return the value of *name*: as *given*, from a pipe (--stdin), or asked for unseen.
+
+    With *ask* a given value is ignored ('--phrase -'). A call over the control plane has no
+    terminal and no pipe of its own, so there the value must be given.
+    """
+    piped = request.flag("from_stdin") or (ask and not sys.stdin.isatty())
+    if given is not None and not ask:
+        if piped:
+            raise ConfigEditError(f"{name}: give the value or --stdin", hint="not both")
+        return str(given)
+    if request.caller is not None or not (piped or sys.stdin.isatty()):
+        raise ConfigEditError(
+            f"{name} needs a value", hint="'--stdin' reads it from a pipe: ... | kdx config set KEY"
+        )
+    value = sys.stdin.readline().rstrip("\r\n") if piped else getpass.getpass(f"{name}: ")
+    if not value:
+        raise ConfigEditError(f"{name} is empty", hint="'kdx config unset KEY' removes a key")
+    return value
+
+
 def _set_command(request: CliRequest) -> int:
-    key, value = str(request.option("key")), str(request.option("value"))
+    key = str(request.option("key"))
+    try:
+        value = typed_value(request, key, request.option("value"))
+    except ConfigEditError as exc:
+        write_line(f"{TAG_ERROR} {exc}")
+        write_line(f"{TAG_NOTE} {exc.hint}")
+        return int(ExitCode.USAGE_ERROR)
     code = _run_edit(request, sets={key: value}, unsets=[])
     if code == int(ExitCode.SUCCESS) and key in ("core.ipc.host", "core.ui.host"):
         announce_lan(value)

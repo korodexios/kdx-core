@@ -20,7 +20,9 @@ sessions apart. Stdlib only; nothing here opens a socket.
 
 The signing key mixes the daemon's own random secret (``data/session.key``, owner-only, a key
 ring replaced on its own: ``session_keys.py``) with what the session belongs to: for a user,
-the token hash and the password hash; for the owner, ``data/owner.key`` (``owner_secret.py``),
+the token hash and the password hash (a session made with a rotated-out token stands on that
+token instead, ends with its grace and is never extended); for the owner, ``data/owner.key``
+(``owner_secret.py``),
 plus the token hash only when the token is static. ``users.json`` alone - a backup, a copied
 data directory - mints nothing; a restart keeps every session; deleting the
 file (then restarting) signs all out.
@@ -34,11 +36,13 @@ import secrets
 import time
 import urllib.parse
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from ..security.level import policy_for
 from ..validate import parse_duration
+from .caller_proof import credentials_of, grace_credentials, in_grace
 from .client_origin import request_secure
 from .ipc_wire import presented_token
 from .owner_secret import shared_base
@@ -143,6 +147,16 @@ def session_span(value: str) -> int:
     return fields[3] if fields is not None else 0
 
 
+def _keys(base: str, users: UserStore | None, limits: Limits | None = None) -> list[str]:
+    """Return *base* under every daemon secret, the newest first; none for an empty base."""
+    if not base:
+        return []
+    return [
+        hmac.new(secret, base.encode("utf-8"), hashlib.sha256).hexdigest()
+        for secret in daemon_secrets(users, limits)
+    ]
+
+
 def signing_keys(
     name: str, shared: str, users: UserStore | None, limits: Limits | None = None
 ) -> list[str]:
@@ -156,13 +170,8 @@ def signing_keys(
         base = shared
     else:
         user = users.get(name) if users is not None else None
-        base = f"{user.token_hash}:{user.password_hash}" if user is not None else ""
-    if not base:
-        return []
-    return [
-        hmac.new(secret, base.encode("utf-8"), hashlib.sha256).hexdigest()
-        for secret in daemon_secrets(users, limits)
-    ]
+        base = credentials_of(user) if user is not None else ""
+    return _keys(base, users, limits)
 
 
 def signing_key(
@@ -171,6 +180,19 @@ def signing_key(
     """Return the key that signs *name*'s new sessions now; '' for nobody."""
     keys = signing_keys(name, shared, users, limits)
     return keys[0] if keys else ""
+
+
+def grace_key(name: str, users: UserStore | None, limits: Limits | None = None) -> str:
+    """Return the key for a session made with *name*'s rotated-out token; '' past its grace."""
+    user = users.get(name) if users is not None else None
+    keys = _keys(grace_credentials(user), users, limits) if user is not None else []
+    return keys[0] if keys else ""
+
+
+def _signed_by(keys: list[str], signature: str, signed: str) -> bool:
+    """Return True when one of *keys* made *signature*; every key is tried, right or not."""
+    matches = [hmac.compare_digest(signature, _signature(key, signed)) for key in keys]
+    return any(matches)
 
 
 def caller_for(value: str | None, shared: str, users: UserStore | None) -> Caller | None:
@@ -182,14 +204,16 @@ def caller_for(value: str | None, shared: str, users: UserStore | None) -> Calle
     signed, _, signature = str(value).partition(".")[2].rpartition(".")
     if expires < time.time():
         return None
-    keys = signing_keys(name, shared, users)
-    matches = [hmac.compare_digest(signature, _signature(key, signed)) for key in keys]
-    if not any(matches):  # every key is tried: the answer takes as long either way
-        return None
-    if name == OWNER_NAME:
-        return Caller(OWNER_NAME, "admin", "shared")
+    if _signed_by(signing_keys(name, shared, users), signature, signed):
+        if name == OWNER_NAME:
+            return Caller(OWNER_NAME, "admin", "shared")
+        user = users.get(name) if users is not None else None
+        return replace(caller_of(user), proof=credentials_of(user)) if user is not None else None
     user = users.get(name) if users is not None else None
-    return caller_of(user) if user is not None else None
+    old = grace_credentials(user) if user is not None else ""
+    if user is None or not _signed_by(_keys(old, users), signature, signed):
+        return None
+    return replace(caller_of(user), proof=old)
 
 
 def renewed(
@@ -201,7 +225,8 @@ def renewed(
     day at most (sooner for a short window), so most answers carry no new cookie.
     """
     fields = _fields(value)
-    if fields is None or caller_for(value, shared, users) is None:
+    caller = caller_for(value, shared, users)
+    if fields is None or caller is None or in_grace(caller.proof):
         return None
     name, started, expires, span = fields
     idle, cap, _ = limits

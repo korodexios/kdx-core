@@ -10,8 +10,9 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-from ..config.layered import is_secret_key
+from ..config.secret_names import is_secret_key
 from ..constants import SIGNAL_EXIT_BASE, ExitCode
+from .cli_numbers import finite_number, whole_number
 from .i18n import N_
 from .typed_secrets import declare_command, declare_flags, known_flags, masked_message, path_word
 from .users import ROLES, Caller
@@ -35,10 +36,11 @@ BODY_ONLY = "body_only"
 from help, any value typed on a command line (a terminal, or an argv token over the control
 plane, ``kdx --remote`` and MCP included) is refused with the argument's help as the hint, and
 only a named value of an ``/api/v1/rpc`` body sets it."""
+
 _TYPE_MAP: dict[str, Callable[[Any], Any]] = {
     "str": str,
-    "int": int,
-    "float": float,
+    "int": whole_number,
+    "float": finite_number,
     "path": Path,
 }
 

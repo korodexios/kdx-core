@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from kdx_core.cli.entry import main
+from kdx_core.modules.backup_engine.marker import SEALED_MARKER
 
 from .test_ipc import base_args
 
@@ -53,7 +54,7 @@ def test_strict_encrypts_and_restores_by_key_and_by_phrase(
     )
     _data(project_root)
     copy = _backup(project_root, capsys, tmp_path / "backups")
-    stored = [path for path in copy.rglob("*") if path.is_file() and path.name != ".kdx-incomplete"]
+    stored = [path for path in copy.rglob("*") if path.is_file() and path.name != SEALED_MARKER]
     assert stored and all(path.name.endswith(".age") for path in stored)
     assert all(b"TOP SECRET" not in path.read_bytes() for path in stored)
     code, out = _kdx(project_root, capsys, "backup", "key")

@@ -26,7 +26,9 @@ from pathlib import Path
 from typing import Any, Final
 
 from .. import jsonio
-from ..config.layered import is_secret_key, mask_url_credentials, redact_value
+from ..config.layered import redact_value
+from ..config.secret_names import is_secret_key
+from ..config.url_secrets import mask_url_credentials
 from ..paths import restrict_to_owner
 from .typed_secrets import Strict, hide_undeclared, known_flags, mask_tokens
 from .users import Caller

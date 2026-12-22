@@ -15,7 +15,7 @@ import secrets
 from dataclasses import replace
 from typing import Any
 
-from ..config.layered import is_secret_key
+from ..config.secret_names import is_secret_key
 from .keystore import master_key, project_key_name
 from .level import policy_for
 

@@ -27,8 +27,9 @@ from ...cli.config_edit import apply_edits, schema_view
 from ...cli.render import dump_json, print_section, print_table, write_line
 from ...cli.ui_test import run_gui_tests
 from ...config.editor import ConfigEditError
-from ...config.layered import is_secret_key, redact_for_display
+from ...config.layered import redact_for_display
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
+from ...config.secret_names import is_secret_key
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...events.bus import Event
 from ...kernel.audit import read_audit

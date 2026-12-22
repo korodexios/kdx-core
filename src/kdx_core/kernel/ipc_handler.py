@@ -8,12 +8,13 @@ import json
 import ssl
 import threading
 import urllib.parse
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from .caller_check import throttled
+from .client_origin import client_address
 from .console_access import EVERY_DOOR, through_door
 from .core_routes import serve_jobs, serve_rpc
 from .http_errors import PlainErrors
@@ -21,8 +22,8 @@ from .http_files import (
     IpcFile,
     copy_file,
     mount_headers,
-    page_headers,
     plan_file,
+    with_security_headers,
 )
 from .http_guard import CorsAnswer, HeaderDeadline
 from .ipc_client import _decode
@@ -182,11 +183,14 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             return
         # a listed foreign origin presents its token in a header; the cookie stays home
         token, session = credentials(self.headers, ipc.cookie_auth and not self._cors)
-        peer = self._address()
-        if wait := throttled(ipc, peer):
+        if self.headers.get("Transfer-Encoding"):  # never read: acting on "no body" would lose it
+            self._reply(411, {"error": "send the body with a Content-Length, not in chunks"})
+            return
+        peer = self._peer()
+        if wait := throttled(ipc, address := self._address()):
             self._reply(429, {"error": "too many wrong tokens", "retry_after": wait})
             return
-        caller = label_agent(ipc.identify(token, session, peer), self.headers)
+        caller = label_agent(ipc.identify(token, session, address), self.headers)
         self._renewal = (
             renewal_header(ipc, session, self.headers, peer) if caller and session else ()
         )
@@ -251,8 +255,13 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             },
         )
 
-    def _address(self) -> str:
+    def _peer(self) -> str:
         return str(self.client_address[0]) if self.client_address else ""
+
+    def _address(self) -> str:
+        """Return who asks: the peer, or the client a proxy of core.ipc.trusted_proxies names."""
+        ipc = cast("_ControlServer", self.server).kdx_ipc
+        return client_address(self._peer(), self.headers, ipc.front[0])
 
     def _route_as(self, ipc: IpcServer, method: str, caller: Caller | None) -> None:
         path = normalize_route_path(self.path)
@@ -354,7 +363,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             payload=body,
             headers=dict(self.headers.items()),
             caller=caller,
-            peer=self._address(),
+            peer=self._peer(),
         )
         try:
             result = route.handler(request)
@@ -374,8 +383,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             )
             self._reply(500, {"error": detail, "route": route.path, "module": route.module})
             return
-        status: int = 200
-        payload: Any = result
+        status, payload = 200, result
         if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], int):
             status, payload = cast("tuple[int, Any]", result)
         self._reply_value(status, payload, route)
@@ -560,7 +568,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             self.send_header("Content-Type", stream.content_type)
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Accel-Buffering", "no")
-            for key, value in _with_security_headers(stream.headers, self.server):
+            for key, value in with_security_headers(stream.headers, self.server):
                 self.send_header(str(key), str(value))
             self.send_header("Connection", "close")
             self.close_connection = True
@@ -622,7 +630,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             if code != 304 and not any(str(key).lower() == "content-length" for key, _ in headers):
                 self.send_header("Content-Length", str(len(raw)))
             renewal = with_renewal(headers, getattr(self, "_renewal", ()))
-            for key, value in _with_security_headers(renewal, self.server):
+            for key, value in with_security_headers(renewal, self.server):
                 self.send_header(str(key), str(value))
             self.send_header("Connection", "close")
             # The header alone does not end the dispatch loop: a keep-alive client would leave this
@@ -659,11 +667,3 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             ipc.logger.debug(
                 redacted("ipc " + format % args), path=redacted(getattr(self, "path", ""))
             )
-
-
-def _with_security_headers(headers: Iterable[tuple[str, str]], srv: Any) -> list[tuple[str, str]]:
-    """Return *headers* plus every page safety header (http_files.page_headers) not set."""
-    merged = [(str(key), str(value)) for key, value in headers]
-    present = {key.lower() for key, _ in merged}
-    merged.extend(item for item in page_headers(srv) if item[0].lower() not in present)
-    return merged

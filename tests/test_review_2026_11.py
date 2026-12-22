@@ -34,7 +34,6 @@ from kdx_core.kernel.rpc_output import capture_output, captured_text
 from kdx_core.kernel.users import Caller, UserStore, acting_as
 from kdx_core.modules.backup_engine import BackupSettings
 from kdx_core.modules.backup_engine.engine import build_plan, default_stamp, parse_stamp
-from kdx_core.modules.backup_engine.module import BackupEngineModule
 from kdx_core.paths import AppPaths
 
 from .test_backup_engine import sweep_chassis
@@ -61,7 +60,7 @@ def test_a_suffixed_stamp_is_still_a_stamp() -> None:
         "2020-01-01",
     ):
         assert parse_stamp(label) is None, label
-    assert BackupEngineModule._stamp_time("2020-01-01T00-00-00-3") is not None
+    assert parse_stamp("2020-01-01T00-00-00-3") is not None
 
 
 def test_auto_prune_removes_a_suffixed_copy(tmp_path: Path) -> None:
@@ -71,7 +70,8 @@ def test_auto_prune_removes_a_suffixed_copy(tmp_path: Path) -> None:
         dest = Path(module.settings().dest)
         old = dest / f"{default_stamp(time.time() - 5 * 86_400.0)}-1"
         old.mkdir(parents=True)
-        assert module.retention_report().copies_standing == 1
+        (dest / default_stamp()).mkdir()
+        assert module.retention_report().copies_standing == 2
         assert module._prune_dest(dest).removed == 1
         assert not old.exists()
     finally:

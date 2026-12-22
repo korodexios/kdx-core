@@ -572,13 +572,14 @@ def test_the_retention_sweep_ages_archives_out_without_a_copy(tmp_path: Path) ->
         module = chassis.registry.require("backup_engine").module
         dest = Path(module.settings().dest)
         old = backdated(dest, default_stamp(time.time() - 3 * 86_400.0), 3)
+        newest = backdated(dest, default_stamp(time.time() - 2 * 86_400.0), 2)
         (old / "payload.bin").write_bytes(b"0123456789abcde")
         hand = dest / "hand-made"
         hand.mkdir()
         assert chassis.run_forever(duration=0.2) == int(ExitCode.SUCCESS)
         assert not old.exists(), "the clock aged the archive out with no copy in sight"
         assert hand.is_dir(), "a folder the operator made is never treated as a backup"
-        assert stamped_copies(dest) == [], "retention copied nothing"
+        assert stamped_copies(dest) == [newest], "the newest copy stays, however old it is"
         health = module.health()
         assert health["prune_sweeps"] >= 1, "the clock ran the sweep"
         # A slow runner may fit only one beat into the window, and that beat is the
@@ -616,6 +617,7 @@ def test_the_retention_sweep_steps_aside_for_a_copy_holding_the_lock(tmp_path: P
         dest = Path(module.settings().dest)
         old = backdated(dest, default_stamp(time.time() - 3 * 86_400.0), 3)
         (old / "payload.bin").write_bytes(b"0123456789abcde")
+        backdated(dest, default_stamp(), 0)
         with chassis.lock("backup_engine", timeout=0.0):
             module._prune_sweep()
         assert old.is_dir(), "a prune never runs beside a copy that is still landing"

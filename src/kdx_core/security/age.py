@@ -175,12 +175,15 @@ def encrypt_file(source: Path, target: Path, recipient: str) -> None:
     mac = hmac.new(_hkdf(file_key, b"", b"header"), header, "sha256").digest()
     nonce = secrets.token_bytes(16)
     cipher = ChaCha20Poly1305(_hkdf(file_key, nonce, b"payload"))
-    temporary = target.with_name(f".{target.name}.{os.getpid()}.tmp")
-    with source.open("rb") as reading, temporary.open("wb") as writing:
-        writing.write(header + b" " + _b64(mac).encode() + b"\n" + nonce)
-        for counter, (chunk, last) in enumerate(_chunks(reading)):
-            writing.write(cipher.encrypt(_nonce(counter, last), chunk, None))
-    os.replace(temporary, target)
+    temporary = target.with_name(f".kdx-{os.getpid()}-{secrets.token_hex(4)}.tmp")
+    try:
+        with source.open("rb") as reading, temporary.open("wb") as writing:
+            writing.write(header + b" " + _b64(mac).encode() + b"\n" + nonce)
+            for counter, (chunk, last) in enumerate(_chunks(reading)):
+                writing.write(cipher.encrypt(_nonce(counter, last), chunk, None))
+        os.replace(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _header(reading: BinaryIO) -> tuple[bytes, list[tuple[list[str], bytes]], bytes]:
@@ -210,7 +213,10 @@ def decrypt_file(source: Path, target: Path, secret: bytes) -> None:
     """Write the age file *source* decrypted with the identity *secret* as *target*."""
     mine = X25519PrivateKey.from_private_bytes(secret)
     with source.open("rb") as reading:
-        header, stanzas, mac = _header(reading)
+        try:
+            header, stanzas, mac = _header(reading)
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise AgeError(f"{source.name}: a damaged age header") from exc
         file_key = b""
         for args, body in stanzas:
             if args[:1] == ["X25519"] and len(args) == 2:
@@ -231,10 +237,12 @@ def decrypt_file(source: Path, target: Path, secret: bytes) -> None:
         if not hmac.compare_digest(mac, expected):
             raise AgeError(f"{source.name}: the header was changed")
         cipher = ChaCha20Poly1305(_hkdf(file_key, reading.read(16), b"payload"))
-        temporary = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+        temporary = target.with_name(f".kdx-{os.getpid()}-{secrets.token_hex(4)}.tmp")
         try:
             with temporary.open("wb") as writing:
                 for counter, (chunk, last) in enumerate(_chunks_sealed(reading)):
+                    if counter and len(chunk) == TAG:
+                        raise AgeError("an empty chunk at the end")  # only an empty file has one
                     writing.write(cipher.decrypt(_nonce(counter, last), chunk, None))
         except Exception as exc:
             temporary.unlink(missing_ok=True)

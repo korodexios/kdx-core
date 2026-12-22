@@ -10,8 +10,8 @@ from functools import partial
 from typing import Any
 
 from ..config.keys import MODULE_SETTINGS
-from ..config.layered import declare_secret_keys
 from ..config.schema import ConfigField, ConfigIssue, ConfigSchema, schema_from_mapping
+from ..config.secret_names import declare_secret_keys
 from ..config.unloaded import declare_loaded_modules
 from ..constants import DEFAULT_STOP_TIMEOUT
 from ..events.bus import EventBus

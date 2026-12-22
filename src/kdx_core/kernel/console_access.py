@@ -31,6 +31,7 @@ from .users import ROLES, Caller, control_plane_request, current_caller, role_al
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..events.bus import Event
     from .cli_contract import CliCommand
+    from .jobs import Job
 
 OPEN_ROLE: Final[str] = ROLES[0]
 CLOSED_ROLE: Final[str] = ROLES[-1]
@@ -107,10 +108,10 @@ def reads_console(caller: Caller | None, role: str, door: str | None = None) -> 
     return role_allows(caller.holder or caller.role, role)
 
 
-def may_know_job(user: str, config: Any) -> bool:
-    """Return True when this request may learn that the job *user* started exists."""
+def may_know_job(job: Job, config: Any) -> bool:
+    """Return True when this request may learn that *job* exists."""
     caller = current_caller()
-    return caller is None or caller.name == user or reads_console(caller, console_role(config))
+    return caller is None or job.owned_by(caller) or reads_console(caller, console_role(config))
 
 
 def stream_slots() -> int:

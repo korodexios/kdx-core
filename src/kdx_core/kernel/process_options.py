@@ -7,8 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Final, TypedDict
 
-from ..config.layered import is_secret_key
-from ..config.loaders import normalize_env_key
+from ..config.env_names import is_secret_variable
 
 LOG_LEVELS: Final = ("debug", "info", "warning", "error", "critical")
 TAIL_LINES: Final[int] = 200
@@ -24,7 +23,7 @@ class JsonOptions(TypedDict, total=False):
     env: Mapping[str, str] | None
     """Variables added to the inherited environment."""
     env_inherit_secrets: bool
-    """Pass the daemon's secret KDX_ variables on too (default: they are dropped)."""
+    """Pass the daemon's own secret variables on too (default: they are dropped)."""
     name: str
     stdin: str | None
     log_level: str | None
@@ -78,19 +77,15 @@ def child_environment(
 
     A variable that maps to a secret config key (``KDX_CORE__IPC__TOKEN``,
     ``KDX_MODULES__WEBHOOKS__SECRET``, any key named like a token, password or API key) is the
-    daemon's own credential, not the tool's: a third-party program a module runs never sees it
+    daemon's own credential, not the tool's, under the project's own prefix or an alias too: a
+    third-party program a module runs never sees it
     unless *inherit_secrets* is set or the caller names it in *extra*.
     """
     source = os.environ if environ is None else environ
     kept = {
         name: value
         for name, value in source.items()
-        if inherit_secrets or not _is_secret_variable(name)
+        if inherit_secrets or not is_secret_variable(name)
     }
     kept.update({name: str(value) for name, value in (extra or {}).items()})
     return kept
-
-
-def _is_secret_variable(name: str) -> bool:
-    key = normalize_env_key(name, ())
-    return key is not None and is_secret_key(key)

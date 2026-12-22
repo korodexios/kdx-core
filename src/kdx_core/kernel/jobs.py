@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any, Final
 
 from .rpc_output import captured_text
+from .users import Caller
 
 DEFAULT_MAX_RUNNING: Final[int] = 4
 DEFAULT_KEEP: Final[int] = 50
@@ -49,6 +50,8 @@ class Job:
     command: str
     user: str = ""
     """Who started the job over the control plane; empty when started in-process."""
+    since: float = 0.0
+    """When that account was made: a later account of the same name does not own the job."""
     buffer: io.StringIO = field(default_factory=io.StringIO)
     state: str = "running"
     started_at: float = field(default_factory=time.time)
@@ -57,6 +60,10 @@ class Job:
     error: str | None = None
     cancel: threading.Event = field(default_factory=threading.Event)
     """Set by JobRegistry.cancel; the running command reads it to stop early."""
+
+    def owned_by(self, caller: Caller) -> bool:
+        """Return True when *caller* started this job."""
+        return (self.user, self.since) == (caller.name, caller.since)
 
     def as_dict(self, *, output: bool = True) -> dict[str, Any]:
         """Return the job as JSON; *output* includes everything written so far."""
@@ -94,14 +101,15 @@ class JobRegistry:
         prepare: Preparer,
         on_start: Callable[[Job], object] | None = None,
         *,
-        user: str = "",
+        caller: Caller | None = None,
     ) -> Job:
         """Prepare the call now (refusals raise here), then run it on a new thread.
 
         *on_start* sees the job with its id before the thread starts, so a 'started'
         notice can never arrive after the job's own 'finished' one.
         """
-        job = Job(id="", command=str(command).strip(), user=str(user))
+        user, since = (caller.name, caller.since) if caller is not None else ("", 0.0)
+        job = Job(id="", command=str(command).strip(), user=user, since=since)
         call = prepare(job)
         with self._lock:
             running = sum(1 for item in self._jobs.values() if item.state in ACTIVE_STATES)

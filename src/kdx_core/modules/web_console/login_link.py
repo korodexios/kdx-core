@@ -5,7 +5,8 @@ and open or print '<console>#login=<code>'. The page trades the code for the Htt
 session cookie (``POST /api/v1/ui/login``) and drops it from the address at once, so no
 token reaches an address bar, the browser history or a terminal's scrollback; a code left
 there is already spent or expired. Codes live only in the daemon's memory, as SHA-256
-hashes: a restart voids every code still out.
+hashes: a restart voids every code still out, and so does a new token or password of the person
+it is for, or their removal.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import time
 from collections.abc import Callable
 from typing import Any, Final
 
+from ...kernel.caller_proof import credentials_of, in_grace
 from ...kernel.client_origin import request_secure
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse, IpcRoute
@@ -45,24 +47,27 @@ class LoginCodes:
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock
         self._lock = threading.Lock()
-        self._codes: dict[str, tuple[str, float]] = {}
+        self._codes: dict[str, tuple[str, float, str]] = {}
 
-    def issue(self, name: str) -> str:
-        """Return a new code that signs *name* in."""
+    def issue(self, name: str, stands_on: str = "") -> str:
+        """Return a new code that signs *name* in while their credentials are *stands_on*."""
         code = secrets.token_urlsafe(24)
         now = self._clock()
         with self._lock:
             self._codes = {key: item for key, item in self._codes.items() if item[1] > now}
             while len(self._codes) >= MAX_PENDING:
                 self._codes.pop(next(iter(self._codes)))
-            self._codes[_digest(code)] = (name, now + CODE_SECONDS)
+            self._codes[_digest(code)] = (name, now + CODE_SECONDS, stands_on)
         return code
 
-    def redeem(self, code: str) -> str | None:
-        """Return who *code* signs in and spend it; None when unknown, spent or expired."""
+    def redeem(self, code: str, stands_on: Callable[[str], str] = lambda _: "") -> str | None:
+        """Return who *code* signs in and spend it; None when unknown, spent or expired.
+
+        *stands_on* names a person's credentials now: other ones than at ``issue`` void the code.
+        """
         with self._lock:
             found = self._codes.pop(_digest(str(code or "")), None)
-        if found is None or found[1] <= self._clock():
+        if found is None or found[1] <= self._clock() or stands_on(found[0]) != found[2]:
             return None
         return found[0]
 
@@ -76,6 +81,13 @@ def _server(context: CoreContext) -> Any:
     return getattr(context.chassis, "ipc", None)
 
 
+def _credentials(context: CoreContext, name: str) -> str:
+    """Return what *name* signs in with now, as stored; '' for the owner or nobody."""
+    users = getattr(_server(context), "users", None)
+    user = users.get(name) if users is not None else None
+    return credentials_of(user) if user is not None else ""
+
+
 def _code_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -> Any:
     """Issue a code for the caller, or (admin) for another user."""
     if not token_policy(context.config)["cookie"]:
@@ -87,6 +99,8 @@ def _code_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) ->
         return 401, {"error": "a valid token is needed first"}
     if not presented_token(request.headers or {}):
         return 403, {"error": "a sign-in link is made with a token, not a browser session"}
+    if in_grace(caller.proof):
+        return 403, {"error": "this token was replaced; make the link with the new one"}
     wanted = str(request.argument("user", "") or "").strip() or caller.name
     if wanted != caller.name:
         if not caller.full_admin:
@@ -95,7 +109,11 @@ def _code_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) ->
         users = getattr(_server(context), "users", None)
         if wanted != OWNER_NAME and (users is None or users.get(wanted) is None):
             return 404, {"error": f"no user named {wanted!r}"}
-    return {"code": codes.issue(wanted), "user": wanted, "expires_in": CODE_SECONDS}
+    return {
+        "code": codes.issue(wanted, _credentials(context, wanted)),
+        "user": wanted,
+        "expires_in": CODE_SECONDS,
+    }
 
 
 def _login_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -> Any:
@@ -105,7 +123,8 @@ def _login_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
     if not allows(context, "link"):
         return 403, {"error": "sign-in links are off", "hint": "core.ui.sign_in"}
-    name = codes.redeem(str(request.argument("code", "") or ""))
+    code = str(request.argument("code", "") or "")
+    name = codes.redeem(code, lambda who: _credentials(context, who))
     server, limits = _server(context), session_limits(context.config)
     key = (
         signing_key(

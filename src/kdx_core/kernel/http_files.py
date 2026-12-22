@@ -7,7 +7,7 @@ file keeps one place to look; nothing here opens a socket.
 from __future__ import annotations
 
 import mimetypes
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -38,7 +38,7 @@ SECURITY_HEADERS: tuple[tuple[str, str], ...] = (
     ("Cross-Origin-Resource-Policy", "same-site"),
     ("Permissions-Policy", policy()),  # a module's [ui] permissions opens a feature
 )
-"""Sent with every answer a handler did not set them on (see ipc_handler.with_security)."""
+"""Sent with every answer a handler did not set them on (see with_security_headers)."""
 
 
 def page_headers(http_server: Any) -> tuple[tuple[str, str], ...]:
@@ -50,6 +50,16 @@ def page_headers(http_server: Any) -> tuple[tuple[str, str], ...]:
     return tuple(
         (key, opened if key == "Permissions-Policy" else value) for key, value in SECURITY_HEADERS
     )
+
+
+def with_security_headers(
+    headers: Iterable[tuple[str, str]], http_server: Any
+) -> list[tuple[str, str]]:
+    """Return *headers* plus every page safety header (page_headers) not set."""
+    merged = [(str(key), str(value)) for key, value in headers]
+    present = {key.lower() for key, _ in merged}
+    merged.extend(item for item in page_headers(http_server) if item[0].lower() not in present)
+    return merged
 
 
 EMBEDDABLE_HEADERS: tuple[tuple[str, str], ...] = (

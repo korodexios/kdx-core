@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import unicodedata
 from argparse import SUPPRESS as SUPPRESS_HELP
 from argparse import ArgumentParser
 from collections.abc import Callable, Sequence
@@ -17,6 +18,10 @@ _TAGS = frozenset({TAG_ERROR, TAG_NOTE, TAG_OK, "[?]", "[!]", "[i]"})
 
 _translator: Callable[..., str] | None = None
 _ParserT = TypeVar("_ParserT", bound=ArgumentParser)
+
+
+_DIRECTION = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+"""Codes that reverse the text after them, so a line reads as something it is not."""
 
 
 def set_translator(translator: Callable[..., str] | None) -> None:
@@ -94,6 +99,23 @@ def _ascii_tags(message: str, stream: Any) -> str:
     return message
 
 
+def printable(text: str, *, line: bool = False) -> str:
+    """Return *text* with control codes spelled out: a terminal obeys them, whoever wrote them.
+
+    A viewer's command name, a log line or a job's output may hold escape codes that move the
+    cursor or hide lines. Line breaks and tabs stay, except in a one-*line* table cell.
+    """
+    keep = "" if line else "\n\t"
+    if text.isprintable():
+        return text
+    return "".join(
+        ch
+        if ch in keep or not (unicodedata.category(ch) == "Cc" or ch in _DIRECTION)
+        else ch.encode("unicode_escape").decode("ascii")
+        for ch in text
+    )
+
+
 def write_line(message: str = "", *, stream: Any = None, raw: bool = False) -> None:
     """Write one line to stdout (the UI channel) unless *stream* says otherwise.
 
@@ -103,7 +125,7 @@ def write_line(message: str = "", *, stream: Any = None, raw: bool = False) -> N
     """
     target = sys.stdout if stream is None else stream
     shown = message if raw or target is not sys.stdout else _tr_message(message)
-    print(_ascii_tags(shown, target), file=target)
+    print(_ascii_tags(printable(shown), target), file=target)
 
 
 def write_status(message: str, *, tag: str = TAG_OK, stream: Any = None) -> None:
@@ -145,7 +167,7 @@ def render_table(
     indent: int = 2,
 ) -> list[str]:
     """Render a fixed-width text table from stringifiable cells."""
-    grid: list[list[str]] = [[_render(cell) for cell in row] for row in rows]
+    grid: list[list[str]] = [[printable(_render(cell), line=True) for cell in row] for row in rows]
     if headers:
         grid.insert(0, [_tr(str(header)) for header in headers])
     if not grid:
@@ -230,6 +252,7 @@ __all__ = [
     "print_key_values",
     "print_section",
     "print_table",
+    "printable",
     "render_key_values",
     "render_section",
     "render_table",
