@@ -53,8 +53,7 @@ def run(url: str, home: Path, out: Path, chromium: str) -> list[str]:
         page.goto(url)
         page.wait_for_selector("#signin-form, #token-gate", state="attached")
         page.evaluate(f"location.hash = '#login={link_code(home)}'")
-        if page.locator('button:text-is("Skip")').count():
-            page.click('button:text-is("Skip")')  # the first-run tour
+        page.click("[data-tour-skip]")  # the first-run tour opens a moment after the start
         page.click('[data-area="commands"]')
         page.fill("input.side-filter", "ui users add")
         page.click('[data-panel="ui.users.add"]')
