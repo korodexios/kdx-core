@@ -5,6 +5,115 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+The whole core was reviewed: access, data and secrets, running, commands, the console and the project
+pages, and quality. This version closes what the review found. Read "For existing projects": a few
+answers and exit codes tell the truth now where they did not.
+
+### Security
+
+- **A new project committed the keys that sign people in.** The `.gitignore` of `kdx init` left out
+  `data/session.key` and `data/owner.key`; with them anyone can sign in as the owner. New projects
+  ignore them, and `kdx doctor` reports `secrets-in-git` in an old one. See below what to do.
+- What a rotated-out token opened (a console session, a WebSocket, an event feed) ends with its
+  grace. A new password ends open sockets and feeds too. A one-time sign-in code dies with the
+  credentials it was made with. A new account does not inherit the jobs and preferences of a removed
+  one of the same name.
+- `kdx wiki new --lang` and `kdx wiki show --lang` take a language, not a path: an operator could
+  write new `.md` files outside the project.
+- Behind a proxy of `core.ipc.trusted_proxies` wrong tokens slow down the visitor who sent them, not
+  everybody.
+- **Signing out of the console** left the last person's tables and events in the page for the next
+  one. The page loads anew now; an open page of an ended session asks to sign in by itself.
+- The Vue and React pages showed a command's secret arguments in clear text and saved them in the
+  preferences. They are masked, sent in the request body only and never saved.
+- A syntax error in a configuration file no longer quotes the line, which could hold a secret, in the
+  log. More names count as secrets (`tokens`, `pwd`, `jwt`, `smtp_pass` ...), and more of a URL is
+  masked.
+- Child processes no longer get the daemon's secrets under a project's own `KDX_` prefix or aliases
+  either. Control codes in the audit log are spelled out. Unsealed secrets are written to an
+  owner-only file. `kdx config set KEY --stdin` takes a secret without showing it to other users.
+- JSON answers carry `Cache-Control: no-store`.
+
+### Fixed: backups
+
+- A SQLite database that was written to during a backup could be corrupt in the copy. It is copied as
+  one consistent moment now, the queue too.
+- A backup with failed files said `[✓]` and ended with `0`, and retention could then delete the last
+  good copy. It ends with `1`, replaces and prunes nothing, and the newest complete copy always stays.
+- `kdx backup run --exclude X` adds to the configured excludes; it replaced them, so the live token
+  and the TLS key went into the copy.
+- `kdx reset --apply` leaves the folder of the backups alone. A named pipe no longer hangs an
+  encrypted backup. Encrypted copies keep the mode and the time of a file. A project's own `*.age`
+  file can be restored. Two first backups at once agree on one key, and a missing `.backup.pub` is
+  made from the key instead of replacing it.
+
+### Fixed: running
+
+- Settings and secrets changed at the same moment by two processes are both kept; a vault whose key is
+  missing refuses new secrets instead of losing the old ones, and the daemon says so when it starts.
+- A finished queue task whose ending could not be written stayed `running` and ran again at each
+  start. The ending is written later. `NaN`, huge numbers and wrong types in a task answer `400`.
+- One bad part no longer takes the rest along: a webhook target that does not speak HTTP, a module or
+  handler that calls `sys.exit()`, a client that stops reading, an idle connection during a stop, a
+  damaged side file, a deeply nested configuration file.
+- A calendar rule whose next day is far away (`fri 13`) no longer runs on every tick, and a slot keeps
+  its hour after a suspend or a corrected clock.
+- A second SIGHUP during a reload is served. `core.reload.sighup: false` works. A second daemon no
+  longer removes the first one's `var/chassis.ipc`. `kdx doctor` reports a damaged queue file.
+
+### Fixed: commands
+
+- With `--json` stdout holds one JSON document, for refusals too. `kdx doctor --json` has the exit
+  code of `kdx doctor`. Ctrl+C at a prompt ends the command (`130`); a pipe whose reader left is no
+  traceback (`141`).
+- `kdx reload --target` and `kdx rpc --target` reach the target. The wizard takes new names and lets
+  optional values be empty.
+- `kdx module new` and `kdx init` refuse names that would break the project. `kdx locale extract`,
+  `add`, `apply` and `tidy` never write into the installed core.
+- Removing or demoting the last admin gives a warning. A project without a name of its own goes by its
+  folder's (every one was `kdx`, with one shared folder of proposals).
+
+### Fixed: the console and the project pages
+
+- A table that refreshes keeps a half-filled row form, a running job and a result. The keyboard focus
+  stays where it was, and inside an open dialog. A double click runs a command once.
+- A stopped daemon is said again (the banner failed with a script error), pictures and sound load on
+  a page signed in with a token, a mistyped address opens the start page, colours follow the theme.
+- The Vue and React pages say why a command was refused, say "Loading…", show times and sizes in
+  words and have "Sign out".
+
+### Added
+
+- `scripts/console_state_check.py` checks the above in a real browser. The command reference lists
+  every command, flag and core setting, and a test keeps it so.
+
+### Changed
+
+- A module whose `depends_on` names an unknown or failed module, or a cycle, is not started.
+- Dependencies start at versions without known advisories: `cryptography>=50`, `pytest>=9.0.3`.
+- `is_secret_key` and `mask_url_credentials` moved from `kdx_core.config.layered` to
+  `kdx_core.config.secret_names` and `kdx_core.config.url_secrets`; `from kdx_core import
+  is_secret_key` stays.
+
+### For existing projects
+
+1. Run `kdx doctor`. If it reports `secrets-in-git`, add these lines to `.gitignore`:
+   `data/*.key`, `data/users.*`, `data/audit.jsonl*`, `data/jobs/`, `data/limiters/`, `data/db/`,
+   `data/ui/`, `data/txn/`. If the files were ever committed:
+   `git rm --cached data/session.key data/owner.key data/users.json`, delete the two `.key` files,
+   restart the daemon (everybody signs in again) and give each user a new token
+   (`kdx users rotate NAME --now`) and password (`kdx users passwd NAME`). The old commits still hold the keys; they are worthless then.
+2. Scripts: `kdx backup run` ends with `1` when a file could not be copied, `kdx doctor --json` with
+   `1` when it found an error, and refusals with `--json` are JSON on stdout. An option must be
+   written in full.
+3. A module that is `failed` after the update: `kdx doctor` names the dependency to add or remove.
+4. Proposals from a project without `core.project.name` or `core.name` lie in
+   `<user data>/kdx/proposals/kdx/`; new ones go to `<user data>/kdx/proposals/<folder>/`. Move yours,
+   or set `core.project.name`.
+5. A page made by `kdx init --ui vue|react` is the project's own code: take over `web/src/kdx/`,
+   `FormPanel`, `ActionButton`, `TablePanel` and the sign-in page (`panels.tsx`, `App.tsx`) from a
+   freshly seeded project, or a secret field stays visible there.
+
 ## [0.17.0] - 2026-12-22
 
 The core is called `kdx-core`, everywhere. There are no old names left, so
@@ -45,13 +154,15 @@ every project on it has to follow the steps below when it moves to this version.
    `kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0` and `uv sync` (the tags up
    to `v0.16.0` hold the old name). In the
    other order the uninstall takes the new `kdx` command with it.
-3. In your code, tests, `pyproject.toml`, CI and Dockerfile replace `korodexios_core` with
+3. In your code, tests, `pyproject.toml`, `Makefile`, CI and Dockerfile replace `korodexios_core` with
    `kdx_core`, `korodexios-core` with `kdx-core`, `KorodexiosError` with `KdxError` and
-   `KorodexiosLogger` with `KdxLogger`; `i18n = "korodexios"` in a manifest becomes `"kdx"`.
+   `KorodexiosLogger` with `KdxLogger`; `i18n = "korodexios"` in a manifest becomes `"kdx"`. Then
+   `kdx docs update` writes the seeded documents anew, or `make check` calls them out of date.
 4. Rename `korodexios.yml` and `KORODEXIOS_*` variables when you use them: they are not read any
    more, and nothing warns about them.
 5. `kdx service install`, then `kdx doctor`. Accounts, sessions, sealed secrets, backups and
-   everything in `data/` and `var/` stay as they are: no stored name changed.
+   everything in `data/` and `var/` stay as they are: no stored name changed. Proposals written before
+   lie in `<user data>/korodexios/proposals/`; move the folder to `<user data>/kdx/proposals/`.
 
 ## [0.16.0] - 2026-12-22
 

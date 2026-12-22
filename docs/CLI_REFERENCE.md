@@ -152,7 +152,7 @@ reply carries `path` and `depth`, and a name that resolves to a group with no ha
 
 ```bash
 kdx doctor                    # environment, paths, config provenance, modules, IPC
-kdx doctor --json             # the same report as JSON
+kdx doctor --json             # the same report as JSON, with the same exit code
 ```
 
 Works without a running daemon - it boots the chassis in-process, so it is the first
@@ -464,6 +464,10 @@ Over the control plane (`--remote`, rpc, MCP, the WebSocket) `backup plan|run --
 name a folder inside the project or the configured `source`, and `--dest DIR` one inside the
 configured `dest`, unless the caller is an admin without a limit of paths; a relative path is read
 against the project root. A terminal is not limited.
+
+`kdx backup run` exits `1` when the copy lacks a planned file, and prunes only after a complete
+copy; the newest complete copy always stays. `--exclude` adds to the configured excludes; it does
+not replace them. The folder of the backups is left alone by `kdx reset`.
 
 `kdx backup retention [--json]` answers what that policy has done without reading JSON by
 hand: the window and sweep beat from the configuration, the stamped copies standing in the
@@ -840,13 +844,13 @@ operating-system account.
 ```bash
 kdx config set core.security.level strict  # basic | standard (default) | strict
 kdx status                                 # 'security': the level and where the master key lives
-kdx config set modules.x.api_key VALUE     # standard/strict: sealed in kdx.local.vault
+kdx config set modules.x.api_key --stdin   # standard/strict: sealed in kdx.local.vault; asked unseen
 kdx secrets list [--json]                  # sealed and clear-text secret keys, never values
 kdx secrets seal                           # move clear-text secrets from kdx.local.yml
 kdx secrets unseal                         # move them back (before moving a machine)
 kdx secrets reset --confirm                # the master key is lost: delete the vault
 kdx backup key                             # strict: the backup key file and recovery phrase
-kdx backup restore COPY TARGET [--key FILE | --phrase "..."]
+kdx backup restore COPY TARGET [--key FILE | --phrase "..."]    # --phrase - asks for it
 ```
 
 `kdx users list` shows when and from where each token was last used and whether it sleeps.
@@ -1085,7 +1089,8 @@ See [TRANSLATING.md](TRANSLATING.md).
 | `2` | usage error (argparse) |
 | `3` | configuration error: an unloadable `kdx.yml`, an unknown key from `kdx config check`, a refused boot when `core.modules.strict_discovery` is on, a refused `kdx reload`, an invalid target in `kdx webhooks list`, a refused `kdx reset` plan; and the verdicts `kdx contracts check` (drifted or missing file), `kdx locale check` and `kdx locale extract --check` (incomplete or out of date) |
 | `4`-`125` | a command handler's own verdict code, passed through unchanged |
-| `130` | SIGINT; Windows `SIGBREAK` joins the same gate |
+| `141` | the reader of a pipe left (`kdx logs \| head`) |
+| `130` | SIGINT, also Ctrl+C at a prompt; Windows `SIGBREAK` joins the same gate |
 | `143` | SIGTERM |
 
 ## Scripting rules
@@ -1104,8 +1109,10 @@ See [TRANSLATING.md](TRANSLATING.md).
   `modules create`, `config show|check|schema`, `reload`, `rpc`, `jobs`, `events`, `whoami`,
   `api schema`, `publish`, `daemon ...`, `locale`, `docs check`, `queue`, `users`, `audit`,
   `txn`, `db`, `container`, `ui ...`, `wiki`, `metrics`, `mcp tools` and the module status
-  commands. Without a running daemon the client commands answer
-  `{"ok": false, "error": "no daemon is answering", ...}` on stdout.
+  commands. stdout then holds one JSON document and nothing else, for a refusal too
+  (`{"ok": false, "error": "..."}`); sentences for people go to stderr. Only `kdx events --json`
+  prints one document per line.
+- Options cannot be shortened: `--js` is not `--json`.
 - `kdx reload` exits `0` even with no daemon running; `kdx rpc` and `kdx --remote` exit `1`
   when nothing answers, because the operator asked for work that did not happen.
 - A module command's exit code is the integer its handler returned, verdict codes

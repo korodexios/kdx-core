@@ -519,7 +519,7 @@ owner = "kdx"
 | `entrypoint` | dotted str | `MODULE` | missing attribute is reported with the file path |
 | `enabled` | bool | `true` | `false` records "disabled by manifest or configuration" |
 | `priority` | int | `100` | negative raises a manifest error |
-| `depends_on` | list[str] | `[]` | unknown or cyclic names are reported, never started |
+| `depends_on` | list[str] | `[]` | a module that names an unknown, failed or cyclic one is not started (`failed`, an error in `kdx doctor`) |
 | `requires_core` | specifier | none | unmet gate records "needs core ..." and skips |
 | `[metadata]` | table | `{}` | free-form; never validated, never required |
 

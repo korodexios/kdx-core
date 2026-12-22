@@ -65,7 +65,9 @@ console sessions with them - and could read the token and the vault key as well.
 - **Config secrets** - any key `is_secret_key` names (`token`, `password`, `api_key`, a key a
   module declares `secret=True`) - at `standard` and `strict`: `kdx config set` and the web
   console's settings form write them sealed (AES-256-GCM, the key name bound as associated
-  data) into `kdx.local.vault` beside `kdx.local.yml`. Modules read them as before. Secrets
+  data) into `kdx.local.vault` beside `kdx.local.yml`. `kdx config set KEY --stdin` reads the value
+  from a pipe (or asks without echo), so it is in no process list and no shell history. Modules
+  read them as before. Secrets
   typed into `kdx.local.yml` by hand are reported by `kdx doctor`; `kdx secrets seal` moves
   them. `kdx secrets list` shows which keys are sealed (never the values).
 - **Backups** at `strict`: every file of a copy is an age v1 file (`<name>.age`, X25519,
@@ -76,7 +78,8 @@ console sessions with them - and could read the token and the vault key as well.
   queue file and opened only when a worker claims the task.
 - Not encrypted: the rest of the queue, the audit log, logs and the rest of `data/`. They are owner-only
   (folders `var/` and `data/` 0700; the queue database with its `-wal`/`-shm` files 0600) and
-  hold no secret by design; values under secret keys are masked in queue views and events.
+  hold no secret by design. Values under secret keys are masked in events, and in queue views for
+  roles below operator; an operator, who runs the tasks, reads payloads as they were sent.
 
 ## People: signing in to the console
 
@@ -90,8 +93,9 @@ kdx ui link --host 192.168.1.20          # a link that works from another machin
 ```
 
 The session **slides**: each day of use extends it, it ends after the level's idle time, and
-it never outlives `core.ipc.ui_token_ttl` when that cap is set. A session dies with its token
-(rotate or remove the user) and cannot be extended or forged by editing the cookie.
+it never outlives `core.ipc.ui_token_ttl` when that cap is set. A one-time code stands on the
+credentials it was made with: rotating the token, a new password or removing the user spends it. A session dies with its token
+(rotate or remove the user, a new password) and cannot be extended or forged by editing the cookie.
 
 ### Name and password
 
@@ -131,8 +135,10 @@ kdx users passwd jana                            # a new password; Jana's other 
   (`/api/v1/ui/password-login`, `/api/v1/ui/setup`, `/api/v1/ui/password`) accept only a body
   sent as `Content-Type: application/json` and answer `415` to anything else, so a plain HTML
   form on another site cannot post to them.
-- **A new password ends the other sessions** of that person; the browser that changed it stays
-  signed in.
+- **A new password ends the other sessions** of that person, their open WebSockets and event feeds
+  too; the browser that changed it stays signed in.
+- **Signing out loads the page anew**, so the next person at that screen sees nothing of the last
+  one. An open page whose session ended elsewhere asks to sign in within seconds.
 
 ### The first account, made in the browser
 
@@ -238,13 +244,15 @@ kdx users add scanner --role contributor --only /api/v1/inbox   # a token for on
   gets no session from the sign-in page either: after the right password it answers `403` with
   the reason and `kdx users enable NAME` (a wrong password still gets the plain `401`).
 - **Rotation grace**: after `kdx users rotate` both tokens work until the grace ends, so n8n
-  and scripts can be switched without an outage; `kdx users list` and `kdx doctor` show the
+  and scripts can be switched without an outage. Whatever was opened with the old one (a console
+  session, a WebSocket, a feed) ends with it. A grace is at most 365 days; `kdx users list` and `kdx doctor` show the
   pending old token and when it was last used.
 - **The shared `core.ipc.token`** is one admin password for everyone that never expires and
   that the audit log cannot tell apart. `kdx doctor` warns about it; give each person and
   tool a named user and remove it.
 - **Guessing**: 20 wrong tokens from one address within a minute earn `429` for the rest of
-  that minute, for every request from that address (a right guess does not stand out).
+  that minute, for every request from that address (a right guess does not stand out). Behind a
+  proxy of `core.ipc.trusted_proxies` the visitor's own address counts, not the proxy's.
 
 ## Browser rules (sent with every answer)
 
@@ -289,20 +297,25 @@ page tries.
 ## A lost master key
 
 `kdx doctor` reports `secret-vault: kdx.local.vault does not open` and the program keeps
-running without those secrets. If you have the key file, put it back into `~/.config/kdx/`.
+running without those secrets. The daemon's log names it too, and says which entries do not open.
+While the key is missing no new secret is sealed: `kdx config set` refuses, so putting the key back
+brings everything back. At `strict` a queued task with a sealed field fails its attempt and is tried
+again. If you have the key file, put it back into `~/.config/kdx/`.
 Otherwise start over: `kdx secrets reset --confirm` deletes the vault; set each secret again
 with `kdx config set KEY VALUE` (they were never readable without the key).
 
 ## Restoring a backup
 
 ```bash
-kdx backup restore data/backups/2026-12-08T10-00-00 /tmp/restored            # this machine
+kdx backup restore var/lib/backups/2026-12-08T10-00-00 /tmp/restored            # this machine
 kdx backup restore COPY TARGET --key /safe/place/proj.backup.key            # a key file
-kdx backup restore COPY TARGET --phrase "G7R0-0SXF-...-WM0V"                # from paper
+kdx backup restore COPY TARGET --phrase -                                   # from paper: asks
 ```
 
 The target must be new or empty. A copy that did not finish (`.kdx-incomplete`) is refused;
-restore an older one. Symlinks in a copy are skipped. A typo in the phrase is caught by its
+restore an older one: retention never removes the newest complete copy. A SQLite database is copied
+as one consistent moment, also while the daemon writes to it. `.kdx-encrypted` marks a copy whose
+files the backup encrypted; the project's own `*.age` files come back as they were. Symlinks in a copy are skipped. A typo in the phrase is caught by its
 checksum group.
 
 ## What `kdx doctor` checks
@@ -316,6 +329,7 @@ checksum group.
 | `token-asleep` | a token is switched off, or will be within 14 days | `kdx users enable NAME` |
 | `token-rotation` | an old token still works until its grace ends | switch clients, or `kdx users rotate NAME --now` |
 | `secret-vault` | secrets in clear text, or a vault that does not open | `kdx secrets seal`; see "A lost master key" |
+| `secrets-in-git` | git would publish, or already tracks, `data/session.key`, `data/owner.key` or `data/users.json` | the `.gitignore` lines it prints; if they were ever committed, delete the `.key` files, restart and rotate the tokens |
 | `backup-key` | backups are encrypted and the phrase was never shown | `kdx backup key` |
 
 ## How it was tested

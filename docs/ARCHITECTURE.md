@@ -67,7 +67,8 @@ Shutdown reverses step 9, then closes logging. `stop()` runs even after a failed
 `start()`, and releases the lock last so a restarting daemon can claim it again.
 `core.lifecycle.stop_timeout` is the budget of the whole shutdown, not of each step: the control
 plane, jobs, children, the scheduler and every module share one deadline (`kernel/shutdown.py`),
-each step getting what is left, at least 0.1 s. A stop requested while modules start halts the
+each step getting what is left, at least 0.1 s; the control plane takes at most half, and waits
+only for requests in progress, never for an idle connection. A stop requested while modules start halts the
 start-up: modules not yet started are left alone.
 
 ## 3. Layered configuration flow
@@ -288,8 +289,8 @@ signal arrives while the log still names what came in (`v0.2.3`). SIGHUP is the 
 non-stopping signal: `SignalCoordinator` records the
 request, the lifecycle loop calls `Chassis.reload_config()`, the diff is published as
 `core.config.reloaded`, and each module's `on_config_reload` runs with its scoped
-config - after every `check_config_reload` accepted it, and undone for all if one fails. `core.reload.sighup` (default `true`) turns it off where the signal is noise. Other codes: `1` handled failure, `2` usage error, `3` configuration
-error.
+config - after every `check_config_reload` accepted it, and undone for all if one fails. `core.reload.sighup` (default `true`) turns it off where the signal is noise: the signal is then ignored. Other codes: `1` handled failure, `2` usage error, `3` configuration
+error, `141` the reader of a pipe left (`kdx logs | head`).
 
 ## 7. Threading model
 
@@ -371,6 +372,17 @@ themselves - `backup_engine`, `heartbeat`, and `system_info` together declare tw
 three diagnostic sets, and the routes `/api/v1/backup/plan` and
 `/api/v1/system/snapshot` - so the contract is proven inside the package that ships it.
 
+**Dependencies.** A module whose `depends_on` names an unknown module, one that failed or a cycle is
+not started: its state is `failed`, `kdx doctor` says why (error), and the others run. A dependency
+that is only switched off does not block it. `core.modules.strict_discovery: true` refuses the boot
+over such a problem, as over a module that does not load. A module that calls `sys.exit()` while it
+is imported is a module that does not load.
+
+**One bad part does not stop the rest.** An exception in a route becomes one log line and a `500`
+that says nothing about the reason; a request with `Transfer-Encoding` answers `411`, because its
+body is not read; a handler, subscriber or task that calls `sys.exit()` ends itself only; a client
+that takes nothing for 30 seconds loses its WebSocket.
+
 ## 9. Public API and versioning
 
 The package root `__all__` is the frozen public surface (core API `v2`): the module
@@ -438,12 +450,14 @@ any name `lock_name()` refuses are not locks and never look stale (`v0.2.5`).
 - **Spread and calendar slots** (`v0.5.0`). `schedule(..., jitter=, window=, days=)` and
   `schedule_at("mon 02:00-05:00", ...)` add random spread and wall-clock slots to the same
   scheduler. Interval waits stay on the monotonic clock; a slot is computed from the wall
-  clock once per run (`kernel/calendar.py`), so a restart never shifts a weekly job.
+  clock (`kernel/calendar.py`) and again when that clock jumps (a suspend, a correction;
+  `kernel/scheduler_clock.py`), so neither shifts a weekly job.
 - **Rate limiter** (`kernel/limiter.py`). Minimum gap, daily budget, cooldown; state in
   `data/limiters/<name>.json` under a named lock, so processes share it and restarts keep it.
   The limiter owns the decision "may I call now"; the caller owns the call.
 - **Supervised processes** (`kernel/process.py`). Children run in their own process group;
-  output goes to the log, a timeout or `shutdown()` kills the group, and shutdown ends them
+  output goes to the log, a timeout or `shutdown()` ends the whole group - politely, then for good -
+  and shutdown ends them
   before the scheduler and modules stop so no thread is stuck waiting on a child.
 - **Durable queue** (`kernel/queue.py`, module `job_queue`). Tasks as rows in a SQLite file
   with state, attempts and backoff; claiming is one `BEGIN IMMEDIATE`, so two workers or two
