@@ -6,16 +6,16 @@ import json
 from pathlib import Path
 from typing import Any
 
-from korodexios_core import Chassis, ChassisOptions
-from korodexios_core.cli.entry import main
-from korodexios_core.config.schema import ConfigKind
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.diagnostics import DiagnosticSeverity
-from korodexios_core.kernel.ipc import SCHEMA_PATH
-from korodexios_core.modules.backup_engine.module import BackupEngineModule
-from korodexios_core.modules.heartbeat.module import HeartbeatModule
-from korodexios_core.modules.system_info.module import SystemInfoModule
-from korodexios_core.paths import AppPaths
+from kdx_core import Chassis, ChassisOptions
+from kdx_core.cli.entry import main
+from kdx_core.config.schema import ConfigKind
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.diagnostics import DiagnosticSeverity
+from kdx_core.kernel.ipc import SCHEMA_PATH
+from kdx_core.modules.backup_engine.module import BackupEngineModule
+from kdx_core.modules.heartbeat.module import HeartbeatModule
+from kdx_core.modules.system_info.module import SystemInfoModule
+from kdx_core.paths import AppPaths
 
 from .conftest import PROJECT_CONFIG
 

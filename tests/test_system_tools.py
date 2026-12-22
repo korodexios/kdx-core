@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-import korodexios_core
-from korodexios_core.system_tools import windows_tool
+import kdx_core
+from kdx_core.system_tools import windows_tool
 
-SOURCE = Path(korodexios_core.__file__).parent
+SOURCE = Path(kdx_core.__file__).parent
 BARE = re.compile(r"""(?<!windows_tool)[\[(]\s*["'](taskkill|icacls|schtasks)["']""")
 
 
@@ -40,7 +40,7 @@ class _Completed:
 def test_owner_only_acl_grants_the_current_account_alone(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import korodexios_core.system_tools as tools
+    import kdx_core.system_tools as tools
 
     seen: list[list[str]] = []
     monkeypatch.setattr(tools.getpass, "getuser", lambda: "kleo")
@@ -66,7 +66,7 @@ def test_owner_only_acl_grants_the_current_account_alone(
 def test_owner_only_acl_reports_a_failing_tool(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import korodexios_core.system_tools as tools
+    import kdx_core.system_tools as tools
 
     monkeypatch.setattr(tools.getpass, "getuser", lambda: "kleo")
     monkeypatch.setattr(tools.subprocess, "run", lambda *a, **k: _Completed(5))
@@ -82,7 +82,7 @@ def test_owner_only_acl_reports_a_failing_tool(
 def test_owner_only_acl_without_an_account_starts_nothing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import korodexios_core.system_tools as tools
+    import kdx_core.system_tools as tools
 
     def no_user() -> str:
         raise KeyError("no account")

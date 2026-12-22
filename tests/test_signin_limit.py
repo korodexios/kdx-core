@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel import signin_limit
-from korodexios_core.kernel.signin_limit import FREE_TRIES, SignInLimiter
-from korodexios_core.kernel.user_passwords import set_password
-from korodexios_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
+from kdx_core.kernel import signin_limit
+from kdx_core.kernel.signin_limit import FREE_TRIES, SignInLimiter
+from kdx_core.kernel.user_passwords import set_password
+from kdx_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
 
 from .test_console_token import build, call
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from korodexios_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.cli.init_project import build_files, project_from_inputs
 
 from .test_ui_test import Recorder, run, web_project
 

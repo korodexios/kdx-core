@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.ipc import (
+from kdx_core.kernel.ipc import (
     RELOAD_PATH,
     ROUTES,
     RPC_PATH,
@@ -347,7 +347,7 @@ def test_discovery_client_calls_routes(tmp_path: Path) -> None:
 
 
 def test_rpc_answer_does_not_echo_a_secret_in_the_command(tmp_path: Path) -> None:
-    from korodexios_core.kernel.typed_secrets import declare_flags
+    from kdx_core.kernel.typed_secrets import declare_flags
 
     declare_flags(["--password"])
 

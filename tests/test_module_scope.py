@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core import Chassis, ChassisOptions, Disposables, IpcRoute
+from kdx_core import Chassis, ChassisOptions, Disposables, IpcRoute
 
 
 def _chassis(root: Path) -> Chassis:

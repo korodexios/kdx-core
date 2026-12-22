@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-import korodexios_core
-from korodexios_core import (
+import kdx_core
+from kdx_core import (
     Chassis,
     ChassisOptions,
     ContractDrift,
@@ -19,11 +19,11 @@ from korodexios_core import (
     project_identity,
     verify_contracts,
 )
-from korodexios_core.cli.entry import main
-from korodexios_core.config.layered import ConfigSource, LayeredConfig
-from korodexios_core.config.schema import ConfigField, ConfigKind, ConfigSchema
-from korodexios_core.constants import ExitCode
-from korodexios_core.version import __version__
+from kdx_core.cli.entry import main
+from kdx_core.config.layered import ConfigSource, LayeredConfig
+from kdx_core.config.schema import ConfigField, ConfigKind, ConfigSchema
+from kdx_core.constants import ExitCode
+from kdx_core.version import __version__
 
 PROJECT_KEYS = """
 core:
@@ -45,7 +45,7 @@ core:
 """
 
 PROBE_SOURCE = """
-from korodexios_core.kernel.contract import Module
+from kdx_core.kernel.contract import Module
 
 
 class Prober(Module):
@@ -380,5 +380,5 @@ def test_the_new_names_are_exported_from_the_package_root() -> None:
         "contract_rows",
         "verify_contracts",
     ):
-        assert name in korodexios_core.__all__, name + " is not exported"
-        assert getattr(korodexios_core, name) is not None
+        assert name in kdx_core.__all__, name + " is not exported"
+        assert getattr(kdx_core, name) is not None

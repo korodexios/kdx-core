@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.exceptions import LockTimeoutError
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.locks import NamedLock, NamedLockRegistry
-from korodexios_core.paths import AppPaths, is_lock_file_name
+from kdx_core.exceptions import LockTimeoutError
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.locks import NamedLock, NamedLockRegistry
+from kdx_core.paths import AppPaths, is_lock_file_name
 
 
 def make_registry(tmp_path: Path) -> NamedLockRegistry:
@@ -42,7 +42,7 @@ def test_a_payload_write_failure_withdraws_the_lock(
     def unwritable(*_args: object) -> int:
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr("korodexios_core.kernel.locks.os.ftruncate", unwritable)
+    monkeypatch.setattr("kdx_core.kernel.locks.os.ftruncate", unwritable)
     registry = make_registry(tmp_path)
     with pytest.raises(OSError):
         registry.acquire("index")

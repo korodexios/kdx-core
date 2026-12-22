@@ -12,12 +12,12 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli import proposal_paths
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import REDACTION
-from korodexios_core.kernel.chassis import Chassis, _required_role
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand
-from korodexios_core.kernel.mcp import (
+from kdx_core.cli import proposal_paths
+from kdx_core.cli.entry import main
+from kdx_core.constants import REDACTION
+from kdx_core.kernel.chassis import Chassis, _required_role
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand
+from kdx_core.kernel.mcp import (
     INVALID_PARAMS,
     MCP_PROTOCOL_VERSION,
     METHOD_NOT_FOUND,
@@ -29,9 +29,9 @@ from korodexios_core.kernel.mcp import (
     input_schema,
     tool_name,
 )
-from korodexios_core.kernel.typed_secrets import declare_command
-from korodexios_core.kernel.users import Caller, role_rank
-from korodexios_core.modules.mcp_server.module import (
+from kdx_core.kernel.typed_secrets import declare_command
+from kdx_core.kernel.users import Caller, role_rank
+from kdx_core.modules.mcp_server.module import (
     MCP_PATH,
     McpServerModule,
     client_configs,
@@ -343,7 +343,7 @@ def test_http_mcp_lists_and_calls_tools_with_a_bearer_token(live: Chassis) -> No
     base = live.ipc.discovery.base_url()  # type: ignore[union-attr]
     token = live.ipc.discovery_token  # type: ignore[union-attr]
     code, reply = post(base, rpc("initialize", {"protocolVersion": "2025-06-18"}), token)
-    assert code == 200 and reply["result"]["serverInfo"]["name"] == "korodexios"
+    assert code == 200 and reply["result"]["serverInfo"]["name"] == "kdx"
     code, _ = post(base, {"jsonrpc": "2.0", "method": "notifications/initialized"}, token)
     assert code == 202
     code, reply = post(base, rpc("tools/list"), token, bearer=False)
@@ -534,7 +534,7 @@ def test_client_configs_and_merge(tmp_path: Path) -> None:
 
 
 def test_agents_view_shows_how_to_connect_the_tools_and_the_configs(live: Chassis) -> None:
-    from korodexios_core.modules.mcp_server.agents_view import AGENTS_PATH
+    from kdx_core.modules.mcp_server.agents_view import AGENTS_PATH
 
     base = live.ipc.discovery.base_url()  # type: ignore[union-attr]
     viewer = live.users.add("watcher", "viewer")  # type: ignore[union-attr]

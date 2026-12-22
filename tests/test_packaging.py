@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.discovery import version_satisfies
-from korodexios_core.version import (
+from kdx_core.kernel.discovery import version_satisfies
+from kdx_core.version import (
     CORE_API_VERSION,
     __version__,
     format_version,
@@ -22,24 +22,24 @@ from korodexios_core.version import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_DIR = REPO_ROOT / "src" / "korodexios_core"
+PACKAGE_DIR = REPO_ROOT / "src" / "kdx_core"
 REQUIRED_WHEEL_ENTRIES = (
-    "korodexios_core/py.typed",
-    "korodexios_core/kernel/ipc.py",
-    "korodexios_core/cli/init_project.py",
-    "korodexios_core/modules/heartbeat/kdx_module.toml",
-    "korodexios_core/modules/system_info/kdx_module.toml",
-    "korodexios_core/modules/backup_engine/kdx_module.toml",
-    "korodexios_core/modules/web_console/kdx_module.toml",
-    "korodexios_core/modules/web_console/static/shell.html",
-    "korodexios_core/modules/web_console/static/shell.js",
-    "korodexios_core/modules/web_console/static/shell-builtin.js",
-    "korodexios_core/modules/web_console/static/shell-help.js",
-    "korodexios_core/modules/web_console/static/shell-settings.js",
-    "korodexios_core/modules/web_console/static/shell-signin.js",
-    "korodexios_core/modules/web_console/static/shell-frame.js",
-    "korodexios_core/modules/web_console/static/shell.css",
-    "korodexios_core/modules/web_console/static/console.html",
+    "kdx_core/py.typed",
+    "kdx_core/kernel/ipc.py",
+    "kdx_core/cli/init_project.py",
+    "kdx_core/modules/heartbeat/kdx_module.toml",
+    "kdx_core/modules/system_info/kdx_module.toml",
+    "kdx_core/modules/backup_engine/kdx_module.toml",
+    "kdx_core/modules/web_console/kdx_module.toml",
+    "kdx_core/modules/web_console/static/shell.html",
+    "kdx_core/modules/web_console/static/shell.js",
+    "kdx_core/modules/web_console/static/shell-builtin.js",
+    "kdx_core/modules/web_console/static/shell-help.js",
+    "kdx_core/modules/web_console/static/shell-settings.js",
+    "kdx_core/modules/web_console/static/shell-signin.js",
+    "kdx_core/modules/web_console/static/shell-frame.js",
+    "kdx_core/modules/web_console/static/shell.css",
+    "kdx_core/modules/web_console/static/console.html",
 )
 REQUIRED_SDIST_ENTRIES = (
     "AGENTS.md",
@@ -55,7 +55,7 @@ REQUIRED_SDIST_ENTRIES = (
     "kdx.yml",
     "pyproject.toml",
     "Makefile",
-    "src/korodexios_core/py.typed",
+    "src/kdx_core/py.typed",
     "tests/test_ipc.py",
     "tests/test_init_project.py",
     "tests/test_logs.py",
@@ -87,8 +87,8 @@ def test_hatch_version_pattern_matches_the_declared_version() -> None:
 
 def test_version_string_is_well_formed_and_accepted_by_modules() -> None:
     info = parse_version(__version__)
-    assert (info.major, info.minor, info.patch) == (0, 16, 0), __version__
-    expected = f"korodexios-core {__version__} (core api v{CORE_API_VERSION}, python chassis)"
+    assert (info.major, info.minor, info.patch) == (0, 17, 0), __version__
+    expected = f"kdx-core {__version__} (core api v{CORE_API_VERSION}, python chassis)"
     assert format_version() == expected
     assert version_satisfies(__version__, ">=0.1,<1.0") is True
 
@@ -99,10 +99,8 @@ def test_py_typed_marker_ships_with_the_package() -> None:
 
 def test_console_scripts_are_declared() -> None:
     scripts = read_pyproject()["project"]["scripts"]
-    expected = "korodexios_core.cli.launch:main"
-    assert scripts["kdx"] == expected
-    assert scripts["korodexios"] == expected
-    assert len(scripts) == 2, "every console script must reach the same entry point"
+    expected = "kdx_core.cli.launch:main"
+    assert scripts == {"kdx": expected}
 
 
 def build_distribution(tmp_path: Path) -> tuple[Path, Path]:
@@ -229,9 +227,9 @@ def test_built_distributions_exclude_state_logs_and_dev_leftovers(
     for stray in (
         "var/logs/chassis.log",
         "var/lib/backups/2026-10-20/payload.bin",
-        "src/korodexios_core/kdx.log",
-        "src/korodexios_core/stage.tmp",
-        "src/korodexios_core/kernel/__pycache__/ipc.cpython-312.pyc",
+        "src/kdx_core/kdx.log",
+        "src/kdx_core/stage.tmp",
+        "src/kdx_core/kernel/__pycache__/ipc.cpython-312.pyc",
         ".pytest_cache/v/cache/lastfailed",
         ".coverage",
         "htmlcov/index.html",

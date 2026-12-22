@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.rpc_exit import rpc_exit_code
-from korodexios_core.kernel.cli_contract import CliCommand
+from kdx_core.cli.entry import main
+from kdx_core.cli.rpc_exit import rpc_exit_code
+from kdx_core.kernel.cli_contract import CliCommand
 from tests.conftest import PROJECT_CONFIG
 from tests.test_ipc import base_args, ipc_chassis
 

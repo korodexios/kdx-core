@@ -8,15 +8,15 @@ import time
 
 import pytest
 
-from korodexios_core.exceptions import ChassisError
-from korodexios_core.kernel.async_runtime import AsyncRuntime
-from korodexios_core.kernel.diagnostics import (
+from kdx_core.exceptions import ChassisError
+from kdx_core.kernel.async_runtime import AsyncRuntime
+from kdx_core.kernel.diagnostics import (
     DiagnosticCheck,
     DiagnosticSeverity,
     aggregate_diagnostics,
     diagnostic_check,
 )
-from korodexios_core.kernel.supervision import WorkerRecord, WorkerSupervisor
+from kdx_core.kernel.supervision import WorkerRecord, WorkerSupervisor
 
 
 def make_thread(

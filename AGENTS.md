@@ -1,4 +1,4 @@
-# AGENTS.md - korodexios-core
+# AGENTS.md - kdx-core
 
 Working agreement for anyone editing this chassis repository. The chassis is a
 foundation, not an application: every line here protects that role.
@@ -20,7 +20,7 @@ documented fallback for a host that has none of it.
 make install      # uv (or pip) editable install with the dev extra
 make check        # ruff + mypy --strict + pytest, in that order
 make lint         # ruff check src tests
-make typecheck    # mypy, strict, over korodexios_core
+make typecheck    # mypy, strict, over kdx_core
 make test         # pytest -q
 make coverage     # pytest -q with the coverage floor (91%) enforced
 make demo         # scripted end-to-end tour of the CLI
@@ -31,11 +31,11 @@ kdx logs -n 50    # the rotating log file, no POSIX tail required
 
 ## Layout
 
-- `src/korodexios_core/kernel/` - the microkernel: contract, discovery, registry,
+- `src/kdx_core/kernel/` - the microkernel: contract, discovery, registry,
   chassis, signals, IPC. Infrastructure only; no product knowledge.
-- `src/korodexios_core/modules/` - built-in proof modules. This directory is a pure
+- `src/kdx_core/modules/` - built-in proof modules. This directory is a pure
   discovery root: adding code here is the intended extension point.
-- `src/korodexios_core/cli/` - thin clients: argparse surface, rich wizard, core
+- `src/kdx_core/cli/` - thin clients: argparse surface, rich wizard, core
   commands, project templating (`init_project.py`), scaffolding (`scaffold.py`).
 - `tests/` - pytest, no network, no sleeps longer than one lifecycle tick.
 - `var/` - runtime state (logs, `chassis.ipc`, `chassis.lock`, `locks/`); never committed.
@@ -47,7 +47,7 @@ kdx logs -n 50    # the rotating log file, no POSIX tail required
    shutdown. The CLI and any other front end are thin clients of that core.
 2. **Zero stubs.** No TODO bodies, no `pass` placeholders, no mock returns. If a
    branch exists, it runs.
-3. **Precedence is sacred.** CLI > env (`KDX_*`, then `KORODEXIOS_*`) >
+3. **Precedence is sacred.** CLI > env (`KDX_*`) >
    `kdx.local.yml` > `kdx.yml` > defaults. Read configuration through
    `LayeredConfig`, never `os.environ`.
 4. **Clean shutdown.** Whatever `start()` acquires, `stop()` releases inside
@@ -83,5 +83,4 @@ PyYAML and rich.
 
 Quote the failing command before and after the fix. `make check` is the bar;
 `kdx init` output must stay lint-clean, type-clean, and runnable. The console installs
-one entry point under two names: `kdx` (primary short alias) and `korodexios` (canonical).
-Docs and help lead with `kdx`.
+one command, `kdx`.

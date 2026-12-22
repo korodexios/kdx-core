@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import ProjectError, build_files, project_from_inputs
-from korodexios_core.cli.ui_add import add_tier, tier_files
-from korodexios_core.cli.ui_app import APP_ROOT, APP_TIERS, app_files
-from korodexios_core.cli.ui_types import render_types
-from korodexios_core.kernel import ui_embed
-from korodexios_core.kernel.ui_manifest import build_manifest
-from korodexios_core.kernel.ui_tiers import guide, tier_names
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import ProjectError, build_files, project_from_inputs
+from kdx_core.cli.ui_add import add_tier, tier_files
+from kdx_core.cli.ui_app import APP_ROOT, APP_TIERS, app_files
+from kdx_core.cli.ui_types import render_types
+from kdx_core.kernel import ui_embed
+from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.ui_tiers import guide, tier_names
 
 from .test_ipc import base_args
 from .test_ipc_routes import make_server, probe_routes
@@ -86,7 +86,7 @@ def test_vue_is_a_tier_everywhere_an_agent_looks() -> None:
 
 
 def test_the_client_and_the_shell_speak_embed_protocol_v1() -> None:
-    from korodexios_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.module import STATIC_DIR
 
     auth = (APP_ROOT / "common" / "src" / "kdx" / "auth.ts").read_text(encoding="utf-8")
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
@@ -234,7 +234,7 @@ def test_refresh_on_names_event_prefixes_and_is_checked() -> None:
 
 
 def test_a_media_column_is_kept_and_the_shell_draws_it_safely() -> None:
-    from korodexios_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.module import STATIC_DIR
 
     panel, issues = _panel(columns=[{"key": "file", "kind": "media"}, "name"])
     assert panel["columns"][0] == {"key": "file", "label": "file", "kind": "media"} and not issues

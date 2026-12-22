@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.kernel.i18n_extract import scan_tree
-from korodexios_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.i18n_extract import scan_tree
+from kdx_core.kernel.ui_manifest import build_manifest
 
 PANELS = [
     {
@@ -159,8 +159,8 @@ def test_open_column_validates_target() -> None:
 
 
 def test_prose_is_a_cell_kind() -> None:
-    from korodexios_core.kernel.ui_cells import CELL_KINDS
-    from korodexios_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.kernel.ui_cells import CELL_KINDS
+    from kdx_core.modules.web_console.module import STATIC_DIR
 
     assert "prose" in CELL_KINDS and "open" in CELL_KINDS
     manifest = one(panels=[_table({"key": "text", "label": "Proposed text", "kind": "prose"})])

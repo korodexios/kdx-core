@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
+from kdx_core.cli.entry import main
 
 
 def _run(capsys: pytest.CaptureFixture[str], home: Path, *args: str) -> str:

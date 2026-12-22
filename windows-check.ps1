@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    korodexios-core manual Windows test harness.
+    kdx-core manual Windows test harness.
 
 .DESCRIPTION
     Runs the full check bar (ruff + mypy --strict + pytest with the coverage
@@ -81,7 +81,7 @@ function Find-RepoRoot {
             $dir = $dir.Parent
         }
     }
-    throw "pyproject.toml not found: run this from the korodexios-core repository root."
+    throw "pyproject.toml not found: run this from the kdx-core repository root."
 }
 
 function Get-TailLines {
@@ -581,7 +581,7 @@ try {
     # tests (signal handling, flock, ...) skip; it measured ~89% at v0.6.x, so this
     # stays 88 until a Windows run measures the current total - then raise it.
     $covFloor = 88
-    Invoke-Cmd -Command ($script:PyTestCmd + @("-q", "--cov=korodexios_core", "--cov-report=term-missing", "--cov-fail-under=$covFloor")) -Label "tests_pytest_cov" | Out-Null
+    Invoke-Cmd -Command ($script:PyTestCmd + @("-q", "--cov=kdx_core", "--cov-report=term-missing", "--cov-fail-under=$covFloor")) -Label "tests_pytest_cov" | Out-Null
 
     if (-not $SkipRuntime) {
         Write-Step "== CLI smoke ==" "Cyan"
@@ -630,7 +630,7 @@ finally {
     }
 
     $header = New-Object System.Collections.Generic.List[string]
-    $header.Add("# korodexios-core Windows check report")
+    $header.Add("# kdx-core Windows check report")
     $header.Add("")
     $header.Add(("RESULT: {0}" -f $verdict))
     $header.Add(("Failing steps: {0}" -f $fails))

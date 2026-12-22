@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.modules.job_queue.module import JobQueueModule
+from kdx_core.modules.job_queue.module import JobQueueModule
 
 
 class SlowCount(int):

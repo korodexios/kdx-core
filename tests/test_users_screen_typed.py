@@ -16,19 +16,19 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import REDACTION
-from korodexios_core.kernel.audit import AUDIT_FILE_NAME, read_audit
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.cli_contract import CliArgument, add_command_arguments
-from korodexios_core.kernel.typed_secrets import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import REDACTION
+from kdx_core.kernel.audit import AUDIT_FILE_NAME, read_audit
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.cli_contract import CliArgument, add_command_arguments
+from kdx_core.kernel.typed_secrets import (
     Strict,
     declare_command,
     hide_undeclared,
     known_flags,
 )
-from korodexios_core.kernel.user_passwords import check_password
-from korodexios_core.modules.web_console.describe import describe_argument
+from kdx_core.kernel.user_passwords import check_password
+from kdx_core.modules.web_console.describe import describe_argument
 
 from .test_console_token import build, call
 from .test_ipc import base_args

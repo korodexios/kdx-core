@@ -7,7 +7,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from korodexios_core.cli.init_project import COVERAGE_FLOOR, build_files, project_from_inputs
+from kdx_core.cli.init_project import COVERAGE_FLOOR, build_files, project_from_inputs
 
 
 def seeded(tmp_path: Path, name: str) -> Path:
@@ -162,7 +162,7 @@ def test_the_seed_measures_coverage_audits_and_offers_hooks() -> None:
 
 def test_the_seed_ignores_the_databases_and_resolves_its_python(tmp_path: Path) -> None:
     """Review 2026-11-08, Q1 and Q2."""
-    from korodexios_core.cli.init_project import _gitignore, _makefile, project_from_inputs
+    from kdx_core.cli.init_project import _gitignore, _makefile, project_from_inputs
 
     ignored = _gitignore().splitlines()
     assert "data/db/" in ignored, "a project database is user data and stays out of git"

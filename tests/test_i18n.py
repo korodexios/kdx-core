@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.i18n import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.i18n import (
     CORE_DOMAIN,
     I18n,
     build_i18n,
@@ -189,9 +189,9 @@ def test_locale_show_and_list(capsys, project_root: Path) -> None:
     assert code == 0 and "jazyk" in out and "command line" in out
 
     code, out = run(project_root, capsys, "locale", "list")
-    assert code == 0 and "korodexios" in out and "cs, de, en, es, fr, pl, sk" in out
+    assert code == 0 and "kdx" in out and "cs, de, en, es, fr, pl, sk" in out
     code, out = run(project_root, capsys, "locale", "list", "--json")
-    assert json.loads(out)["domains"]["korodexios"] == ["cs", "de", "en", "es", "fr", "pl", "sk"]
+    assert json.loads(out)["domains"]["kdx"] == ["cs", "de", "en", "es", "fr", "pl", "sk"]
 
 
 def test_locale_set_writes_the_local_file_and_wins_over_the_default(
@@ -262,7 +262,7 @@ def test_doctor_names_the_language(capsys, project_root: Path) -> None:
 
 
 def test_the_renderer_translates_fixed_text_only() -> None:
-    from korodexios_core.cli import render
+    from kdx_core.cli import render
 
     service = build_i18n("sk")
     render.set_translator(service.translate)
@@ -295,7 +295,7 @@ def test_command_help_is_translated_but_names_are_not(capsys, project_root: Path
 
 
 def test_extraction_finds_ui_text_and_skips_names() -> None:
-    from korodexios_core.kernel.i18n_extract import scan_source
+    from kdx_core.kernel.i18n_extract import scan_source
 
     source = (
         "CliCommand(name='run', help='Start it.')\n"
@@ -327,7 +327,7 @@ def test_extraction_finds_ui_text_and_skips_names() -> None:
 
 
 def test_extract_check_merge_and_stale(tmp_path: Path, capsys, project_root: Path) -> None:
-    from korodexios_core.kernel.i18n_extract import compose_po, render_pot
+    from kdx_core.kernel.i18n_extract import compose_po, render_pot
 
     messages = {"hello": "a.py:1", "new one": "a.py:2"}
     pot = render_pot("demo", messages)
@@ -336,7 +336,7 @@ def test_extract_check_merge_and_stale(tmp_path: Path, capsys, project_root: Pat
     assert 'msgid "new one"' in merged and 'msgstr "ahoj"' in merged and not applied
     assert '#~ msgid "bye {name}"' in merged or "dovidenia" in merged  # kept as obsolete, not live
     assert all(e.msgid != "bye {name}" for e in parse_po(merged))
-    from korodexios_core.kernel.i18n_extract import tidy_po
+    from kdx_core.kernel.i18n_extract import tidy_po
 
     assert "dovidenia" not in tidy_po(merged)[0]
     returned = render_pot("demo", {**messages, "bye {name}": "a.py:3"})
@@ -361,12 +361,12 @@ def test_extract_check_merge_and_stale(tmp_path: Path, capsys, project_root: Pat
 def test_extract_writes_template_and_updates_translations(
     monkeypatch, tmp_path: Path, capsys, project_root: Path
 ) -> None:
-    from korodexios_core.kernel import i18n as i18n_module
+    from kdx_core.kernel import i18n as i18n_module
 
     locales = make_domain(tmp_path)
     monkeypatch.setattr(i18n_module, "core_locales_dir", lambda: locales)
     monkeypatch.setattr(
-        "korodexios_core.kernel.chassis.build_i18n",
+        "kdx_core.kernel.chassis.build_i18n",
         lambda configured: _demo(locales, configured),
     )
     source = tmp_path / "src"
@@ -396,7 +396,7 @@ def _with_demo_domain(monkeypatch, tmp_path: Path) -> Path:
         POT + '\n#: a.py:3\nmsgid "n files in {path}"\nmsgstr ""\n', encoding="utf-8"
     )
     monkeypatch.setattr(
-        "korodexios_core.kernel.chassis.build_i18n",
+        "kdx_core.kernel.chassis.build_i18n",
         lambda configured: _demo(locales, configured),
     )
     return locales
@@ -485,7 +485,7 @@ def test_add_needs_a_template(monkeypatch, tmp_path: Path, capsys, project_root:
 
 
 def test_tr_fills_fields_with_and_without_a_translator() -> None:
-    from korodexios_core.cli import render
+    from kdx_core.cli import render
 
     assert render.tr("{n} file(s)", n=3) == "3 file(s)"
     assert render.tr("plain") == "plain"
@@ -501,7 +501,7 @@ def test_tr_fills_fields_with_and_without_a_translator() -> None:
 def test_stderr_is_never_translated(capsys) -> None:
     import sys
 
-    from korodexios_core.cli import render
+    from kdx_core.cli import render
 
     render.set_translator(build_i18n("sk").translate)
     try:
@@ -523,15 +523,15 @@ def test_every_shipped_language_translates_the_ui(locale: str) -> None:
 
 
 def test_kdx_locale_is_the_short_name_of_core_locale() -> None:
-    from korodexios_core.config.loaders import normalize_env_key
+    from kdx_core.config.loaders import normalize_env_key
 
     assert normalize_env_key("KDX_LOCALE") == "core.locale"
-    assert normalize_env_key("KORODEXIOS_LOCALE") == "core.locale"
+    assert normalize_env_key("KDX_LOCALE") == "core.locale"
     assert normalize_env_key("KDX_CORE__LOCALE") == "core.locale"
 
 
 def test_playbook_is_printed_written_and_seeded(capsys, project_root: Path, tmp_path: Path) -> None:
-    from korodexios_core.cli.init_project import build_files, project_from_inputs
+    from kdx_core.cli.init_project import build_files, project_from_inputs
 
     write_root(project_root)
     code, out = run(project_root, capsys, "--locale", "sk", "playbook")
@@ -547,8 +547,8 @@ def test_playbook_is_printed_written_and_seeded(capsys, project_root: Path, tmp_
 
 
 def test_core_report_words_stay_out_of_a_project_domain(tmp_path: Path) -> None:
-    from korodexios_core.kernel.i18n import CORE_DOMAIN
-    from korodexios_core.kernel.i18n_extract import scan_tree
+    from kdx_core.kernel.i18n import CORE_DOMAIN
+    from kdx_core.kernel.i18n_extract import scan_tree
 
     (tmp_path / "m.py").write_text("write_line('hello')\n", encoding="utf-8")
     project = scan_tree(tmp_path, domain="demo")
@@ -559,7 +559,7 @@ def test_core_report_words_stay_out_of_a_project_domain(tmp_path: Path) -> None:
 
 
 def test_data_kept_english_is_shown_translated_in_the_terminal(capsys, project_root: Path) -> None:
-    from korodexios_core.cli.entry import main
+    from kdx_core.cli.entry import main
 
     args = ["--home", str(project_root), "--no-log-file", "--no-color", "--locale", "sk"]
     assert main([*args, "ui", "guide"]) == 0
@@ -585,7 +585,7 @@ class _Config:
         return self.configured if self.configured is not None else default
 
     def source_of(self, key: str) -> object:
-        from korodexios_core.config.layered import ConfigSource
+        from kdx_core.config.layered import ConfigSource
 
         return None if self.configured is None else ConfigSource.FILE
 
@@ -599,7 +599,7 @@ def _page_context(root: Path, configured: str | None = None, locale: str = "en")
 
 
 def _request(query: str = "", accept: str = "") -> object:
-    from korodexios_core.kernel import IpcRequest
+    from kdx_core.kernel import IpcRequest
 
     return IpcRequest(
         method="GET",
@@ -610,7 +610,7 @@ def _request(query: str = "", accept: str = "") -> object:
 
 
 def test_request_locale_order(tmp_path: Path) -> None:
-    from korodexios_core.kernel import request_locale
+    from kdx_core.kernel import request_locale
 
     plain = _page_context(tmp_path)
     assert request_locale(plain, _request("sk"), "demo") == "sk"  # the query first
@@ -625,7 +625,7 @@ def test_request_locale_order(tmp_path: Path) -> None:
 
 
 def test_request_locale_person_beats_config(tmp_path: Path) -> None:
-    from korodexios_core.kernel import request_locale
+    from kdx_core.kernel import request_locale
 
     context = _page_context(tmp_path, "en", "en")
     assert request_locale(context, _request("", "sk-SK,sk;q=0.9"), "demo") == "sk"
@@ -634,7 +634,7 @@ def test_request_locale_person_beats_config(tmp_path: Path) -> None:
 
 
 def test_request_locale_config_is_default(tmp_path: Path) -> None:
-    from korodexios_core.kernel import request_locale
+    from kdx_core.kernel import request_locale
 
     sk = _page_context(tmp_path, "sk", "en")
     assert request_locale(sk, _request(), "demo") == "sk"  # the person sent nothing
@@ -647,7 +647,7 @@ def test_request_locale_config_is_default(tmp_path: Path) -> None:
 def test_translate_reads_changed_catalogue(tmp_path: Path) -> None:
     import os
 
-    from korodexios_core.kernel import translate
+    from kdx_core.kernel import translate
 
     context = _page_context(tmp_path)
     assert translate("hello", "demo", "sk", context) == "ahoj"
@@ -659,7 +659,7 @@ def test_translate_reads_changed_catalogue(tmp_path: Path) -> None:
 
 
 def test_translate_uses_the_domain_in_the_given_locale(tmp_path: Path) -> None:
-    from korodexios_core.kernel import translate
+    from kdx_core.kernel import translate
 
     context = _page_context(tmp_path)
     assert translate("hello", "demo", "sk", context) == "ahoj"
@@ -669,7 +669,7 @@ def test_translate_uses_the_domain_in_the_given_locale(tmp_path: Path) -> None:
 
 
 def test_translate_reads_a_catalogue_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from korodexios_core.kernel import i18n, translate
+    from kdx_core.kernel import i18n, translate
 
     reads: list[Path] = []
     real = i18n._read_entries
@@ -681,7 +681,7 @@ def test_translate_reads_a_catalogue_once(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 def test_manifest_carries_module_messages_for_locale(tmp_path: Path) -> None:
-    from korodexios_core.kernel.ui_manifest import build_manifest
+    from kdx_core.kernel.ui_manifest import build_manifest
 
     service = I18n("sk")
     service.register("demo", make_domain(tmp_path))
@@ -697,7 +697,7 @@ def test_manifest_carries_module_messages_for_locale(tmp_path: Path) -> None:
 
 
 def test_manifest_without_domain_has_no_messages(tmp_path: Path) -> None:
-    from korodexios_core.kernel.ui_manifest import build_manifest
+    from kdx_core.kernel.ui_manifest import build_manifest
 
     service = I18n("sk")
     service.register("demo", make_domain(tmp_path))
@@ -719,10 +719,10 @@ def test_manifest_without_domain_has_no_messages(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "first",
     [
-        "from korodexios_core.kernel.page_locale import translate",
-        "from korodexios_core.kernel import translate",
-        "import korodexios_core.kernel.page_locale",
-        "import korodexios_core.kernel.page_locale as pl; pl.translate",
+        "from kdx_core.kernel.page_locale import translate",
+        "from kdx_core.kernel import translate",
+        "import kdx_core.kernel.page_locale",
+        "import kdx_core.kernel.page_locale as pl; pl.translate",
     ],
 )
 def test_request_locale_is_the_function_after_any_import_order(first: str) -> None:
@@ -731,11 +731,11 @@ def test_request_locale_is_the_function_after_any_import_order(first: str) -> No
 
     code = (
         f"{first}\n"
-        "import korodexios_core.kernel as k\n"
-        "from korodexios_core.kernel import request_locale\n"
+        "import kdx_core.kernel as k\n"
+        "from kdx_core.kernel import request_locale\n"
         "assert callable(request_locale) and k.request_locale is request_locale\n"
         "import importlib.util\n"
-        "assert importlib.util.find_spec('korodexios_core.kernel.request_locale') is None\n"
+        "assert importlib.util.find_spec('kdx_core.kernel.request_locale') is None\n"
     )
     done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
@@ -744,7 +744,7 @@ def test_request_locale_is_the_function_after_any_import_order(first: str) -> No
 def test_translate_reads_a_catalogue_edited_within_the_same_tick(tmp_path: Path) -> None:
     import os
 
-    from korodexios_core.kernel import translate
+    from kdx_core.kernel import translate
 
     context = _page_context(tmp_path)
     assert translate("hello", "demo", "sk", context) == "ahoj"

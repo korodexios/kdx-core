@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
 
 
 def test_the_reported_argv_masks_secret_flags_and_url_passwords(

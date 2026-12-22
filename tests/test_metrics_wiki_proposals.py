@@ -12,20 +12,20 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.proposal import (
+from kdx_core.cli.entry import main
+from kdx_core.cli.proposal import (
     _send,
     issue_text,
     similar_issues,
     write_proposal,
 )
-from korodexios_core.cli.proposal_paths import proposals_dir
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.cli_contract import CliRequest
-from korodexios_core.kernel.metrics import MetricsError, MetricsRegistry, Sample
-from korodexios_core.modules.metrics.module import METRICS_PATH, SNAPSHOT_EVENT, MetricsModule
-from korodexios_core.modules.system_info.collector import host_samples
-from korodexios_core.modules.wiki.pages import (
+from kdx_core.cli.proposal_paths import proposals_dir
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.cli_contract import CliRequest
+from kdx_core.kernel.metrics import MetricsError, MetricsRegistry, Sample
+from kdx_core.modules.metrics.module import METRICS_PATH, SNAPSHOT_EVENT, MetricsModule
+from kdx_core.modules.system_info.collector import host_samples
+from kdx_core.modules.wiki.pages import (
     check_pages,
     render_page,
     scan,
@@ -86,7 +86,7 @@ def test_bad_metrics_are_refused(action: Any) -> None:
 
 
 def test_series_are_bounded_and_special_values_render() -> None:
-    from korodexios_core.kernel import metrics as module
+    from kdx_core.kernel import metrics as module
 
     registry = MetricsRegistry()
     gauge = registry.gauge("g")
@@ -350,7 +350,7 @@ def test_write_proposal_fills_sections_and_exports_without_the_project(tmp_path:
     title, body = issue_text(path)
     assert title == "[core-proposal] Histograms in metrics"
     assert tmp_path.name not in body and "Raised in: (not shared)" in body
-    assert "Issue:" not in body and "Environment: korodexios-core" in body
+    assert "Issue:" not in body and "Environment: kdx-core" in body
     assert tmp_path.name in issue_text(path, with_project=True)[1]
     with pytest.raises(ValueError):
         write_proposal(tmp_path, "  !!  ")
@@ -372,7 +372,7 @@ class FakeGh:
             return subprocess.CompletedProcess(
                 argv,
                 self.create_code,
-                "https://github.com/korodexios/korodexios-core/issues/42\n"
+                "https://github.com/korodexios/kdx-core/issues/42\n"
                 if not self.create_code
                 else "",
                 "not logged in" if self.create_code else "",
@@ -422,8 +422,8 @@ def test_send_shows_asks_dedupes_and_records(capsys, project_root: Path, monkeyp
     assert not any(call[1:3] == ["issue", "create"] for call in gh.calls)
     assert send(chassis, gh, confirm=True) == 0
     create = next(call for call in gh.calls if call[1:3] == ["issue", "create"])
-    assert create[create.index("--repo") + 1] == "korodexios/korodexios-core"
-    assert "Issue: https://github.com/korodexios/korodexios-core/issues/42" in path.read_text(
+    assert create[create.index("--repo") + 1] == "korodexios/kdx-core"
+    assert "Issue: https://github.com/korodexios/kdx-core/issues/42" in path.read_text(
         encoding="utf-8"
     )
     assert not path.with_suffix(".issue.md").exists()

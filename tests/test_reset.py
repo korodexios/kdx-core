@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.ipc import DISCOVERY_NAME, IpcDiscovery
-from korodexios_core.kernel.reset import ResetEntry, ResetError, apply_reset, plan_reset
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.ipc import DISCOVERY_NAME, IpcDiscovery
+from kdx_core.kernel.reset import ResetEntry, ResetError, apply_reset, plan_reset
 
 from .test_ipc import base_args
 

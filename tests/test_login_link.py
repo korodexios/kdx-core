@@ -20,8 +20,8 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.cli_contract import CliRequest
-from korodexios_core.modules.web_console.login_link import (
+from kdx_core.kernel.cli_contract import CliRequest
+from kdx_core.modules.web_console.login_link import (
     CODE_SECONDS,
     LOGIN_CODE_PATH,
     LOGIN_PATH,
@@ -46,7 +46,7 @@ def _kdx(project_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     """Run the CLI as its own process, as a person in another terminal would."""
     env = {**os.environ, "BROWSER": "true"}
     return subprocess.run(
-        [sys.executable, "-m", "korodexios_core", *base_args(project_root), *args],
+        [sys.executable, "-m", "kdx_core", *base_args(project_root), *args],
         capture_output=True,
         text=True,
         timeout=60,
@@ -91,7 +91,7 @@ def test_the_browser_gets_the_one_time_link(chassis: Any, monkeypatch: pytest.Mo
 
 def _remote_link(chassis: Any) -> Any:
     """'kdx ui' in this process shares the module with the daemon: ask the daemon itself."""
-    from korodexios_core.modules.web_console.login_cli import console_url, login_url
+    from kdx_core.modules.web_console.login_cli import console_url, login_url
 
     def link(discovery: Any, page: str = "", **_: Any) -> tuple[str, str]:
         status, data, _ = call(chassis, "POST", LOGIN_CODE_PATH, {"X-Kdx-Token": TOKEN}, {})

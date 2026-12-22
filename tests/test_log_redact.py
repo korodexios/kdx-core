@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from korodexios_core.kernel.log_redact import redacted
+from kdx_core.kernel.log_redact import redacted
 
 from .test_console_token import build, call
 from .test_password_login import Tap, attach

@@ -15,9 +15,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.kernel.contract import Module
-from korodexios_core.kernel.discovery import ModuleSpec
-from korodexios_core.kernel.reload import reload_guarded
+from kdx_core.kernel.contract import Module
+from kdx_core.kernel.discovery import ModuleSpec
+from kdx_core.kernel.reload import reload_guarded
 
 from .test_chassis_v2 import make_chassis, write_root
 

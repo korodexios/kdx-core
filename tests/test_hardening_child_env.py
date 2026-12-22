@@ -7,14 +7,14 @@ import sys
 
 import pytest
 
-from korodexios_core.kernel.process import ProcessSupervisor
+from kdx_core.kernel.process import ProcessSupervisor
 
 PY = sys.executable
 DUMP = "import json, os; print(json.dumps(dict(os.environ)))"
 SECRETS = {
     "KDX_CORE__IPC__TOKEN": "shared-admin-token",
     "KDX_MODULES__WEBHOOKS__SECRET": "hook-secret",
-    "KORODEXIOS_MODULES__S3__API_KEY": "s3-key",
+    "KDX_MODULES__S3__API_KEY": "s3-key",
 }
 PLAIN = {"KDX_CORE__LOG__LEVEL": "debug", "KDX_LOCALE": "sk", "PATH_EXTRA_PROBE": "1"}
 

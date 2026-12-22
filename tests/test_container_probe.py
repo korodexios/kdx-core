@@ -5,10 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import build_files, project_from_inputs
-from korodexios_core.cli.ux import UserExperience
-from korodexios_core.kernel.container_probe import (
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.cli.ux import UserExperience
+from kdx_core.kernel.container_probe import (
     parse_id_map,
     parse_subids,
     passwd_ids,
@@ -188,7 +188,7 @@ def test_a_missing_tun_device_is_noted_for_podman_only() -> None:
 # -- kdx container fix: explain, ask, let sudo ask for the password ------------------------
 
 
-from korodexios_core.cli import container_doctor
+from kdx_core.cli import container_doctor
 
 STEPS = [
     ["sudo", "sed", "-i", "s/^alice:1:2$/alice:10000:55534/", "/etc/subuid"],

@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.kernel.diagnostics import DiagnosticSeverity
-from korodexios_core.modules.system_info import MODULE, SystemInfoModule, collector
-from korodexios_core.modules.system_info import module as system_info_module
-from korodexios_core.modules.system_info.collector import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.diagnostics import DiagnosticSeverity
+from kdx_core.modules.system_info import MODULE, SystemInfoModule, collector
+from kdx_core.modules.system_info import module as system_info_module
+from kdx_core.modules.system_info.collector import (
     cpu_snapshot,
     disk_snapshot,
     format_bytes,
@@ -25,14 +25,14 @@ from korodexios_core.modules.system_info.collector import (
     os_snapshot,
     uptime_snapshot,
 )
-from korodexios_core.modules.system_info.module import (
+from kdx_core.modules.system_info.module import (
     LOAD_EVENT,
     WATCH_LOAD_DEFAULT,
     WATCHER_NAME,
     WATCHER_THREAD,
 )
-from korodexios_core.paths import AppPaths
-from korodexios_core.units import DEFAULT_PAGE_SIZE, page_size, sysconf_value
+from kdx_core.paths import AppPaths
+from kdx_core.units import DEFAULT_PAGE_SIZE, page_size, sysconf_value
 from tests.test_chassis import build_chassis
 
 

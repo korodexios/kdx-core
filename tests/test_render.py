@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import io
 
-from korodexios_core.cli.render import write_line, write_status
-from korodexios_core.constants import TAG_ALIASES, TAG_OK, tags_for
+from kdx_core.cli.render import write_line, write_status
+from kdx_core.constants import TAG_ALIASES, TAG_OK, tags_for
 
 
 def latin_stream() -> io.TextIOWrapper:

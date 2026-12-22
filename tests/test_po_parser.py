@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from korodexios_core.kernel.po import parse_po, unquote
+from kdx_core.kernel.po import parse_po, unquote
 
 
 def pairs(text: str) -> list[tuple[str, str]]:

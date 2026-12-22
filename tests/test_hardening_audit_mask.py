@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.constants import REDACTION
-from korodexios_core.kernel.audit import AuditLog, failed_outcome, mask_command
-from korodexios_core.kernel.typed_secrets import declare_command
-from korodexios_core.kernel.users import Caller
+from kdx_core.constants import REDACTION
+from kdx_core.kernel.audit import AuditLog, failed_outcome, mask_command
+from kdx_core.kernel.typed_secrets import declare_command
+from kdx_core.kernel.users import Caller
 
 from .test_realtime_webhooks import Client, live, upgrade_headers
 
@@ -249,7 +249,7 @@ def test_tokens_glued_to_a_dotted_path_word_are_masked(
 @pytest.fixture
 def no_declared_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
     """Forget what earlier tests declared, so only the booting chassis declares secrets."""
-    from korodexios_core.kernel import typed_secrets
+    from kdx_core.kernel import typed_secrets
 
     monkeypatch.setattr(typed_secrets, "_COMMANDS", {})
 

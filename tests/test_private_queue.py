@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.queue import JobQueue
+from kdx_core.kernel.queue import JobQueue
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX modes; Windows uses ACLs")
 

@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.token_usage import USAGE_FILE_NAME, UsageLog
+from kdx_core.cli.entry import main
+from kdx_core.kernel.token_usage import USAGE_FILE_NAME, UsageLog
 
 from .test_console_token import build, call
 from .test_ipc import base_args

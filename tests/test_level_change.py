@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.security.vault import VAULT_NAME
+from kdx_core.cli.entry import main
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.security.vault import VAULT_NAME
 
 from .test_ipc import base_args
 

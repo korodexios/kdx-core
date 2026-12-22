@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core import Chassis, ChassisOptions
-from korodexios_core.kernel.module_reload import reload_module
+from kdx_core import Chassis, ChassisOptions
+from kdx_core.kernel.module_reload import reload_module
 
 PLUGIN = """
-from korodexios_core import IpcRoute, Module
+from kdx_core import IpcRoute, Module
 
 
 class Plug(Module):
@@ -37,7 +37,7 @@ MODULE = Plug
 """
 
 CHILD = """
-from korodexios_core import Module
+from kdx_core import Module
 
 
 class Child(Module):

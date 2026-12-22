@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.contract import Module, ModuleSpec
-from korodexios_core.kernel.ipc import IpcDiscovery, IpcStaticMount
-from korodexios_core.kernel.scheduler import TASK_RUN_EVENT, ScheduledTask
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.contract import Module, ModuleSpec
+from kdx_core.kernel.ipc import IpcDiscovery, IpcStaticMount
+from kdx_core.kernel.scheduler import TASK_RUN_EVENT, ScheduledTask
 
 PRIMITIVES_CONFIG = """
 core:

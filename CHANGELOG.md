@@ -1,9 +1,46 @@
 # Changelog
 
-Notable changes to korodexios-core. Versions follow the git tags; the phase
+Notable changes to kdx-core (called korodexios-core up to 0.16.0). Versions follow the git tags; the phase
 history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
+
+## [0.17.0] - 2026-12-22
+
+The core is called `kdx-core`, everywhere. Nothing else changed; there are no old names left, so
+every project on it has to follow the steps below when it moves to this version.
+
+### Changed
+
+| Before | Now |
+| --- | --- |
+| distribution `korodexios-core` | `kdx-core` |
+| `import korodexios_core`, `python -m korodexios_core` | `import kdx_core`, `python -m kdx_core` |
+| commands `kdx` and `korodexios` | `kdx` |
+| `KorodexiosError`, `KorodexiosLogger` | `KdxError`, `KdxLogger` |
+| `korodexios.yml`, `.yaml`, `.json`, `korodexios.local.*`, `.korodexios-root` | `kdx.yml`, `.yaml`, `.json`, `kdx.local.*`, `.kdx-root` |
+| environment `KORODEXIOS_*` | `KDX_*` |
+| service `korodexios-<project>` | `kdx-<project>` (a project already called `kdx-...` keeps its name) |
+| Windows task folder `\\Korodexios`, macOS label `dev.korodexios.<name>` | `\\kdx`, `local.kdx.<name>` |
+| translation domains `korodexios`, `korodexios-web` | `kdx`, `kdx-web` |
+| proposals in `<user data>/korodexios/proposals/` | `<user data>/kdx/proposals/` |
+| `core.name` when a project sets none, the MCP server's name, `Server:` header: `korodexios` | `kdx` |
+| repository `korodexios/korodexios-core` | `korodexios/kdx-core` |
+
+### Migration
+
+1. Before the update, while the old version is still installed, remove the service by its present
+   name: `kdx service uninstall --name NAME`. Otherwise two services run one project.
+2. Uninstall the old distribution first, then install the new one:
+   `uv pip uninstall korodexios-core`, then `kdx-core` in `pyproject.toml` and `uv sync`. In the
+   other order the uninstall takes the new `kdx` command with it.
+3. In your code, tests, `pyproject.toml`, CI and Dockerfile replace `korodexios_core` with
+   `kdx_core`, `korodexios-core` with `kdx-core`, `KorodexiosError` with `KdxError` and
+   `KorodexiosLogger` with `KdxLogger`; `i18n = "korodexios"` in a manifest becomes `"kdx"`.
+4. Rename `korodexios.yml` and `KORODEXIOS_*` variables when you use them: they are not read any
+   more, and nothing warns about them.
+5. `kdx service install`, then `kdx doctor`. Accounts, sessions, sealed secrets, backups and
+   everything in `data/` and `var/` stay as they are: no stored name changed.
 
 ## [0.16.0] - 2026-12-22
 

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.logging.engine import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.logging.engine import (
     DEFAULT_TAIL_LINES,
     LogTailer,
     ReopeningRotatingFileHandler,
@@ -212,9 +212,9 @@ def test_logs_follow_streams_appended_lines(capsys, tmp_path: Path) -> None:
 
 
 def test_logs_command_is_offered_by_the_wizard(project_root) -> None:
-    from korodexios_core.cli.commands import core_commands
-    from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-    from korodexios_core.paths import AppPaths
+    from kdx_core.cli.commands import core_commands
+    from kdx_core.kernel.chassis import Chassis, ChassisOptions
+    from kdx_core.paths import AppPaths
 
     paths = AppPaths.discover(root=str(project_root), environ={})
     chassis = Chassis.create(

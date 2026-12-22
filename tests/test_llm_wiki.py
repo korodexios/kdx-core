@@ -9,14 +9,14 @@ from typing import Any
 import pytest
 import yaml
 
-from korodexios_core.cli.entry import main
-from korodexios_core.modules.wiki.export import (
+from kdx_core.cli.entry import main
+from kdx_core.modules.wiki.export import (
     MANIFEST_NAME,
     apply_export,
     bundle,
     plan_export,
 )
-from korodexios_core.modules.wiki.pages import (
+from kdx_core.modules.wiki.pages import (
     INDEX_MARKER,
     append_log,
     check_pages,

@@ -8,10 +8,10 @@ import threading
 
 import pytest
 
-from korodexios_core.cli.ux import UserExperience
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.kernel import rpc_output
-from korodexios_core.kernel.rpc_output import capture_active, capture_output, captured_text
+from kdx_core.cli.ux import UserExperience
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.kernel import rpc_output
+from kdx_core.kernel.rpc_output import capture_active, capture_output, captured_text
 
 from .test_ipc import ipc_chassis
 

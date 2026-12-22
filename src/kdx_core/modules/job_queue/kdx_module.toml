@@ -1,0 +1,100 @@
+# Built-in module manifest, read by kdx_core.kernel.discovery.
+[module]
+name = "job_queue"
+description = "Runs the durable work queue: workers, retries, /api/v1/queue and kdx queue."
+version = "0.1.0"
+entrypoint = "MODULE"
+enabled = true
+priority = 45
+requires_core = ">=0.1"
+
+[metadata]
+tags = ["jobs", "queue"]
+owner = "kdx"
+
+# The GUI this module contributes: a generic renderer draws it from /api/v1/ui/manifest.
+[ui]
+title = "Queue"
+i18n = "kdx"         # its texts are in the core catalogues (kdx locale extract finds them)
+icon = "task"
+help = "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
+order = 40
+
+[[ui.cards]]
+id = "failed"
+label = "Failed queue tasks"
+source = "/api/v1/queue"
+path = "stats.failed"
+kind = "number"
+states = { "0" = "ok" }
+opens = "tasks"
+
+[[ui.cards]]
+id = "queued"
+label = "Queued tasks"
+source = "/api/v1/queue"
+path = "stats.queued"
+kind = "number"
+opens = "stats"
+
+[[ui.panels]]
+id = "stats"
+type = "keyvalue"
+title = "Tasks by state"
+source = "/api/v1/queue"
+path = "stats"
+refresh = 5
+terminal = "kdx queue list --json"
+
+[[ui.panels]]
+id = "tasks"
+type = "table"
+title = "Latest tasks"
+source = "/api/v1/queue"
+path = "tasks"
+columns = [
+  "id",
+  "kind",
+  { key = "state", kind = "chip", states = { queued = "waiting", running = "running", done = "done", failed = "error", cancelled = "done" } },
+  "attempts",
+  { key = "created_at", label = "created", kind = "time" },
+  "error",
+]
+refresh = 5
+detail = { source = "/api/v1/queue?id={id}", path = "" }
+terminal = "kdx queue list"
+
+[[ui.panels.actions]]
+id = "retry"
+label = "Retry"
+command = "queue retry"
+args = { task_id = "{id}" }
+
+[[ui.panels.actions]]
+id = "cancel"
+label = "Cancel"
+command = "queue cancel"
+args = { task_id = "{id}" }
+confirm = true
+
+[[ui.panels]]
+id = "submit"
+type = "form"
+title = "Queue a task"
+command = "queue submit"
+
+[[ui.panels]]
+id = "housekeeping"
+type = "actions"
+title = "Housekeeping"
+[[ui.panels.buttons]]
+id = "purge"
+label = "Purge finished tasks"
+command = "queue purge"
+confirm = true
+
+[[ui.panels]]
+id = "settings"
+type = "settings"
+title = "Settings"
+module = "job_queue"

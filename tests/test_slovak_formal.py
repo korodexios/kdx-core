@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-SOURCE = Path(__file__).resolve().parents[1] / "src" / "korodexios_core"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "kdx_core"
 CATALOGUES = (
-    SOURCE / "locales" / "sk" / "korodexios.po",
-    SOURCE / "modules" / "web_console" / "locales" / "sk" / "korodexios-web.po",
+    SOURCE / "locales" / "sk" / "kdx.po",
+    SOURCE / "modules" / "web_console" / "locales" / "sk" / "kdx-web.po",
     Path(__file__).resolve().parent / "fixtures" / "tickets" / "locales" / "sk" / "tickets.po",
 )
 # the informal (ty) forms a translation reached for so far; their formal twins end in -te / váš

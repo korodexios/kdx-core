@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from korodexios_core.config import CORE_DEFAULTS
-from korodexios_core.config.keys import (
+from kdx_core.config import CORE_DEFAULTS
+from kdx_core.config.keys import (
     core_keys,
     is_core_key,
     is_known_key,

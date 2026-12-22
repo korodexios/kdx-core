@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.txn import (
+from kdx_core.kernel.txn import (
     TransactionManager,
     TxnError,
     TxnOp,

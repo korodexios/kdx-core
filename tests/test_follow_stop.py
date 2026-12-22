@@ -12,8 +12,8 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.follow_stop import stop_code, until_stopped
-from korodexios_core.cli.jobs import follow_job
+from kdx_core.cli.follow_stop import stop_code, until_stopped
+from kdx_core.cli.jobs import follow_job
 
 from .test_jobs_cli import daemon, wait_for  # noqa: F401 - the fixture is used by name
 
@@ -78,7 +78,7 @@ def test_following_a_job_stops_at_the_signal() -> None:
 @pytest.mark.skipif(os.name == "nt", reason="SIGTERM to a child is POSIX")
 def test_kdx_events_ends_at_the_first_sigterm(daemon) -> None:  # noqa: F811
     child = subprocess.Popen(
-        [sys.executable, "-m", "korodexios_core", *daemon.args, "events"],
+        [sys.executable, "-m", "kdx_core", *daemon.args, "events"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,

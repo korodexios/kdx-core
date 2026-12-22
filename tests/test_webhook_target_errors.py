@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from korodexios_core.modules.webhooks.module import parse_target
+from kdx_core.modules.webhooks.module import parse_target
 
 
 @pytest.mark.parametrize(

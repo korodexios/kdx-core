@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel import signals as signals_module
-from korodexios_core.kernel.signals import FORCE_AFTER_SECONDS, SignalCoordinator
+from kdx_core.kernel import signals as signals_module
+from kdx_core.kernel.signals import FORCE_AFTER_SECONDS, SignalCoordinator
 from tests.conftest import PROJECT_CONFIG
 
 WINDOWS = os.name == "nt"
@@ -35,7 +35,7 @@ def start_daemon(root: Path) -> subprocess.Popen[str]:
         [
             sys.executable,
             "-m",
-            "korodexios_core",
+            "kdx_core",
             "--home",
             str(root),
             "--no-log-file",

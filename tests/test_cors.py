@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.kernel.ipc_hosts import clean_origins
+from kdx_core.kernel.ipc_hosts import clean_origins
 
 from .test_ipc_routes import make_server
 

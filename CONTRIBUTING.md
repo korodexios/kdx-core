@@ -1,4 +1,4 @@
-# Contributing to korodexios-core
+# Contributing to kdx-core
 
 The chassis is a foundation many projects stand on, so a change lands once, in one place,
 and only when it serves more than one project. This is how an idea travels from a project
@@ -14,7 +14,7 @@ kdx proposal list
 ```
 
 The note lives outside the project (`core.proposals.dir`; by default
-`~/.local/share/korodexios/proposals/<project>/NNN-*.md`), is handed to the owner and never
+`~/.local/share/kdx/proposals/<project>/NNN-*.md`), is handed to the owner and never
 committed; the project keeps a
 `WORKAROUND(core-proposal NNN)` in the code. Nothing has left the machine.
 
@@ -23,7 +23,7 @@ committed; the project keeps a
 ```bash
 kdx proposal export 001             # exactly what would be sent (project name left out)
 kdx proposal send 001               # lists similar issues, asks, then creates it with gh
-kdx proposal send 001 --repo me/korodexios-core   # to a fork instead
+kdx proposal send 001 --repo me/kdx-core   # to a fork instead
 ```
 
 `send` needs the GitHub CLI (`gh auth login`); without it, it prints the issue-form link and
@@ -43,14 +43,14 @@ Labels: `core-proposal` (new) -> `accepted` (it belongs in the core; open for a 
 Say so on the issue first, so two people do not build the same thing. Then:
 
 ```bash
-git clone https://github.com/korodexios/korodexios-core && cd korodexios-core
+git clone https://github.com/korodexios/kdx-core && cd kdx-core
 uv venv --python 3.13 && uv sync --extra dev
 git switch -c feature/<short-name>
 make check                          # must be green before and after
 ```
 
 To try the change inside the project that needed it, install your checkout there
-(`uv pip install -e ../korodexios-core`) and remove the `WORKAROUND` once it works.
+(`uv pip install -e ../kdx-core`) and remove the `WORKAROUND` once it works.
 
 The rules are the ones in [AGENTS.md](AGENTS.md): stdlib first (a new dependency needs a
 paragraph of justification), every capability usable from the CLI, tests for every branch,

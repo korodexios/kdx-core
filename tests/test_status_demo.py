@@ -5,10 +5,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.ui_states import STATES
-from korodexios_core.modules.web_console.module import STATIC_DIR
-from korodexios_core.paths import AppPaths
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.ui_states import STATES
+from kdx_core.modules.web_console.module import STATIC_DIR
+from kdx_core.paths import AppPaths
 
 from .test_ipc import http_call
 
@@ -80,11 +80,11 @@ def test_every_state_has_a_colour_variable_and_a_chip() -> None:
 
 def test_the_bubble_words_are_in_every_catalogue() -> None:
     locales = STATIC_DIR.parent / "locales"
-    for path in [locales / "korodexios-web.pot", *sorted(locales.glob("*/korodexios-web.po"))]:
+    for path in [locales / "kdx-web.pot", *sorted(locales.glob("*/kdx-web.po"))]:
         text = path.read_text(encoding="utf-8")
         for word in ("Errors: {n}", "Waiting for you: {n}", "Warnings: {n}", "Running: {n}"):
             assert f'msgid "{word}"' in text, (path.name, word)
-    slovak = (locales / "sk" / "korodexios-web.po").read_text(encoding="utf-8")
+    slovak = (locales / "sk" / "kdx-web.po").read_text(encoding="utf-8")
     assert 'msgstr "Čaká na vás: {n}"' in slovak
 
 

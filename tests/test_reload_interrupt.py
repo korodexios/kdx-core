@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel import reload as reload_module
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel import reload as reload_module
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
 
 from .test_reload_safety import GOOD
 

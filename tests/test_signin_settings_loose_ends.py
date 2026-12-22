@@ -17,11 +17,11 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel import owner_secret, session_keys
-from korodexios_core.kernel.client_origin import clean_public_url
-from korodexios_core.kernel.ui_prefs import PrefsStore, validate_prefs
-from korodexios_core.kernel.users import UserStore
-from korodexios_core.modules.web_console.first_account import announce_proxy
+from kdx_core.kernel import owner_secret, session_keys
+from kdx_core.kernel.client_origin import clean_public_url
+from kdx_core.kernel.ui_prefs import PrefsStore, validate_prefs
+from kdx_core.kernel.users import UserStore
+from kdx_core.modules.web_console.first_account import announce_proxy
 
 from .test_console_token import build
 

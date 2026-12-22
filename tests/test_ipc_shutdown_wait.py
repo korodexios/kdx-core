@@ -6,7 +6,7 @@ import threading
 import time
 from pathlib import Path
 
-from korodexios_core.kernel.ipc import IpcRequest, IpcRoute
+from kdx_core.kernel.ipc import IpcRequest, IpcRoute
 from tests.test_ipc import http_call, make_server
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from korodexios_core.kernel.ipc_handler import _ControlHandler
+from kdx_core.kernel.ipc_handler import _ControlHandler
 
 
 def handler() -> _ControlHandler:

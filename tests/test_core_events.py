@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.paths import AppPaths
+from kdx_core.cli.entry import main
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.paths import AppPaths
 from tests.conftest import PROJECT_CONFIG
 
 

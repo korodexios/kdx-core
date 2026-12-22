@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.ipc_wire import ROUTES
+from kdx_core.kernel.ipc_wire import ROUTES
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "docs" / "examples" / "n8n"
 FILES = sorted(EXAMPLES.glob("*.json"))

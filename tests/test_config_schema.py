@@ -6,20 +6,20 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.config.layered import (
+from kdx_core.config.layered import (
     LayeredConfig,
     is_secret_key,
     redact_for_display,
     redact_value,
 )
-from korodexios_core.config.loaders import (
+from kdx_core.config.loaders import (
     apply_env_aliases,
     load_dotenv_layer,
     load_environment_layer,
     normalize_alias_mapping,
     parse_env_alias,
 )
-from korodexios_core.config.schema import (
+from kdx_core.config.schema import (
     SEVERITY_ERROR,
     SEVERITY_INFO,
     SEVERITY_WARNING,
@@ -30,8 +30,8 @@ from korodexios_core.config.schema import (
     schema_from_mapping,
     summarize_issues,
 )
-from korodexios_core.exceptions import ConfigFileError, ConfigValueError
-from korodexios_core.kernel.audit import redact_detail
+from kdx_core.exceptions import ConfigFileError, ConfigValueError
+from kdx_core.kernel.audit import redact_detail
 
 CONFIG_TEXT = """
 core:
@@ -293,7 +293,7 @@ def test_environment_layer_reports_alias_provenance() -> None:
 
 
 def test_dotenv_layer_reports_alias_provenance(tmp_path: Path) -> None:
-    from korodexios_core.config.loaders import load_dotenv
+    from kdx_core.config.loaders import load_dotenv
 
     env_file = tmp_path / ".env"
     env_file.write_text(

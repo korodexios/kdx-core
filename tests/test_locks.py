@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.exceptions import LockTimeoutError
-from korodexios_core.kernel.locks import NamedLockRegistry
+from kdx_core.exceptions import LockTimeoutError
+from kdx_core.kernel.locks import NamedLockRegistry
 
 
 def make_registry(tmp_path: Path) -> NamedLockRegistry:

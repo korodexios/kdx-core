@@ -6,7 +6,7 @@ verified by `make check`. You need Python 3.11+ and `uv` (or `pip`).
 ## 0. Install the chassis (30 seconds)
 
 ```bash
-uv tool install korodexios-core        # or: pip install korodexios-core
+uv tool install kdx-core        # or: pip install kdx-core
 kdx --version
 ```
 
@@ -105,7 +105,7 @@ Give the module some data to show. Add this to `module.py`: the import and the l
 existing imports, the two methods inside `TicketsModule`:
 
 ```python
-from korodexios_core.kernel.ipc import IpcRequest, IpcRoute
+from kdx_core.kernel.ipc import IpcRequest, IpcRoute
 
 WAITING = [
     {"id": 1, "title": "Printer is out of paper", "state": "new"},

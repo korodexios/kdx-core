@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand
-from korodexios_core.kernel.ui_manifest import build_manifest
-from korodexios_core.kernel.users import UserError, UserStore
-from korodexios_core.modules.web_console.describe import describe_argument
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand
+from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.users import UserError, UserStore
+from kdx_core.modules.web_console.describe import describe_argument
 
 from .test_console_token import build
 from .test_web_console import console_of

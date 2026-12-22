@@ -1,4 +1,4 @@
-# korodexios-core developer shortcuts (uv-first, pip-compatible fallbacks).
+# kdx-core developer shortcuts (uv-first, pip-compatible fallbacks).
 # The runner resolves itself: with uv on PATH it is 'uv run ', without it the
 # project venv's bin directory ('.venv/bin/'). Override RUN only if you keep
 # tools elsewhere; keep the join style (a trailing space for 'uv run ', none for
@@ -10,7 +10,7 @@ PY ?= $(if $(PYTHON),$(PYTHON),$(RUN)python)
 .PHONY: help install sync test coverage lint typecheck fmt check clean run doctor modules config demo
 
 help:
-	@echo "korodexios-core targets:"
+	@echo "kdx-core targets:"
 	@echo "  make install     install the project with dev extras into .venv (needs uv)"
 	@echo "  make test        run the pytest suite"
 	@echo "  make coverage    run the suite and enforce the coverage floor"
@@ -39,7 +39,7 @@ test:
 COVERAGE_FLOOR ?= 91
 
 coverage:
-	$(PY) -m pytest -q --cov=korodexios_core --cov-report=term-missing --cov-fail-under=$(COVERAGE_FLOOR)
+	$(PY) -m pytest -q --cov=kdx_core --cov-report=term-missing --cov-fail-under=$(COVERAGE_FLOOR)
 
 lint:
 	$(RUN)ruff check src tests

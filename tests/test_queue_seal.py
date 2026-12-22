@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
 
 SECRET = "queue-secret-789"
 

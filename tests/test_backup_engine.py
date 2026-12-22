@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.kernel.diagnostics import DiagnosticSeverity
-from korodexios_core.modules.backup_engine import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.diagnostics import DiagnosticSeverity
+from kdx_core.modules.backup_engine import (
     MODULE,
     BackupEngineModule,
     BackupError,
@@ -23,9 +23,9 @@ from korodexios_core.modules.backup_engine import (
     build_plan,
     execute_plan,
 )
-from korodexios_core.modules.backup_engine.engine import STAMP_FORMAT, default_stamp
-from korodexios_core.modules.backup_engine.module import PRUNE_TASK, PRUNED_EVENT
-from korodexios_core.paths import AppPaths
+from kdx_core.modules.backup_engine.engine import STAMP_FORMAT, default_stamp
+from kdx_core.modules.backup_engine.module import PRUNE_TASK, PRUNED_EVENT
+from kdx_core.paths import AppPaths
 from tests.test_chassis import build_chassis
 
 EXCLUDES = (".git", "__pycache__", "*.log")

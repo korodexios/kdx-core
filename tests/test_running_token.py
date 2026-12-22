@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.ui_state_look import contrast_problems
-from korodexios_core.kernel.ui_theme import (
+from kdx_core.kernel.ui_state_look import contrast_problems
+from kdx_core.kernel.ui_theme import (
     BUILTIN,
     PAIRS,
     TOKENS,
@@ -21,7 +21,7 @@ from korodexios_core.kernel.ui_theme import (
     parse_theme,
 )
 
-CORE = Path(__file__).resolve().parents[1] / "src" / "korodexios_core"
+CORE = Path(__file__).resolve().parents[1] / "src" / "kdx_core"
 
 
 def _blue(colour: str) -> bool:

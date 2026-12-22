@@ -15,17 +15,17 @@ from typing import Any
 import pytest
 import yaml
 
-from korodexios_core import Chassis, ChassisOptions
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import build_files, project_from_inputs
-from korodexios_core.cli.rpc_exit import render_remote_reply
-from korodexios_core.cli.scaffold import scaffold_module
-from korodexios_core.config import ConfigField, ConfigKind, ConfigSchema, LayeredConfig
-from korodexios_core.config.layered import declare_secret_keys, redact_for_display
-from korodexios_core.config.mapping import PathKey
-from korodexios_core.exceptions import ConfigValueError
-from korodexios_core.kernel.module_reload import reload_module
-from korodexios_core.kernel.process import ProcessError, ProcessSupervisor
+from kdx_core import Chassis, ChassisOptions
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.cli.rpc_exit import render_remote_reply
+from kdx_core.cli.scaffold import scaffold_module
+from kdx_core.config import ConfigField, ConfigKind, ConfigSchema, LayeredConfig
+from kdx_core.config.layered import declare_secret_keys, redact_for_display
+from kdx_core.config.mapping import PathKey
+from kdx_core.exceptions import ConfigValueError
+from kdx_core.kernel.module_reload import reload_module
+from kdx_core.kernel.process import ProcessError, ProcessSupervisor
 from tests.conftest import PROJECT_CONFIG
 from tests.test_ipc import base_args, ipc_chassis
 
@@ -245,7 +245,7 @@ def test_failures_stay_warnings_and_bad_options_are_refused() -> None:
 
 # -- 003 ------------------------------------------------------------------------------
 MODULE = """
-from korodexios_core import Module
+from kdx_core import Module
 
 class Thing(Module):
     name = "thing"
@@ -317,7 +317,7 @@ def test_a_second_project_with_the_same_package_name_is_not_mixed_up(
     boot(project(tmp_path, package))
     other = boot(project(tmp_path / "other", package, version="0.2.0"))
     assert live(other).version == "0.2.0"
-    assert type(live(other)).__module__.startswith("korodexios_ext_")
+    assert type(live(other)).__module__.startswith("kdx_ext_")
 
 
 def test_a_broken_project_module_is_a_reported_failure(tmp_path: Path, package: str) -> None:

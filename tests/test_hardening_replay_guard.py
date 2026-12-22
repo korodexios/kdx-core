@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import threading
 
-from korodexios_core.modules.webhooks.module import sign, verify
-from korodexios_core.modules.webhooks.replay import ReplayGuard
+from kdx_core.modules.webhooks.module import sign, verify
+from kdx_core.modules.webhooks.replay import ReplayGuard
 
 SECRET = "a-long-random-string"
 BODY = b'{"delivery": "d-1", "event": "core.job.finished"}'

@@ -109,8 +109,8 @@ jobs:
           fi
           head -60 build/mypy-raw.txt
           git config --global --add safe.directory "$PWD" || true
-          git config user.name korodexios-ci
-          git config user.email ci@korodexios.dev
+          git config user.name kdx-ci
+          git config user.email ci@example.com
           { printf 'windows mypy exit %s for %s\n\n' "$status" "$GITHUB_SHA"; head -200 build/mypy-raw.txt; } > build/windows-mypy.txt
           git add -f build/windows-mypy.txt
           git commit -qm "windows mypy diagnostics for $GITHUB_SHA" || true
@@ -247,12 +247,12 @@ jobs:
           with zipfile.ZipFile(sys.argv[1]) as archive:
               names = set(archive.namelist())
           required = {
-              "korodexios_core/py.typed",
-              "korodexios_core/kernel/ipc.py",
-              "korodexios_core/cli/init_project.py",
-              "korodexios_core/modules/heartbeat/kdx_module.toml",
-              "korodexios_core/modules/system_info/kdx_module.toml",
-              "korodexios_core/modules/backup_engine/kdx_module.toml",
+              "kdx_core/py.typed",
+              "kdx_core/kernel/ipc.py",
+              "kdx_core/cli/init_project.py",
+              "kdx_core/modules/heartbeat/kdx_module.toml",
+              "kdx_core/modules/system_info/kdx_module.toml",
+              "kdx_core/modules/backup_engine/kdx_module.toml",
           }
           missing = sorted(required - names)
           if missing:
@@ -340,7 +340,7 @@ jobs:
             gh release create "$tag" dist/*.whl dist/*.tar.gz \
               --verify-tag \
               --target "${GITHUB_SHA}" \
-              --title "korodexios-core $tag" \
+              --title "kdx-core $tag" \
               --notes-file build/release-notes.md
           fi
           gh release view "$tag" | head -12

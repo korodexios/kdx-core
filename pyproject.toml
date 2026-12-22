@@ -3,16 +3,16 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "korodexios-core"
+name = "kdx-core"
 dynamic = ["version"]
-description = "Industrial-grade, headless microkernel chassis that seeds every Korodexios project."
+description = "Industrial-grade, headless microkernel chassis that seeds every kdx project."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
-  { name = "Korodexios", email = "engineering@korodexios.dev" },
+  { name = "Korodexios" },
 ]
-keywords = ["microkernel", "chassis", "cli", "daemon", "framework", "korodexios"]
+keywords = ["microkernel", "chassis", "cli", "daemon", "framework", "kdx"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -44,18 +44,17 @@ dev = [
 ]
 
 [project.scripts]
-kdx = "korodexios_core.cli.launch:main"
-korodexios = "korodexios_core.cli.launch:main"
+kdx = "kdx_core.cli.launch:main"
 
 [project.urls]
-Homepage = "https://github.com/korodexios/korodexios-core"
-Source = "https://github.com/korodexios/korodexios-core"
-Issues = "https://github.com/korodexios/korodexios-core/issues"
+Homepage = "https://github.com/korodexios/kdx-core"
+Source = "https://github.com/korodexios/kdx-core"
+Issues = "https://github.com/korodexios/kdx-core/issues"
 
-# Single source of truth for the version: src/korodexios_core/version.py.
+# Single source of truth for the version: src/kdx_core/version.py.
 # The pattern tolerates the annotated assignment (__version__: Final[str] = "...").
 [tool.hatch.version]
-path = "src/korodexios_core/version.py"
+path = "src/kdx_core/version.py"
 pattern = '^__version__(?::\s*Final\[str\])?\s*=\s*"(?P<version>[^"]*)"'
 
 # Distribution audit: what ships is the package, its manifests, and the docs that
@@ -65,8 +64,8 @@ pattern = '^__version__(?::\s*Final\[str\])?\s*=\s*"(?P<version>[^"]*)"'
 # release built from a tarball in a container has no VCS to ask.
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/korodexios_core"]
-artifacts = ["src/korodexios_core/modules/*/kdx_module.toml"]
+packages = ["src/kdx_core"]
+artifacts = ["src/kdx_core/modules/*/kdx_module.toml"]
 exclude = [
   "**/__pycache__",
   "**/*.py[cd]",
@@ -82,7 +81,7 @@ exclude = [
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "src/korodexios_core",
+  "src/kdx_core",
   "tests",
   "README.md",
   "CHANGELOG.md",
@@ -150,7 +149,7 @@ select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
-packages = ["korodexios_core"]
+packages = ["kdx_core"]
 strict = true
 warn_unreachable = true
 show_error_codes = true

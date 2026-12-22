@@ -10,10 +10,10 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.constants import REDACTION
-from korodexios_core.kernel.audit import AuditLog, redact_detail
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.kernel.typed_secrets import Strict, declare_command, known_flags, path_parts
+from kdx_core.constants import REDACTION
+from kdx_core.kernel.audit import AuditLog, redact_detail
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.typed_secrets import Strict, declare_command, known_flags, path_parts
 
 from .test_realtime_webhooks import Client, live, upgrade_headers
 

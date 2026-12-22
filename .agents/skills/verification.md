@@ -4,7 +4,7 @@ Prove a change instead of assuming it.
 
 ## Loop
 1. `make lint` - ruff over `src` and `tests`.
-2. `make typecheck` - mypy strict over `korodexios_core` (42 source files).
+2. `make typecheck` - mypy strict over `kdx_core` (42 source files).
 3. `make test` - pytest; no network, no sleeps longer than one tick.
 4. Boot it: `kdx run --once`, `kdx status`, `kdx logs -n 20`, then Ctrl-C
    and check the exit code (130 SIGINT, 143 SIGTERM, 0 for an operator stop).

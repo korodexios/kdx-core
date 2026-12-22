@@ -12,15 +12,16 @@ import sys
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from korodexios_core.cli import entry as entry_module
-from korodexios_core.cli import service as service_module
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.service import build_plan, service_name
-from korodexios_core.constants import ExitCode
-from korodexios_core.system_tools import windows_tool
+from kdx_core.cli import entry as entry_module
+from kdx_core.cli import service as service_module
+from kdx_core.cli.entry import main
+from kdx_core.cli.service import build_plan, service_name
+from kdx_core.constants import ExitCode
+from kdx_core.system_tools import windows_tool
 
 from .test_ipc import base_args, ipc_chassis
 
@@ -47,18 +48,26 @@ def chassis(project_root):
 
 def test_names_are_safe_for_every_manager(chassis) -> None:
     assert service_name(chassis, "My Service!") == "my-service"
-    assert service_name(chassis, "---") == "korodexios"
-    assert service_name(chassis, None).startswith("korodexios")
+    assert service_name(chassis, "---") == "kdx-core"
+    assert service_name(chassis, None).startswith("kdx")
+    for project, name in (
+        ("shop", "kdx-shop"),
+        ("kdx-shop", "kdx-shop"),
+        ("kdx_shop", "kdx-shop"),
+        ("kdxray", "kdx-kdxray"),
+    ):
+        named = SimpleNamespace(project=SimpleNamespace(name=project))
+        assert service_name(named, None) == name  # type: ignore[arg-type]
 
 
 def test_windows_task_is_valid_xml_running_pythonw(chassis, tmp_path: Path) -> None:
     plan = build_plan(chassis, "demo", platform="windows", home=tmp_path)
-    assert plan.name == "\\Korodexios\\demo"
+    assert plan.name == "\\kdx\\demo"
     assert plan.encoding == "utf-16"
     namespace = {"t": "http://schemas.microsoft.com/windows/2004/02/mit/task"}
     root = ET.fromstring(plan.definition.split("\n", 1)[1])  # ElementTree refuses the UTF-16 prolog
     arguments = root.find(".//t:Exec/t:Arguments", namespace)
-    assert arguments is not None and "-m korodexios_core --home" in str(arguments.text)
+    assert arguments is not None and "-m kdx_core --home" in str(arguments.text)
     assert str(arguments.text).endswith(" run")
     assert root.find(".//t:LogonTrigger", namespace) is not None
     assert root.find(".//t:RunLevel", namespace).text == "LeastPrivilege"  # type: ignore[union-attr]
@@ -70,14 +79,14 @@ def test_systemd_unit_and_launchd_plist(chassis, tmp_path: Path) -> None:
     linux = build_plan(chassis, "demo", platform="linux", home=tmp_path)
     assert linux.definition_path == tmp_path / ".config/systemd/user/demo.service"
     assert "ExecStart=" in linux.definition
-    assert '"-m" "korodexios_core"' in linux.definition
+    assert '"-m" "kdx_core"' in linux.definition
     assert "Restart=on-failure" in linux.definition
     assert "SuccessExitStatus=130 143" in linux.definition
     assert ("systemctl", "--user", "enable", "--now", "demo.service") in linux.install
     assert "enable-linger" in linux.note
     mac = build_plan(chassis, "demo", platform="macos", home=tmp_path)
-    assert mac.definition_path.name == "dev.korodexios.demo.plist"
-    assert "<string>korodexios_core</string>" in mac.definition
+    assert mac.definition_path.name == "local.kdx.demo.plist"
+    assert "<string>kdx_core</string>" in mac.definition
     assert mac.install[0][:2] == ("launchctl", "bootstrap")
     ET.fromstring(mac.definition.split("\n", 2)[2])  # well-formed after the prolog and doctype
 

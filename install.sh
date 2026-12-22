@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Guided installer for the Korodexios core (kdx) on Linux and macOS.
+# Guided installer for the kdx core (kdx) on Linux and macOS.
 #
 # Four clearly separated steps - check, install, verify, first project - with colour and
 # plain explanations. It asks before installing uv or creating anything and never
@@ -15,7 +15,7 @@
 
 set -eu
 
-RELEASE_SOURCE="korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.16.0"
+RELEASE_SOURCE="kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0"
 SOURCE=""
 LANGUAGE=""
 YES=0
@@ -49,7 +49,7 @@ fi
 msg() {
   # msg KEY -> text in the chosen language
   case "$LANGUAGE:$1" in
-    sk:title) echo "Jadro Korodexios - inštalácia" ;;
+    sk:title) echo "Jadro kdx - inštalácia" ;;
     sk:intro) echo "Štyri krátke kroky. Nič sa nenainštaluje bez opýtania a môžeš kedykoľvek skončiť (Ctrl+C)." ;;
     sk:s1) echo "Krok 1 zo 4 - kontrola počítača" ;;
     sk:s2) echo "Krok 2 zo 4 - inštalácia" ;;
@@ -84,7 +84,7 @@ msg() {
     sk:ctskip) echo "Nastavenie Podmanu môžeš spustiť neskôr: kdx container fix" ;;
     sk:dry) echo "Skúšobný beh: nič sa nezmenilo." ;;
     sk:yn) echo "[A/n]" ;;
-    en:title) echo "Korodexios core - installation" ;;
+    en:title) echo "kdx core - installation" ;;
     en:intro) echo "Four short steps. Nothing is installed without asking, and you can stop at any time (Ctrl+C)." ;;
     en:s1) echo "Step 1 of 4 - check this computer" ;;
     en:s2) echo "Step 2 of 4 - install" ;;

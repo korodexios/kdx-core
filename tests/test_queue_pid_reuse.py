@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.proc_start import process_created_at, started_after
-from korodexios_core.kernel.queue import JobQueue
+from kdx_core.kernel.proc_start import process_created_at, started_after
+from kdx_core.kernel.queue import JobQueue
 
 PARENT = os.getppid()
 CREATED = process_created_at(PARENT)

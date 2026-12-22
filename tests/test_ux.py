@@ -6,10 +6,10 @@ import io
 
 import pytest
 
-from korodexios_core.cli.ux import MenuOption, UserExperience
-from korodexios_core.config.defaults import CORE_DEFAULTS
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.validate import require_port
+from kdx_core.cli.ux import MenuOption, UserExperience
+from kdx_core.config.defaults import CORE_DEFAULTS
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.validate import require_port
 
 
 def make_config(**overrides: object) -> LayeredConfig:

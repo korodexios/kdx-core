@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core import validate as v
+from kdx_core import validate as v
 
 
 def test_parse_size_units() -> None:

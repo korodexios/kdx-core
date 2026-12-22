@@ -14,7 +14,7 @@ import time
 import urllib.request
 from typing import Any
 
-from korodexios_core.kernel.chassis import Chassis
+from kdx_core.kernel.chassis import Chassis
 
 from .test_realtime_webhooks import Client, live, upgrade_headers
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-from korodexios_core.kernel.process import MAX_LINE_CHARS, ProcessSupervisor
+from kdx_core.kernel.process import MAX_LINE_CHARS, ProcessSupervisor
 
 PY = sys.executable
 TEN_MB = 10 * 1024 * 1024

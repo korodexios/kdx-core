@@ -6,16 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.config.defaults import CORE_DEFAULTS
-from korodexios_core.config.layered import ConfigSource, LayeredConfig, ScopedConfig
-from korodexios_core.config.loaders import (
+from kdx_core.config.defaults import CORE_DEFAULTS
+from kdx_core.config.layered import ConfigSource, LayeredConfig, ScopedConfig
+from kdx_core.config.loaders import (
     flatten_mapping,
     load_config_file,
     load_dotenv,
     normalize_env_key,
     unflatten_mapping,
 )
-from korodexios_core.exceptions import (
+from kdx_core.exceptions import (
     ConfigFileError,
     ConfigurationError,
     ConfigValueError,
@@ -41,9 +41,9 @@ def test_flatten_round_trip() -> None:
 
 
 def test_normalize_env_key_rules() -> None:
-    assert normalize_env_key("KORODEXIOS_CORE__LOG__LEVEL") == "core.log.level"
-    assert normalize_env_key("KORODEXIOS_CORE__LOG__FILE_ENABLED") == "core.log.file_enabled"
-    heartbeat_key = normalize_env_key("KORODEXIOS_MODULES__HEARTBEAT__INTERVAL")
+    assert normalize_env_key("KDX_CORE__LOG__LEVEL") == "core.log.level"
+    assert normalize_env_key("KDX_CORE__LOG__FILE_ENABLED") == "core.log.file_enabled"
+    heartbeat_key = normalize_env_key("KDX_MODULES__HEARTBEAT__INTERVAL")
     assert heartbeat_key == "modules.heartbeat.interval"
     assert normalize_env_key("PATH") is None
     assert normalize_env_key("KORODEX_") is None  # the retired legacy prefix
@@ -74,8 +74,8 @@ def test_load_config_file_rejects_scalar(tmp_path: Path) -> None:
 def test_load_dotenv_skips_comments_and_quotes(tmp_path: Path) -> None:
     target = tmp_path / ".env"
     target.write_text(
-        "# comment\nexport KORODEXIOS_CORE__LOG__LEVEL=DEBUG\n"
-        'KORODEXIOS_CORE__LOG__FILE="kdx.log"  # inline comment\n'
+        "# comment\nexport KDX_CORE__LOG__LEVEL=DEBUG\n"
+        'KDX_CORE__LOG__FILE="kdx.log"  # inline comment\n'
         "SHELL=/bin/sh\n",
         encoding="utf-8",
     )
@@ -89,12 +89,12 @@ def test_precedence_cli_beats_env_beats_file_beats_defaults(tmp_path: Path) -> N
     config_file = tmp_path / "kdx.yml"
     config_file.write_text(FILE_CONFIG, encoding="utf-8")
     env_file = tmp_path / ".env"
-    env_file.write_text("KORODEXIOS_CORE__LOG__LEVEL=INFO\n", encoding="utf-8")
+    env_file.write_text("KDX_CORE__LOG__LEVEL=INFO\n", encoding="utf-8")
 
     config = LayeredConfig.load(
         config_file=config_file,
         env_file=env_file,
-        environ={"KORODEXIOS_CORE__LOG__LEVEL": "WARNING", "KORODEXIOS_CORE__NAME": "acme"},
+        environ={"KDX_CORE__LOG__LEVEL": "WARNING", "KDX_CORE__NAME": "acme"},
         cli_overrides={"core.log.level": "CRITICAL"},
     )
     assert config.get("core.log.level") == "CRITICAL"
@@ -109,9 +109,9 @@ def test_precedence_cli_beats_env_beats_file_beats_defaults(tmp_path: Path) -> N
 
 def test_real_environment_beats_dotenv_file(tmp_path: Path) -> None:
     env_file = tmp_path / ".env"
-    env_file.write_text("KORODEXIOS_CORE__LOG__LEVEL=DEBUG\n", encoding="utf-8")
+    env_file.write_text("KDX_CORE__LOG__LEVEL=DEBUG\n", encoding="utf-8")
     config = LayeredConfig.load(
-        config_file=None, env_file=env_file, environ={"KORODEXIOS_CORE__LOG__LEVEL": "ERROR"}
+        config_file=None, env_file=env_file, environ={"KDX_CORE__LOG__LEVEL": "ERROR"}
     )
     assert config.get("core.log.level") == "ERROR"
 
@@ -120,10 +120,10 @@ def test_typed_coercion_and_errors(config: LayeredConfig) -> None:
     assert config.get_bool("core.log.file_enabled") is False
     assert config.get_float("core.lifecycle.tick_interval") == pytest.approx(0.05)
     assert config.get_int("core.log.backup_count") == 5
-    assert config.get_str("core.name") == "korodexios"
+    assert config.get_str("core.name") == "kdx"
     assert config.get_list("core.modules.extra_paths") == []
     broken = LayeredConfig.load(
-        config_file=None, env_file=None, environ={"KORODEXIOS_CORE__LOG__MAX_BYTES": "wide"}
+        config_file=None, env_file=None, environ={"KDX_CORE__LOG__MAX_BYTES": "wide"}
     )
     with pytest.raises(ConfigValueError) as resolved:
         broken.get_int("core.log.max_bytes")
@@ -165,8 +165,8 @@ def test_describe_rows_report_provenance(config: LayeredConfig) -> None:
 
 def test_unknown_keys_come_from_files_and_environment(tmp_path) -> None:
     """A typo in kdx.yml and in the environment are both reported, with a hint."""
-    from korodexios_core.config import LayeredConfig
-    from korodexios_core.paths import AppPaths
+    from kdx_core.config import LayeredConfig
+    from kdx_core.paths import AppPaths
 
     (tmp_path / "kdx.yml").write_text(
         "core:\n  lg:\n    level: WARNING\n"

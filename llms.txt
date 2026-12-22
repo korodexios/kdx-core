@@ -1,7 +1,7 @@
-# Korodexios Chassis - Agent Guide
+# kdx Chassis - Agent Guide
 
 Dense, contract-first reference for autonomous coding agents and LLMs working on
-korodexios-core or any project seeded from it. Read this before editing: every
+kdx-core or any project seeded from it. Read this before editing: every
 section is a contract, not a suggestion. Human-oriented narrative lives in
 [ARCHITECTURE.md](ARCHITECTURE.md), [CLI_REFERENCE.md](CLI_REFERENCE.md), and
 [TUTORIAL.md](TUTORIAL.md).
@@ -10,13 +10,13 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 
 | Fact | Value |
 | --- | --- |
-| Distribution | `korodexios-core` |
-| Import root | `korodexios_core` |
-| Console scripts | `kdx` (primary short alias), `korodexios` (canonical) |
-| Version | `0.16.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
+| Distribution | `kdx-core` |
+| Import root | `kdx_core` |
+| Console script | `kdx` |
+| Version | `0.17.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
-| Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` (then `korodexios.*`) |
-| Env prefix | `KDX_` primary; `KORODEXIOS_` is the canonical long prefix |
+| Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` |
+| Env prefix | `KDX_` |
 | Mapping defaults | a mapping-valued chassis key is a namespace: `core.env.aliases.NAME` is a valid chassis path |
 | Env aliases | both shapes are read at load: the mapping `core.env.aliases.NAME` a project writes in `kdx.yml` and the `NAME=key` list an operator exports as `<PREFIX>_CORE__ENV__ALIASES`; `kdx doctor` prints the effective map |
 | Discovery gate | `core.modules.strict_discovery` (default `false`): with `true`, one discovery failure refuses the boot with exit `3` and `kdx doctor` reports it as an error |
@@ -25,7 +25,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Project identity | `core.project.name`, `core.project.version`, `core.project.contract_dir` (default `contracts` under the home): one triple, answered from keys the chassis already reads when a project stays silent, and printed identically by `kdx doctor`, `kdx status --json`, and `kdx contracts check` |
 | Sentinels | `core.config.sentinels` (default `[]`) and a module's `ConfigField(key=..., sentinel=...)`: a layer carrying a declared token has no opinion, so the value falls through to the layer below and its source reads `inherit sentinel`; `kdx config show` prints `(unset)`, never the token as a value |
 | Contracts | the optional `contracts()` hook and `ChassisOptions.project_contracts` declare `path`/`sha256`/`classification`/`merge_policy` rows; `kdx contracts check` hashes them and exits `3` on drift or a missing file, and the chassis rewrites nothing |
-| Bootstrap | uv (Astral) first: `uv venv`, `uv sync --extra dev`, `uv run kdx ...`, `uv tool install korodexios-core`; `python3 -m venv` + `pip` is the documented fallback |
+| Bootstrap | uv (Astral) first: `uv venv`, `uv sync --extra dev`, `uv run kdx ...`, `uv tool install kdx-core`; `python3 -m venv` + `pip` is the documented fallback |
 | Layout | `kernel/` infrastructure, `modules/` pure discovery root, `cli/` thin clients |
 | State dir | `var/` (logs, `chassis.ipc`, `chassis.lock`); never committed |
 | Instance lock | `var/chassis.lock` in the state dir; a second daemon on the same root exits `1` |
@@ -56,7 +56,7 @@ people and agents *editing* that repository; this guide is the contract for *usi
 2. **Zero stubs.** No TODO bodies, no `pass` placeholders, no mock returns. If a
    branch exists, it runs - and a test runs it.
 3. **Stdlib first.** A new dependency needs a paragraph of justification, not a line.
-4. **Precedence is sacred.** CLI > environment (`KDX_*`, then `KORODEXIOS_*`) >
+4. **Precedence is sacred.** CLI > environment (`KDX_*`) >
    `kdx.local.yml` > `kdx.yml` > built-in defaults. Read
    configuration through `LayeredConfig` / `ScopedConfig`, never `os.environ`.
 5. **Diagnostics to stderr, UI to stdout.** Modules never write to stdout; the CLI
@@ -101,7 +101,7 @@ A module is any object exposing these seven members (`REQUIRED_MEMBERS`):
 | `start()` | method | dependency order, then ascending `priority` | launch background work; return promptly |
 | `stop()` | method | reverse order, bounded by `stop_timeout` | release everything `start()` took |
 
-- Subclass `korodexios_core.Module` and you inherit real defaults for all seven plus
+- Subclass `kdx_core.Module` and you inherit real defaults for all seven plus
   `state`, `context`, `started_at`, `stop_timeout`, `require_context()`, `config`,
   `logger`, `bus`, `paths`, `health()`, and `__repr__`.
 - Identity is validated at construction: a missing or malformed `name`,
@@ -188,7 +188,7 @@ import threading
 import time
 from typing import Any
 
-from korodexios_core import (
+from kdx_core import (
     TAG_NOTE,
     TAG_OK,
     CliArgument,
@@ -200,7 +200,7 @@ from korodexios_core import (
     Module,
     Subscription,
 )
-from korodexios_core.cli.render import print_key_values, write_line
+from kdx_core.cli.render import print_key_values, write_line
 
 METRIC_EVENT = "metrics.sampled"
 DEFAULT_INTERVAL = 5.0
@@ -495,7 +495,7 @@ Optional metadata file inside the module directory. Discovery reads the `[module
 table and passes `[metadata]` through untouched.
 
 ```toml
-# kdx_module.toml - read by korodexios_core.kernel.discovery
+# kdx_module.toml - read by kdx_core.kernel.discovery
 [module]
 name = "metrics"              # must equal the directory name; ^[a-z][a-z0-9_]*$
 description = "Samples a counter on a timer."   # shown by 'kdx modules list'
@@ -508,7 +508,7 @@ requires_core = ">=0.1"       # chassis version gate; unmet => skipped with a re
 
 [metadata]
 tags = ["metrics", "proof-of-concept"]
-owner = "korodexios"
+owner = "kdx"
 ```
 
 | Key | Type | Default | Effect when wrong |
@@ -714,7 +714,7 @@ module's manifest entry carries `messages` (`{msgid: msgstr}` of the page langua
 domain has a catalogue for it). The shell reads the module's chip values, the keys of a details
 view and the help of a command argument in that module's forms from it first, then from its own
 catalogue; a word nobody translated stays as written. A module route learns the page's language
-with `request_locale(context, request, domain)` from `korodexios_core.kernel`: `?locale=`, else the
+with `request_locale(context, request, domain)` from `kdx_core.kernel`: `?locale=`, else the
 request's `Accept-Language` matched against the locales of *domain* (the shell sends the person's
 page language on every call), else a `core.locale` that someone set (the default for people who
 chose nothing), else the chassis language;
@@ -865,7 +865,7 @@ icon is a name from a general set a module puts in `[ui] icon` (`home`, `list`, 
 `folder`, `search`, `task`, `shield`, `chip`, `pulse`, `chart`, `database`, `bell`, `user`,
 `play`; an unknown name draws a neutral one). The shell has a command palette (`Ctrl+K`), a
 shortcut sheet (`?`), a split main surface (the backslash key with `Ctrl`) and a language selector; its texts come
-from the `korodexios-web` catalogue, in the person's chosen language, else a `core.locale`
+from the `kdx-web` catalogue, in the person's chosen language, else a `core.locale`
 someone set, else the browser's language (`docs/TRANSLATING.md`). The core names no project: a project adapts the shell
 through its own `[ui]`, themes and layout.
 
@@ -896,20 +896,16 @@ only and is never kept by a shared cache. Built in are `graphite`, `light`, `con
 Five layers, lowest to highest: **defaults -> `kdx.yml` -> `kdx.local.yml` ->
 environment (`.env` then process env) -> CLI overrides**.
 
-- Candidate order at the root: `kdx.yml`, `kdx.yaml`, `kdx.json`, then
-  `korodexios.yml`, `korodexios.yaml`, `korodexios.json`.
+- Candidate order at the root: `kdx.yml`, `kdx.yaml`, `kdx.json`.
   The first hit wins; the rest are ignored.
-- Local override candidates: `kdx.local.yml`, `kdx.local.yaml`, `kdx.local.json`,
-  `korodexios.local.*`. Gitignored by the seed template.
+- Local override candidates: `kdx.local.yml`, `kdx.local.yaml`, `kdx.local.json`.
+  Gitignored by the seed template.
 - Environment mapping: strip the prefix, split nesting on `__`, lower-case, map `-`
-  to `_`. Prefixes are consulted in order `KDX`, `KORODEXIOS`; the first
-  match wins. A custom `core.env.prefix` (e.g. `MYAPP`) means exactly `MYAPP_` with
-  no implicit aliases.
+  to `_`. The prefix is `KDX_`. A custom `core.env.prefix` (e.g. `MYAPP`) means exactly `MYAPP_`.
 - Root discovery walks upward from the current directory looking for
   `pyproject.toml` with a `[project]` table, `pyproject.toml`, `kdx_module.toml`,
-  or any config candidate; `.kdx-root` or `.korodexios-root` stops the walk explicitly.
-- Environment overrides: `KDX_HOME`, `KDX_CONFIG`, `KDX_ENV_FILE`, `KDX_TRACEBACK`
-  (and the `KORODEXIOS_` spelling).
+  or any config candidate; `.kdx-root` stops the walk explicitly.
+- Environment overrides: `KDX_HOME`, `KDX_CONFIG`, `KDX_ENV_FILE`, `KDX_TRACEBACK`.
 - Secrets: never read `os.environ` in a module; a value that came from the
   environment must be visible in `kdx config show` provenance.
 - Secrets outside the repository: keep keys in a `.env` file that is not versioned and
@@ -953,7 +949,7 @@ environment (`.env` then process env) -> CLI overrides**.
   the project decides what to do about it.
 - `core.proposals.dir` (string, default empty) names the folder `kdx proposal` writes to, used as
   is (`~` expanded, no project suffix); empty means the user's data folder
-  (`$XDG_DATA_HOME/korodexios/proposals/<project>/`, the platform's equivalent on Windows and
+  (`$XDG_DATA_HOME/kdx/proposals/<project>/`, the platform's equivalent on Windows and
   macOS). A folder equal to or inside the project root, also through a symlink, is refused with
   exit code 3: proposals are handed to the owner and never committed.
 - `core.paths.state_dir` and `core.paths.data_dir` move the writable roles off `var/`;
@@ -1068,7 +1064,7 @@ recovery steps. A module gets all of it by following these rules:
   A weak role gets `403`, a missing or wrong token `401`. Every action and refusal is
   audited in `data/audit.jsonl` (`kdx audit`). `UserStore.add(name, role, paths=[...])` is the
   limited token of `kdx users add --only`. In a handler, `current_caller()` from
-  `korodexios_core.kernel.users` says who asked (None in-process).
+  `kdx_core.kernel.users` says who asked (None in-process).
 
 - **The console and the application.** `core.ui.console_role` (default `viewer`) is the least
   role that reads the console. Below it the server answers `403` to the status, the job list,
@@ -1203,13 +1199,13 @@ uv run kdx status       # live report from a running daemon over the control pla
 - `kdx brief` interviews the owner and writes `docs/BRIEF.md` (the goal); `kdx brief --check`
   exits 1 while a required answer is missing. A project never edits the core: `kdx proposal
   new "<title>"` writes `NNN-title.md` in this machine's proposal folder (`core.proposals.dir`, default
-  `$XDG_DATA_HOME/korodexios/proposals/<project>/`, never inside the project: the note is handed to
+  `$XDG_DATA_HOME/kdx/proposals/<project>/`, never inside the project: the note is handed to
   the owner, not committed), `kdx proposal list` lists them.
 
 ## 13. Agent Do / Don't
 
 - **Do** keep `kernel/` free of product knowledge; put new behaviour in a module.
-- **Do** raise `KorodexiosError` subclasses with a `hint=` - the CLI prints it.
+- **Do** raise `KdxError` subclasses with a `hint=` - the CLI prints it.
 - **Do** make every command safe for non-TTY runs (`--yes`, no prompts, no menus).
 - **Do** add a test with every change; tests use no network and no sleeps longer than
   one lifecycle tick.
@@ -1232,7 +1228,7 @@ uv run kdx status       # live report from a running daemon over the control pla
 
 ## 14. Error Taxonomy
 
-`KorodexiosError` is the base; every subclass carries an optional operator `hint`.
+`KdxError` is the base; every subclass carries an optional operator `hint`.
 
 | Exception | Raised by | Typical cause |
 | --- | --- | --- |
@@ -1452,7 +1448,7 @@ task = queue.submit("render", {"id": 7}, max_attempts=3)
   what it names, and `daily_budget=None` means no budget. `limiter.finish()` counts the gap from
   the end of a long call, `limiter.refund()` returns the budget of a call that never reached the
   service (not for a 429: cool down instead). `LimiterBlocked`, `RateLimiter`, `ProcessResult`,
-  `ProcessError`, `JobQueue`, `QueueTask` and `PermanentJobError` import from `korodexios_core`.
+  `ProcessError`, `JobQueue`, `QueueTask` and `PermanentJobError` import from `kdx_core`.
 - **Processes.** `run_process` takes an argument list (never a shell string), runs the child in
   its own process group, sends every output line to the logger (`process=` and `stream=`
   fields, never stdout), kills the whole group on timeout or at chassis stop, and publishes
@@ -1462,7 +1458,7 @@ task = queue.submit("render", {"id": 7}, max_attempts=3)
   A line longer than 64 KiB (`MAX_LINE_CHARS`; a child that never prints a newline) is cut in
   the log and in the result's tail, with the number of characters left out; `tail_lines=None`
   keeps whole lines for output that is parsed, and only its log line is cut.
-  The child gets the daemon's environment **without its secrets**: a `KDX_`/`KORODEXIOS_`
+  The child gets the daemon's environment **without its secrets**: a `KDX_`
   variable that maps to a secret config key (`KDX_CORE__IPC__TOKEN`, `..._SECRET`, `..._API_KEY`)
   is dropped. Hand a tool what it needs in `env={...}`, or pass `env_inherit_secrets=True`.
 - **JSON from a child.** `context.run_json(argv, timeout=60)` runs the child like `run_process`
@@ -1511,7 +1507,7 @@ list|show|query|backup` - `query` is read-only and takes exactly one statement, 
 look at state without being able to change it. Expose data to the GUI through a route and a
 `[ui]` panel, not by giving the browser the file.
 
-Exported from `korodexios_core` and `korodexios_core.kernel`: `NamedLock`,
+Exported from `kdx_core` and `kdx_core.kernel`: `NamedLock`,
 `NamedLockRegistry`, `TaskScheduler`, `ScheduledTask`, `IpcResponse`, `IpcStaticMount`,
 `guess_content_type`, and `LockTimeoutError`. `context.as_dict()` gained `scheduler` and
 `locks`; `kdx doctor` gained `scheduler`, `locks`, and `static` sections.

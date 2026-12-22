@@ -19,18 +19,18 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.events.bus import Event
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.cli_contract import CliRequest
-from korodexios_core.kernel.ipc import presented_token
-from korodexios_core.kernel.websocket import (
+from kdx_core.events.bus import Event
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.cli_contract import CliRequest
+from kdx_core.kernel.ipc import presented_token
+from kdx_core.kernel.websocket import (
     WebSocket,
     WebSocketClosed,
     accept_key,
     offered_protocols,
 )
-from korodexios_core.modules.realtime.module import WS_PATH
-from korodexios_core.modules.webhooks.module import (
+from kdx_core.modules.realtime.module import WS_PATH
+from kdx_core.modules.webhooks.module import (
     INBOUND_PATH,
     SIGNATURE_HEADER,
     TIMESTAMP_HEADER,
@@ -40,7 +40,7 @@ from korodexios_core.modules.webhooks.module import (
     sign,
     verify,
 )
-from korodexios_core.paths import AppPaths
+from kdx_core.paths import AppPaths
 
 # -- frames -----------------------------------------------------------------------------
 

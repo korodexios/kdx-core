@@ -12,11 +12,11 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.ipc import TOKEN_HEADER
-from korodexios_core.kernel.user_passwords import set_password
-from korodexios_core.modules.web_console.login_link import LOGIN_CODE_PATH, LOGIN_PATH
-from korodexios_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
-from korodexios_core.modules.web_console.token_session import SESSION_PATH
+from kdx_core.kernel.ipc import TOKEN_HEADER
+from kdx_core.kernel.user_passwords import set_password
+from kdx_core.modules.web_console.login_link import LOGIN_CODE_PATH, LOGIN_PATH
+from kdx_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
+from kdx_core.modules.web_console.token_session import SESSION_PATH
 
 from .test_console_token import TOKEN, build, call
 from .test_session_sliding import Clock

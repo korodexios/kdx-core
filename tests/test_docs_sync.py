@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.conventions import conventions_text, spec_template
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import build_files, project_from_inputs
-from korodexios_core.cli.playbook import agent_playbook
-from korodexios_core.constants import ExitCode
+from kdx_core.cli.conventions import conventions_text, spec_template
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.cli.playbook import agent_playbook
+from kdx_core.constants import ExitCode
 
 from .test_cli_v2 import base_args, write_root
 

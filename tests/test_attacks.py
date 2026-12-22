@@ -381,7 +381,7 @@ def test_inbound_webhooks_need_a_contributor_and_a_clean_name(daemon: Daemon) ->
 
 
 def test_a_webhook_signature_is_bound_to_body_and_time() -> None:
-    from korodexios_core.modules.webhooks.module import sign, verify
+    from kdx_core.modules.webhooks.module import sign, verify
 
     now = time.time()
     stamp = str(int(now))

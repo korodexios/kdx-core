@@ -6,12 +6,12 @@ import io
 from dataclasses import replace
 from typing import Any
 
-from korodexios_core.cli.ux import UserExperience
-from korodexios_core.cli.wizard import RootWizard
-from korodexios_core.config.defaults import CORE_DEFAULTS
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand
+from kdx_core.cli.ux import UserExperience
+from kdx_core.cli.wizard import RootWizard
+from kdx_core.config.defaults import CORE_DEFAULTS
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand
 
 
 class FakeRegistry:
@@ -20,7 +20,7 @@ class FakeRegistry:
 
 
 class FakeContext:
-    app_name = "korodexios"
+    app_name = "kdx"
     registry = FakeRegistry()
 
 
@@ -85,7 +85,7 @@ def test_non_interactive_wizard_runs_default_without_reading_input() -> None:
     assert wizard.run() == int(ExitCode.SUCCESS)
     printed = buffer.getvalue()
     assert "default [1] alpha" in printed
-    assert "korodexios-core wizard" in printed
+    assert "kdx-core wizard" in printed
     assert calls == ["alpha"]
 
 

@@ -5,14 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from korodexios_core.cli.entry import (
+from kdx_core.cli.entry import (
     _cli_overrides,
     _remote_command_path,
     build_bootstrap_parser,
     main,
 )
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
 
 DAEMON_CONFIG = """
 core:
@@ -129,8 +129,8 @@ def test_config_check_reports_module_schemas(capsys, project_root) -> None:
 
 
 SCHEMA_MODULE = """
-from korodexios_core.config.schema import ConfigField, ConfigKind, ConfigSchema
-from korodexios_core.kernel.contract import Module
+from kdx_core.config.schema import ConfigField, ConfigKind, ConfigSchema
+from kdx_core.kernel.contract import Module
 
 
 class ProbeModule(Module):

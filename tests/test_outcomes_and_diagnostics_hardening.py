@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 
-from korodexios_core import Chassis, ChassisOptions
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.kernel.contract import Module, ModuleSpec
-from korodexios_core.kernel.diagnostics import DiagnosticCheck
-from korodexios_core.kernel.hooks import CheckCache, collect_diagnostics
-from korodexios_core.kernel.mcp import command_tools
-from korodexios_core.kernel.mcp_outcomes import outcomes_by_path
-from korodexios_core.kernel.registry import RegisteredModule
+from kdx_core import Chassis, ChassisOptions
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.contract import Module, ModuleSpec
+from kdx_core.kernel.diagnostics import DiagnosticCheck
+from kdx_core.kernel.hooks import CheckCache, collect_diagnostics
+from kdx_core.kernel.mcp import command_tools
+from kdx_core.kernel.mcp_outcomes import outcomes_by_path
+from kdx_core.kernel.registry import RegisteredModule
 
 
 def quiet_chassis(project_root: Path) -> Chassis:

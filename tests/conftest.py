@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.paths import AppPaths
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.paths import AppPaths
 
 _IS_POSIX = os.name != "nt"
 
@@ -20,7 +20,7 @@ def _private_key_home(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Keep master keys (security/keystore.py) out of the real ~/.config/kdx."""
-    from korodexios_core.security import keystore
+    from kdx_core.security import keystore
 
     home = str(tmp_path_factory.mktemp("xdg"))
     monkeypatch.setenv("XDG_CONFIG_HOME", home)
@@ -145,7 +145,7 @@ def config(project_root: Path) -> LayeredConfig:
     return LayeredConfig.load(
         config_file=resolved.config_file,
         env_file=resolved.env_file,
-        environ={"KORODEXIOS_CORE__LOG__LEVEL": "DEBUG"},
+        environ={"KDX_CORE__LOG__LEVEL": "DEBUG"},
     )
 
 

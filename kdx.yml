@@ -1,9 +1,9 @@
-# korodexios-core project configuration (layer 4 of 5)
+# kdx-core project configuration (layer 4 of 5)
 # Precedence: CLI arguments > environment variables (.env) > kdx.local.yml > this file > built-in defaults.
 # Every key below is optional; the shipped defaults live in
-# src/korodexios_core/config/defaults.py.
+# src/kdx_core/config/defaults.py.
 core:
-  name: korodexios
+  name: kdx
   log:
     level: INFO
     dir: var/log

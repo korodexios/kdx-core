@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli import service as service_module
-from korodexios_core.cli import systemd_unit
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.service import build_plan
-from korodexios_core.cli.systemd_unit import UnitOptions
-from korodexios_core.constants import ExitCode
+from kdx_core.cli import service as service_module
+from kdx_core.cli import systemd_unit
+from kdx_core.cli.entry import main
+from kdx_core.cli.service import build_plan
+from kdx_core.cli.systemd_unit import UnitOptions
+from kdx_core.constants import ExitCode
 
 from .test_ipc import base_args, ipc_chassis
 from .test_service import FakeManager
@@ -189,8 +189,8 @@ def test_each_unit_is_listed_once(chassis, tmp_path: Path) -> None:
 @pytest.mark.parametrize("bad", ["gentle", "process\nExecStartPre=/bin/sh"])
 def test_a_kill_mode_that_skips_the_parser_is_refused(bad: str) -> None:
     """A caller that hands the handler its options directly cannot write any other line."""
-    from korodexios_core.cli.systemd_unit import read_unit_options
-    from korodexios_core.kernel.cli_contract import CliRequest
+    from kdx_core.cli.systemd_unit import read_unit_options
+    from kdx_core.kernel.cli_contract import CliRequest
 
     request = CliRequest(context=None, command="service install", options={"kill_mode": bad})  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="is not a kill mode"):

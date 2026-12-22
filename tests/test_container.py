@@ -6,9 +6,9 @@ from pathlib import Path
 
 import yaml
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import build_files, project_from_inputs
-from korodexios_core.kernel.ui_tiers import probe_environment
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.kernel.ui_tiers import probe_environment
 
 from .test_ipc import base_args
 

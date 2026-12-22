@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.events.bus import Event
-from korodexios_core.kernel.ipc import IpcDiscovery
-from korodexios_core.modules.webhooks.module import WebhooksModule, parse_target
+from kdx_core.events.bus import Event
+from kdx_core.kernel.ipc import IpcDiscovery
+from kdx_core.modules.webhooks.module import WebhooksModule, parse_target
 
 
 @contextlib.contextmanager

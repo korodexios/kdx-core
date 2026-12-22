@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.ui_prefs import PrefsError, PrefsStore, validate_prefs
-from korodexios_core.modules.web_console.module import STATIC_DIR
+from kdx_core.cli.entry import main
+from kdx_core.kernel.ui_prefs import PrefsError, PrefsStore, validate_prefs
+from kdx_core.modules.web_console.module import STATIC_DIR
 
 from .test_ipc import base_args
 
-LOCALES = Path(__file__).resolve().parents[1] / "src/korodexios_core/modules/web_console/locales"
+LOCALES = Path(__file__).resolve().parents[1] / "src/kdx_core/modules/web_console/locales"
 ORANGE = "#b45309"  # readable on every built-in panel, light and dark
 
 
@@ -110,7 +110,7 @@ def test_contrast_is_checked_on_the_theme_the_person_uses(tmp_path: Path) -> Non
 
 def custom_store(tmp_path: Path) -> PrefsStore:
     """A store that knows two installed themes: one with a dark panel, one with a white one."""
-    from korodexios_core.kernel.ui_theme import ThemeStore
+    from kdx_core.kernel.ui_theme import ThemeStore
 
     folder = tmp_path / "themes"
     folder.mkdir()
@@ -151,7 +151,7 @@ def test_a_theme_switch_never_breaks_a_stored_colour(tmp_path: Path) -> None:
 
 
 def test_every_core_default_passes_on_its_own_theme() -> None:
-    from korodexios_core.kernel.ui_theme import BUILTIN, contrast_ratio
+    from kdx_core.kernel.ui_theme import BUILTIN, contrast_ratio
 
     css = (STATIC_DIR / "shell.css").read_text(encoding="utf-8")
     dark_done, light_done = re.findall(r"--state-done:\s*(#[0-9a-f]{6})", css)
@@ -239,10 +239,10 @@ def test_every_new_word_is_in_the_catalogues() -> None:
         "Bubbles show",
         "Too faint on this theme; the default is used.",
     )
-    pot = (LOCALES / "korodexios-web.pot").read_text(encoding="utf-8")
+    pot = (LOCALES / "kdx-web.pot").read_text(encoding="utf-8")
     for word in words:
         assert word in settings
-        for catalogue in [LOCALES / "korodexios-web.pot", *LOCALES.glob("*/korodexios-web.po")]:
+        for catalogue in [LOCALES / "kdx-web.pot", *LOCALES.glob("*/kdx-web.po")]:
             assert f'msgid "{word}"' in catalogue.read_text(encoding="utf-8"), (catalogue, word)
-    sk = (LOCALES / "sk/korodexios-web.po").read_text(encoding="utf-8")
+    sk = (LOCALES / "sk/kdx-web.po").read_text(encoding="utf-8")
     assert pot and 'msgid "Reset to defaults"\nmsgstr ""' not in sk

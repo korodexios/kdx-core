@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import ProjectError, project_from_inputs
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.ui_tiers import TIERS, guide, probe_environment, tier_names
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import ProjectError, project_from_inputs
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.ui_tiers import TIERS, guide, probe_environment, tier_names
 
 from .test_ipc import base_args
 
@@ -150,7 +150,7 @@ def test_react_tier_needs_node_with_npm_or_bun() -> None:
 
 
 def test_react_tier_seeds_the_app_the_module_and_the_chosen_package_manager(tmp_path) -> None:
-    from korodexios_core.cli.init_project import build_files
+    from kdx_core.cli.init_project import build_files
 
     project = project_from_inputs("demo_app", ui="react", pm="bun")
     assert (project.ecosystem, project.ui, project.pm) == ("fullstack", "react", "bun")
@@ -192,7 +192,7 @@ def test_the_seeded_web_app_module_serves_dist_once_it_is_built(tmp_path) -> Non
     import importlib.util
     from types import SimpleNamespace
 
-    from korodexios_core.cli.init_project import build_files
+    from kdx_core.cli.init_project import build_files
 
     files = build_files(project_from_inputs("demo_app", ui="react"))
     folder = "src/demo_app/modules/web_app/"
@@ -256,7 +256,7 @@ def test_the_recommended_browser_setting_follows_what_is_installed(tmp_path) -> 
 
 
 def test_known_limits_are_published_for_agents_and_in_the_seeded_readme() -> None:
-    from korodexios_core.cli.init_project import build_files
+    from kdx_core.cli.init_project import build_files
 
     notes = guide()["notes"]
     assert {note["applies_to"] for note in notes} == {"app", "static", "container"}
@@ -267,7 +267,7 @@ def test_known_limits_are_published_for_agents_and_in_the_seeded_readme() -> Non
 
 
 def test_the_react_e2e_pins_the_daemon_port_and_forms_wait_for_prefs() -> None:
-    from korodexios_core.cli.init_project import build_files
+    from kdx_core.cli.init_project import build_files
 
     files = build_files(project_from_inputs("demo_app", ui="react"))
     config = files["web/playwright.config.ts"]
@@ -278,10 +278,10 @@ def test_the_react_e2e_pins_the_daemon_port_and_forms_wait_for_prefs() -> None:
 
 
 def test_installers_and_ignore_rules_follow_the_release() -> None:
-    from korodexios_core.version import __version__
+    from kdx_core.version import __version__
 
     root = Path(__file__).resolve().parents[1]
     for name in ("install.sh", "install.ps1"):
-        assert f"korodexios-core.git@v{__version__}" in (root / name).read_text(encoding="utf-8")
+        assert f"kdx-core.git@v{__version__}" in (root / name).read_text(encoding="utf-8")
     ignore = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "data/ui/" in ignore and "data/db/" in ignore  # runtime state stays out of git

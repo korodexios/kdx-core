@@ -1,0 +1,4667 @@
+# Translation of the kdx domain into pl.
+msgid ""
+msgstr ""
+"Language: pl
+"
+"Content-Type: text/plain; charset=UTF-8
+"
+
+#: cli/commands.py
+msgid "  [optional] {name}: needs {module} - {hint}"
+msgstr "  [opcjonalny] {name}: wymaga {module} - {hint}"
+
+#: cli/commands.py
+msgid "  [skipped] {name}: {reason}"
+msgstr "  [pominięty] {name}: {reason}"
+
+#: kernel/ui_tier_data.py
+msgid "'<pm> run e2e' starts the project's own daemon with 'uv run <script> run': run 'uv sync --extra dev' in the project first, so the chassis dependency resolves."
+msgstr "'<pm> run e2e' uruchamia własnego demona projektu przez 'uv run <script> run': najpierw uruchom w projekcie 'uv sync --extra dev', aby zależność od rdzenia została rozwiązana."
+
+#: cli/container_doctor.py
+msgid "'kdx container fix' explains and runs this for you"
+msgstr "'kdx container fix' wyjaśni to i uruchomi za ciebie"
+
+#: cli/docs_sync.py
+msgid "'kdx docs update' rewrites them from the installed core"
+msgstr "'kdx docs update' nadpisze je z zainstalowanego rdzenia"
+
+#: cli/commands.py
+msgid "(did you mean {hint}?)"
+msgstr "(czy chodziło o {hint}?)"
+
+#: renderer
+msgid "(empty)"
+msgstr "(puste)"
+
+#: renderer
+msgid "(free)"
+msgstr "(wolny)"
+
+#: cli/commands.py
+msgid "(module {name} is discovered)"
+msgstr "(moduł {name} został wykryty)"
+
+#: renderer
+msgid "(none)"
+msgstr "(brak)"
+
+#: renderer
+msgid "(none: defaults only)"
+msgstr "(brak: tylko domyślne)"
+
+#: renderer
+msgid "(not running)"
+msgstr "(nie działa)"
+
+#: cli/commands.py
+msgid "+{hidden} more findings; pass --json for all of them"
+msgstr "+{hidden} kolejnych ustaleń; --json pokazuje wszystkie"
+
+#: cli/commands.py
+msgid "--args is not valid JSON: {exc}"
+msgstr "--args nie jest poprawnym JSON: {exc}"
+
+#: cli/commands.py
+msgid "--args must be a JSON object"
+msgstr "--args musi być obiektem JSON"
+
+#: cli/commands.py
+msgid "--lines must be at least 1, got {count}"
+msgstr "--lines musi wynosić co najmniej 1, podano {count}"
+
+#: modules/job_queue/module.py
+msgid "--payload is not valid JSON: {error}"
+msgstr "--payload nie jest poprawnym JSON-em: {error}"
+
+#: cli/remote.py
+msgid "--payload is not valid JSON: {exc}"
+msgstr "--payload nie jest poprawnym JSON: {exc}"
+
+#: cli/service.py
+msgid "--print changed nothing"
+msgstr "--print niczego nie zmienił"
+
+#: cli/proposal.py
+msgid "--repo must be OWNER/NAME, got {repo}"
+msgstr "--repo musi mieć postać OWNER/NAME, podano {repo}"
+
+#: cli/commands.py
+msgid "--rotate and --clear are mutually exclusive"
+msgstr "--rotate i --clear wzajemnie się wykluczają"
+
+#: cli/service.py
+msgid "--system and the unit options need systemd (Linux)"
+msgstr "--system i opcje jednostki wymagają systemd (Linux)"
+
+#: cli/service.py
+msgid "--system changes /etc/systemd/system: run it as root"
+msgstr "--system zmienia /etc/systemd/system: uruchom jako root"
+
+#: cli/reset.py
+msgid "... and {count} more"
+msgstr "... i {count} więcej"
+
+#: modules/web_console/tier_commands.py
+msgid ".gitignore gains: {rules}"
+msgstr ".gitignore otrzymuje: {rules}"
+
+#: cli/config_edit.py
+msgid "A dotted key, e.g. core.log.level."
+msgstr "Klucz z kropkami, np. core.log.level."
+
+#: cli/config_edit.py
+msgid "A dotted key."
+msgstr "Klucz z kropkami."
+
+#: modules/web_console/themes.py
+msgid "A page's file or folder: list its colours outside a :root fallback."
+msgstr "Plik lub folder strony: wypisuje jej kolory poza wartością zapasową w :root."
+
+#: kernel/ui_tiers.py
+msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
+msgstr "Wybory osoby w GUI (etykiety, ukryte panele, wartości formularzy) należą do 'kdx ui prefs', nie do kodu projektu."
+
+#: modules/web_console/themes.py
+msgid "A theme name or a .css/.json file."
+msgstr "Nazwa motywu lub plik .css/.json."
+
+#: modules/web_console/themes.py
+msgid "AA is 4.5:1 [default], AAA is 7:1."
+msgstr "AA to 4,5:1 [domyślnie], AAA to 7:1."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "AI agents"
+msgstr "Agenci AI"
+
+#: modules/web_console/personal_commands.py
+msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
+msgstr "Kolor akcentu, np. #5b3fd1 ('none': kolor motywu)."
+
+#: cli/entry.py
+msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
+msgstr "Przyjmować wartości domyślne i nigdy nie pytać (wykrywane też poza terminalem)."
+
+#: modules/web_console/kdx_module.toml
+msgid "Add a person"
+msgstr "Dodaj osobę"
+
+#: modules/web_console/users_screen.py
+msgid "Add a person with a password."
+msgstr "Dodaje osobę z hasłem."
+
+#: modules/web_console/users_screen.py
+msgid "Add people and change their password or role (admin; the Users screen)."
+msgstr "Dodawaj osoby i zmieniaj ich hasło lub rolę (admin; ekran Użytkownicy)."
+
+#: modules/web_console/kdx_module.toml
+msgid "Add people, set their password and change what they may do."
+msgstr "Dodawaj osoby, ustawiaj im hasło i zmieniaj, co mogą robić."
+
+#: cli/container_doctor.py
+msgid "Add the keys .env lacks (never overwrites)."
+msgstr "Dodaj klucze, których brakuje w .env (nigdy nie nadpisuje)."
+
+#: modules/web_console/login_cli.py
+msgid "Address the other device reaches this machine by [first address listed]."
+msgstr "Adres, pod którym drugie urządzenie osiąga tę maszynę [pierwszy z listy]."
+
+#: modules/job_queue/module.py
+msgid "Age in days."
+msgstr "Wiek w dniach."
+
+#: cli/entry.py
+msgid "Allow anonymous /health and /api/v1/status reads."
+msgstr "Zezwalać na anonimowy odczyt /health i /api/v1/status."
+
+#: cli/agents.py
+msgid "Also overwrite a rule file a person wrote."
+msgstr "Nadpisuje także plik reguł napisany przez człowieka."
+
+#: modules/web_console/tier_commands.py
+msgid "Also run the e2e tests with a visible browser window (needs a display)."
+msgstr "Uruchom testy e2e także z widocznym oknem przeglądarki (wymaga wyświetlacza)."
+
+#: cli/systemd_unit.py
+msgid "Also start this systemd unit (repeatable)."
+msgstr "Uruchom też tę jednostkę systemd (można powtarzać)."
+
+#: kernel/ui_tier_data.py
+msgid "An app tier (react, vue) draws the same frame as the built-in shell (areas, side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings change theme, accent, density, text size, language and the areas' names, order and visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or with 'kdx ui menu'; the app shows them."
+msgstr "Warstwa aplikacji (react, vue) rysuje tę samą ramę co wbudowana powłoka (obszary, lista boczna, Strona główna, Ustawienia, pasek stanu) i dzieli z nią zapisane wybory GUI: jej Ustawienia zmieniają motyw, kolor akcentu, gęstość, rozmiar tekstu, język oraz nazwy, kolejność i widoczność obszarów. Ukrywanie pojedynczych paneli, ulubione i własne przyciski edytuje się w 'kdx ui' lub przez 'kdx ui menu'; aplikacja je pokazuje."
+
+#: modules/backup_engine/restore.py
+msgid "An empty folder."
+msgstr "Pusty folder."
+
+#: modules/web_console/personal_commands.py
+msgid "Area the shell opens on: home, an area id, or last."
+msgstr "Obszar, na którym otwiera się powłoka: home, id obszaru lub last."
+
+#: cli/jobs.py
+msgid "Ask a job to stop (its command decides when it can)."
+msgstr "Poproś zadanie o zatrzymanie (jego polecenie decyduje, kiedy to możliwe)."
+
+#: cli/commands.py
+msgid "Ask a running daemon to re-read its configuration (SIGHUP over IPC)."
+msgstr "Poproś działającego demona o ponowne wczytanie konfiguracji (SIGHUP przez IPC)."
+
+#: cli/entry.py
+msgid "Ask before destructive module actions."
+msgstr "Pytać przed destrukcyjnymi akcjami modułów."
+
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr "Pyta o hasło do konsoli (dwukrotnie) i je ustawia."
+
+#: modules/backup_engine/module.py
+msgid "Backup engine: plan, run, or configure a backup."
+msgstr "Silnik kopii zapasowych: zaplanuj, uruchom lub skonfiguruj kopię zapasową."
+
+#: modules/backup_engine/module.py
+msgid "Backup plan"
+msgstr "Plan kopii zapasowej"
+
+#: modules/backup_engine/module.py
+msgid "Backup result"
+msgstr "Wynik kopii zapasowej"
+
+#: modules/backup_engine/module.py
+msgid "Backup retention"
+msgstr "Retencja kopii zapasowych"
+
+#: cli/brief.py
+msgid "Brief file to use."
+msgstr "Plik briefu do użycia."
+
+#: modules/web_console/status_look.py
+msgid "Bubbles show a number or a dot."
+msgstr "Bąbelki pokazują liczbę albo kropkę."
+
+#: cli/entry.py
+msgid "Budget for module stop() hooks [5.0]."
+msgstr "Budżet na hooki stop() modułów [5.0]."
+
+#: cli/reset.py
+msgid "Bytes"
+msgstr "Bajty"
+
+#: modules/system_info/module.py
+msgid "CPU"
+msgstr "CPU"
+
+#: modules/job_queue/kdx_module.toml
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: modules/job_queue/module.py
+msgid "Cancel a queued task (a running one cannot be recalled)."
+msgstr "Anuluje zadanie w kolejce (uruchomionego nie można cofnąć)."
+
+#: cli/entry.py
+msgid "Certificate to trust when calling a remote https control plane."
+msgstr "Certyfikat, któremu ufać przy wywołaniu zdalnej płaszczyzny sterowania https."
+
+#: modules/web_console/users_screen.py
+msgid "Change a person's role."
+msgstr "Zmienia rolę osoby."
+
+#: cli/users.py
+msgid "Change a user's role."
+msgstr "Zmień rolę użytkownika."
+
+#: cli/playbook.py
+msgid "Change nothing; exit 1 and print a diff when AGENT_PLAYBOOK.md differs."
+msgstr "Niczego nie zmienia; kończy z kodem 1 i wypisuje diff, gdy AGENT_PLAYBOOK.md się różni."
+
+#: cli/docs_sync.py
+msgid "Change nothing; exit 1 and print a diff when a seeded document differs."
+msgstr "Niczego nie zmienia; kończy z kodem 1 i wypisuje diff, gdy zasiany dokument się różni."
+
+#: cli/conventions.py
+msgid "Change nothing; exit 1 and print a diff when docs/CONVENTIONS.md differs."
+msgstr "Niczego nie zmienia; kończy z kodem 1 i wypisuje diff, gdy docs/CONVENTIONS.md się różni."
+
+#: cli/agents.py
+msgid "Change nothing; exit 1 when a file is missing or stale (for CI)."
+msgstr "Niczego nie zmienia; kończy z kodem 1, gdy plik brakuje lub jest nieaktualny (dla CI)."
+
+#: cli/language.py
+msgid "Change nothing; exit 3 when the template is out of date."
+msgstr "Niczego nie zmieniaj; zakończ kodem 3, gdy szablon jest nieaktualny."
+
+#: cli/remote.py
+msgid "Change one setting on the daemon (admin)."
+msgstr "Zmienia jedno ustawienie demona (admin)."
+
+#: modules/web_console/personal_commands.py
+msgid "Change pane sizes, hide or show panes, pick the ribbon mode."
+msgstr "Zmienia rozmiary paneli, ukrywa lub pokazuje panele, wybiera tryb paska ikon."
+
+#: cli/commands.py
+msgid "Chassis"
+msgstr "Szkielet"
+
+#: cli/entry.py
+msgid "Chassis display name (banner, doctor)."
+msgstr "Wyświetlana nazwa szkieletu (baner, doctor)."
+
+#: cli/commands.py
+msgid "Chassis primitives"
+msgstr "Elementy podstawowe szkieletu"
+
+#: cli/entry.py
+msgid "Chassis root directory."
+msgstr "Katalog główny szkieletu."
+
+#: modules/web_console/themes.py
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
+msgstr "Sprawdza kontrast motywu lub pliku motywu (--level AAA dla progu 7:1) albo wypisuje kolory wpisane w stronie ręcznie (--page)."
+
+#: cli/language.py
+msgid "Check the file and report; write nothing."
+msgstr "Sprawdź plik i zgłoś wynik; nic nie zapisuj."
+
+#: cli/container_doctor.py
+msgid "Check user ids and container engines; propose settings, change nothing."
+msgstr "Sprawdź identyfikatory użytkownika i silniki kontenerów; zaproponuj ustawienia, nic nie zmieniaj."
+
+#: cli/language.py
+msgid "Choose the language for this machine (writes kdx.local.yml)."
+msgstr "Wybierz język dla tego komputera (zapisuje kdx.local.yml)."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Client"
+msgstr "Klient"
+
+#: cli/entry.py
+msgid "Client timeout for control-plane reads [2.0]."
+msgstr "Limit czasu klienta na odczyt płaszczyzny sterowania [2.0]."
+
+#: cli/language.py
+msgid "Collect translatable strings into the template and update translations."
+msgstr "Zbierz tłumaczone teksty do szablonu i zaktualizuj tłumaczenia."
+
+#: modules/web_console/status_look.py
+msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on the theme you use."
+msgstr "Kolor słowa stanu, np. waiting=#b45309; kilka oddzielonych przecinkami ('waiting=none': kolor rdzenia). Wymaga 3:1 w używanym motywie."
+
+#: modules/web_console/view_commands.py
+msgid "Colour the rows of that table by their state (off by default)."
+msgstr "Koloruje wiersze tej tabeli według stanu (domyślnie wyłączone)."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of area ids in the order the ribbon shows them."
+msgstr "Lista id obszarów rozdzielona przecinkami, w kolejności paska."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to hide."
+msgstr "Lista obszarów (lub OBSZAR/PANEL) do ukrycia, rozdzielona przecinkami."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to show again."
+msgstr "Lista obszarów (lub OBSZAR/PANEL) do ponownego pokazania, rozdzielona przecinkami."
+
+#: modules/web_console/status_look.py
+msgid "Comma list of the states that show as bubbles: error, waiting, warning, running ('none': no bubbles at all)."
+msgstr "Lista stanów oddzielona przecinkami, które pokazują się jako bąbelki: error, waiting, warning, running ('none': brak bąbelków)."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
+msgstr "Lista rozdzielona przecinkami do pokazania (lub 'all'); pokazany dolny panel lub inspektor zostaje nawet pusty."
+
+#: modules/wiki/module.py
+msgid "Comma-separated names of the source pages used."
+msgstr "Nazwy użytych stron źródłowych oddzielone przecinkami."
+
+#: modules/wiki/module.py
+msgid "Comma-separated tags."
+msgstr "Tagi oddzielone przecinkami."
+
+#: cli/language.py
+msgid "Compare catalogues with their templates; exit 3 when one is incomplete."
+msgstr "Porównaj katalogi z ich szablonami; zakończ kodem 3, gdy któryś jest niekompletny."
+
+#: cli/commands.py
+msgid "Configuration"
+msgstr "Konfiguracja"
+
+#: cli/remote.py
+msgid "Configuration key, for example core.locale."
+msgstr "Klucz konfiguracji, na przykład core.locale."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Configuration to paste"
+msgstr "Konfiguracja do wklejenia"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Connect an AI agent (Claude Code, Cursor, VS Code, n8n) over MCP: what it may do and what to paste."
+msgstr "Podłącz agenta AI (Claude Code, Cursor, VS Code, n8n) przez MCP: co może robić i co wkleić."
+
+#: cli/entry.py
+msgid "Console log level (diagnostics go to stderr)."
+msgstr "Poziom logu w konsoli (diagnostyka idzie na stderr)."
+
+#: cli/commands.py
+msgid "Contracts"
+msgstr "Kontrakty"
+
+#: cli/commands.py
+msgid "Control plane"
+msgstr "Płaszczyzna sterowania"
+
+#: cli/entry.py
+msgid "Control-plane bind address (0.0.0.0 for LAN access) [127.0.0.1]."
+msgstr "Adres płaszczyzny sterowania (0.0.0.0 dla dostępu z LAN) [127.0.0.1]."
+
+#: cli/entry.py
+msgid "Control-plane port (0 for ephemeral) [18123]."
+msgstr "Port płaszczyzny sterowania (0 dla losowego) [18123]."
+
+#: cli/db.py
+msgid "Copy a database with SQLite's online backup (safe while it is in use)."
+msgstr "Skopiuj bazę danych kopią online SQLite (bezpieczne także w użyciu)."
+
+#: modules/wiki/module.py
+msgid "Copy a source into raw/ and create its source page to fill in."
+msgstr "Kopiuje źródło do raw/ i tworzy jego stronę źródłową do uzupełnienia."
+
+#: modules/backup_engine/module.py
+msgid "Copy even when the size budget is exceeded."
+msgstr "Kopiuj nawet po przekroczeniu limitu rozmiaru."
+
+#: cli/proposal.py
+msgid "Create a numbered proposal note from the template."
+msgstr "Tworzy numerowaną propozycję z szablonu."
+
+#: modules/wiki/module.py
+msgid "Create a page with its header (type, title, tags, sources)."
+msgstr "Tworzy stronę z nagłówkiem (typ, tytuł, tagi, źródła)."
+
+#: cli/tls.py
+msgid "Create a self-signed certificate for 'kdx run --tls'."
+msgstr "Utwórz certyfikat z podpisem własnym dla 'kdx run --tls'."
+
+#: cli/users.py
+msgid "Create a user; prints the new token once."
+msgstr "Utwórz użytkownika; token zostanie wyświetlony tylko raz."
+
+#: modules/wiki/module.py
+msgid "Create both wikis (SCHEMA.md, raw/, log.md) and keep the internal one out of git."
+msgstr "Tworzy oba wiki (SCHEMA.md, raw/, log.md) i wyłącza wewnętrzne z gita."
+
+#: cli/commands.py
+msgid "Create modules (kdx module new NAME writes the module trio and a test)."
+msgstr "Tworzy moduły (kdx module new NAME zapisuje trójkę plików modułu i test)."
+
+#: cli/tls.py
+msgid "Create the certificate for an https control plane."
+msgstr "Utwórz certyfikat dla płaszczyzny sterowania przez https."
+
+#: cli/proposal.py
+msgid "Create the issue on github.com/{repo}?"
+msgstr "Utworzyć issue na github.com/{repo}?"
+
+#: cli/db.py
+msgid "Database name (see 'kdx db list') [main]."
+msgstr "Nazwa bazy danych (zob. 'kdx db list') [main]."
+
+#: cli/entry.py
+msgid "Debug logging and tracebacks."
+msgstr "Log debugowania i tracebacki."
+
+#: cli/entry.py
+msgid "Delegate the command to a live daemon; never boot a chassis here."
+msgstr "Przekazać polecenie działającemu demonowi; tu nigdy nie uruchamiać szkieletu."
+
+#: cli/users.py
+msgid "Delete a user; their token stops working at once."
+msgstr "Usuń użytkownika; jego token natychmiast przestaje działać."
+
+#: modules/job_queue/module.py
+msgid "Delete finished tasks older than --days."
+msgstr "Usuwa zakończone zadania starsze niż --days."
+
+#: cli/secrets.py
+msgid "Delete the vault when its master key is lost; set the secrets again afterwards."
+msgstr "Usuwa sejf, gdy zgubiono jego klucz główny; potem ustaw sekrety ponownie."
+
+#: cli/reset.py
+msgid "Delete {count} item(s) ({size} bytes)?"
+msgstr "Usunąć {count} element(ów) ({size} bajtów)?"
+
+#: modules/backup_engine/module.py
+msgid "Destination directory for copies."
+msgstr "Katalog docelowy kopii."
+
+#: cli/commands.py
+msgid "Diagnostics"
+msgstr "Diagnostyka"
+
+#: cli/commands.py
+msgid "Directory to create the module in."
+msgstr "Katalog, w którym ma powstać moduł."
+
+#: cli/entry.py
+msgid "Disable coloured output."
+msgstr "Wyłączyć kolorowe wyjście."
+
+#: cli/entry.py
+msgid "Disable module auto-discovery for this run."
+msgstr "Wyłączyć automatyczne wykrywanie modułów w tym uruchomieniu."
+
+#: modules/system_info/module.py
+msgid "Disk"
+msgstr "Dysk"
+
+#: cli/entry.py
+msgid "Do not open the control plane in 'kdx run'."
+msgstr "Nie otwierać płaszczyzny sterowania w 'kdx run'."
+
+#: modules/backup_engine/module.py
+msgid "Dry run (no files written)"
+msgstr "Próba (żaden plik nie zostanie zapisany)"
+
+#: modules/job_queue/module.py
+msgid "Durable work queue: list, submit, cancel, retry."
+msgstr "Trwała kolejka zadań: lista, dodawanie, anulowanie, ponawianie."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
+msgstr "Trwała praca: co czeka, działa, zawiodło lub się skończyło, oraz narzędzia do ponowienia lub wyczyszczenia."
+
+#: cli/entry.py
+msgid "Emit JSON log lines."
+msgstr "Wiersze logu jako JSON."
+
+#: cli/agents.py
+msgid "Emit JSON."
+msgstr "Wypisz JSON."
+
+#: modules/heartbeat/module.py
+msgid "Emit machine-readable JSON."
+msgstr "Wypisz JSON czytelny dla maszyn."
+
+#: modules/metrics/module.py
+msgid "Emit the Prometheus text format."
+msgstr "Wypisuje format tekstowy Prometheus."
+
+#: cli/commands.py
+msgid "Emit the created files as JSON."
+msgstr "Wypisz utworzone pliki jako JSON."
+
+#: cli/commands.py
+msgid "Emit the daemon's reply as JSON."
+msgstr "Wypisz odpowiedź demona jako JSON."
+
+#: cli/commands.py
+msgid "Emit the detail as JSON."
+msgstr "Wypisz szczegóły jako JSON."
+
+#: cli/commands.py
+msgid "Emit the listing as JSON."
+msgstr "Wypisz listę jako JSON."
+
+#: cli/commands.py
+msgid "Emit the live report as JSON."
+msgstr "Wypisz raport na żywo jako JSON."
+
+#: cli/commands.py
+msgid "Emit the mapping as JSON."
+msgstr "Wypisz mapowanie jako JSON."
+
+#: cli/reset.py
+msgid "Emit the plan and result as JSON."
+msgstr "Wypisuje plan i wynik jako JSON."
+
+#: cli/commands.py
+msgid "Emit the reload summary as JSON."
+msgstr "Wypisz podsumowanie przeładowania jako JSON."
+
+#: cli/commands.py
+msgid "Emit the report as JSON."
+msgstr "Wypisz raport jako JSON."
+
+#: cli/brief.py
+msgid "Emit the result as JSON."
+msgstr "Wypisuje wynik jako JSON."
+
+#: modules/system_info/module.py
+msgid "Emit the snapshot as JSON."
+msgstr "Wypisz migawkę jako JSON."
+
+#: cli/limiter.py
+msgid "End a cooldown early."
+msgstr "Kończy okres schładzania przed czasem."
+
+#: cli/wizard.py
+msgid "Enter accepts the default in brackets; choose by number or name."
+msgstr "Enter przyjmuje wartość domyślną w nawiasach; wybierz numerem lub nazwą."
+
+#: modules/wiki/module.py
+msgid "Entry kind: update, query, lint, schema, ..."
+msgstr "Rodzaj wpisu: update, query, lint, schema, ..."
+
+#: cli/commands.py
+msgid "Event bus"
+msgstr "Magistrala zdarzeń"
+
+#: modules/webhooks/module.py
+msgid "Event name to send [webhooks.test]."
+msgstr "Nazwa zdarzenia do wysłania [webhooks.test]."
+
+#: cli/remote.py
+msgid "Event name, for example order.paid."
+msgstr "Nazwa zdarzenia, na przykład order.paid."
+
+#: cli/jobs.py
+msgid "Event pattern: 'backup.*', 'core.job.**', '*' for all [*]."
+msgstr "Wzorzec zdarzeń: 'backup.*', 'core.job.**', '*' dla wszystkich [*]."
+
+#: cli/entry.py
+msgid "Every command accepts the global flags above. Use --yes in CI to accept defaults."
+msgstr "Każde polecenie przyjmuje opcje globalne powyżej. W CI użyj --yes, aby przyjąć wartości domyślne."
+
+#: cli/first_account_prompt.py
+msgid "Everyone on your network can open this console. The first account will ask for a code from this terminal (core.ui.setup_code)."
+msgstr "Każdy w Twojej sieci może otworzyć tę konsolę. Pierwsze konto poprosi o kod z tego terminala (core.ui.setup_code)."
+
+#: kernel/ui_tiers.py
+msgid "Everything the GUI can do must also work from the kdx CLI (terminal first)."
+msgstr "Wszystko, co potrafi GUI, musi działać także z CLI kdx (najpierw terminal)."
+
+#: modules/web_console/tier_commands.py
+msgid "Exit 1 when --out differs from the daemon's contract."
+msgstr "Zakończ kodem 1, gdy --out różni się od kontraktu demona."
+
+#: modules/web_console/tier_commands.py
+msgid "Explain the GUI tiers a project can choose and when to pick each."
+msgstr "Wyjaśnij poziomy GUI, które może wybrać projekt, i kiedy który wybrać."
+
+#: modules/wiki/module.py
+msgid "Export the internal wiki (it leaves the project)."
+msgstr "Eksportuje wewnętrzne wiki (opuszcza projekt)."
+
+#: cli/tls.py
+msgid "Extra host name or IP the certificate covers (repeatable)."
+msgstr "Dodatkowa nazwa hosta lub adres IP objęty certyfikatem (można powtarzać)."
+
+#: cli/entry.py
+msgid "Extra plugin directory (repeatable)."
+msgstr "Dodatkowy katalog wtyczek (można powtarzać)."
+
+#: modules/backup_engine/module.py
+msgid "Fail if the copy exceeds SIZE, e.g. 500MB."
+msgstr "Zakończ błędem, jeśli kopia przekracza SIZE, np. 500MB."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Failed queue tasks"
+msgstr "Nieudane zadania kolejki"
+
+#: modules/web_console/themes.py
+msgid "File"
+msgstr "Plik"
+
+#: modules/system_info/module.py
+msgid "Filesystem path to inspect."
+msgstr "Ścieżka systemu plików do sprawdzenia."
+
+#: modules/wiki/module.py
+msgid "Find pages holding every word of the query."
+msgstr "Znajduje strony zawierające wszystkie słowa zapytania."
+
+#: cli/txn.py
+msgid "Finish or roll back every transaction a crash left in flight."
+msgstr "Kończy lub wycofuje każdą transakcję, którą awaria zostawiła w toku."
+
+#: modules/wiki/module.py
+msgid "Folder in the target [the project name]."
+msgstr "Folder w celu [nazwa projektu]."
+
+#: cli/entry.py
+msgid "Follow poll interval for 'kdx logs' [0.5]."
+msgstr "Interwał odpytywania 'kdx logs' przy śledzeniu [0.5]."
+
+#: cli/jobs.py
+msgid "Follow the daemon's live events (Ctrl+C to stop)."
+msgstr "Śledź zdarzenia demona na żywo (Ctrl+C kończy)."
+
+#: cli/entry.py
+msgid "Force-disable one module (repeatable)."
+msgstr "Wymusić wyłączenie jednego modułu (można powtarzać)."
+
+#: cli/entry.py
+msgid "Force-enable one module (repeatable)."
+msgstr "Wymusić włączenie jednego modułu (można powtarzać)."
+
+#: modules/web_console/module.py
+msgid "Forget the remembered choices (defaults stay unless named)."
+msgstr "Zapomnij zapamiętane wybory (wartości domyślne zostają, chyba że je wskażesz)."
+
+#: modules/web_console/personal_commands.py
+msgid "Forget the stored window layout."
+msgstr "Zapomina zapisany układ okna."
+
+#: modules/web_console/status_look.py
+msgid "Forget your status colours, bubbles and style: back to the core's defaults."
+msgstr "Zapomina Twoje kolory stanów, bąbelki i styl: powrót do domyślnych wartości rdzenia."
+
+#: modules/web_console/themes.py
+msgid "From"
+msgstr "Źródło"
+
+#: cli/init_command.py
+msgid "GUI tier: none | static | react | vue [none]; see 'kdx ui guide'"
+msgstr "poziom GUI: none | static | react | vue [none]; zobacz 'kdx ui guide'"
+
+#: modules/web_console/tier_commands.py
+msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
+msgstr "Wygeneruj typy tras TypeScript z /api/v1/schema demona."
+
+#: modules/web_console/personal_commands.py
+msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
+msgstr "Nadaj obszarowi lub OBSZAR/PANEL własną nazwę (pusta: oryginalna)."
+
+#: modules/web_console/tier_commands.py
+msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
+msgstr "Dodaj istniejącemu projektowi poziom GUI (pliki, które zapisuje 'kdx init --ui'); nigdy nie nadpisuje pliku."
+
+#: kernel/ui_tiers.py
+msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
+msgstr "Daj każdemu modułowi ikonę, jednowierszową pomoc, karty Strony głównej ([[ui.cards]]) i wiersz 'terminal' przy każdym panelu; 'kdx ui manifest' nazywa każdy błąd wraz z poprawką."
+
+#: modules/web_console/first_account.py
+msgid "HTTP {status}"
+msgstr "HTTP {status}"
+
+#: modules/job_queue/module.py
+msgid "Handler kind."
+msgstr "Rodzaj handlera."
+
+#: cli/commands.py
+msgid "Hash every declared file and report drift; exit 3 on drift."
+msgstr "Policz skrót każdego zadeklarowanego pliku i zgłoś odchylenia; zakończ kodem 3 przy odchyleniu."
+
+#: modules/heartbeat/module.py
+msgid "Heartbeat module utilities."
+msgstr "Narzędzia modułu heartbeat."
+
+#: modules/web_console/personal_commands.py
+msgid "Height of the bottom panel in pixels."
+msgstr "Wysokość dolnego panelu w pikselach."
+
+#: modules/mcp_server/module.py
+msgid "Highest role the agent acts with [modules.mcp.role, operator]."
+msgstr "Najwyższa rola, z jaką działa agent [modules.mcp.role, operator]."
+
+#: modules/system_info/module.py
+msgid "Host diagnostics (OS, CPU, memory, disk)."
+msgstr "Diagnostyka hosta (system, CPU, pamięć, dysk)."
+
+#: cli/limiter.py
+msgid "Hours to cool down."
+msgstr "Godziny schładzania."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Housekeeping"
+msgstr "Porządki"
+
+#: cli/users.py
+msgid "How long the old token keeps working, e.g. 7d, 12h [by level]."
+msgstr "Jak długo stary token jeszcze działa, np. 7d, 12h [wg poziomu]."
+
+#: cli/remote.py
+msgid "How many [50]."
+msgstr "Ile [50]."
+
+#: modules/wiki/module.py
+msgid "How many entries to show [20]."
+msgstr "Ile wpisów pokazać [20]."
+
+#: cli/users.py
+msgid "How many records to show [50]."
+msgstr "Ile rekordów pokazać [50]."
+
+#: modules/job_queue/module.py
+msgid "How many to show."
+msgstr "Ile pokazać."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "How to connect"
+msgstr "Jak połączyć"
+
+#: cli/brief.py
+msgid "How will you know it works? Observable results, separated by ';'"
+msgstr "Po czym poznasz, że działa? Obserwowalne wyniki, oddzielone „;”"
+
+#: cli/proposal.py
+msgid "I have read the text: send it without asking."
+msgstr "Przeczytałem tekst: wyślij bez pytania."
+
+#: cli/jobs.py
+msgid "Include routine ticks, heartbeats, and scheduler runs."
+msgstr "Uwzględnij rutynowe tyknięcia, heartbeaty i uruchomienia harmonogramu."
+
+#: cli/proposal.py
+msgid "Include the project's name (left out by default)."
+msgstr "Dołącza nazwę projektu (domyślnie pomijana)."
+
+#: cli/commands.py
+msgid "Inspect auto-discovered modules."
+msgstr "Sprawdź automatycznie wykryte moduły."
+
+#: cli/commands.py
+msgid "Inspect the environment, configuration, logging, and modules."
+msgstr "Sprawdź środowisko, konfigurację, logowanie i moduły."
+
+#: cli/db.py
+msgid "Inspect the project's SQLite databases (they exist only when a module asks)."
+msgstr "Przejrzyj bazy SQLite projektu (istnieją tylko, gdy moduł o nie poprosi)."
+
+#: cli/commands.py
+msgid "Instance and concurrency"
+msgstr "Instancja i współbieżność"
+
+#: modules/system_info/module.py
+msgid "Interactive diagnostics menu (pick the sections to show)."
+msgstr "Interaktywne menu diagnostyczne (wybierz sekcje do pokazania)."
+
+#: modules/backup_engine/module.py
+msgid "Interactive setup: source, destination, filters, then run."
+msgstr "Interaktywna konfiguracja: źródło, cel, filtry, potem uruchomienie."
+
+#: cli/users.py
+msgid "Issue a new token for a user; the old one keeps working for the grace period."
+msgstr "Wydaje nowy token; stary działa jeszcze przez okres przejściowy."
+
+#: cli/language.py
+msgid "JSON object mapping each source string to its translation."
+msgstr "Obiekt JSON mapujący każdy tekst źródłowy na jego tłumaczenie."
+
+#: modules/job_queue/module.py
+msgid "JSON payload, e.g. '{\"id\": 7}'."
+msgstr "Dane w JSON, np. '{\"id\": 7}'."
+
+#: cli/jobs.py
+msgid "Job id, for example job-3."
+msgstr "Identyfikator zadania, na przykład job-3."
+
+#: cli/agents.py
+msgid "Keep every AI agent's rule file in step with AGENTS.md."
+msgstr "Utrzymuje pliki reguł wszystkich agentów AI zgodne z AGENTS.md."
+
+#: modules/web_console/personal_commands.py
+msgid "Keep opened screens as tabs (on) or show one screen at a time (off)."
+msgstr "Zachowaj otwarte ekrany jako karty (on) lub pokazuj jeden ekran naraz (off)."
+
+#: kernel/ui_tiers.py
+msgid "Keep the choice in docs/BRIEF.md so the next agent does not have to guess."
+msgstr "Zapisz wybór w docs/BRIEF.md, aby kolejny agent nie musiał zgadywać."
+
+#: cli/docs_sync.py
+msgid "Keep the documents 'kdx init' seeded in step with the installed core."
+msgstr "Utrzymuje dokumenty zasiane przez 'kdx init' zgodne z zainstalowanym rdzeniem."
+
+#: cli/reset.py
+msgid "Kind"
+msgstr "Rodzaj"
+
+#: cli/commands.py
+msgid "Language"
+msgstr "Język"
+
+#: cli/language.py
+msgid "Language code, such as de or pt_BR."
+msgstr "Kod języka, na przykład de lub pt_BR."
+
+#: cli/entry.py
+msgid "Language of messages, such as sk or sk_SK, or auto [en]."
+msgstr "Język komunikatów, na przykład sk lub sk_SK, albo auto [en]."
+
+#: modules/wiki/module.py
+msgid "Language suffix, e.g. en, sk, de [modules.wiki.default_language]."
+msgstr "Przyrostek języka, np. en, sk, de [modules.wiki.default_language]."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Latest tasks"
+msgstr "Ostatnie zadania"
+
+#: cli/entry.py
+msgid "Let a second daemon share this chassis root."
+msgstr "Pozwolić drugiemu demonowi dzielić ten katalog główny szkieletu."
+
+#: cli/entry.py
+msgid "Let unauthenticated clients POST /api/v1/shutdown."
+msgstr "Pozwolić niezalogowanym klientom na POST /api/v1/shutdown."
+
+#: cli/entry.py
+msgid "Lifecycle tick interval [1.0]."
+msgstr "Interwał cyklu życia [1.0]."
+
+#: cli/limiter.py
+msgid "Limiter name (see 'kdx limiter list')."
+msgstr "Nazwa limitera (zob. 'kdx limiter list')."
+
+#: cli/brief.py
+msgid "Limits to respect: platforms, languages, data, security (optional)"
+msgstr "Ograniczenia: platformy, języki, dane, bezpieczeństwo (opcjonalnie)"
+
+#: modules/web_console/themes.py
+msgid "Line"
+msgstr "Wiersz"
+
+#: modules/wiki/module.py
+msgid "Lint: links, sources, orphans, raw files, translations, size."
+msgstr "Lint: linki, źródła, sieroty, pliki raw, tłumaczenia, rozmiar."
+
+#: cli/systemd_unit.py
+msgid "Linux, as root: a system unit that starts at boot, not a user unit."
+msgstr "Linux, jako root: jednostka systemowa uruchamiana przy starcie systemu, nie użytkownika."
+
+#: cli/jobs.py
+msgid "List background jobs, newest first."
+msgstr "Wypisz zadania w tle, od najnowszych."
+
+#: cli/commands.py
+msgid "List discovered modules and their state."
+msgstr "Wypisz wykryte moduły i ich stan."
+
+#: cli/config_edit.py
+msgid "List every key that can be set: type, default, choices, live, current value."
+msgstr "Wyświetla wszystkie klucze do ustawienia: typ, domyślna, wybór, na żywo, bieżąca wartość."
+
+#: cli/remote.py
+msgid "List every route the daemon serves, with its role."
+msgstr "Wypisuje wszystkie trasy demona wraz z ich rolą."
+
+#: cli/limiter.py
+msgid "List limiters: calls today, budget left, cooldown."
+msgstr "Lista limiterów: dzisiejsze wywołania, pozostały budżet, schładzanie."
+
+#: modules/wiki/module.py
+msgid "List pages with their type, languages and tags."
+msgstr "Wypisuje strony z typem, językami i tagami."
+
+#: cli/secrets.py
+msgid "List sealed and clear-text secret keys (no values)."
+msgstr "Wypisuje zapieczętowane i jawne klucze tajne (bez wartości)."
+
+#: modules/job_queue/module.py
+msgid "List tasks, newest first."
+msgstr "Lista zadań, najnowsze pierwsze."
+
+#: modules/webhooks/module.py
+msgid "List the configured targets (URLs masked)."
+msgstr "Wyświetla skonfigurowane cele (adresy URL zamaskowane)."
+
+#: cli/db.py
+msgid "List the databases with size and schema version."
+msgstr "Wypisz bazy danych z rozmiarem i wersją schematu."
+
+#: modules/web_console/tier_commands.py
+msgid "List the files without writing them."
+msgstr "Wypisz pliki bez zapisywania."
+
+#: cli/language.py
+msgid "List the languages that have a catalogue, per message domain."
+msgstr "Wypisz języki mające katalog, według domeny komunikatów."
+
+#: cli/proposal.py
+msgid "List the proposals of this project."
+msgstr "Wypisuje propozycje tego projektu."
+
+#: cli/language.py
+msgid "List the strings a language still needs, for a translator or an agent."
+msgstr "Wypisz teksty, których język jeszcze potrzebuje, dla tłumacza lub agenta."
+
+#: modules/mcp_server/module.py
+msgid "List the tools an agent would see."
+msgstr "Wyświetla narzędzia, które widziałby agent."
+
+#: cli/txn.py
+msgid "List transactions, newest first; unfinished ones are marked."
+msgstr "Wypisuje transakcje od najnowszej; niedokończone są oznaczone."
+
+#: cli/users.py
+msgid "List users and their roles."
+msgstr "Wypisz użytkowników i ich role."
+
+#: cli/jobs.py
+msgid "List, follow, or cancel commands running in the background on the daemon."
+msgstr "Wypisz, śledź lub anuluj polecenia działające w tle w demonie."
+
+#: cli/txn.py
+msgid "List, recover, and undo file transactions."
+msgstr "Wypisuje, odzyskuje i cofa transakcje plikowe."
+
+#: modules/web_console/themes.py
+msgid "List, show, choose or check themes (CSS tokens every console reads)."
+msgstr "Wyświetla, pokazuje, wybiera lub sprawdza motywy (tokeny CSS czytane przez każdą konsolę)."
+
+#: cli/reset.py
+msgid "List, then with --apply delete, the disposable development data."
+msgstr "Wypisuje, a z --apply usuwa, jednorazowe dane deweloperskie."
+
+#: cli/entry.py
+msgid "Log warnings and errors only."
+msgstr "Logować tylko ostrzeżenia i błędy."
+
+#: cli/commands.py
+msgid "Logging"
+msgstr "Logowanie"
+
+#: modules/web_console/personal_commands.py
+msgid "Main surface in one pane (off) or two panes side by side or stacked."
+msgstr "Obszar główny w jednym panelu (off) lub w dwóch, obok siebie albo jeden pod drugim."
+
+#: modules/web_console/kdx_module.toml
+msgid "Make admin"
+msgstr "Zrobić adminem"
+
+#: modules/web_console/kdx_module.toml
+msgid "Make operator"
+msgstr "Zrobić operatorem"
+
+#: modules/web_console/kdx_module.toml
+msgid "Make viewer"
+msgstr "Zrobić obserwatorem"
+
+#: cli/users.py
+msgid "Manage named control-plane users and their roles."
+msgstr "Zarządzaj nazwanymi użytkownikami płaszczyzny sterowania i ich rolami."
+
+#: cli/entry.py
+msgid "Map a legacy environment variable onto a config key (repeatable)."
+msgstr "Zmapować starą zmienną środowiskową na klucz konfiguracji (można powtarzać)."
+
+#: cli/commands.py
+msgid "Memory"
+msgstr "Pamięć"
+
+#: modules/web_console/module.py
+msgid "Merge a JSON object into the preferences (a null value deletes that key)."
+msgstr "Scal obiekt JSON z ustawieniami (wartość null usuwa klucz)."
+
+#: modules/wiki/module.py
+msgid "Merge this wiki into another one (an LLM-wiki, Obsidian, a git wiki), or print it as JSON."
+msgstr "Scala to wiki z innym (LLM-wiki, Obsidian, wiki git) albo wypisuje je jako JSON."
+
+#: cli/language.py
+msgid "Merge translations from a JSON file {source: translation}, checked."
+msgstr "Scal tłumaczenia z pliku JSON {źródło: tłumaczenie}, z weryfikacją."
+
+#: cli/limiter.py
+msgid "Minutes to cool down."
+msgstr "Minuty schładzania."
+
+#: cli/commands.py
+msgid "Module configuration schemas"
+msgstr "Schematy konfiguracji modułów"
+
+#: cli/commands.py
+msgid "Module name, for example backup_engine."
+msgstr "Nazwa modułu, na przykład backup_engine."
+
+#: cli/commands.py
+msgid "Module name; omit for all."
+msgstr "Nazwa modułu; pomiń, by objąć wszystkie."
+
+#: cli/commands.py
+msgid "Modules"
+msgstr "Moduły"
+
+#: cli/db.py
+msgid "Most rows to print [100]."
+msgstr "Najwięcej wierszy do wypisania [100]."
+
+#: cli/secrets.py
+msgid "Move clear-text secrets from kdx.local.yml into the vault."
+msgstr "Przenosi jawne sekrety z kdx.local.yml do sejfu."
+
+#: cli/secrets.py
+msgid "Move sealed secrets back into kdx.local.yml in clear text."
+msgstr "Przenosi zapieczętowane sekrety z powrotem do kdx.local.yml jawnym tekstem."
+
+#: kernel/ui_tiers.py
+msgid "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many screens with shared state; an existing project adopts one with 'kdx ui add'."
+msgstr "Przejdź na 'static' dla jednej małej własnej strony albo na 'react' lub 'vue' dla wielu ekranów ze wspólnym stanem; istniejący projekt dodaje poziom przez 'kdx ui add'."
+
+#: cli/first_account_prompt.py
+msgid "Name of the first administrator"
+msgstr "Nazwa pierwszego administratora"
+
+#: modules/web_console/themes.py
+msgid "Need"
+msgstr "Wymagane"
+
+#: cli/password_prompt.py
+msgid "New password: "
+msgstr "Nowe hasło: "
+
+#: kernel/ui_tier_data.py
+msgid "Newer npm versions may block the esbuild install script. The build normally works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts approve esbuild') and reinstall."
+msgstr "Nowsze wersje npm mogą blokować skrypt instalacyjny esbuild. Budowanie zwykle i tak działa; jeśli vite zawiedzie z błędem esbuild, zatwierdź go ('npm install-scripts approve esbuild') i zainstaluj ponownie."
+
+#: kernel/ui_tier_data.py
+msgid "No GUI files in the project; the built-in console shows every module."
+msgstr "Brak plików GUI w projekcie; wbudowana konsola pokazuje każdy moduł."
+
+#: cli/jobs.py
+msgid "One JSON object per line."
+msgstr "Jeden obiekt JSON w wierszu."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "One block per client. In a terminal, kdx mcp config --write writes .mcp.json, .cursor/mcp.json and .vscode/mcp.json for you."
+msgstr "Jeden blok na klienta. W terminalu kdx mcp config --write zapisze .mcp.json, .cursor/mcp.json i .vscode/mcp.json za ciebie."
+
+#: cli/db.py
+msgid "One statement, e.g. 'SELECT 1'."
+msgstr "Jedna instrukcja, np. 'SELECT 1'."
+
+#: cli/commands.py
+msgid "One-line module description."
+msgstr "Jednowierszowy opis modułu."
+
+#: modules/wiki/module.py
+msgid "One-line summary."
+msgstr "Jednowierszowe podsumowanie."
+
+#: modules/backup_engine/module.py
+msgid "Only copy paths matching PATTERN (repeatable)."
+msgstr "Kopiuj tylko ścieżki pasujące do PATTERN (można powtarzać)."
+
+#: cli/config_edit.py
+msgid "Only keys starting with PREFIX."
+msgstr "Tylko klucze zaczynające się od PREFIX."
+
+#: cli/remote.py
+msgid "Only keys starting with this."
+msgstr "Tylko klucze zaczynające się od tego."
+
+#: modules/metrics/module.py
+msgid "Only metrics whose name contains TEXT."
+msgstr "Tylko metryki, których nazwa zawiera TEXT."
+
+#: cli/brief.py
+msgid "Only report whether the brief is complete (exit 1 when it is not)."
+msgstr "Tylko zgłasza, czy brief jest kompletny (kod 1, jeśli nie)."
+
+#: cli/commands.py
+msgid "Only show keys starting with KEY."
+msgstr "Pokaż tylko klucze zaczynające się od KEY."
+
+#: modules/job_queue/module.py
+msgid "Only tasks in this state."
+msgstr "Tylko zadania w tym stanie."
+
+#: cli/language.py
+msgid "Only the first N strings [all]."
+msgstr "Tylko pierwsze N tekstów [wszystkie]."
+
+#: cli/users.py
+msgid "Only this kind of action."
+msgstr "Tylko ten rodzaj akcji."
+
+#: cli/language.py
+msgid "Only this language."
+msgstr "Tylko ten język."
+
+#: cli/language.py
+msgid "Only this message domain."
+msgstr "Tylko ta domena komunikatów."
+
+#: cli/users.py
+msgid "Only this user's records."
+msgstr "Tylko rekordy tego użytkownika."
+
+#: modules/web_console/module.py
+msgid "Open the browser console (starts the daemon when none is running)."
+msgstr "Otwórz konsolę w przeglądarce (uruchamia demona, jeśli żaden nie działa)."
+
+#: cli/commands.py
+msgid "Open the interactive command wizard."
+msgstr "Otwórz interaktywnego kreatora poleceń."
+
+#: modules/web_console/module.py
+msgid "Open the one-window shell, whatever frontend is set."
+msgstr "Otwiera powłokę jednookienkową niezależnie od ustawienia frontend."
+
+#: modules/system_info/module.py
+msgid "Operating system"
+msgstr "System operacyjny"
+
+#: modules/web_console/view_commands.py
+msgid "Order of that table: original, waiting_first or oldest_first."
+msgstr "Kolejność tej tabeli: original, waiting_first lub oldest_first."
+
+#: modules/webhooks/module.py
+msgid "Outbound webhooks for bus events (n8n, Zapier, Make, Slack, ...)."
+msgstr "Wychodzące webhooki dla zdarzeń magistrali (n8n, Zapier, Make, Slack, ...)."
+
+#: modules/web_console/tier_commands.py
+msgid "Package manager of an app tier's web/ [npm]."
+msgstr "Menedżer pakietów dla web/ poziomu aplikacji [npm]."
+
+#: modules/wiki/module.py
+msgid "Page name [from the file name]."
+msgstr "Nazwa strony [z nazwy pliku]."
+
+#: modules/wiki/module.py
+msgid "Page name, e.g. deploy or ops/deploy."
+msgstr "Nazwa strony, np. deploy lub ops/deploy."
+
+#: modules/wiki/module.py
+msgid "Page name."
+msgstr "Nazwa strony."
+
+#: modules/wiki/module.py
+msgid "Page text after the heading."
+msgstr "Tekst strony po nagłówku."
+
+#: modules/wiki/module.py
+msgid "Page title [from the slug]."
+msgstr "Tytuł strony [ze sluga]."
+
+#: modules/wiki/module.py
+msgid "Page type: page, source, entity, concept, synthesis, decision, guide, or your own [page]."
+msgstr "Typ strony: page, source, entity, concept, synthesis, decision, guide lub własny [page]."
+
+#: modules/web_console/login_cli.py
+msgid "Page under /ui/ [the shell]."
+msgstr "Strona pod /ui/ [powłoka]."
+
+#: modules/web_console/themes.py
+msgid "Pair"
+msgstr "Para"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Paste this"
+msgstr "Wklej to"
+
+#: cli/reset.py
+msgid "Path"
+msgstr "Ścieżka"
+
+#: cli/entry.py
+msgid "Path to a .env file."
+msgstr "Ścieżka do pliku .env."
+
+#: cli/entry.py
+msgid "Path to kdx.yml."
+msgstr "Ścieżka do kdx.yml."
+
+#: cli/commands.py
+msgid "Paths"
+msgstr "Ścieżki"
+
+#: modules/web_console/kdx_module.toml
+msgid "People"
+msgstr "Osoby"
+
+#: modules/web_console/personal_commands.py
+msgid "Pin a panel to Home."
+msgstr "Przypnij panel do strony głównej."
+
+#: modules/web_console/personal_commands.py
+msgid "Pin a screen to the bottom panel (repeatable), e.g. activity/logs."
+msgstr "Przypina ekran do dolnego panelu (można powtarzać), np. activity/logs."
+
+#: kernel/ui_tier_data.py
+msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
+msgstr "Czysty HTML, CSS i moduły ES w web/; bez budowania, bez pakietów Node."
+
+#: kernel/ui_tier_data.py
+msgid "Playwright needs a browser: 'kdx ui doctor' prints the recommended setting (PW_CHANNEL=chrome|msedge for an installed browser, or 'npx playwright install chromium'). Headed runs (PW_HEADED=1) need a display; doctor says if there is one."
+msgstr "Playwright potrzebuje przeglądarki: 'kdx ui doctor' wypisuje zalecane ustawienie (PW_CHANNEL=chrome|msedge dla zainstalowanej przeglądarki lub 'npx playwright install chromium'). Uruchomienia z oknem (PW_HEADED=1) wymagają ekranu; doctor mówi, czy jest."
+
+#: modules/mcp_server/module.py
+msgid "Print (or write) the MCP client configuration for this project."
+msgstr "Wyświetla (lub zapisuje) konfigurację klienta MCP dla tego projektu."
+
+#: cli/container_doctor.py
+msgid "Print KDX_UID and KDX_GID for compose; --write adds missing keys to .env."
+msgstr "Wypisz KDX_UID i KDX_GID dla compose; --write dopisuje brakujące klucze do .env."
+
+#: modules/system_info/module.py
+msgid "Print a full system snapshot."
+msgstr "Wypisz pełną migawkę systemu."
+
+#: modules/web_console/login_cli.py
+msgid "Print a one-time sign-in link (valid 60 s) for this or another device."
+msgstr "Wypisuje jednorazowy link logowania (ważny 60 s) dla tego lub innego urządzenia."
+
+#: cli/commands.py
+msgid "Print every resolved key with the layer that won."
+msgstr "Wypisz każdy rozwiązany klucz wraz z warstwą, która wygrała."
+
+#: modules/heartbeat/module.py
+msgid "Print heartbeat counters and the configured interval."
+msgstr "Wypisz liczniki heartbeat i skonfigurowany interwał."
+
+#: cli/jobs.py
+msgid "Print new output as it arrives, until the job ends."
+msgstr "Wypisuj nowe dane na bieżąco, aż zadanie się zakończy."
+
+#: modules/wiki/module.py
+msgid "Print one page (the default language when LANG is missing)."
+msgstr "Wypisuje jedną stronę (w języku domyślnym, gdy brak LANG)."
+
+#: cli/proposal.py
+msgid "Print one proposal note."
+msgstr "Wypisuje jedną propozycję."
+
+#: modules/web_console/themes.py
+msgid "Print the :root rule instead."
+msgstr "Zamiast tego wypisuje regułę :root."
+
+#: modules/web_console/module.py
+msgid "Print the GUI every loaded module declares (what the browser gets)."
+msgstr "Wypisz GUI deklarowane przez każdy załadowany moduł (to, co dostaje przeglądarka)."
+
+#: cli/language.py
+msgid "Print the active language and where the choice came from."
+msgstr "Wypisz aktywny język i źródło tego wyboru."
+
+#: cli/commands.py
+msgid "Print the chassis and core API version."
+msgstr "Wypisz wersję szkieletu i API rdzenia."
+
+#: modules/web_console/first_account.py
+msgid "Print the code that lets another device make the first account."
+msgstr "Wypisuje kod, którym inne urządzenie może utworzyć pierwsze konto."
+
+#: modules/web_console/module.py
+msgid "Print the console URL instead of opening a browser."
+msgstr "Wypisz adres URL konsoli zamiast otwierać przeglądarkę."
+
+#: cli/conventions.py
+msgid "Print the conventions every kdx project follows."
+msgstr "Wypisuje konwencje, których przestrzega każdy projekt kdx."
+
+#: cli/remote.py
+msgid "Print the daemon's audit records (admin)."
+msgstr "Wypisuje wpisy audytu demona (admin)."
+
+#: cli/remote.py
+msgid "Print the daemon's resolved configuration."
+msgstr "Wypisuje rozwiązaną konfigurację demona."
+
+#: cli/commands.py
+msgid "Print the discovered config and env file paths."
+msgstr "Wypisz wykryte ścieżki plików konfiguracji i env."
+
+#: cli/remote.py
+msgid "Print the newest log lines of the daemon."
+msgstr "Wypisuje najnowsze wiersze logu demona."
+
+#: cli/playbook.py
+msgid "Print the playbook for AI agents (how to work in a project on the core)."
+msgstr "Wypisz podręcznik dla agentów AI (jak pracować w projekcie na rdzeniu)."
+
+#: cli/proposal.py
+msgid "Print the text 'send' would submit (nothing leaves the machine)."
+msgstr "Wypisuje tekst, który wysłałoby 'send' (nic nie opuszcza komputera)."
+
+#: cli/entry.py
+msgid "Print the version and exit."
+msgstr "Wypisać wersję i zakończyć."
+
+#: cli/commands.py
+msgid "Project identity"
+msgstr "Tożsamość projektu"
+
+#: modules/web_console/tier_commands.py
+msgid "Project root [the chassis root]."
+msgstr "Katalog główny projektu [katalog główny chassis]."
+
+#: cli/proposal.py
+msgid "Proposal number (see 'kdx proposal list')."
+msgstr "Numer propozycji (zob. 'kdx proposal list')."
+
+#: cli/proposal.py
+msgid "Proposal title"
+msgstr "Tytuł propozycji"
+
+#: cli/remote.py
+msgid "Publish an 'inbound.NAME' event on the daemon's bus."
+msgstr "Publikuje zdarzenie 'inbound.NAME' na szynie demona."
+
+#: cli/commands.py
+msgid "Publish one tick and stop (CI and smoke tests)."
+msgstr "Opublikuj jedno tyknięcie i zakończ (CI i testy dymne)."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Purge finished tasks"
+msgstr "Wyczyść zakończone zadania"
+
+#: cli/language.py
+msgid "Python source to scan [the chassis package]."
+msgstr "Źródło Pythona do przeskanowania [pakiet szkieletu]."
+
+#: cli/commands.py
+msgid "Query a running chassis over its control plane (local or remote)."
+msgstr "Odpytaj działający szkielet przez płaszczyznę sterowania (lokalnie lub zdalnie)."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queue"
+msgstr "Kolejka"
+
+#: modules/job_queue/module.py
+msgid "Queue a failed or cancelled task again."
+msgstr "Ponownie dodaje do kolejki nieudane lub anulowane zadanie."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queue a task"
+msgstr "Dodaj zadanie"
+
+#: modules/job_queue/module.py
+msgid "Queue a task for the running daemon's handler of that kind."
+msgstr "Dodaje zadanie dla handlera tego rodzaju w działającym demonie."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queued tasks"
+msgstr "Zadania w kolejce"
+
+#: modules/web_console/themes.py
+msgid "Ratio"
+msgstr "Stosunek"
+
+#: cli/remote.py
+msgid "Read a daemon's HTTP API contract."
+msgstr "Odczytuje kontrakt API HTTP demona."
+
+#: cli/remote.py
+msgid "Read a running daemon's logs, configuration and audit log."
+msgstr "Odczytuje logi, konfigurację i audyt działającego demona."
+
+#: cli/remote.py
+msgid "Read or change the daemon's configuration."
+msgstr "Odczytuje lub zmienia konfigurację demona."
+
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr "Wczytuje hasło do konsoli z jednego wiersza stdin."
+
+#: modules/web_console/tier_commands.py
+msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
+msgstr "Odczytaj kontrakt z pliku ('kdx api schema --json') zamiast z demona."
+
+#: cli/secrets.py
+msgid "Really delete it."
+msgstr "Naprawdę usunąć."
+
+#: modules/wiki/module.py
+msgid "Record the check in log.md."
+msgstr "Zapisuje sprawdzenie w log.md."
+
+#: cli/limiter.py
+msgid "Refuse every call of a limiter for a while (after a 429 or 503)."
+msgstr "Na pewien czas odrzuca każde wywołanie limitera (po błędzie 429 lub 503)."
+
+#: cli/service.py
+msgid "Register the daemon to start at logon, and start it now."
+msgstr "Zarejestruj demona do uruchamiania przy logowaniu i uruchom go teraz."
+
+#: modules/module_admin/module.py
+msgid "Reload one module of the running daemon without restarting it."
+msgstr "Ponownie ładuje jeden moduł działającego demona bez jego restartu."
+
+#: modules/web_console/kdx_module.toml
+msgid "Remove"
+msgstr "Usuń"
+
+#: cli/config_edit.py
+msgid "Remove a key from the local layer, so the layer below it applies again."
+msgstr "Usuwa klucz z warstwy lokalnej, więc znów obowiązuje warstwa niższa."
+
+#: modules/web_console/users_screen.py
+msgid "Remove a person; their token stops working."
+msgstr "Usuwa osobę; jej token przestaje działać."
+
+#: cli/language.py
+msgid "Remove obsolete translations (strings no longer in the template)."
+msgstr "Usuwa przestarzałe tłumaczenia (ciągi, których nie ma już w szablonie)."
+
+#: cli/remote.py
+msgid "Remove one setting from the daemon's local layer."
+msgstr "Usuwa jedno ustawienie z lokalnej warstwy demona."
+
+#: modules/wiki/module.py
+msgid "Rename exported pages NAME-<page> to avoid clashes."
+msgstr "Zmienia nazwy eksportowanych stron na NAME-<strona>, by uniknąć kolizji."
+
+#: cli/password_prompt.py
+msgid "Repeat the password: "
+msgstr "Powtórz hasło: "
+
+#: cli/tls.py
+msgid "Replace an existing certificate."
+msgstr "Zastąp istniejący certyfikat."
+
+#: cli/commands.py
+msgid "Replace an existing module directory."
+msgstr "Zastąp istniejący katalog modułu."
+
+#: cli/commands.py
+msgid "Replace existing module {name}?"
+msgstr "Zastąpić istniejący moduł {name}?"
+
+#: modules/system_info/module.py
+msgid "Report disk usage for a path."
+msgstr "Pokaż zużycie dysku dla ścieżki."
+
+#: cli/commands.py
+msgid "Report keys nothing reads; exit 3 when a key is a typo."
+msgstr "Zgłoś klucze, których nic nie czyta; zakończ kodem 3, gdy klucz jest literówką."
+
+#: modules/backup_engine/module.py
+msgid "Report the retention window, standing copies, and sweep record."
+msgstr "Pokaż okno retencji, trwające kopie i zapis czyszczenia."
+
+#: cli/container_doctor.py
+msgid "Report uid, gid, id mapping and rootless readiness; propose a free subuid range if one is needed."
+msgstr "Pokaż uid, gid, mapowanie id i gotowość rootless; w razie potrzeby zaproponuj wolny zakres subuid."
+
+#: modules/web_console/tier_commands.py
+msgid "Report what this machine can run for a GUI: Node, Bun, browsers, a display, headless testing."
+msgstr "Pokaż, co ta maszyna potrafi dla GUI: Node, Bun, przeglądarki, wyświetlacz, testy headless."
+
+#: modules/backup_engine/module.py
+msgid "Report what would be copied without writing."
+msgstr "Pokaż, co zostałoby skopiowane, bez zapisywania."
+
+#: cli/entry.py
+msgid "Require the chassis-level instance lock (default)."
+msgstr "Wymagać blokady instancji szkieletu (domyślnie)."
+
+#: cli/entry.py
+msgid "Require the shared token on control-plane reads."
+msgstr "Wymagać wspólnego tokenu przy odczycie płaszczyzny sterowania."
+
+#: cli/users_repair.py
+msgid "Rescue a damaged users file: keep every readable record, set the original aside."
+msgstr "Ratuje uszkodzony plik użytkowników: zachowuje każdy czytelny rekord, odkłada oryginał."
+
+#: modules/backup_engine/restore.py
+msgid "Restore a backup copy into an empty folder, decrypting it when it was encrypted."
+msgstr "Przywraca kopię zapasową do pustego folderu, odszyfrowując ją, jeśli była zaszyfrowana."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Retry"
+msgstr "Ponów"
+
+#: cli/docs_sync.py
+msgid "Rewrite the conventions, the playbook and the spec template from the core."
+msgstr "Nadpisuje konwencje, playbook i szablon specyfikacji z rdzenia."
+
+#: modules/web_console/personal_commands.py
+msgid "Ribbon with icons only or with labels."
+msgstr "Pasek ikon tylko z ikonami lub z etykietami."
+
+#: modules/web_console/users_screen.py
+msgid "Role [viewer]."
+msgstr "Rola [viewer]."
+
+#: modules/web_console/users_screen.py
+msgid "Role."
+msgstr "Rola."
+
+#: modules/web_console/personal_commands.py
+msgid "Room between lines."
+msgstr "Odstęp między wierszami."
+
+#: modules/wiki/module.py
+msgid "Root of the wiki to merge into."
+msgstr "Katalog główny wiki, do którego się scala."
+
+#: cli/commands.py
+msgid "Rotate log file {path}?"
+msgstr "Obrócić plik logu {path}?"
+
+#: cli/entry.py
+msgid "Rotating log archives kept [5]."
+msgstr "Liczba zachowywanych rotowanych archiwów logu [5]."
+
+#: cli/entry.py
+msgid "Rotating log size limit [1048576]."
+msgstr "Limit rozmiaru rotowanego logu [1048576]."
+
+#: kernel/ui_tiers.py
+msgid "Run 'kdx ui doctor --json' first: a tier whose tools are missing here is not ready."
+msgstr "Najpierw uruchom 'kdx ui doctor --json': poziom, któremu brakuje tu narzędzi, nie jest gotowy."
+
+#: cli/db.py
+msgid "Run ONE read-only SQL statement (SELECT, PRAGMA ...) and print the rows."
+msgstr "Wykonaj JEDNĄ instrukcję SQL tylko do odczytu (SELECT, PRAGMA ...) i wypisz wiersze."
+
+#: cli/commands.py
+msgid "Run it as a job and print its output live; no timeout."
+msgstr "Uruchom jako zadanie i wypisuj dane na żywo; bez limitu czasu."
+
+#: cli/entry.py
+msgid "Run module coroutines on a chassis-managed asyncio loop."
+msgstr "Uruchamiać korutyny modułów w pętli asyncio zarządzanej przez szkielet."
+
+#: cli/commands.py
+msgid "Run one module command inside a live daemon instead of booting a chassis."
+msgstr "Uruchom polecenie modułu w działającym demonie zamiast uruchamiać szkielet."
+
+#: modules/web_console/tier_commands.py
+msgid "Run the GUI tests this machine can run: manifest, then the web app's type check, component tests and headless e2e (--headed adds a window)."
+msgstr "Uruchom testy GUI, które ta maszyna potrafi: manifest, potem sprawdzenie typów aplikacji webowej, testy komponentów i e2e headless (--headed dodaje okno)."
+
+#: modules/backup_engine/module.py
+msgid "Run the backup (copies files unless --dry-run)."
+msgstr "Uruchom kopię zapasową (kopiuje pliki, chyba że podano --dry-run)."
+
+#: modules/web_console/tier_commands.py
+msgid "Run the package manager's install if node_modules is missing."
+msgstr "Uruchom instalację menedżera pakietów, jeśli brakuje node_modules."
+
+#: cli/container_doctor.py
+msgid "Run these commands now?"
+msgstr "Uruchomić te polecenia teraz?"
+
+#: modules/backup_engine/module.py
+msgid "Run this backup now"
+msgstr "Uruchomić tę kopię zapasową teraz"
+
+#: modules/mcp_server/module.py
+msgid "Run tools here even when a daemon is running."
+msgstr "Uruchamia narzędzia tutaj, nawet gdy działa demon."
+
+#: cli/commands.py
+msgid "Runtime"
+msgstr "Środowisko uruchomieniowe"
+
+#: modules/web_console/module.py
+msgid "Same as --shell (one shell since 0.9.0)."
+msgstr "To samo co --shell (jedna powłoka od 0.9.0)."
+
+#: cli/service.py
+msgid "Say whether the service is registered and the daemon answers."
+msgstr "Powiedz, czy usługa jest zarejestrowana i czy demon odpowiada."
+
+#: cli/commands.py
+msgid "Scaffold a module in the project's modules directory, with a test."
+msgstr "Tworzy moduł w katalogu modułów projektu wraz z testem."
+
+#: cli/commands.py
+msgid "Scaffold a new module package (asks for a name when omitted)."
+msgstr "Utwórz szkielet nowego pakietu modułu (zapyta o nazwę, jeśli jej brak)."
+
+#: cli/init_command.py
+msgid "Scaffold a new project from the chassis template."
+msgstr "Utwórz szkielet nowego projektu z szablonu szkieletu."
+
+#: cli/systemd_unit.py
+msgid "Seconds systemd waits for a clean stop [30]."
+msgstr "Sekundy, przez które systemd czeka na czyste zatrzymanie [30]."
+
+#: modules/job_queue/module.py
+msgid "Seconds to wait."
+msgstr "Sekundy oczekiwania."
+
+#: modules/system_info/module.py
+msgid "Section to display without prompting."
+msgstr "Sekcja do wyświetlenia bez pytania."
+
+#: cli/secrets.py
+msgid "See and move the config secrets kept encrypted in kdx.local.vault."
+msgstr "Pokazuje i przenosi sekrety konfiguracji szyfrowane w kdx.local.vault."
+
+#: cli/proposal.py
+msgid "Send although the note already names an issue."
+msgstr "Wysyła, choć notatka już podaje issue."
+
+#: modules/webhooks/module.py
+msgid "Send one signed test event to every target and report the answer."
+msgstr "Wysyła do każdego celu jedno podpisane zdarzenie testowe i podaje odpowiedź."
+
+#: cli/entry.py
+msgid "Serve the control plane over https (certificate from 'kdx tls init')."
+msgstr "Udostępniać płaszczyznę sterowania przez https (certyfikat z 'kdx tls init')."
+
+#: modules/mcp_server/module.py
+msgid "Serve this project to AI agents over the Model Context Protocol."
+msgstr "Udostępnia ten projekt agentom AI przez Model Context Protocol."
+
+#: cli/service.py
+msgid "Service name [kdx-<project>]."
+msgstr "Nazwa usługi [kdx-<projekt>]."
+
+#: cli/config_edit.py
+msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
+msgstr "Ustawia klucz w warstwie lokalnej (kdx.local.yml) po sprawdzeniu względem jego deklaracji."
+
+#: modules/web_console/users_screen.py
+msgid "Set a person's password."
+msgstr "Ustawia hasło osoby."
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
+msgstr "Ustawia hasło do konsoli użytkownika; jego inne sesje się kończą."
+
+#: modules/web_console/kdx_module.toml
+msgid "Set password"
+msgstr "Ustaw hasło"
+
+#: cli/container_doctor.py
+msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
+msgstr "Skonfiguruj identyfikatory silnika rootless: wyjaśnia, po co sudo, pokazuje polecenia, pyta, a hasło pobiera sam sudo."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: cli/proposal.py
+msgid "Short title of the proposal."
+msgstr "Krótki tytuł propozycji."
+
+#: cli/db.py
+msgid "Show a database's tables, columns and row counts."
+msgstr "Pokaż tabele, kolumny i liczby wierszy bazy danych."
+
+#: cli/jobs.py
+msgid "Show one job's state and output."
+msgstr "Pokaż stan i dane wyjściowe jednego zadania."
+
+#: cli/commands.py
+msgid "Show one module in detail (initializes modules)."
+msgstr "Pokaż jeden moduł szczegółowo (inicjalizuje moduły)."
+
+#: modules/job_queue/module.py
+msgid "Show one task with its payload, result and error."
+msgstr "Pokazuje jedno zadanie z danymi, wynikiem i błędem."
+
+#: cli/txn.py
+msgid "Show one transaction and what each file hashed to."
+msgstr "Pokazuje jedną transakcję i hash każdego pliku."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the look: accent colour, density, font size, start area."
+msgstr "Pokazuje lub zmienia wygląd: kolor akcentu, gęstość, rozmiar czcionki, obszar startowy."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the menu: order, hidden or renamed areas and panels, favourites on Home."
+msgstr "Pokazuje lub zmienia menu: kolejność, ukryte lub przemianowane obszary i panele, ulubione na stronie głównej."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the shape of the window: pane sizes, hidden panes, ribbon mode."
+msgstr "Pokazuje lub zmienia kształt okna: rozmiary paneli, ukryte panele, tryb paska ikon."
+
+#: cli/limiter.py
+msgid "Show rate limiters; start or end a cooldown."
+msgstr "Pokazuje limitery; rozpoczyna lub kończy schładzanie."
+
+#: modules/backup_engine/restore.py
+msgid "Show the backup key file and its recovery phrase (write it down)."
+msgstr "Pokazuje plik klucza kopii i jego frazę odzyskiwania (zapisz ją)."
+
+#: cli/service.py
+msgid "Show the definition and commands; change nothing."
+msgstr "Pokaż definicję i polecenia; niczego nie zmieniaj."
+
+#: modules/metrics/module.py
+msgid "Show the measurements (from the running daemon when there is one)."
+msgstr "Pokazuje pomiary (z działającego demona, jeśli jest)."
+
+#: modules/wiki/module.py
+msgid "Show the plan; write nothing."
+msgstr "Pokazuje plan; niczego nie zapisuje."
+
+#: modules/web_console/module.py
+msgid "Show the stored GUI preferences."
+msgstr "Pokaż zapisane ustawienia GUI."
+
+#: modules/web_console/personal_commands.py
+msgid "Show the stored window layout."
+msgstr "Pokazuje zapisany układ okna."
+
+#: modules/wiki/module.py
+msgid "Show the wiki log, or append one entry to it."
+msgstr "Pokazuje log wiki albo dodaje do niego wpis."
+
+#: cli/remote.py
+msgid "Show who a daemon sees you as, and what that role may do."
+msgstr "Pokazuje, jak demon cię widzi i co może twoja rola."
+
+#: cli/users.py
+msgid "Show who acted over the control plane (commands, jobs, reloads, stops)."
+msgstr "Pokaż, kto działał przez płaszczyznę sterowania (polecenia, zadania, przeładowania, zatrzymania)."
+
+#: modules/web_console/module.py
+msgid "Show, change or reset the remembered GUI choices."
+msgstr "Pokaż, zmień lub zresetuj zapamiętane wybory GUI."
+
+#: cli/language.py
+msgid "Show, choose, and verify the language (message catalogues)."
+msgstr "Pokaż, wybierz i sprawdź język (katalogi komunikatów)."
+
+#: cli/commands.py
+msgid "Show, follow, truncate, or rotate the chassis log file."
+msgstr "Pokaż, śledź, obetnij lub zrotuj plik logu szkieletu."
+
+#: cli/commands.py
+msgid "Show, prove, and validate the resolved configuration."
+msgstr "Pokaż, udowodnij i sprawdź rozwiązaną konfigurację."
+
+#: modules/web_console/login_cli.py
+msgid "Sign in as this user (admin only) [yourself]."
+msgstr "Zaloguj jako ten użytkownik (tylko admin) [ty sam]."
+
+#: cli/commands.py
+msgid "Signals"
+msgstr "Sygnały"
+
+#: modules/web_console/personal_commands.py
+msgid "Size of the text."
+msgstr "Rozmiar tekstu."
+
+#: cli/entry.py
+msgid "Skip destructive confirmations."
+msgstr "Pominąć potwierdzenia destrukcyjnych akcji."
+
+#: modules/backup_engine/module.py
+msgid "Skip paths matching PATTERN (repeatable)."
+msgstr "Pomiń ścieżki pasujące do PATTERN (można powtarzać)."
+
+#: cli/entry.py
+msgid "Skip the asyncio loop; 'run_async' uses a private loop per call."
+msgstr "Bez pętli asyncio; 'run_async' używa własnej pętli przy każdym wywołaniu."
+
+#: cli/init_project.py
+msgid "Skip the example modules for a bare chassis?"
+msgstr "Pominąć przykładowe moduły dla pustego szkieletu?"
+
+#: cli/entry.py
+msgid "Skip the rotating log file."
+msgstr "Pominąć rotowany plik logu."
+
+#: modules/backup_engine/module.py
+msgid "Source directory to back up."
+msgstr "Katalog źródłowy do skopiowania."
+
+#: modules/wiki/module.py
+msgid "Source title [from the file name]."
+msgstr "Tytuł źródła [z nazwy pliku]."
+
+#: modules/mcp_server/module.py
+msgid "Speak MCP on stdin/stdout (what an agent launches)."
+msgstr "Mówi MCP przez stdin/stdout (to, co uruchamia agent)."
+
+#: cli/language.py
+msgid "Start a new language: an empty catalogue built from the template."
+msgstr "Zacznij nowy język: pusty katalog zbudowany z szablonu."
+
+#: cli/systemd_unit.py
+msgid "Start after this systemd unit (repeatable)."
+msgstr "Uruchom po tej jednostce systemd (można powtarzać)."
+
+#: cli/systemd_unit.py
+msgid "Start before this systemd unit (repeatable)."
+msgstr "Uruchom przed tą jednostką systemd (można powtarzać)."
+
+#: kernel/ui_tiers.py
+msgid "Start from 'none': give each module a [ui] table and look at 'kdx ui'."
+msgstr "Zacznij od 'none': daj każdemu modułowi tabelę [ui] i zajrzyj do 'kdx ui'."
+
+#: cli/commands.py
+msgid "Start it as a job and return its id at once (see 'kdx jobs')."
+msgstr "Uruchom jako zadanie i od razu zwróć jego identyfikator (zob. 'kdx jobs')."
+
+#: cli/service.py
+msgid "Start the daemon automatically at logon (Task Scheduler, systemd, launchd)."
+msgstr "Uruchamiaj demona automatycznie przy logowaniu (Task Scheduler, systemd, launchd)."
+
+#: kernel/ui_tier_data.py
+msgid "State lives in the app-var and app-data volumes: 'docker compose down -v' deletes it. The control plane needs KDX_TOKEN and is published on 127.0.0.1 only; put TLS in front of it before widening the bind."
+msgstr "Stan jest w woluminach app-var i app-data: 'docker compose down -v' go usuwa. Płaszczyzna sterowania wymaga KDX_TOKEN i jest publikowana tylko na 127.0.0.1; przed poszerzeniem nasłuchu postaw przed nią TLS."
+
+#: cli/entry.py
+msgid "Static shared secret for the control plane."
+msgstr "Statyczny wspólny sekret płaszczyzny sterowania."
+
+#: cli/jobs.py
+msgid "Stop after this many events (scripts, tests)."
+msgstr "Zatrzymaj po tylu zdarzeniach (skrypty, testy)."
+
+#: cli/commands.py
+msgid "Stop automatically after SECONDS."
+msgstr "Zatrzymaj automatycznie po SECONDS."
+
+#: cli/service.py
+msgid "Stop the daemon cleanly and remove the logon registration."
+msgstr "Zatrzymaj demona w czysty sposób i usuń rejestrację przy logowaniu."
+
+#: cli/users.py
+msgid "Stop the old token at once (it leaked)."
+msgstr "Wyłączyć stary token od razu (wyciekł)."
+
+#: cli/jobs.py
+msgid "Stop the running daemon cleanly (needs the admin role)."
+msgstr "Zatrzymaj działającego demona w czysty sposób (wymaga roli admin)."
+
+#: cli/proposal.py
+msgid "Submit a proposal as a GitHub issue, after showing it and asking."
+msgstr "Zgłasza propozycję jako issue na GitHubie po pokazaniu i pytaniu."
+
+#: cli/proposal.py
+msgid "Suggest a change to the core (projects never edit the core)."
+msgstr "Proponuje zmianę rdzenia (projekty nigdy go nie edytują)."
+
+#: modules/web_console/themes.py
+msgid "System"
+msgstr "System"
+
+#: modules/web_console/personal_commands.py
+msgid "Take a panel off Home."
+msgstr "Odepnij panel od strony głównej."
+
+#: modules/web_console/personal_commands.py
+msgid "Take a screen out of the bottom panel (repeatable)."
+msgstr "Usuwa ekran z dolnego panelu (można powtarzać)."
+
+#: cli/txn.py
+msgid "Take back a finished transaction (refused if its files changed since)."
+msgstr "Cofa zakończoną transakcję (odmowa, jeśli jej pliki zmieniły się od tamtej pory)."
+
+#: cli/db.py
+msgid "Target file (default: data/db/backups/NAME-<time>.sqlite3)."
+msgstr "Plik docelowy (domyślnie: data/db/backups/NAME-<czas>.sqlite3)."
+
+#: modules/job_queue/module.py
+msgid "Task id (see 'kdx queue list')."
+msgstr "ID zadania (zob. 'kdx queue list')."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Tasks by state"
+msgstr "Zadania według stanu"
+
+#: modules/web_console/status_look.py
+msgid "Technical fields: always open, or folded under 'Technical details'."
+msgstr "Pola techniczne: zawsze otwarte albo zwinięte pod „Szczegóły techniczne”."
+
+#: cli/entry.py
+msgid "Terminal table width for the CLI [100]."
+msgstr "Szerokość tabel w terminalu [100]."
+
+#: kernel/ui_tiers.py
+msgid "Test headless first; run headed checks only when doctor reports a display."
+msgstr "Najpierw testuj bez okna; testy z oknem uruchamiaj tylko, gdy doctor zgłasza ekran."
+
+#: cli/brief.py
+msgid "The 3 to 5 things it must do, separated by ';'"
+msgstr "3 do 5 rzeczy, które musi robić, oddzielone „;”"
+
+#: kernel/ui_tiers.py
+msgid "The GUI is a client of the control plane (/api/v1/*); it never holds core logic."
+msgstr "GUI jest klientem płaszczyzny sterowania (/api/v1/*); nigdy nie zawiera logiki rdzenia."
+
+#: modules/web_console/tier_commands.py
+msgid "The GUI tier to add."
+msgstr "Poziom GUI do dodania."
+
+#: modules/backup_engine/restore.py
+msgid "The backup copy folder."
+msgstr "Folder kopii zapasowej."
+
+#: kernel/ui_tier_data.py
+msgid "The container files are verified with Docker running Linux containers: on Debian and with Docker Desktop on Windows (Linux engine), and with rootless Podman 5.4 on Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container fix'). Podman compose providers were not tried; Windows containers (the Windows engine) are not supported - the image is Linux. The build stage needs network access (package index, and git for the default git chassis source)."
+msgstr "Pliki kontenera są sprawdzone z Dockerem i kontenerami Linux: na Debianie i z Docker Desktop na Windows (silnik Linux) oraz z rootless Podman 5.4 na Debianie 13 w LXC (budowanie i uruchamianie z --network=host, identyfikatory z 'kdx container fix'). Dostawców Podman compose nie testowano; kontenery Windows (silnik Windows) nie są obsługiwane - obraz jest linuksowy. Etap budowania potrzebuje sieci (indeks pakietów i git dla domyślnego źródła git rdzenia)."
+
+#: cli/remote.py
+msgid "The event's payload as a JSON value [{}]."
+msgstr "Ładunek zdarzenia jako wartość JSON [{}]."
+
+#: modules/backup_engine/restore.py
+msgid "The identity file (AGE-SECRET-KEY-1...)."
+msgstr "Plik tożsamości (AGE-SECRET-KEY-1...)."
+
+#: cli/config_edit.py
+msgid "The key belongs to this module (modules.NAME.KEY)."
+msgstr "Klucz należy do tego modułu (modules.NAME.KEY)."
+
+#: cli/config_edit.py
+msgid "The new value."
+msgstr "Nowa wartość."
+
+#: modules/module_admin/module.py
+msgid "The previous version is running again."
+msgstr "Poprzednia wersja znów działa."
+
+#: modules/wiki/module.py
+msgid "The project wiki (LLM-wiki layout): public and internal, per language."
+msgstr "Wiki projektu (układ LLM-wiki): publiczne i wewnętrzne, według języka."
+
+#: modules/backup_engine/restore.py
+msgid "The recovery phrase 'kdx backup key' showed."
+msgstr "Fraza odzyskiwania pokazana przez 'kdx backup key'."
+
+#: kernel/ui_tier_data.py
+msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
+msgstr "Wygenerowany moduł web_app serwuje katalog web/ poziomu statycznego pod /app/ na własnym porcie demona. Wywołuj /api/v1/* z tej strony; płaszczyzna sterowania odrzuca inne originy, więc osobny serwer deweloperski do niej nie dotrze."
+
+#: modules/wiki/module.py
+msgid "The source: an article, PDF, transcript, notes."
+msgstr "Źródło: artykuł, PDF, transkrypcja, notatki."
+
+#: modules/web_console/view_commands.py
+msgid "The table --highlight and --sort are about."
+msgstr "Tabela, której dotyczą --highlight i --sort."
+
+#: cli/users.py
+msgid "The token opens only this path and what is below it (repeatable) [everything]."
+msgstr "Token otwiera tylko tę ścieżkę i to, co pod nią (można powtarzać) [wszystko]."
+
+#: modules/web_console/themes.py
+msgid "Theme"
+msgstr "Motyw"
+
+#: modules/web_console/themes.py
+msgid "Theme name [the active theme]."
+msgstr "Nazwa motywu [aktywny motyw]."
+
+#: modules/web_console/themes.py
+msgid "Theme name, see 'kdx ui theme list'."
+msgstr "Nazwa motywu, zobacz 'kdx ui theme list'."
+
+#: modules/web_console/kdx_module.toml
+msgid "They sign in with the name and the password you set here. viewer reads, operator also runs commands, admin also manages people."
+msgstr "Logują się nazwą i hasłem ustawionym tutaj. viewer czyta, operator dodatkowo uruchamia polecenia, admin dodatkowo zarządza osobami."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tool"
+msgstr "Narzędzie"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools"
+msgstr "Narzędzia"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools an AI agent sees"
+msgstr "Narzędzia widoczne dla agenta AI"
+
+#: cli/txn.py
+msgid "Transaction id (see 'kdx txn list')."
+msgstr "ID transakcji (zob. 'kdx txn list')."
+
+#: modules/job_queue/module.py
+msgid "Tries before the task is marked failed."
+msgstr "Liczba prób, zanim zadanie zostanie uznane za nieudane."
+
+#: cli/commands.py
+msgid "Truncate log file {path}?"
+msgstr "Obciąć plik logu {path}?"
+
+#: kernel/ui_tiers.py
+msgid "UI texts go through the language service; machine output stays English."
+msgstr "Teksty interfejsu przechodzą przez usługę językową; wyjście maszynowe pozostaje po angielsku."
+
+#: modules/system_info/module.py
+msgid "Uptime"
+msgstr "Czas działania"
+
+#: cli/users.py
+msgid "User name (a-z, 0-9, '.', '_', '-')."
+msgstr "Nazwa użytkownika (a-z, 0-9, '.', '_', '-')."
+
+#: modules/web_console/kdx_module.toml
+msgid "Users"
+msgstr "Użytkownicy"
+
+#: modules/backup_engine/module.py
+msgid "Validate inputs and show what a backup would copy."
+msgstr "Sprawdź dane wejściowe i pokaż, co skopiowałaby kopia zapasowa."
+
+#: cli/commands.py
+msgid "Verify the project's declared file set without rewriting it."
+msgstr "Zweryfikuj zadeklarowany zestaw plików projektu bez jego przepisywania."
+
+#: kernel/ui_tier_data.py
+msgid "Vite + React + TypeScript app in web/ that draws the module manifest."
+msgstr "Aplikacja Vite + React + TypeScript w web/, która rysuje manifest modułów."
+
+#: kernel/ui_tier_data.py
+msgid "Vite + Vue 3 + TypeScript app in web/ that draws the module manifest."
+msgstr "Aplikacja Vite + Vue 3 + TypeScript w web/, która rysuje manifest modułów."
+
+#: cli/users.py
+msgid "Wake a token switched off for being unused; now counts as its last use."
+msgstr "Budzi token wyłączony z powodu nieużywania; teraz liczy się jako jego ostatnie użycie."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "What an agent with this role can call. Every call is checked against the agent's own token and written to the audit log."
+msgstr "Co może wywołać agent z tą rolą. Każde wywołanie jest sprawdzane względem tokenu agenta i zapisywane w dzienniku audytu."
+
+#: cli/brief.py
+msgid "What could go wrong, or who could abuse it? (optional)"
+msgstr "Co może pójść źle albo kto mógłby to nadużyć? (opcjonalnie)"
+
+#: modules/wiki/module.py
+msgid "What happened, in one line."
+msgstr "Co się stało, w jednym wierszu."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "What it does"
+msgstr "Co robi"
+
+#: cli/brief.py
+msgid "What it will NOT do, separated by ';'"
+msgstr "Czego NIE będzie robić, oddzielone „;”"
+
+#: cli/brief.py
+msgid "What should this application do, and why? (one sentence)"
+msgstr "Co ma robić ta aplikacja i dlaczego? (jedno zdanie)"
+
+#: modules/mcp_server/module.py
+msgid "Which client to configure [all]."
+msgstr "Którego klienta skonfigurować [all]."
+
+#: cli/systemd_unit.py
+msgid "Which processes systemd stops: control-group | process | mixed | none [systemd's default, control-group]."
+msgstr "Które procesy systemd zatrzymuje: control-group | process | mixed | none [domyślnie w systemd, control-group]."
+
+#: modules/wiki/module.py
+msgid "Which wiki [all]."
+msgstr "Które wiki [all]."
+
+#: cli/first_account_prompt.py
+msgid "Who may open the console?"
+msgstr "Kto może otworzyć konsolę?"
+
+#: cli/brief.py
+msgid "Who uses it, and how (terminal, web page, other programs)?"
+msgstr "Kto jej używa i jak (terminal, strona www, inne programy)?"
+
+#: modules/web_console/personal_commands.py
+msgid "Whose preferences (default: the signed-in user, else 'default')."
+msgstr "Czyje ustawienia (domyślnie zalogowany użytkownik, w przeciwnym razie 'default')."
+
+#: cli/limiter.py
+msgid "Why, shown in doctor."
+msgstr "Powód, widoczny w doctor."
+
+#: modules/web_console/personal_commands.py
+msgid "Width of the inspector in pixels."
+msgstr "Szerokość inspektora w pikselach."
+
+#: modules/web_console/personal_commands.py
+msgid "Width of the side list in pixels."
+msgstr "Szerokość listy bocznej w pikselach."
+
+#: cli/proposal.py
+msgid "Without gh: open the issue form in the browser."
+msgstr "Bez gh: otwiera formularz issue w przeglądarce."
+
+#: modules/wiki/module.py
+msgid "Words to look for."
+msgstr "Szukane słowa."
+
+#: modules/mcp_server/module.py
+msgid "Write .mcp.json, .cursor/mcp.json and .vscode/mcp.json."
+msgstr "Zapisuje .mcp.json, .cursor/mcp.json i .vscode/mcp.json."
+
+#: cli/agents.py
+msgid "Write CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf and Cline rules from AGENTS.md."
+msgstr "Zapisuje reguły CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf i Cline na podstawie AGENTS.md."
+
+#: cli/brief.py
+msgid "Write down what the project must do (interview), or check that it is complete."
+msgstr "Zapisuje, co projekt ma robić (wywiad), lub sprawdza, czy jest kompletny."
+
+#: modules/web_console/tier_commands.py
+msgid "Write here, e.g. web/src/kdx/schema.ts [print to stdout]."
+msgstr "Zapisz tutaj, np. web/src/kdx/schema.ts [wypisz na stdout]."
+
+#: modules/wiki/module.py
+msgid "Write index.md for each wiki (what an agent reads first)."
+msgstr "Zapisuje index.md dla każdego wiki (to, co agent czyta najpierw)."
+
+#: cli/conventions.py
+msgid "Write the conventions to FILE instead of printing them (overwrites)."
+msgstr "Zapisuje konwencje do FILE zamiast je wypisać (nadpisuje plik)."
+
+#: cli/playbook.py
+msgid "Write the playbook to FILE instead of printing it."
+msgstr "Zapisz podręcznik do FILE zamiast go wypisywać."
+
+#: cli/users_repair.py
+msgid "Write the readable records (count: {count}) and keep the original as {name}?"
+msgstr "Zapisać czytelne rekordy (liczba: {count}) i zachować oryginał jako {name}?"
+
+#: cli/proposal.py
+msgid "Write the text to FILE."
+msgstr "Zapisuje tekst do FILE."
+
+#: modules/wiki/module.py
+msgid "Write to the internal (git-ignored) wiki."
+msgstr "Zapisuje do wewnętrznego (ignorowanego przez git) wiki."
+
+#: cli/commands.py
+msgid "a SIGHUP to the daemon does the same thing"
+msgstr "SIGHUP wysłany do demona robi to samo"
+
+#: cli/container_doctor.py
+msgid "a command failed (exit {code}); nothing further was run"
+msgstr "polecenie nie powiodło się (exit {code}); nic więcej nie uruchomiono"
+
+#: cli/agents.py
+msgid "a file a person wrote is kept; --force replaces it"
+msgstr "plik napisany przez człowieka zostaje; --force go zastępuje"
+
+#: cli/container_doctor.py
+msgid "a free range that nobody uses (review it, then run as admin):"
+msgstr "wolny zakres, którego nikt nie używa (sprawdź i uruchom jako administrator):"
+
+#: modules/web_console/users_screen.py
+msgid "a limited token manages no people"
+msgstr "ograniczony token nie zarządza osobami"
+
+#: kernel/ui_tier_data.py
+msgid "a module [ui] table or one static page is enough (less to build and maintain)"
+msgstr "wystarczy tabela [ui] modułu lub jedna statyczna strona (mniej do budowania i utrzymania)"
+
+#: modules/web_console/users_screen.py
+msgid "a new person needs a password: they sign in with it"
+msgstr "nowa osoba potrzebuje hasła: loguje się nim"
+
+#: cli/proposal.py
+msgid "a proposal needs a title"
+msgstr "propozycja wymaga tytułu"
+
+#: cli/container_doctor.py
+msgid "a rootless engine has the ids it needs"
+msgstr "silnik rootless ma potrzebne identyfikatory"
+
+#: kernel/ui_tier_data.py
+msgid "a small own page is needed: a status view, a form, a few screens"
+msgstr "potrzebna jest mała własna strona: widok stanu, formularz, kilka ekranów"
+
+#: cli/users_repair.py
+msgid "a value is not valid ({detail})"
+msgstr "wartość jest nieprawidłowa ({detail})"
+
+#: cli/remote.py
+msgid "action"
+msgstr "akcja"
+
+#: cli/commands.py
+msgid "active"
+msgstr "aktywny"
+
+#: cli/users_list.py
+msgid "add one with: kdx users add NAME --role operator"
+msgstr "dodaj go poleceniem: kdx users add NAME --role operator"
+
+#: modules/web_console/tier_commands.py
+msgid "add to a project: {command}"
+msgstr "dodanie do projektu: {command}"
+
+#: cli/container_doctor.py
+msgid "added to .env: {keys}"
+msgstr "dodano do .env: {keys}"
+
+#: cli/txn.py
+msgid "after"
+msgstr "po"
+
+#: kernel/ui_tier_data.py
+msgid "agents and developers should work with the most widely known UI stack"
+msgstr "agenci i programiści mają pracować z najbardziej znanym stosem UI"
+
+#: cli/proposal.py
+msgid "already sent: {url} (--again sends it once more)"
+msgstr "już wysłano: {url} (--again wysyła ponownie)"
+
+#: modules/module_admin/module.py
+msgid "also restart the running modules that depend on it"
+msgstr "restartuje także działające moduły, które od niego zależą"
+
+#: cli/init_command.py
+msgid "also write a Dockerfile, compose.yaml and .dockerignore"
+msgstr "zapisz także Dockerfile, compose.yaml i .dockerignore"
+
+#: kernel/ui_tier_data.py
+msgid "an AI agent should be able to change the page without a toolchain"
+msgstr "agent AI ma móc zmienić stronę bez łańcucha narzędzi"
+
+#: kernel/ui_tier_data.py
+msgid "an operator dashboard is enough: tabs, tables, forms and buttons per module"
+msgstr "wystarczy panel operatora: karty, tabele, formularze i przyciski dla każdego modułu"
+
+#: cli/commands.py
+msgid "app"
+msgstr "aplikacja"
+
+#: cli/users_list.py
+msgid "application and console"
+msgstr "aplikacja i konsola"
+
+#: cli/users_list.py
+msgid "application only"
+msgstr "tylko aplikacja"
+
+#: cli/config_edit.py
+msgid "applied now"
+msgstr "zastosowano od razu"
+
+#: cli/commands.py
+msgid "archive the log file and start a fresh one"
+msgstr "zarchiwizuj plik logu i zacznij nowy"
+
+#: cli/commands.py
+msgid "arguments as a JSON object, for example --args JSON"
+msgstr "argumenty jako obiekt JSON, na przykład --args JSON"
+
+#: cli/service.py
+msgid "asked the running daemon to stop cleanly"
+msgstr "poproszono działającego demona o czyste zatrzymanie"
+
+#: cli/jobs.py
+msgid "asked {job_id} to stop; it ends at its next safe point"
+msgstr "poproszono {job_id} o zatrzymanie; zakończy się w następnym bezpiecznym punkcie"
+
+#: cli/commands.py
+msgid "async tasks"
+msgstr "zadania asynchroniczne"
+
+#: cli/commands.py
+msgid "asyncio loop"
+msgstr "pętla asyncio"
+
+#: cli/remote.py
+msgid "at"
+msgstr "czas"
+
+#: modules/job_queue/module.py
+msgid "attempts"
+msgstr "próby"
+
+#: cli/commands.py
+msgid "auth"
+msgstr "uwierzytelnianie"
+
+#: cli/init_command.py
+msgid "author or owner [Korodexios]"
+msgstr "autor lub właściciel [Korodexios]"
+
+#: cli/commands.py
+msgid "available"
+msgstr "dostępny"
+
+#: cli/init_command.py
+msgid "bare chassis: no example modules"
+msgstr "czysty szkielet: bez przykładowych modułów"
+
+#: cli/txn.py
+msgid "before"
+msgstr "przed"
+
+#: cli/commands.py
+msgid "bind the control plane here (0.0.0.0 for LAN access)"
+msgstr "nasłuchuj płaszczyzny sterowania tutaj (0.0.0.0 dla dostępu z sieci LAN)"
+
+#: cli/brief.py
+msgid "brief is complete: {path}"
+msgstr "brief jest kompletny: {path}"
+
+#: cli/language.py
+msgid "broken"
+msgstr "uszkodzony"
+
+#: cli/commands.py
+msgid "browser"
+msgstr "przeglądarka"
+
+#: cli/users.py
+msgid "browser:  open http://HOST:18123/ui/ and paste the token"
+msgstr "przeglądarka:  otwórz http://HOST:18123/ui/ i wklej token"
+
+#: modules/web_console/tier_commands.py
+msgid "browsers"
+msgstr "przeglądarki"
+
+#: cli/language.py
+msgid "built-in default"
+msgstr "wartość domyślna"
+
+#: renderer
+msgid "builtin_modules_dir"
+msgstr "katalog wbudowanych modułów"
+
+#: cli/db.py
+msgid "bytes"
+msgstr "bajty"
+
+#: cli/remote.py
+msgid "can"
+msgstr "może"
+
+#: modules/backup_engine/module.py
+msgid "cancelled after {copied} file(s); the partial copy stays at {target}"
+msgstr "anulowano po {copied} plikach; częściowa kopia pozostaje w {target}"
+
+#: modules/web_console/tier_commands.py
+msgid "cannot read {path}: {exc}"
+msgstr "nie można odczytać {path}: {exc}"
+
+#: cli/tls.py
+msgid "certificate"
+msgstr "certyfikat"
+
+#: cli/tls.py
+msgid "certificate ready; start the daemon with 'kdx run --tls'"
+msgstr "certyfikat gotowy; uruchom demona poleceniem 'kdx run --tls'"
+
+#: cli/commands.py
+msgid "changed"
+msgstr "zmieniony"
+
+#: cli/init_command.py
+msgid "chassis"
+msgstr "szkielet"
+
+#: cli/commands.py
+msgid "chassis daemon is not running"
+msgstr "demon szkieletu nie działa"
+
+#: cli/init_command.py
+msgid "chassis dependency"
+msgstr "zależność szkieletu"
+
+#: cli/service.py
+msgid "check it: kdx service status   remove it: kdx service uninstall"
+msgstr "sprawdź: kdx service status   usuń: kdx service uninstall"
+
+#: cli/service.py
+msgid "check it: kdx service status --system"
+msgstr "sprawdź: kdx service status --system"
+
+#: cli/language.py
+msgid "chosen by"
+msgstr "wybrane przez"
+
+#: cli/commands.py
+msgid "claimed by"
+msgstr "zgłasza"
+
+#: renderer
+msgid "clean_stop"
+msgstr "czyste zatrzymanie"
+
+#: cli/commands.py
+msgid "cli-collision: module commands shadowed by another owner:"
+msgstr "cli-collision: polecenia modułu zasłonił inny właściciel:"
+
+#: renderer
+msgid "color"
+msgstr "kolor"
+
+#: cli/db.py
+msgid "columns"
+msgstr "kolumny"
+
+#: cli/commands.py
+msgid "command"
+msgstr "polecenie"
+
+#: cli/commands.py
+msgid "commands"
+msgstr "polecenia"
+
+#: cli/commands.py
+msgid "config file"
+msgstr "plik konfiguracji"
+
+#: renderer
+msgid "config_file"
+msgstr "plik konfiguracji"
+
+#: cli/commands.py
+msgid "configuration is understood"
+msgstr "konfiguracja jest zrozumiała"
+
+#: cli/commands.py
+msgid "configuration reloaded; the daemon kept running"
+msgstr "konfiguracja przeładowana; demon nadal działa"
+
+#: cli/language.py
+msgid "configured"
+msgstr "skonfigurowany"
+
+#: modules/backup_engine/module.py
+msgid "configured, but not run"
+msgstr "skonfigurowany, ale nie uruchomiony"
+
+#: modules/web_console/login_cli.py
+msgid "console"
+msgstr "konsola"
+
+#: cli/init_command.py
+msgid "container"
+msgstr "kontener"
+
+#: modules/web_console/tier_commands.py
+msgid "container engines"
+msgstr "silniki kontenerów"
+
+#: cli/container_doctor.py
+msgid "container user"
+msgstr "użytkownik w kontenerze"
+
+#: cli/commands.py
+msgid "contract directory"
+msgstr "katalog kontraktów"
+
+#: cli/commands.py
+msgid "contracts: {summary}"
+msgstr "kontrakty: {summary}"
+
+#: cli/commands.py
+msgid "control-plane port (0 for an ephemeral port)"
+msgstr "port płaszczyzny sterowania (0 dla portu tymczasowego)"
+
+#: cli/limiter.py
+msgid "cooldown"
+msgstr "schładzanie"
+
+#: cli/commands.py
+msgid "core api"
+msgstr "API rdzenia"
+
+#: cli/status_token.py
+msgid "core.ipc.token is not sent to {host}; pass --token for a remote daemon"
+msgstr "core.ipc.token nie jest wysyłany do {host}; dla zdalnego demona podaj --token"
+
+#: cli/language.py
+msgid "core.locale = {value} saved in {path}"
+msgstr "core.locale = {value} zapisano w {path}"
+
+#: kernel/proxy_advice.py
+msgid "core.ui.public_url is set but core.ipc.trusted_proxies is empty: every visitor reaches the daemon from the proxy's address and shares one sign-in throttle, so a few wrong passwords from anyone make everyone wait"
+msgstr "core.ui.public_url jest ustawione, ale core.ipc.trusted_proxies jest puste: każdy odwiedzający dociera do demona z adresu proxy i wszyscy dzielą jeden limit logowania, więc kilka błędnych haseł od kogokolwiek każe czekać wszystkim"
+
+#: modules/web_console/first_account.py
+msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
+msgstr "core.ui.setup_code jest wyłączone: kto pierwszy otworzy stronę, zostanie administratorem"
+
+#: renderer
+msgid "count"
+msgstr "liczba"
+
+#: cli/tls.py
+msgid "covers"
+msgstr "obejmuje"
+
+#: cli/first_account_prompt.py
+msgid "create the first account later: {command}"
+msgstr "pierwsze konto utworzysz później: {command}"
+
+#: modules/web_console/tier_commands.py
+msgid "create: {command}"
+msgstr "utwórz: {command}"
+
+#: cli/users_list.py
+msgid "created"
+msgstr "utworzono"
+
+#: cli/commands.py
+msgid "cwd"
+msgstr "katalog roboczy"
+
+#: cli/commands.py
+msgid "daemon"
+msgstr "demon"
+
+#: renderer
+msgid "data_dir"
+msgstr "katalog danych"
+
+#: cli/db.py
+msgid "database {name} does not exist yet"
+msgstr "baza danych {name} jeszcze nie istnieje"
+
+#: cli/commands.py
+msgid "declared"
+msgstr "zadeklarowano"
+
+#: cli/service.py
+msgid "definition"
+msgstr "definicja"
+
+#: cli/commands.py
+msgid "delivered"
+msgstr "dostarczono"
+
+#: cli/commands.py
+msgid "dependency cycles"
+msgstr "cykle zależności"
+
+#: cli/commands.py
+msgid "depends"
+msgstr "zależy od"
+
+#: cli/commands.py
+msgid "description"
+msgstr "opis"
+
+#: cli/first_account_prompt.py
+msgid "devices on my network"
+msgstr "urządzenia w mojej sieci"
+
+#: modules/module_admin/module.py
+msgid "did not restart: {names}"
+msgstr "nie zostały zrestartowane: {names}"
+
+#: cli/docs_sync.py
+msgid "differs from the installed core"
+msgstr "różni się od zainstalowanego rdzenia"
+
+#: cli/commands.py
+msgid "discovery file"
+msgstr "plik wykrywania"
+
+#: cli/commands.py
+msgid "discovery needs {parent} in core.modules.extra_paths or passed as --modules-dir"
+msgstr "wykrywanie wymaga {parent} w core.modules.extra_paths lub przekazanego jako --modules-dir"
+
+#: modules/web_console/tier_commands.py
+msgid "display"
+msgstr "wyświetlacz"
+
+#: cli/reset.py
+msgid "disposable root: {root}"
+msgstr "korzeń jednorazowy: {root}"
+
+#: cli/language.py
+msgid "domain"
+msgstr "domena"
+
+#: cli/language.py
+msgid "done"
+msgstr "gotowe"
+
+#: cli/container_doctor.py
+msgid "done: a rootless engine now has the ids it needs"
+msgstr "gotowe: silnik rootless ma teraz potrzebne identyfikatory"
+
+#: cli/commands.py
+msgid "drifted"
+msgstr "odchylone"
+
+#: modules/wiki/module.py
+msgid "dry run: nothing was written"
+msgstr "próba: niczego nie zapisano"
+
+#: cli/reset.py
+msgid "durable, never touched: {root}"
+msgstr "trwałe, nigdy nie ruszane: {root}"
+
+#: renderer
+msgid "durable_dir"
+msgstr "katalog trwały"
+
+#: modules/web_console/module.py
+msgid "e.g. '{\"defaults\": {\"job_queue.submit\":{\"kind\": \"demo\"}}}'."
+msgstr "np. '{\"defaults\": {\"job_queue.submit\": {\"kind\": \"demo\"}}}'."
+
+#: cli/init_command.py
+msgid "ecosystem"
+msgstr "ekosystem"
+
+#: modules/web_console/tier_commands.py
+msgid "embed protocol"
+msgstr "protokół embed"
+
+#: cli/commands.py
+msgid "endpoint"
+msgstr "punkt końcowy"
+
+#: cli/container_doctor.py
+msgid "engines"
+msgstr "silniki"
+
+#: cli/commands.py
+msgid "entrypoint"
+msgstr "punkt wejścia"
+
+#: cli/commands.py
+msgid "env file"
+msgstr "plik env"
+
+#: cli/commands.py
+msgid "env prefix"
+msgstr "prefiks env"
+
+#: renderer
+msgid "env_file"
+msgstr "plik env"
+
+#: cli/commands.py
+msgid "error"
+msgstr "błąd"
+
+#: cli/commands.py
+msgid "errors served"
+msgstr "obsłużone błędy"
+
+#: cli/language.py
+msgid "every catalogue is complete"
+msgstr "każdy katalog jest kompletny"
+
+#: modules/web_console/themes.py
+msgid "every colour of this page follows the theme"
+msgstr "każdy kolor tej strony podąża za motywem"
+
+#: modules/web_console/themes.py
+msgid "every pair meets {level}"
+msgstr "każda para spełnia {level}"
+
+#: modules/backup_engine/module.py
+msgid "every standing copy is inside the window"
+msgstr "każda trwająca kopia mieści się w oknie"
+
+#: cli/commands.py
+msgid "executable"
+msgstr "plik wykonywalny"
+
+#: cli/jobs.py
+msgid "exit"
+msgstr "zakończenie"
+
+#: cli/rpc_exit.py
+msgid "exit code"
+msgstr "kod wyjścia"
+
+#: renderer
+msgid "extra_module_dirs"
+msgstr "dodatkowe katalogi modułów"
+
+#: cli/commands.py
+msgid "failed"
+msgstr "niepowodzenie"
+
+#: cli/txn.py
+msgid "files"
+msgstr "pliki"
+
+#: modules/wiki/module.py
+msgid "files (merge into DIR) or json (print a bundle)."
+msgstr "files (scal do DIR) albo json (wypisz pakiet)."
+
+#: cli/init_command.py
+msgid "files written"
+msgstr "zapisane pliki"
+
+#: cli/first_account_prompt.py
+msgid "first account {name} created; this token is shown only now"
+msgstr "pierwsze konto {name} utworzone; ten token jest pokazany tylko teraz"
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url}"
+msgstr "pierwsze konto: otwórz {url}"
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url} — code {code}"
+msgstr "pierwsze konto: otwórz {url} — kod {code}"
+
+#: kernel/proxy_advice.py
+msgid "fix: {command} (the proxy's own address when it runs on another machine)"
+msgstr "naprawa: {command} (własny adres proxy, jeśli działa na innym komputerze)"
+
+#: cli/commands.py
+msgid "follow it: kdx jobs show {job_id} --follow"
+msgstr "śledź: kdx jobs show {job_id} --follow"
+
+#: cli/jobs.py
+msgid "following events at {base_url} (Ctrl+C to stop)"
+msgstr "śledzenie zdarzeń pod {base_url} (Ctrl+C kończy)"
+
+#: modules/web_console/tier_commands.py
+msgid "for browser tests: {setting}={value}"
+msgstr "dla testów przeglądarki: {setting}={value}"
+
+#: modules/system_info/module.py
+msgid "free"
+msgstr "wolne"
+
+#: cli/users.py
+msgid "from"
+msgstr "od"
+
+#: cli/language.py
+msgid "fuzzy"
+msgstr "niepewny"
+
+#: cli/limiter.py
+msgid "give --hours or --minutes"
+msgstr "podaj --hours lub --minutes"
+
+#: cli/remote.py
+msgid "give a value: kdx daemon config set KEY VALUE"
+msgstr "podaj wartość: kdx daemon config set KEY VALUE"
+
+#: cli/commands.py
+msgid "handler errors"
+msgstr "błędy handlerów"
+
+#: renderer
+msgid "handlers"
+msgstr "handlery"
+
+#: modules/web_console/tier_commands.py
+msgid "headed browser tests: {state}"
+msgstr "testy przeglądarki z wyświetlaczem: {state}"
+
+#: modules/web_console/tier_commands.py
+msgid "headless browser tests: {state}"
+msgstr "testy przeglądarki headless: {state}"
+
+#: cli/commands.py
+msgid "health"
+msgstr "stan"
+
+#: modules/heartbeat/module.py
+msgid "heartbeat module is not registered"
+msgstr "moduł heartbeat nie jest zarejestrowany"
+
+#: modules/heartbeat/module.py
+msgid "heartbeat {version} is {value}"
+msgstr "heartbeat {version} to {value}"
+
+#: cli/init_command.py
+msgid "how the project resolves the chassis: git | index [git]"
+msgstr "jak projekt rozwiązuje szkielet: git | index [git]"
+
+#: modules/web_console/tier_commands.py
+msgid "how to decide"
+msgstr "jak zdecydować"
+
+#: cli/jobs.py
+msgid "id"
+msgstr "id"
+
+#: cli/container_doctor.py
+msgid "id mapping"
+msgstr "mapowanie id"
+
+#: cli/container_doctor.py
+msgid "if usermod refuses (the user has running processes), replace the two lines directly:"
+msgstr "jeśli usermod odmówi (użytkownik ma uruchomione procesy), zamień te dwie linie bezpośrednio:"
+
+#: modules/system_info/module.py
+msgid "inodes"
+msgstr "i-węzły"
+
+#: cli/tls.py
+msgid "install it (Git for Windows ships one), or run this yourself:"
+msgstr "zainstaluj go (Git for Windows go zawiera) lub uruchom to sam:"
+
+#: renderer
+msgid "installed"
+msgstr "zainstalowane"
+
+#: cli/commands.py
+msgid "instance lock"
+msgstr "blokada instancji"
+
+#: cli/commands.py
+msgid "interactive mode"
+msgstr "tryb interaktywny"
+
+#: modules/heartbeat/module.py
+msgid "interval seconds"
+msgstr "interwał w sekundach"
+
+#: cli/proposal.py
+msgid "issue"
+msgstr "problem"
+
+#: cli/proposal.py
+msgid "issue created: {url}"
+msgstr "utworzono issue: {url}"
+
+#: cli/proposal.py
+msgid "issues with a similar title - check them first:"
+msgstr "issues o podobnym tytule - najpierw je sprawdź:"
+
+#: cli/commands.py
+msgid "kdx logs -n 200"
+msgstr "kdx logs -n 200"
+
+#: cli/commands.py
+msgid "kdx rpc heartbeat status -- -n 5"
+msgstr "kdx rpc heartbeat status -- -n 5"
+
+#: cli/commands.py
+msgid "kdx rpc needs a command to delegate"
+msgstr "kdx rpc wymaga polecenia do przekazania"
+
+#: cli/entry.py
+msgid "kdx-core chassis console: headless core, thin clients."
+msgstr "konsola szkieletu kdx: rdzeń bez głowy, cienkie klienty."
+
+#: cli/agents.py
+msgid "kept (written by a person)"
+msgstr "zachowany (napisany przez człowieka)"
+
+#: cli/commands.py
+msgid "key"
+msgstr "klucz"
+
+#: cli/commands.py
+msgid "keys changed"
+msgstr "zmienione klucze"
+
+#: cli/commands.py
+msgid "keys checked"
+msgstr "sprawdzone klucze"
+
+#: modules/job_queue/module.py
+msgid "kind"
+msgstr "rodzaj"
+
+#: cli/commands.py
+msgid "known keys"
+msgstr "znane klucze"
+
+#: modules/web_console/tier_commands.py
+msgid "known limits"
+msgstr "znane ograniczenia"
+
+#: cli/txn.py
+msgid "label"
+msgstr "etykieta"
+
+#: modules/metrics/module.py
+msgid "labels"
+msgstr "etykiety"
+
+#: modules/wiki/module.py
+msgid "lang"
+msgstr "język"
+
+#: cli/language.py
+msgid "language"
+msgstr "język"
+
+#: cli/language.py
+msgid "languages"
+msgstr "języki"
+
+#: cli/users_list.py
+msgid "last used"
+msgstr "ostatnio użyty"
+
+#: cli/config_edit.py
+msgid "layer"
+msgstr "warstwa"
+
+#: modules/web_console/personal_commands.py
+msgid "layout forgotten"
+msgstr "układ zapomniany"
+
+#: cli/limiter.py
+msgid "left today"
+msgstr "zostało dziś"
+
+#: cli/config_edit.py
+msgid "live"
+msgstr "na żywo"
+
+#: cli/config_edit.py
+msgid "local file"
+msgstr "plik lokalny"
+
+#: renderer
+msgid "local_config_file"
+msgstr "lokalny plik konfiguracji"
+
+#: cli/commands.py
+msgid "lock held"
+msgstr "blokada utrzymywana"
+
+#: cli/commands.py
+msgid "lock holder"
+msgstr "właściciel blokady"
+
+#: cli/commands.py
+msgid "lock names"
+msgstr "nazwy blokad"
+
+#: renderer
+msgid "lock_file"
+msgstr "plik blokady"
+
+#: renderer
+msgid "locks_dir"
+msgstr "katalog blokad"
+
+#: cli/commands.py
+msgid "log file rotated to {name} ({archived} bytes archived)"
+msgstr "plik logu zrotowano do {name} (zarchiwizowano {archived} bajtów)"
+
+#: cli/commands.py
+msgid "log file truncated ({removed} bytes freed)"
+msgstr "plik logu obcięto (zwolniono {removed} bajtów)"
+
+#: renderer
+msgid "log_dir"
+msgstr "katalog logów"
+
+#: renderer
+msgid "log_file"
+msgstr "plik logu"
+
+#: renderer
+msgid "logger"
+msgstr "logger"
+
+#: cli/commands.py
+msgid "looked for {discovery_path}"
+msgstr "szukano {discovery_path}"
+
+#: cli/jobs.py
+msgid "looked for {path}"
+msgstr "szukano {path}"
+
+#: cli/service.py
+msgid "manager says"
+msgstr "menedżer mówi"
+
+#: kernel/ui_tier_data.py
+msgid "many interactive screens share state (a framework earns its weight there)"
+msgstr "wiele interaktywnych ekranów dzieli stan (tam framework się opłaca)"
+
+#: cli/commands.py
+msgid "match"
+msgstr "dopasowanie"
+
+#: cli/language.py
+msgid "message domains"
+msgstr "domeny komunikatów"
+
+#: cli/remote.py
+msgid "method"
+msgstr "metoda"
+
+#: modules/metrics/module.py
+msgid "metric"
+msgstr "metryka"
+
+#: cli/agents.py
+msgid "missing"
+msgstr "brakujące"
+
+#: cli/remote.py
+msgid "module"
+msgstr "moduł"
+
+#: cli/commands.py
+msgid "module command path to delegate, for example: kdx rpc heartbeat status"
+msgstr "ścieżka polecenia modułu do przekazania, na przykład: kdx rpc heartbeat status"
+
+#: cli/commands.py
+msgid "module discovery problems:"
+msgstr "problemy z wykrywaniem modułów:"
+
+#: cli/commands.py
+msgid "module routes"
+msgstr "trasy modułów"
+
+#: modules/module_admin/module.py
+msgid "module to reload"
+msgstr "moduł do ponownego załadowania"
+
+#: cli/commands.py
+msgid "module {name} created"
+msgstr "moduł {name} utworzono"
+
+#: modules/module_admin/module.py
+msgid "module {name} reloaded ({before} -> {after})"
+msgstr "moduł {name} załadowany ponownie ({before} -> {after})"
+
+#: modules/module_admin/module.py
+msgid "module {name} was not reloaded: {error}"
+msgstr "moduł {name} nie został załadowany ponownie: {error}"
+
+#: cli/init_command.py
+msgid "modules"
+msgstr "moduły"
+
+#: cli/commands.py
+msgid "name"
+msgstr "nazwa"
+
+#: modules/wiki/module.py
+msgid "name the wiki to merge into: kdx wiki export DIR"
+msgstr "podaj wiki docelowe: kdx wiki export DIR"
+
+#: cli/commands.py
+msgid "named locks"
+msgstr "nazwane blokady"
+
+#: modules/web_console/module.py
+msgid "nav, panels, buttons, values, defaults, settings, layout; none means all but defaults."
+msgstr "nav, panels, buttons, values, defaults, settings, layout; bez nazwy oznacza wszystko oprócz defaults."
+
+#: kernel/ui_tier_data.py
+msgid "neither Node nor Bun can be installed on the build host"
+msgstr "na maszynie budującej nie da się zainstalować ani Node, ani Bun"
+
+#: modules/web_console/tier_commands.py
+msgid "next"
+msgstr "dalej"
+
+#: cli/init_command.py
+msgid "next: cd {root} && uv sync --extra dev && uv run {script} run"
+msgstr "dalej: cd {root} && uv sync --extra dev && uv run {script} run"
+
+#: cli/language.py
+msgid "next: kdx locale todo {locale} --json"
+msgstr "dalej: kdx locale todo {locale} --json"
+
+#: cli/commands.py
+msgid "next: kdx modules list"
+msgstr "dalej: kdx modules list"
+
+#: modules/wiki/module.py
+msgid "next: kdx wiki new home --title \"Start here\""
+msgstr "dalej: kdx wiki new home --title \"Start here\""
+
+#: modules/wiki/module.py
+msgid "next: write the summary, update the pages it touches, then kdx wiki index"
+msgstr "dalej: napisz podsumowanie, zaktualizuj dotknięte strony, potem kdx wiki index"
+
+#: renderer
+msgid "no"
+msgstr "nie"
+
+#: cli/language.py
+msgid "no Python strings to extract under {path}"
+msgstr "Brak ciągów Pythona do wyodrębnienia w {path}"
+
+#: cli/users_repair.py
+msgid "no admin is kept: the console offers first-account setup again; make an admin at once with 'kdx users add NAME --role admin --password'"
+msgstr "nie zostaje żaden admin: konsola znów proponuje utworzenie pierwszego konta; od razu utwórz admina poleceniem 'kdx users add NAME --role admin --password'"
+
+#: cli/users.py
+msgid "no audit records yet in {path}"
+msgstr "brak jeszcze rekordów audytu w {path}"
+
+#: cli/jobs.py
+msgid "no background jobs yet; start one with: kdx rpc --follow COMMAND"
+msgstr "brak zadań w tle; uruchom jedno: kdx rpc --follow COMMAND"
+
+#: modules/backup_engine/restore.py
+msgid "no backup key yet: the first backup at level strict makes it"
+msgstr "brak jeszcze klucza kopii: utworzy go pierwsza kopia na poziomie strict"
+
+#: cli/language.py
+msgid "no catalogue for {locale}; run kdx locale add {locale}"
+msgstr "brak katalogu dla {locale}; uruchom kdx locale add {locale}"
+
+#: cli/commands.py
+msgid "no chassis daemon answering; run 'kdx run' first"
+msgstr "żaden demon szkieletu nie odpowiada; najpierw uruchom 'kdx run'"
+
+#: cli/commands.py
+msgid "no commands are registered yet"
+msgstr "nie zarejestrowano jeszcze żadnych poleceń"
+
+#: cli/commands.py
+msgid "no configuration keys start with {prefix}"
+msgstr "żaden klucz konfiguracji nie zaczyna się od {prefix}"
+
+#: cli/commands.py
+msgid "no control plane answering at {base_url}"
+msgstr "płaszczyzna sterowania pod {base_url} nie odpowiada"
+
+#: cli/jobs.py
+msgid "no control plane answering at {base_url}: {exc}"
+msgstr "płaszczyzna sterowania pod {base_url} nie odpowiada: {exc}"
+
+#: cli/commands.py
+msgid "no control plane answering at {endpoint}"
+msgstr "płaszczyzna sterowania pod {endpoint} nie odpowiada"
+
+#: cli/jobs.py
+msgid "no daemon is answering; start one with 'kdx run'"
+msgstr "żaden demon nie odpowiada; uruchom go poleceniem 'kdx run'"
+
+#: modules/web_console/module.py
+msgid "no daemon is running and this command has no chassis"
+msgstr "żaden demon nie działa, a to polecenie nie ma szkieletu"
+
+#: modules/web_console/first_account.py
+msgid "no daemon is running here; start one with 'kdx run'"
+msgstr "tu nie działa żaden demon; uruchom go przez 'kdx run'"
+
+#: cli/config_edit.py
+msgid "no daemon is running; the change applies on the next start"
+msgstr "demon nie działa; zmiana zadziała przy następnym starcie"
+
+#: cli/db.py
+msgid "no databases: no module has asked for one"
+msgstr "brak baz danych: żaden moduł o nią nie poprosił"
+
+#: cli/config_edit.py
+msgid "no declared key matches"
+msgstr "żaden zadeklarowany klucz nie pasuje"
+
+#: cli/commands.py
+msgid "no diagnostics findings"
+msgstr "brak ustaleń diagnostyki"
+
+#: cli/limiter.py
+msgid "no limiters recorded"
+msgstr "brak zapisanych limiterów"
+
+#: modules/web_console/module.py
+msgid "no loaded module declares a [ui] table"
+msgstr "żaden załadowany moduł nie deklaruje tabeli [ui]"
+
+#: cli/commands.py
+msgid "no log file found at {log_path}"
+msgstr "nie znaleziono pliku logu w {log_path}"
+
+#: cli/language.py
+msgid "no message domain named {name}; known: {known}"
+msgstr "brak domeny komunikatów o nazwie {name}; znane: {known}"
+
+#: cli/commands.py
+msgid "no module declares a configuration schema"
+msgstr "żaden moduł nie deklaruje schematu konfiguracji"
+
+#: cli/commands.py
+msgid "no modules discovered yet"
+msgstr "nie wykryto jeszcze żadnych modułów"
+
+#: cli/commands.py
+msgid "no modules registered"
+msgstr "brak zarejestrowanych modułów"
+
+#: cli/users_list.py
+msgid "no named users yet; the shared core.ipc.token is the owner"
+msgstr "brak nazwanych użytkowników; właścicielem jest wspólny core.ipc.token"
+
+#: modules/wiki/module.py
+msgid "no page {slug}; try 'kdx wiki search'"
+msgstr "brak strony {slug}; spróbuj 'kdx wiki search'"
+
+#: cli/commands.py
+msgid "no project or module declared a contract file set"
+msgstr "żaden projekt ani moduł nie zadeklarował zestawu plików kontraktu"
+
+#: cli/proposal.py
+msgid "no proposal {number}; see 'kdx proposal list'"
+msgstr "brak propozycji {number}; zob. 'kdx proposal list'"
+
+#: cli/proposal.py
+msgid "no proposals yet"
+msgstr "na razie brak propozycji"
+
+#: cli/users_repair.py
+msgid "no record is readable, so nothing was written and the file stays as it is: put back users.json from a backup, or move it aside and make an admin with 'kdx users add NAME --role admin --password'"
+msgstr "żaden rekord nie jest czytelny, więc nic nie zapisano i plik pozostaje bez zmian: przywróć users.json z kopii zapasowej albo odłóż go i utwórz admina poleceniem 'kdx users add NAME --role admin --password'"
+
+#: cli/db.py
+msgid "no rows"
+msgstr "brak wierszy"
+
+#: cli/container_doctor.py
+msgid "no safe automatic change is possible; see 'kdx container doctor'"
+msgstr "bezpieczna automatyczna zmiana nie jest możliwa; zob. 'kdx container doctor'"
+
+#: modules/web_console/first_account.py
+msgid "no setup needed: an admin exists"
+msgstr "konfiguracja niepotrzebna: administrator już istnieje"
+
+#: modules/job_queue/module.py
+msgid "no such task"
+msgstr "nie ma takiego zadania"
+
+#: cli/txn.py
+msgid "no transactions recorded"
+msgstr "brak zapisanych transakcji"
+
+#: cli/language.py
+msgid "no translation of {name} found under {path}"
+msgstr "Nie znaleziono tłumaczenia dla {name} w {path}"
+
+#: cli/language.py
+msgid "no translations to check; only the source language exists"
+msgstr "brak tłumaczeń do sprawdzenia; istnieje tylko język źródłowy"
+
+#: modules/webhooks/module.py
+msgid "no webhook targets; set modules.webhooks.targets"
+msgstr "brak celów webhooków; ustaw modules.webhooks.targets"
+
+#: modules/wiki/module.py
+msgid "no {wanted} version; showing {language}"
+msgstr "brak wersji {wanted}; pokazuję {language}"
+
+#: modules/wiki/module.py
+msgid "not a git repository: keep the internal wiki out of version control yourself"
+msgstr "to nie jest repozytorium git: sam trzymaj wewnętrzne wiki poza kontrolą wersji"
+
+#: cli/users_repair.py
+msgid "not a record"
+msgstr "to nie jest rekord"
+
+#: modules/backup_engine/module.py
+msgid "nothing copied yet: this was a plan"
+msgstr "nic jeszcze nie skopiowano: to był tylko plan"
+
+#: modules/wiki/module.py
+msgid "nothing found for {query}"
+msgstr "nic nie znaleziono dla {query}"
+
+#: modules/web_console/personal_commands.py
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+msgstr "nic do zmiany: podaj --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock lub --undock"
+
+#: cli/container_doctor.py
+msgid "nothing to fix: a rootless engine has the ids it needs"
+msgstr "nic do naprawy: silnik rootless ma potrzebne identyfikatory"
+
+#: cli/txn.py
+msgid "nothing to recover"
+msgstr "nie ma czego odzyskiwać"
+
+#: cli/reset.py
+msgid "nothing to remove"
+msgstr "nie ma czego usuwać"
+
+#: cli/users_repair.py
+msgid "nothing was changed"
+msgstr "nic nie zmieniono"
+
+#: cli/container_doctor.py
+msgid "nothing was changed; run the commands yourself when ready"
+msgstr "nic nie zmieniono; uruchom polecenia sam, gdy będziesz gotowy"
+
+#: cli/reset.py
+msgid "nothing was deleted"
+msgstr "nic nie zostało usunięte"
+
+#: cli/proposal.py
+msgid "nothing was sent; read the text, then rerun with --confirm or answer yes"
+msgstr "nic nie wysłano; przeczytaj tekst i uruchom ponownie z --confirm albo odpowiedz tak"
+
+#: cli/users_repair.py
+msgid "nothing was written: run 'kdx users repair --yes' to write"
+msgstr "nic nie zapisano: aby zapisać, uruchom 'kdx users repair --yes'"
+
+#: cli/commands.py
+msgid "nothing written"
+msgstr "nic nie zapisano"
+
+#: modules/web_console/tier_commands.py
+msgid "npm | bun | pnpm [from the lockfile, else npm]."
+msgstr "npm | bun | pnpm [z lockfile, inaczej npm]."
+
+#: kernel/ui_tier_data.py
+msgid "npm, pnpm 12 and bun 1.4 were each verified by hand on Linux with both app tiers (install, typecheck, component tests); npm also end to end. The chassis tests run none of them, so run '<pm> run typecheck && <pm> run test' first. With pnpm the seeded web/pnpm-workspace.yaml allows esbuild's build script (newer pnpm refuses it)."
+msgstr "npm, pnpm 12 i bun 1.4 zostały ręcznie sprawdzone na Linuksie z oboma poziomami aplikacji (instalacja, sprawdzanie typów, testy komponentów); npm także end to end. Testy rdzenia nie uruchamiają żadnego z nich, więc najpierw uruchom '<pm> run typecheck && <pm> run test'. Przy pnpm wygenerowany web/pnpm-workspace.yaml zezwala na skrypt budowania esbuild (nowsze pnpm inaczej go odrzuca)."
+
+#: cli/proposal.py
+msgid "number"
+msgstr "numer"
+
+#: cli/language.py
+msgid "obsolete"
+msgstr "nieaktualny"
+
+#: cli/tls.py
+msgid "on another machine, trust it with: kdx --tls-ca cert.pem status --target https://HOST:18123"
+msgstr "na innym komputerze zaufaj mu poleceniem: kdx --tls-ca cert.pem status --target https://HOST:18123"
+
+#: kernel/ui_embed.py
+msgid "one ask outstanding at a time; never retry a token the server refused"
+msgstr "naraz tylko jedno otwarte zapytanie; nigdy nie ponawiaj tokenu odrzuconego przez serwer"
+
+#: cli/first_account_prompt.py
+msgid "only this computer (default)"
+msgstr "tylko ten komputer (domyślnie)"
+
+#: cli/proposal.py
+msgid "open {url} and paste the text of {path}"
+msgstr "otwórz {url} i wklej tekst z {path}"
+
+#: modules/web_console/module.py
+msgid "opened the web console in your browser"
+msgstr "otwarto konsolę w przeglądarce"
+
+#: cli/users_list.py
+msgid "opens"
+msgstr "otwiera"
+
+#: cli/tls.py
+msgid "openssl could not run: {exc}"
+msgstr "nie udało się uruchomić openssl: {exc}"
+
+#: cli/tls.py
+msgid "openssl failed: {reason}"
+msgstr "openssl zawiódł: {reason}"
+
+#: cli/tls.py
+msgid "openssl was not found on this host"
+msgstr "nie znaleziono openssl na tym hoście"
+
+#: cli/commands.py
+msgid "origin"
+msgstr "pochodzenie"
+
+#: cli/remote.py
+msgid "outcome"
+msgstr "wynik"
+
+#: cli/commands.py
+msgid "owner"
+msgstr "właściciel"
+
+#: cli/init_command.py
+msgid "package"
+msgstr "pakiet"
+
+#: cli/init_command.py
+msgid "package manager of an app tier (react, vue): npm | bun | pnpm [npm]"
+msgstr "menedżer pakietów poziomu aplikacji (react, vue): npm | bun | pnpm [npm]"
+
+#: modules/wiki/module.py
+msgid "page"
+msgstr "strona"
+
+#: modules/web_console/module.py
+msgid "panel"
+msgstr "panel"
+
+#: modules/backup_engine/module.py
+msgid "pass --force to copy anyway"
+msgstr "użyj --force, aby mimo to skopiować"
+
+#: cli/commands.py
+msgid "pass --force to replace its files"
+msgstr "użyj --force, aby zastąpić jego pliki"
+
+#: cli/commands.py
+msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
+msgstr "podaj --token TOKEN albo ustaw core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
+msgstr "hasło użytkownika {name} ustawione; jego inne sesje zakończono"
+
+#: cli/commands.py
+msgid "path"
+msgstr "ścieżka"
+
+#: modules/webhooks/module.py
+msgid "pattern"
+msgstr "wzorzec"
+
+#: cli/txn.py
+msgid "phase"
+msgstr "faza"
+
+#: cli/commands.py
+msgid "pid"
+msgstr "pid"
+
+#: cli/language.py
+msgid "placeholders"
+msgstr "symbole zastępcze"
+
+#: cli/commands.py
+msgid "platform"
+msgstr "platforma"
+
+#: modules/web_console/tier_commands.py
+msgid "playwright browsers"
+msgstr "przeglądarki Playwright"
+
+#: cli/commands.py
+msgid "port of --host [core.ui.port or core.ipc.port]"
+msgstr "port dla --host [core.ui.port lub core.ipc.port]"
+
+#: cli/commands.py
+msgid "post to http://host:port directly, skipping the local discovery file"
+msgstr "wyślij żądanie bezpośrednio na http://host:port, pomijając lokalny plik wykrywania"
+
+#: cli/commands.py
+msgid "precedence: CLI > environment > config file > built-in defaults"
+msgstr "pierwszeństwo: CLI > środowisko > plik konfiguracji > wartości domyślne"
+
+#: cli/commands.py
+msgid "print only log lines, no decorations"
+msgstr "wypisz tylko wiersze logu, bez ozdobników"
+
+#: cli/commands.py
+msgid "print sensitive values in clear instead of masked"
+msgstr "wypisz wartości poufne jawnie zamiast zamaskowanych"
+
+#: cli/commands.py
+msgid "print the last N lines [50]"
+msgstr "wypisz ostatnie N wierszy [50]"
+
+#: cli/commands.py
+msgid "priority"
+msgstr "priorytet"
+
+#: cli/commands.py
+msgid "process memory"
+msgstr "pamięć procesu"
+
+#: cli/commands.py
+msgid "project keys"
+msgstr "klucze projektu"
+
+#: cli/init_command.py
+msgid "project name; prompted when omitted"
+msgstr "nazwa projektu; pytanie, gdy pominięta"
+
+#: cli/init_command.py
+msgid "project {name} created"
+msgstr "projekt {name} utworzono"
+
+#: cli/commands.py
+msgid "published"
+msgstr "opublikowane"
+
+#: cli/remote.py
+msgid "published {event}"
+msgstr "opublikowano {event}"
+
+#: cli/commands.py
+msgid "python"
+msgstr "python"
+
+#: cli/init_command.py
+msgid "python | fullstack (older word; --ui is the precise one)"
+msgstr "python | fullstack (starsze słowo; --ui jest dokładniejsze)"
+
+#: cli/commands.py
+msgid "query http://host:port directly, skipping the local discovery file"
+msgstr "odpytaj bezpośrednio http://host:port, pomijając lokalny plik wykrywania"
+
+#: cli/commands.py
+msgid "query this host (with --port) instead of the local endpoint"
+msgstr "odpytaj ten host (z --port) zamiast lokalnego punktu końcowego"
+
+#: modules/job_queue/module.py
+msgid "queued task {id} ({kind})"
+msgstr "zadanie {id} ({kind}) dodane do kolejki"
+
+#: cli/init_command.py
+msgid "read the first admin's password from one line of stdin."
+msgstr "czyta hasło pierwszego administratora z jednej linii stdin."
+
+#: cli/reset.py
+msgid "really delete (without it the command only lists what it would remove)"
+msgstr "naprawdę usuń (bez tego polecenie tylko wypisuje, co by usunęło)"
+
+#: cli/limiter.py
+msgid "reason"
+msgstr "powód"
+
+#: renderer
+msgid "received"
+msgstr "odebrane"
+
+#: cli/users_repair.py
+msgid "record {number}"
+msgstr "rekord {number}"
+
+#: cli/service.py
+msgid "register it with: kdx service install"
+msgstr "zarejestruj go poleceniem: kdx service install"
+
+#: cli/service.py
+msgid "register it with: kdx service install --system"
+msgstr "zarejestruj poleceniem: kdx service install --system"
+
+#: cli/service.py
+msgid "registered"
+msgstr "zarejestrowany"
+
+#: cli/commands.py
+msgid "reload failed: {payload}"
+msgstr "przeładowanie nie powiodło się: {payload}"
+
+#: renderer
+msgid "reload_count"
+msgstr "liczba przeładowań"
+
+#: renderer
+msgid "reload_enabled"
+msgstr "przeładowanie włączone"
+
+#: renderer
+msgid "reload_requested"
+msgstr "przeładowanie zażądane"
+
+#: renderer
+msgid "reload_signals"
+msgstr "sygnały przeładowania"
+
+#: cli/commands.py
+msgid "reloads"
+msgstr "przeładowania"
+
+#: cli/reset.py
+msgid "removed {count} item(s), freed {size} bytes"
+msgstr "usunięto {count} element(ów), zwolniono {size} bajtów"
+
+#: cli/commands.py
+msgid "requests served"
+msgstr "obsłużone żądania"
+
+#: cli/commands.py
+msgid "requires core"
+msgstr "wymaga rdzenia"
+
+#: cli/commands.py
+msgid "resident"
+msgstr "rezydentna"
+
+#: modules/mcp_server/module.py
+msgid "restart the agent so it picks up the kdx server"
+msgstr "uruchom ponownie agenta, aby wczytał serwer kdx"
+
+#: modules/module_admin/module.py
+msgid "restarted with it: {names}"
+msgstr "zrestartowane razem z nim: {names}"
+
+#: cli/first_account_prompt.py
+msgid "role"
+msgstr "rola"
+
+#: cli/commands.py
+msgid "root"
+msgstr "katalog główny"
+
+#: cli/remote.py
+msgid "route"
+msgstr "trasa"
+
+#: cli/db.py
+msgid "rows"
+msgstr "wiersze"
+
+#: modules/web_console/tier_commands.py
+msgid "rules"
+msgstr "zasady"
+
+#: cli/brief.py
+msgid "run 'kdx brief' to answer the questions"
+msgstr "uruchom „kdx brief”, aby odpowiedzieć na pytania"
+
+#: cli/brief.py
+msgid "run 'kdx brief' to create it"
+msgstr "uruchom „kdx brief”, aby go utworzyć"
+
+#: cli/commands.py
+msgid "running"
+msgstr "działa"
+
+#: modules/web_console/tier_commands.py
+msgid "running inside"
+msgstr "działa w"
+
+#: cli/config_edit.py
+msgid "saved, but a higher layer (environment or CLI) still wins"
+msgstr "zapisano, ale wyższa warstwa (środowisko lub CLI) nadal wygrywa"
+
+#: cli/config_edit.py
+msgid "saved; applies on the next start or reload"
+msgstr "zapisano; zadziała od następnego startu lub przeładowania"
+
+#: cli/config_edit.py
+msgid "saved; needs a restart to take effect"
+msgstr "zapisano; do zadziałania potrzebny restart"
+
+#: modules/wiki/module.py
+msgid "say what happened: kdx wiki log update \"what changed\""
+msgstr "powiedz, co się stało: kdx wiki log update \"co się zmieniło\""
+
+#: cli/commands.py
+msgid "scheduled tasks"
+msgstr "zaplanowane zadania"
+
+#: cli/db.py
+msgid "schema version"
+msgstr "wersja schematu"
+
+#: modules/wiki/module.py
+msgid "scope"
+msgstr "zakres"
+
+#: modules/heartbeat/module.py
+msgid "seconds since last beat"
+msgstr "sekundy od ostatniego uderzenia"
+
+#: cli/commands.py
+msgid "security"
+msgstr "bezpieczeństwo"
+
+#: cli/commands.py
+msgid "sensitive values are masked; pass --reveal to print them in clear"
+msgstr "wartości poufne są zamaskowane; użyj --reveal, aby wypisać je jawnie"
+
+#: cli/service.py
+msgid "service"
+msgstr "usługa"
+
+#: modules/web_console/first_account.py
+msgid "setup code: {code}"
+msgstr "kod konfiguracji: {code}"
+
+#: modules/web_console/first_account.py
+msgid "setup needed; no code is asked (core.ui.setup_code is off)"
+msgstr "potrzebna konfiguracja; kod nie jest wymagany (core.ui.setup_code jest wyłączone)"
+
+#: cli/commands.py
+msgid "shared token for a remote endpoint with auth enabled"
+msgstr "wspólny token dla zdalnego punktu końcowego z włączonym uwierzytelnianiem"
+
+#: cli/commands.py
+msgid "shutdown"
+msgstr "zamknięcie"
+
+#: renderer
+msgid "shutdown_requested"
+msgstr "zatrzymanie zażądane"
+
+#: cli/proposal.py
+msgid "sign in with 'gh auth login', or send it by hand with 'kdx proposal export'"
+msgstr "zaloguj się przez 'gh auth login' albo wyślij ręcznie przez 'kdx proposal export'"
+
+#: cli/commands.py
+msgid "slow handlers"
+msgstr "wolne handlery"
+
+#: cli/commands.py
+msgid "source"
+msgstr "źródło"
+
+#: modules/web_console/module.py
+msgid "source / command"
+msgstr "źródło / polecenie"
+
+#: cli/agents.py
+msgid "stale"
+msgstr "nieaktualny"
+
+#: cli/commands.py
+msgid "start 'kdx run' again so {discovery_path} is refreshed"
+msgstr "uruchom ponownie 'kdx run', aby odświeżyć {discovery_path}"
+
+#: modules/web_console/module.py
+msgid "start one with 'kdx run', then run 'kdx ui' again"
+msgstr "uruchom go poleceniem 'kdx run', a potem ponownie 'kdx ui'"
+
+#: cli/txn.py
+msgid "started"
+msgstr "początek"
+
+#: cli/commands.py
+msgid "started {job_id}: {command}"
+msgstr "uruchomiono {job_id}: {command}"
+
+#: cli/commands.py
+msgid "state"
+msgstr "stan"
+
+#: renderer
+msgid "state_dir"
+msgstr "katalog stanu"
+
+#: cli/commands.py
+msgid "static mounts"
+msgstr "statyczne punkty montowania"
+
+#: cli/proposal.py
+msgid "status"
+msgstr "stan"
+
+#: cli/commands.py
+msgid "stderr encoding"
+msgstr "kodowanie stderr"
+
+#: cli/commands.py
+msgid "stdin tty"
+msgstr "stdin tty"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "stdio: the command a local agent starts. http: the address a remote agent or n8n posts to, with a token. role: the most an agent may do; its tools follow it (modules.mcp.role)."
+msgstr "stdio: polecenie, które uruchamia lokalny agent. http: adres, na który wysyła zdalny agent lub n8n, z tokenem. role: najwięcej, co agent może; jego narzędzia za nią podążają (modules.mcp.role)."
+
+#: cli/commands.py
+msgid "stdout encoding"
+msgstr "kodowanie stdout"
+
+#: cli/commands.py
+msgid "stdout tty"
+msgstr "stdout tty"
+
+#: cli/jobs.py
+msgid "still running; follow it with: kdx jobs show {job_id} --follow"
+msgstr "nadal działa; śledź go poleceniem: kdx jobs show {job_id} --follow"
+
+#: cli/commands.py
+msgid "stop --follow after SECONDS (CI friendly)"
+msgstr "zakończ --follow po SECONDS (przyjazne dla CI)"
+
+#: cli/commands.py
+msgid "stop it:   kdx jobs cancel {job_id}"
+msgstr "zatrzymaj:   kdx jobs cancel {job_id}"
+
+#: cli/commands.py
+msgid "stream newly appended lines until Ctrl-C"
+msgstr "przesyłaj nowo dopisane wiersze do Ctrl-C"
+
+#: modules/web_console/users_screen.py
+msgid "strict security level: a password is sent over https only; serve the console over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in core.ipc.trusted_proxies"
+msgstr "ścisły poziom bezpieczeństwa: hasło jest wysyłane tylko przez https; udostępnij konsolę przez TLS ('kdx tls init', potem 'kdx run --tls') lub za proxy wymienionym w core.ipc.trusted_proxies"
+
+#: cli/commands.py
+msgid "subscriptions"
+msgstr "subskrypcje"
+
+#: cli/container_doctor.py
+msgid "subuid"
+msgstr "subuid"
+
+#: cli/container_doctor.py
+msgid "sudo asks for your password itself; this program never sees it"
+msgstr "sudo samo pyta o hasło; ten program nigdy go nie widzi"
+
+#: cli/container_doctor.py
+msgid "sudo is not installed; run the commands as an administrator"
+msgstr "sudo nie jest zainstalowane; uruchom polecenia jako administrator"
+
+#: cli/remote.py
+msgid "summary"
+msgstr "podsumowanie"
+
+#: cli/db.py
+msgid "table"
+msgstr "tabela"
+
+#: modules/wiki/module.py
+msgid "tags"
+msgstr "tagi"
+
+#: kernel/cli_contract.py
+msgid "takes no value typed on a command line; {hint}"
+msgstr "nie przyjmuje wartości wpisanej w wierszu poleceń; {hint}"
+
+#: cli/jobs.py
+msgid "talk to http(s)://host:port instead of the local daemon"
+msgstr "rozmawiaj z http(s)://host:port zamiast z lokalnym demonem"
+
+#: cli/init_command.py
+msgid "target directory (default: ./<name>)"
+msgstr "katalog docelowy (domyślnie: ./<name>)"
+
+#: cli/commands.py
+msgid "task names"
+msgstr "nazwy zadań"
+
+#: modules/job_queue/module.py
+msgid "task {id} cancelled"
+msgstr "zadanie {id} anulowane"
+
+#: modules/job_queue/module.py
+msgid "task {id} is not failed or cancelled"
+msgstr "zadanie {id} nie jest nieudane ani anulowane"
+
+#: modules/job_queue/module.py
+msgid "task {id} is not queued"
+msgstr "zadanie {id} nie czeka w kolejce"
+
+#: modules/job_queue/module.py
+msgid "task {id} queued again"
+msgstr "zadanie {id} ponownie w kolejce"
+
+#: cli/users.py
+msgid "terminal: kdx status --target http://HOST:18123 --token TOKEN"
+msgstr "terminal: kdx status --target http://HOST:18123 --token TOKEN"
+
+#: cli/proposal.py
+msgid "the GitHub CLI (gh) is not installed; nothing was sent"
+msgstr "GitHub CLI (gh) nie jest zainstalowane; nic nie wysłano"
+
+#: cli/commands.py
+msgid "the chassis reads these files and never rewrites one"
+msgstr "szkielet czyta te pliki i nigdy żadnego nie przepisuje"
+
+#: modules/web_console/users_screen.py
+msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
+msgstr "to hasło wysyła formularz konsoli; w terminalu użyj 'kdx users add NAME --password' lub 'kdx users passwd NAME' (skrypty: --password-stdin)"
+
+#: modules/web_console/module.py
+msgid "the control plane is disabled (core.ipc.enabled: false)"
+msgstr "płaszczyzna sterowania jest wyłączona (core.ipc.enabled: false)"
+
+#: cli/commands.py
+msgid "the daemon answered HTTP {code}"
+msgstr "demon odpowiedział HTTP {code}"
+
+#: cli/jobs.py
+msgid "the daemon at {base_url} is stopping"
+msgstr "demon pod {base_url} się zatrzymuje"
+
+#: cli/jobs.py
+msgid "the daemon closed the feed (it is stopping)"
+msgstr "demon zamknął strumień (zatrzymuje się)"
+
+#: cli/reset.py
+msgid "the daemon is running; stop it first: kdx stop"
+msgstr "demon działa; najpierw go zatrzymaj: kdx stop"
+
+#: cli/jobs.py
+msgid "the daemon refused the event feed (HTTP {code})"
+msgstr "demon odrzucił strumień zdarzeń (HTTP {code})"
+
+#: cli/config_edit.py
+msgid "the daemon refused the reload; run kdx reload as an admin"
+msgstr "demon odrzucił przeładowanie; uruchom kdx reload jako admin"
+
+#: cli/commands.py
+msgid "the daemon rejected this client (token required)"
+msgstr "demon odrzucił tego klienta (wymagany token)"
+
+#: cli/commands.py
+msgid "the daemon rejected this client ({endpoint} requires a token)"
+msgstr "demon odrzucił tego klienta ({endpoint} wymaga tokenu)"
+
+#: cli/service.py
+msgid "the daemon starts at boot and is starting now"
+msgstr "demon uruchamia się przy starcie systemu i właśnie się uruchamia"
+
+#: cli/service.py
+msgid "the daemon starts at logon and is starting now"
+msgstr "demon uruchamia się przy logowaniu i właśnie startuje"
+
+#: cli/jobs.py
+msgid "the event feed ended: {exc}"
+msgstr "strumień zdarzeń zakończył się: {exc}"
+
+#: cli/users_repair.py
+msgid "the field {field} is missing"
+msgstr "brakuje pola {field}"
+
+#: cli/users_repair.py
+msgid "the file holds no list of users"
+msgstr "plik nie zawiera listy użytkowników"
+
+#: cli/users_repair.py
+msgid "the file is not readable JSON ({detail})"
+msgstr "plik nie jest czytelnym JSON-em ({detail})"
+
+#: kernel/ui_embed.py
+msgid "the frame accepts only window.parent on location.origin"
+msgstr "ramka akceptuje tylko window.parent na location.origin"
+
+#: kernel/ui_embed.py
+msgid "the frame posts the ask to window.parent with targetOrigin location.origin"
+msgstr "ramka wysyła zapytanie do window.parent z targetOrigin location.origin"
+
+#: cli/container_doctor.py
+msgid "the free range was chosen so that no account or other user's range is touched. The commands:"
+msgstr "wolny zakres wybrano tak, aby nie dotykał żadnego konta ani cudzego zakresu. Polecenia:"
+
+#: kernel/ui_embed.py
+msgid "the host answers only its own iframe (event.source) on its own origin"
+msgstr "host odpowiada tylko własnemu iframe (event.source) na własnym pochodzeniu"
+
+#: kernel/ui_tier_data.py
+msgid "the host has no Node or Bun, or installing them is not wanted"
+msgstr "maszyna nie ma Node ani Bun albo ich instalacja nie jest pożądana"
+
+#: cli/container_doctor.py
+msgid "the ids are still not usable; run 'kdx container doctor'"
+msgstr "identyfikatory nadal nie nadają się do użycia; uruchom 'kdx container doctor'"
+
+#: modules/wiki/module.py
+msgid "the internal wiki is exported: its notes leave the project"
+msgstr "eksportowane jest wewnętrzne wiki: jego notatki opuszczają projekt"
+
+#: cli/commands.py
+msgid "the live state of a running daemon: 'kdx status' or 'kdx ui'"
+msgstr "stan działającego demona: 'kdx status' lub 'kdx ui'"
+
+#: cli/users_repair.py
+msgid "the name is listed twice; the first record is kept"
+msgstr "nazwa występuje dwa razy; zachowany zostaje pierwszy rekord"
+
+#: cli/users.py
+msgid "the old token stopped working"
+msgstr "stary token przestał działać"
+
+#: cli/users.py
+msgid "the old token works until {when}; switch n8n and scripts to the new one"
+msgstr "stary token działa do {when}; przełącz n8n i skrypty na nowy"
+
+#: kernel/ui_tier_data.py
+msgid "the page needs component libraries from npm"
+msgstr "strona potrzebuje bibliotek komponentów z npm"
+
+#: kernel/ui_tier_data.py
+msgid "the product needs its own screens and the team prefers Vue's single-file components"
+msgstr "produkt potrzebuje własnych ekranów, a zespół woli jednoplikowe komponenty Vue"
+
+#: kernel/ui_tier_data.py
+msgid "the product needs its own screens, branding or interaction"
+msgstr "produkt potrzebuje własnych ekranów, marki lub interakcji"
+
+#: kernel/ui_tier_data.py
+msgid "the product needs its own screens, many interactive views or shared state"
+msgstr "produkt potrzebuje własnych ekranów, wielu interaktywnych widoków lub wspólnego stanu"
+
+#: kernel/ui_tier_data.py
+msgid "the project is a daemon, a CLI or an API and people mostly use the terminal"
+msgstr "projekt jest demonem, CLI lub API, a ludzie głównie używają terminala"
+
+#: cli/proposal_paths.py
+msgid "the proposal folder {folder} is inside the project ({project}); proposals are handed to the owner and never kept in the project - set core.proposals.dir (or XDG_DATA_HOME) to a folder outside it"
+msgstr "folder propozycji {folder} znajduje się wewnątrz projektu ({project}); propozycje przekazuje się właścicielowi i nigdy nie przechowuje w projekcie - ustaw core.proposals.dir (lub XDG_DATA_HOME) na folder poza projektem"
+
+#: modules/job_queue/module.py
+msgid "the queue is empty"
+msgstr "kolejka jest pusta"
+
+#: modules/metrics/module.py
+msgid "the running daemon"
+msgstr "działającego demona"
+
+#: cli/users_list.py
+msgid "the shared core.ipc.token is the built-in admin 'owner'"
+msgstr "wspólny core.ipc.token to wbudowany administrator 'owner'"
+
+#: modules/wiki/module.py
+msgid "the target already has pages with these names; pass --prefix NAME"
+msgstr "cel ma już strony o tych nazwach; podaj --prefix NAME"
+
+#: modules/web_console/users_screen.py
+msgid "the token of {name} is limited; it takes no password"
+msgstr "token użytkownika {name} jest ograniczony; nie przyjmuje hasła"
+
+#: cli/users.py
+msgid "the token of {name} works again"
+msgstr "token użytkownika {name} znów działa"
+
+#: modules/wiki/module.py
+msgid "the wiki is empty; start with 'kdx wiki init'"
+msgstr "wiki jest puste; zacznij od 'kdx wiki init'"
+
+#: modules/wiki/module.py
+msgid "the wiki is in order"
+msgstr "wiki jest w porządku"
+
+#: modules/backup_engine/module.py
+msgid "the window is off: copies stand until the window opens or a sweep is asked for"
+msgstr "okno jest wyłączone: kopie trwają, aż okno się otworzy lub zażądano czyszczenia"
+
+#: modules/web_console/themes.py
+msgid "theme: {name}"
+msgstr "motyw: {name}"
+
+#: modules/web_console/users_screen.py
+msgid "there is no user named {name}"
+msgstr "nie ma użytkownika o nazwie {name}"
+
+#: cli/users_repair.py
+msgid "there is no {path}: nothing to repair"
+msgstr "{path} nie istnieje: nie ma czego naprawiać"
+
+#: cli/agents.py
+msgid "these read AGENTS.md directly: {names}"
+msgstr "te czytają AGENTS.md bezpośrednio: {names}"
+
+#: cli/secrets.py
+msgid "this deletes {path}; add --confirm"
+msgstr "to usunie {path}; dodaj --confirm"
+
+#: modules/metrics/module.py
+msgid "this process (no daemon is running; start one with 'kdx run')"
+msgstr "tego procesu (żaden demon nie działa; uruchom go przez 'kdx run')"
+
+#: cli/proposal.py
+msgid "this text would be sent to github.com/{repo}:"
+msgstr "ten tekst zostałby wysłany do github.com/{repo}:"
+
+#: cli/users.py
+msgid "this token opens only: {paths}"
+msgstr "ten token otwiera tylko: {paths}"
+
+#: modules/heartbeat/module.py
+msgid "ticker runs"
+msgstr "uruchomienia tickera"
+
+#: modules/heartbeat/module.py
+msgid "ticker scheduled"
+msgstr "ticker zaplanowany"
+
+#: modules/heartbeat/module.py
+msgid "ticks"
+msgstr "tyknięcia"
+
+#: modules/web_console/tier_commands.py
+msgid "tier {name}: {state}"
+msgstr "poziom {name}: {state}"
+
+#: modules/web_console/tier_commands.py
+msgid "tier {tier}: would write {count} files"
+msgstr "poziom {tier}: zapisano by {count} plików"
+
+#: modules/web_console/tier_commands.py
+msgid "tier {tier}: wrote {count} files"
+msgstr "poziom {tier}: zapisano {count} plików"
+
+#: cli/jobs.py
+msgid "time"
+msgstr "czas"
+
+#: cli/commands.py
+msgid "timings"
+msgstr "czasy"
+
+#: cli/proposal.py
+msgid "title"
+msgstr "tytuł"
+
+#: cli/first_account_prompt.py
+msgid "token"
+msgstr "token"
+
+#: kernel/ui_embed.py
+msgid "token empty and cookie false: nobody is signed in"
+msgstr "token pusty i cookie false: nikt nie jest zalogowany"
+
+#: kernel/ui_embed.py
+msgid "token empty and cookie true: the session cookie authenticates; send no header"
+msgstr "token pusty i cookie true: uwierzytelnia ciasteczko sesji; nie wysyłaj nagłówka"
+
+#: kernel/ui_embed.py
+msgid "token set: send it as X-Kdx-Token"
+msgstr "token ustawiony: wyślij go jako X-Kdx-Token"
+
+#: modules/mcp_server/module.py
+msgid "tool"
+msgstr "narzędzie"
+
+#: cli/commands.py
+msgid "total"
+msgstr "razem"
+
+#: cli/commands.py
+msgid "truncate the log file (asks first)"
+msgstr "obetnij plik logu (najpierw zapyta)"
+
+#: cli/config_edit.py
+msgid "type"
+msgstr "typ"
+
+#: cli/init_command.py
+msgid "ui"
+msgstr "ui"
+
+#: cli/commands.py
+msgid "unknown configuration key {key} [{origin}]"
+msgstr "nieznany klucz konfiguracji {key} [{origin}]"
+
+#: cli/commands.py
+msgid "unknown dependencies"
+msgstr "nieznane zależności"
+
+#: cli/commands.py
+msgid "unknown keys"
+msgstr "nieznane klucze"
+
+#: cli/agents.py
+msgid "up to date"
+msgstr "aktualny"
+
+#: cli/commands.py
+msgid "uptime"
+msgstr "czas działania"
+
+#: modules/webhooks/module.py
+msgid "url"
+msgstr "url"
+
+#: cli/init_command.py
+msgid "use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"
+msgstr "użyj adresu IP lub nazwy hosta, np. 0.0.0.0 lub 127.0.0.1"
+
+#: modules/system_info/module.py
+msgid "used"
+msgstr "użyte"
+
+#: cli/limiter.py
+msgid "used today"
+msgstr "zużyto dziś"
+
+#: cli/container_doctor.py
+msgid "user"
+msgstr "użytkownik"
+
+#: cli/users.py
+msgid "user {name} removed; their token no longer works"
+msgstr "użytkownik {name} usunięty; jego token już nie działa"
+
+#: cli/commands.py
+msgid "value"
+msgstr "wartość"
+
+#: cli/secrets.py
+msgid "vault deleted; set the secrets again with 'kdx config set'"
+msgstr "sejf usunięty; ustaw sekrety ponownie przez 'kdx config set'"
+
+#: cli/secrets.py
+msgid "vault {path}, master key {store}"
+msgstr "sejf {path}, klucz główny {store}"
+
+#: cli/commands.py
+msgid "version"
+msgstr "wersja"
+
+#: cli/jobs.py
+msgid "watch it with: kdx jobs show {job_id} --follow"
+msgstr "obserwuj: kdx jobs show {job_id} --follow"
+
+#: cli/remote.py
+msgid "who"
+msgstr "kto"
+
+#: cli/container_doctor.py
+msgid "why sudo: /etc/subuid and /etc/subgid are owned by root and say which user ids your containers may use; no other file is changed"
+msgstr "po co sudo: /etc/subuid i /etc/subgid należą do roota i określają, których id mogą używać twoje kontenery; żaden inny plik nie jest zmieniany"
+
+#: cli/init_command.py
+msgid "with a network address: create this first admin (needs --password-stdin)."
+msgstr "z adresem sieciowym: tworzy tego pierwszego administratora (wymaga --password-stdin)."
+
+#: cli/init_command.py
+msgid "without uv: pip install -e '.[dev]' && {script} run"
+msgstr "bez uv: pip install -e '.[dev]' && {script} run"
+
+#: cli/commands.py
+msgid "workers dead"
+msgstr "martwe wątki robocze"
+
+#: cli/commands.py
+msgid "workers watched"
+msgstr "obserwowane wątki robocze"
+
+#: cli/agents.py
+msgid "write AGENTS.md first ('kdx init' seeds one)"
+msgstr "najpierw napisz AGENTS.md ('kdx init' go tworzy)"
+
+#: cli/init_command.py
+msgid "write into a directory that already holds files"
+msgstr "zapisz do katalogu, który już zawiera pliki"
+
+#: modules/backup_engine/restore.py
+msgid "write the phrase down away from this machine; it restores every encrypted backup"
+msgstr "zapisz frazę poza tą maszyną; przywraca każdą zaszyfrowaną kopię"
+
+#: cli/agents.py
+msgid "written"
+msgstr "zapisany"
+
+#: modules/web_console/tier_commands.py
+msgid "wrote {path}"
+msgstr "zapisano {path}"
+
+#: renderer
+msgid "yes"
+msgstr "tak"
+
+#: modules/web_console/users_screen.py
+msgid "you cannot remove yourself; ask another admin"
+msgstr "nie możesz usunąć samego siebie; poproś innego admina"
+
+#: kernel/ui_tier_data.py
+msgid "you want component tests (Vitest + @vue/test-utils) and end-to-end tests (Playwright)"
+msgstr "chcesz testów komponentów (Vitest + @vue/test-utils) i testów end-to-end (Playwright)"
+
+#: kernel/ui_tier_data.py
+msgid "you want component tests (Vitest) and end-to-end tests (Playwright)"
+msgstr "chcesz testów komponentów (Vitest) i testów end-to-end (Playwright)"
+
+#: kernel/ui_tier_data.py
+msgid "you want the least to maintain: nothing is built, nothing is installed"
+msgstr "chcesz jak najmniej utrzymania: nic się nie buduje, nic się nie instaluje"
+
+#: cli/jobs.py
+msgid "your token for that daemon (core.ipc.token or one from 'kdx users add')"
+msgstr "twój token dla tego demona (core.ipc.token lub jeden z 'kdx users add')"
+
+#: cli/tls.py
+msgid "{cert} already exists; pass --force to replace it"
+msgstr "{cert} już istnieje; użyj --force, aby go zastąpić"
+
+#: modules/backup_engine/module.py
+msgid "{copied}/{total} file(s), {size} so far"
+msgstr "{copied}/{total} plik(ów), dotąd {size}"
+
+#: cli/language.py
+msgid "{count} catalogue(s) need attention"
+msgstr "{count} katalog(ów) wymaga uwagi"
+
+#: modules/wiki/module.py
+msgid "{count} change(s) written to {path}"
+msgstr "{count} zmian(a) zapisano w {path}"
+
+#: cli/commands.py
+msgid "{count} configuration findings need attention"
+msgstr "{count} ustaleń konfiguracji wymaga uwagi"
+
+#: modules/backup_engine/restore.py
+msgid "{count} file(s) restored into {target}"
+msgstr "przywrócone pliki: {count} do {target}"
+
+#: modules/wiki/module.py
+msgid "{count} file(s) unchanged"
+msgstr "{count} plik(ów) bez zmian"
+
+#: modules/job_queue/module.py
+msgid "{count} finished task(s) removed"
+msgstr "usunięto zakończonych zadań: {count}"
+
+#: cli/reset.py
+msgid "{count} item(s), {size} bytes; run kdx reset --apply to delete them"
+msgstr "{count} element(ów), {size} bajtów; usuń je poleceniem kdx reset --apply"
+
+#: cli/language.py
+msgid "{count} obsolete translation(s) removed"
+msgstr "Usunięto przestarzałe tłumaczenia: {count}"
+
+#: modules/metrics/module.py
+msgid "{count} samples from {source}"
+msgstr "{count} próbek z {source}"
+
+#: cli/secrets.py
+msgid "{count} secret(s) back in clear text"
+msgstr "sekrety ponownie jawne: {count}"
+
+#: cli/secrets.py
+msgid "{count} secret(s) sealed"
+msgstr "zapieczętowane sekrety: {count}"
+
+#: cli/language.py
+msgid "{count} string(s) left for {locale}"
+msgstr "{count} tekst(ów) pozostało dla {locale}"
+
+#: cli/language.py
+msgid "{count} strings written to {path}"
+msgstr "{count} tekstów zapisano w {path}"
+
+#: modules/mcp_server/module.py
+msgid "{count} tools for the {role} role"
+msgstr "{count} narzędzi dla roli {role}"
+
+#: cli/language.py
+msgid "{count} translation(s) accepted for {locale}"
+msgstr "{count} tłumaczeń przyjęto dla {locale}"
+
+#: cli/txn.py
+msgid "{count} unfinished; run: kdx txn recover"
+msgstr "{count} niedokończonych; uruchom: kdx txn recover"
+
+#: cli/commands.py
+msgid "{directory} already holds a module"
+msgstr "{directory} już zawiera moduł"
+
+#: modules/backup_engine/module.py
+msgid "{expired_now} copy(ies) stand past the window; the next sweep removes them"
+msgstr "{expired_now} kopii stoi poza oknem; następne czyszczenie je usunie"
+
+#: modules/web_console/first_account.py
+msgid "{file} holds records that cannot be read; no first account is made until it is fixed"
+msgstr "{file} zawiera nieczytelne wpisy; dopóki nie zostanie to naprawione, pierwsze konto nie powstanie"
+
+#: cli/init_command.py
+msgid "{host} is not a usable address"
+msgstr "{host} nie jest użytecznym adresem"
+
+#: cli/jobs.py
+msgid "{id}  {state}  {command}  (by {value}, {seconds}s)"
+msgstr "{id}  {state}  {command}  (przez {value}, {seconds}s)"
+
+#: cli/txn.py
+msgid "{id} undone"
+msgstr "{id} cofnięta"
+
+#: cli/jobs.py
+msgid "{job_id} is already {state}; nothing to stop"
+msgstr "{job_id} jest już {state}; nie ma czego zatrzymywać"
+
+#: cli/commands.py
+msgid "{job_id} started; Ctrl+C stops watching, not the job"
+msgstr "{job_id} uruchomiono; Ctrl+C przerywa obserwowanie, nie zadanie"
+
+#: cli/jobs.py
+msgid "{job_id} {state} after {seconds}s"
+msgstr "{job_id} {state} po {seconds}s"
+
+#: cli/remote.py
+msgid "{key} changed on the daemon"
+msgstr "{key} zmieniono na demonie"
+
+#: cli/config_edit.py
+msgid "{key}{shown} {verb} in {file}"
+msgstr "{key}{shown} {verb} w {file}"
+
+#: modules/wiki/module.py
+msgid "{line} added to .gitignore"
+msgstr "{line} dodano do .gitignore"
+
+#: cli/language.py
+msgid "{locale}: {added} new, {stale} obsolete"
+msgstr "{locale}: {added} nowych, {stale} nieaktualnych"
+
+#: cli/language.py
+msgid "{locale}: {count} obsolete removed"
+msgstr "{locale}: usunięto przestarzałych: {count}"
+
+#: cli/systemd_unit.py
+msgid "{mode} is not a kill mode: control-group | process | mixed | none"
+msgstr "{mode} nie jest trybem kill mode: control-group | process | mixed | none"
+
+#: modules/web_console/users_screen.py
+msgid "{name} added as {role}; they can sign in with the password"
+msgstr "{name} dodano jako {role}; można zalogować się hasłem"
+
+#: cli/db.py
+msgid "{name} backed up to {path}"
+msgstr "{name} zapisano do {path}"
+
+#: cli/limiter.py
+msgid "{name} cooldown ended"
+msgstr "schładzanie {name} zakończone"
+
+#: cli/limiter.py
+msgid "{name} cooling down until {when}"
+msgstr "{name} schładza się do {when}"
+
+#: cli/systemd_unit.py
+msgid "{name} is not a systemd unit name"
+msgstr "{name} nie jest nazwą jednostki systemd"
+
+#: cli/users.py
+msgid "{name} is now {role}"
+msgstr "{name} ma teraz rolę {role}"
+
+#: modules/web_console/users_screen.py
+msgid "{name} is the last admin; make another admin first"
+msgstr "{name} jest ostatnim adminem; najpierw ustanów admina kogoś innego"
+
+#: cli/service.py
+msgid "{name} removed; it no longer starts at boot"
+msgstr "{name} usunięto; nie uruchamia się już przy starcie systemu"
+
+#: cli/service.py
+msgid "{name} removed; the daemon no longer starts at logon"
+msgstr "{name} usunięto; demon nie uruchamia się już przy logowaniu"
+
+#: cli/limiter.py
+msgid "{name} was not cooling down"
+msgstr "{name} nie był schładzany"
+
+#: cli/service.py
+msgid "{name} was not registered; nothing to remove"
+msgstr "{name} nie był zarejestrowany; nie ma czego usuwać"
+
+#: cli/users_list.py
+msgid "{name}: the old token works until {until} (last used {used})"
+msgstr "{name}: stary token działa do {until} (ostatnio użyty {used})"
+
+#: cli/commands.py
+msgid "{name}: {count} keys, required={required} secrets={secrets}"
+msgstr "{name}: {count} kluczy, wymagane={required} poufne={secrets}"
+
+#: modules/web_console/personal_commands.py
+msgid "{note} no layout stored; the shell uses its defaults."
+msgstr "{note} brak zapisanego układu; powłoka używa domyślnego."
+
+#: modules/web_console/status_look.py
+msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
+msgstr "{note} kolor akcentu jest słabo widoczny na: {themes} (potrzeba 3:1)."
+
+#: modules/web_console/themes.py
+msgid "{n} pair(s) below {level}"
+msgstr "{n} par(y) poniżej {level}"
+
+#: cli/language.py
+msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"
+msgstr "{origin} nadal wygrywa z kdx.local.yml; nowa wartość zadziała po jego usunięciu"
+
+#: cli/language.py
+msgid "{path} already exists"
+msgstr "{path} już istnieje"
+
+#: cli/language.py
+msgid "{path} cannot be read as JSON: {reason}"
+msgstr "{path} nie da się odczytać jako JSON: {reason}"
+
+#: cli/language.py
+msgid "{path} cannot be read, so it was left alone: {reason}"
+msgstr "{path} nie da się odczytać, więc go nie ruszono: {reason}"
+
+#: cli/users_repair.py
+msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
+msgstr "{path} zmienił się, gdy podejmowano decyzję; nic nie zapisano: uruchom 'kdx users repair' ponownie"
+
+#: cli/language.py
+msgid "{path} could not be written: {reason}"
+msgstr "{path} nie udało się zapisać: {reason}"
+
+#: cli/conventions.py
+msgid "{path} created"
+msgstr "{path} utworzono"
+
+#: cli/language.py
+msgid "{path} does not exist; run kdx locale extract"
+msgstr "{path} nie istnieje; uruchom kdx locale extract"
+
+#: cli/language.py
+msgid "{path} is not a directory"
+msgstr "{path} nie jest katalogiem"
+
+#: cli/language.py
+msgid "{path} is out of date; run kdx locale extract"
+msgstr "{path} jest nieaktualny; uruchom kdx locale extract"
+
+#: cli/language.py
+msgid "{path} is up to date"
+msgstr "{path} jest aktualny"
+
+#: cli/language.py
+msgid "{path} must hold a JSON object"
+msgstr "{path} musi zawierać obiekt JSON"
+
+#: modules/wiki/module.py
+msgid "{path} not found"
+msgstr "nie znaleziono {path}"
+
+#: cli/users_repair.py
+msgid "{path} now holds the readable records (count: {count}); the original is kept as {backup}"
+msgstr "{path} zawiera teraz czytelne rekordy (liczba: {count}); oryginał zachowano jako {backup}"
+
+#: cli/users_repair.py
+msgid "{path} reads whole: nothing to repair"
+msgstr "{path} da się odczytać w całości: nie ma czego naprawiać"
+
+#: cli/brief.py
+msgid "{path} written"
+msgstr "{path} zapisano"
+
+#: cli/commands.py
+msgid "{path}: declared but not found"
+msgstr "{path}: zadeklarowano, ale nie znaleziono"
+
+#: cli/commands.py
+msgid "{path}: declared {declared}..., read {actual}..."
+msgstr "{path}: zadeklarowano {declared}..., odczytano {actual}..."
+
+#: cli/users_repair.py
+msgid "{path}: records kept: {count}"
+msgstr "{path}: zachowane rekordy, liczba: {count}"
+
+#: modules/web_console/tier_commands.py
+msgid "{path}: stale; run without --check to write it"
+msgstr "{path}: nieaktualny; uruchom bez --check, aby go zapisać"
+
+#: cli/users_repair.py
+msgid "{path}: unreadable records: {count}"
+msgstr "{path}: nieczytelne rekordy, liczba: {count}"
+
+#: modules/web_console/tier_commands.py
+msgid "{path}: up to date"
+msgstr "{path}: aktualny"
+
+#: cli/service.py
+msgid "{program} could not run: {exc}"
+msgstr "{program} nie mógł zostać uruchomiony: {exc}"
+
+#: cli/reset.py
+msgid "{root} does not exist; nothing to clear there"
+msgstr "{root} nie istnieje; nie ma tam czego czyścić"
+
+#: cli/service.py
+msgid "{shown} failed: {value}"
+msgstr "{shown} zakończyło się błędem: {value}"
+
+#: modules/wiki/module.py
+msgid "{slug} is not a page name: lower-case letters, digits, '-', '_', up to two folders"
+msgstr "{slug} nie jest nazwą strony: małe litery, cyfry, '-', '_', najwyżej dwa foldery"
+
+#: cli/language.py
+msgid "{value} is not a language code; use a form such as sk or sk_SK, or 'auto'"
+msgstr "{value} nie jest kodem języka; użyj postaci takiej jak sk lub sk_SK albo 'auto'"
+
+#: cli/language.py
+msgid "{value} is not a language to translate into"
+msgstr "{value} nie jest językiem, na który można tłumaczyć"
+
+#: cli/users.py
+msgid "{verb}; this token is shown only now - hand it over privately"
+msgstr "{verb}; ten token jest pokazywany tylko teraz - przekaż go prywatnie"
+
+#~ msgid "Address the other device reaches this machine by [127.0.0.1]."
+#~ msgstr "Adres, pod którym drugie urządzenie osiąga tę maszynę [127.0.0.1]."
+
+#~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
+#~ msgstr "Poziom aplikacji (react, vue) odczytuje zapisane wybory GUI (etykiety, ukryte panele, kolejność, ostatnią kartę) i zapisuje zapamiętane wartości formularzy oraz przypięte domyślne. Zmiana nazw, ukrywanie, kolejność i własne przyciski skrótów edytuje się we wbudowanej konsoli ('kdx ui', Dostosuj) lub przez 'kdx ui prefs patch'; aplikacja je potem pokazuje."
+
+#~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
+#~ msgstr "Sprawdza kontrast motywu lub pliku motywu (--level AAA dla progu 7:1)."
+
+#~ msgid "Choose the active theme ('system' follows the operating system)."
+#~ msgstr "Wybiera aktywny motyw ('system' podąża za systemem operacyjnym)."
+
+#~ msgid "Comma list to show again (or 'all')."
+#~ msgstr "Lista paneli oddzielona przecinkami, które mają być znów pokazane (lub 'all')."
+
+#~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
+#~ msgstr "poziom GUI: none | static | react [none]; zob. 'kdx ui guide'"
+
+#~ msgid "Issue a new token for a user; the old one stops working."
+#~ msgstr "Wydaj użytkownikowi nowy token; stary przestaje działać."
+
+#~ msgid "List the available themes and where each comes from."
+#~ msgstr "Wyświetla dostępne motywy i skąd pochodzi każdy z nich."
+
+#~ msgid "Open the classic console (commands, logs, config)."
+#~ msgstr "Otwiera klasyczną konsolę (polecenia, logi, konfiguracja)."
+
+#~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
+#~ msgstr "Otwiera jednookienkową powłokę (pasek ikon, lista boczna, panele) zamiast klasycznej konsoli."
+
+#~ msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
+#~ msgstr "Pokazuje tokeny motywu (domyślnie aktywnego) lub jego CSS przez --css."
+
+#~ msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
+#~ msgstr "Hasło do konsoli, które formularz konsoli wysyła w treści żądania. W terminalu użyj zamiast tego 'kdx users add NAME --password-stdin': nigdy nie wpisuj go tutaj."
+
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
+#~ msgstr "nic do zmiany: podaj --side, --bottom, --inspector, --hide, --show, --ribbon lub --split"
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+#~ msgstr "nic do zmiany: podaj --side, --bottom, --inspector, --hide, --show, --ribbon, --split lub --tabs"
+
+#~ msgid "open this URL; it carries the session token:"
+#~ msgstr "otwórz ten adres URL; zawiera token sesji:"
+
+#~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
+#~ msgstr "menedżer pakietów poziomu react: npm | bun | pnpm [npm]"
+
+#~ msgid "port of --host [core.ipc.port]"
+#~ msgstr "port dla --host [core.ipc.port]"

@@ -20,9 +20,9 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc import ROUTES, TOKEN_HEADER
-from korodexios_core.kernel.users import ROLES, Caller, UserStore, acting_as
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc import ROUTES, TOKEN_HEADER
+from kdx_core.kernel.users import ROLES, Caller, UserStore, acting_as
 
 from .test_console_token import TOKEN, build
 
@@ -84,10 +84,10 @@ READS_GET = (
 )
 
 SHOP = """
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.kernel.contract import Module
-from korodexios_core.kernel.ipc import IpcRoute
-from korodexios_core.kernel.mcp import McpResource
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.contract import Module
+from kdx_core.kernel.ipc import IpcRoute
+from kdx_core.kernel.mcp import McpResource
 
 
 class Shop(Module):
@@ -455,7 +455,7 @@ def test_the_socket_refuses_a_command_of_the_chassis(chassis: Chassis) -> None:
 
 
 def test_an_agent_of_an_admin_keeps_reading_under_its_ceiling() -> None:
-    from korodexios_core.kernel.console_access import reads_console
+    from kdx_core.kernel.console_access import reads_console
 
     agent = Caller("ada", "admin", "user").capped("operator")
     assert agent.role == "operator" and reads_console(agent, "admin")

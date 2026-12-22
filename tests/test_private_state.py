@@ -16,11 +16,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.kernel.database import Database
-from korodexios_core.logging.engine import build_logger
-from korodexios_core.modules.backup_engine.engine import BackupSettings, build_plan, execute_plan
-from korodexios_core.paths import AppPaths
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.kernel.database import Database
+from kdx_core.logging.engine import build_logger
+from kdx_core.modules.backup_engine.engine import BackupSettings, build_plan, execute_plan
+from kdx_core.paths import AppPaths
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX modes; Windows uses ACLs")
 
@@ -47,7 +47,7 @@ def test_runtime_and_durable_folders_are_owner_only(project_root: Path) -> None:
 def test_log_files_are_owner_only(project_root: Path) -> None:
     paths = AppPaths.discover(root=str(project_root), environ={})
     config = LayeredConfig.load(
-        config_file=paths.config_file, environ={"KORODEXIOS_CORE__LOG__FILE_ENABLED": "true"}
+        config_file=paths.config_file, environ={"KDX_CORE__LOG__FILE_ENABLED": "true"}
     )
     logger, _ = build_logger(config, paths, name="kdx-private-test")
     try:

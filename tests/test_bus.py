@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 
-from korodexios_core.events.bus import Event, EventBus, matches, pattern_help
+from kdx_core.events.bus import Event, EventBus, matches, pattern_help
 
 
 def test_publish_reaches_matching_subscribers() -> None:

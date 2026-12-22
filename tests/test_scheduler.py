@@ -8,8 +8,8 @@ from typing import Any, cast
 
 import pytest
 
-from korodexios_core.events.bus import EventBus
-from korodexios_core.kernel.scheduler import (
+from kdx_core.events.bus import EventBus
+from kdx_core.kernel.scheduler import (
     MAX_ERROR_LENGTH,
     MAX_NAME_SUFFIX,
     TASK_FAILED_EVENT,

@@ -14,13 +14,13 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.init_project import build_files
-from korodexios_core.kernel import rpc_output
-from korodexios_core.kernel.audit import AuditLog, read_audit, redact_detail
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand, CliRequest
-from korodexios_core.kernel.http_files import PAGE_POLICY
-from korodexios_core.kernel.ipc import (
+from kdx_core.cli.init_project import build_files
+from kdx_core.kernel import rpc_output
+from kdx_core.kernel.audit import AuditLog, read_audit, redact_detail
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand, CliRequest
+from kdx_core.kernel.http_files import PAGE_POLICY
+from kdx_core.kernel.ipc import (
     JOBS_PATH,
     MAX_IPC_PAYLOAD_BYTES,
     TOKEN_HEADER,
@@ -29,13 +29,13 @@ from korodexios_core.kernel.ipc import (
     IpcRoute,
     IpcServer,
 )
-from korodexios_core.kernel.reset import apply_reset, plan_reset
-from korodexios_core.kernel.rpc_output import capture_output, captured_text
-from korodexios_core.kernel.users import Caller, UserStore, acting_as
-from korodexios_core.modules.backup_engine import BackupSettings
-from korodexios_core.modules.backup_engine.engine import build_plan, default_stamp, parse_stamp
-from korodexios_core.modules.backup_engine.module import BackupEngineModule
-from korodexios_core.paths import AppPaths
+from kdx_core.kernel.reset import apply_reset, plan_reset
+from kdx_core.kernel.rpc_output import capture_output, captured_text
+from kdx_core.kernel.users import Caller, UserStore, acting_as
+from kdx_core.modules.backup_engine import BackupSettings
+from kdx_core.modules.backup_engine.engine import build_plan, default_stamp, parse_stamp
+from kdx_core.modules.backup_engine.module import BackupEngineModule
+from kdx_core.paths import AppPaths
 
 from .test_backup_engine import sweep_chassis
 from .test_docs import probe_project

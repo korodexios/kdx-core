@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli import proposal_paths
-from korodexios_core.cli.brief import (
+from kdx_core.cli import proposal_paths
+from kdx_core.cli.brief import (
     PENDING,
     brief_template,
     parse_brief,
     pending,
     render_brief,
 )
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import build_files, project_from_inputs
-from korodexios_core.cli.proposal import next_number, proposal_template, slugify
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.cli.proposal import next_number, proposal_template, slugify
 
 from .test_cli_v2 import base_args, write_root
 
@@ -142,7 +142,7 @@ def test_proposal_default_dir_is_outside_project(
     code, out, _ = run(project_root, capsys, "proposal", "new", "Outside", "--json")
     written = Path(json.loads(out)["file"])
     assert code == 0
-    assert written == data / "korodexios" / "proposals" / "demo-shop" / "001-outside.md"
+    assert written == data / "kdx" / "proposals" / "demo-shop" / "001-outside.md"
     assert written.is_file()
     assert not (project_root / "docs").exists()
     code, out, _ = run(project_root, capsys, "proposal", "list", "--json")

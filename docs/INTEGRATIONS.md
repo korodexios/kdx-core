@@ -126,7 +126,7 @@ if (expected !== $json.headers['x-kdx-signature'] || Math.abs(Date.now() / 1000 
 return $input.all();
 ```
 
-In Python the same check is `korodexios_core.modules.webhooks.module.verify(secret,
+In Python the same check is `kdx_core.modules.webhooks.module.verify(secret,
 timestamp, body, signature)`.
 
 The signature and the five-minute window stop forgery and stale deliveries, not the same
@@ -135,8 +135,8 @@ repeat; use the `delivery` field of the signed body (the `X-Kdx-Delivery` header
 same id but is not signed). In Python, `ReplayGuard` does it (bounded, thread-safe):
 
 ```python
-from korodexios_core.modules.webhooks.module import verify
-from korodexios_core.modules.webhooks.replay import ReplayGuard
+from kdx_core.modules.webhooks.module import verify
+from kdx_core.modules.webhooks.replay import ReplayGuard
 
 guard = ReplayGuard(window=300)  # one per receiver, kept for its lifetime
 if verify(secret, stamp, body, signature) and guard.check(json.loads(body)["delivery"], stamp):
@@ -243,7 +243,7 @@ kdx metrics --json --filter kdx_host
 
 ```yaml
 scrape_configs:
-  - job_name: korodexios
+  - job_name: kdx
     metrics_path: /metrics
     authorization: {type: Bearer, credentials_file: /etc/prometheus/kdx.token}
     static_configs: [{targets: ["box.lan:18123"]}]

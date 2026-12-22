@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel import caller_check
-from korodexios_core.security.level import POLICIES
+from kdx_core.cli.entry import main
+from kdx_core.kernel import caller_check
+from kdx_core.security.level import POLICIES
 
 from .test_console_token import build, call
 from .test_ipc import base_args

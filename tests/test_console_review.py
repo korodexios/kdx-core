@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel import console_access
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.console_access import application_event
-from korodexios_core.kernel.ipc_wire import MAX_STREAMS, IpcStaticMount
-from korodexios_core.kernel.ui_theme import ThemeStore
-from korodexios_core.kernel.users import Caller
+from kdx_core.kernel import console_access
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.console_access import application_event
+from kdx_core.kernel.ipc_wire import MAX_STREAMS, IpcStaticMount
+from kdx_core.kernel.ui_theme import ThemeStore
+from kdx_core.kernel.users import Caller
 
 from .test_console_port import ports, split  # noqa: F401 - split is a fixture
 from .test_console_role import Feed, Socket, add_shop, fetch, people, port_of, rpc, set_role, until

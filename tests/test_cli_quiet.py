@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import STATE_DIR_NAME
-from korodexios_core.kernel.ipc import DISCOVERY_NAME, IpcDiscovery
+from kdx_core.cli.entry import main
+from kdx_core.constants import STATE_DIR_NAME
+from kdx_core.kernel.ipc import DISCOVERY_NAME, IpcDiscovery
 
 CONFIG = """
 core:
@@ -152,7 +152,7 @@ def test_the_discovery_token_needs_a_daemon_that_listens_on_this_machine(
 def test_status_against_a_real_daemon_needs_no_token(
     root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from korodexios_core.kernel.chassis import Chassis, ChassisOptions
+    from kdx_core.kernel.chassis import Chassis, ChassisOptions
 
     (root / "kdx.yml").write_text(
         CONFIG.replace("    port: 0", "    port: 0\n    auth: true"), encoding="utf-8"
@@ -176,7 +176,7 @@ def test_a_foreground_ui_daemon_keeps_its_info_lines(
     import threading
     import time
 
-    from korodexios_core.kernel.chassis import Chassis
+    from kdx_core.kernel.chassis import Chassis
 
     result: list[int] = []
     real = Chassis.run_forever
@@ -199,8 +199,8 @@ def test_a_foreground_ui_daemon_keeps_its_info_lines(
 def test_a_reload_neither_requiets_a_daemon_nor_unquiets_a_one_shot(root: Path) -> None:
     import logging
 
-    from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-    from korodexios_core.logging.quiet import quiet_one_shot
+    from kdx_core.kernel.chassis import Chassis, ChassisOptions
+    from kdx_core.logging.quiet import quiet_one_shot
 
     chassis = Chassis.create(ChassisOptions(home=root, install_signals=False))
     logger = chassis.context.logs.root_logger

@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel import ipc_handler
-from korodexios_core.kernel.ipc import (
+from kdx_core.kernel import ipc_handler
+from kdx_core.kernel.ipc import (
     RELOAD_PATH,
     RPC_PATH,
     STATUS_PATH,
@@ -18,7 +18,7 @@ from korodexios_core.kernel.ipc import (
     IpcOptions,
     IpcServer,
 )
-from korodexios_core.kernel.ipc_hosts import host_name
+from kdx_core.kernel.ipc_hosts import host_name
 
 
 def start(

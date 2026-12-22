@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.websocket import WebSocketClosed
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.websocket import WebSocketClosed
 
 from .test_realtime_webhooks import Client, client_frame, live, upgrade_headers
 

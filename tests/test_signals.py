@@ -6,9 +6,9 @@ import signal
 
 import pytest
 
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel import signals as signals_module
-from korodexios_core.kernel.signals import (
+from kdx_core.constants import ExitCode
+from kdx_core.kernel import signals as signals_module
+from kdx_core.kernel.signals import (
     SignalCoordinator,
     _canonical_signal,
     signal_name,

@@ -7,23 +7,23 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.config.schema import ConfigField, ConfigKind, ConfigSchema
-from korodexios_core.constants import ExitCode
-from korodexios_core.exceptions import InstanceLockError
-from korodexios_core.kernel.chassis import (
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.config.schema import ConfigField, ConfigKind, ConfigSchema
+from kdx_core.constants import ExitCode
+from kdx_core.exceptions import InstanceLockError
+from kdx_core.kernel.chassis import (
     RELOAD_EVENT,
     WORKER_LOST_EVENT,
     Chassis,
     ChassisOptions,
     ChassisState,
 )
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand
-from korodexios_core.kernel.contract import ModuleSpec
-from korodexios_core.kernel.diagnostics import DiagnosticCheck, DiagnosticSeverity
-from korodexios_core.kernel.ipc import IpcDiscovery, IpcRoute
-from korodexios_core.modules.system_info.module import WATCH_LOAD_DEFAULT, WATCHER_NAME
-from korodexios_core.paths import AppPaths
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand
+from kdx_core.kernel.contract import ModuleSpec
+from kdx_core.kernel.diagnostics import DiagnosticCheck, DiagnosticSeverity
+from kdx_core.kernel.ipc import IpcDiscovery, IpcRoute
+from kdx_core.modules.system_info.module import WATCH_LOAD_DEFAULT, WATCHER_NAME
+from kdx_core.paths import AppPaths
 
 PROJECT_CONFIG = """
 core:

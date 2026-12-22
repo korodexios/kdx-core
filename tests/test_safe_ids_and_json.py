@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core import jsonio
-from korodexios_core.config.loaders import load_config_file
-from korodexios_core.exceptions import ConfigFileError
-from korodexios_core.kernel.audit import read_audit
-from korodexios_core.kernel.ipc import IpcDiscovery, _decode
-from korodexios_core.paths import existing_id_path, id_path, is_safe_id
+from kdx_core import jsonio
+from kdx_core.config.loaders import load_config_file
+from kdx_core.exceptions import ConfigFileError
+from kdx_core.kernel.audit import read_audit
+from kdx_core.kernel.ipc import IpcDiscovery, _decode
+from kdx_core.paths import existing_id_path, id_path, is_safe_id
 
 DEEP = "[" * 200_000
 
@@ -163,7 +163,7 @@ def test_config_loader_reports_deep_json_as_config_error(tmp_path: Path) -> None
 
 
 def test_daemon_answers_a_deeply_nested_body_with_a_clean_error(tmp_path: Path) -> None:
-    from korodexios_core.kernel.ipc import RPC_PATH, TOKEN_HEADER
+    from kdx_core.kernel.ipc import RPC_PATH, TOKEN_HEADER
     from tests.test_ipc_hardening import raw_call, start
 
     server, ran = start(tmp_path)

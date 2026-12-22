@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from korodexios_core.cli.commands import core_commands
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import (
+from kdx_core.cli.commands import core_commands
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import (
     DEFAULT_AUTHOR,
     ECOSYSTEM_LABELS,
     EXAMPLE_MODULES,
@@ -24,11 +24,11 @@ from korodexios_core.cli.init_project import (
     project_from_inputs,
     validate_project_name,
 )
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.ui_manifest import build_manifest
-from korodexios_core.paths import AppPaths
-from korodexios_core.version import __version__
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.paths import AppPaths
+from kdx_core.version import __version__
 
 
 def make_project(name: str = "demo-app", **kwargs: object) -> object:
@@ -49,7 +49,7 @@ def test_project_from_inputs_normalises_the_identity() -> None:
 def test_project_names_are_validated_politely() -> None:
     assert validate_project_name("my_service").ok
     assert str(validate_project_name("My-Service").value) == "my_service"
-    for bad in ("", "9lives", "kdx", "korodexios_core", "has space"):
+    for bad in ("", "9lives", "kdx", "kdx_core", "has space"):
         assert not validate_project_name(bad).ok, bad
     with pytest.raises(ProjectError, match="project name is required"):
         project_from_inputs("")
@@ -83,7 +83,7 @@ def test_generated_configuration_files_parse(tmp_path: Path) -> None:
     files = build_files(project)  # type: ignore[arg-type]
     pyproject = tomllib.loads(files["pyproject.toml"])
     assert pyproject["project"]["name"] == "parse-check"
-    assert pyproject["project"]["dependencies"][0].startswith("korodexios-core")
+    assert pyproject["project"]["dependencies"][0].startswith("kdx-core")
     assert pyproject["project"]["scripts"]["parse-check"] == "parse_check.cli:main"
     config = yaml.safe_load(files["kdx.yml"])
     assert config["core"]["modules"]["extra_paths"] == ["src/parse_check/modules"]
@@ -108,7 +108,7 @@ def test_seed_ships_the_translation_convention() -> None:
     project = project_from_inputs("locale_check")  # type: ignore[arg-type]
     files = build_files(project)  # type: ignore[arg-type]
     i18n = files["src/locale_check/i18n.py"]
-    assert "korodexios_core.kernel.i18n" in i18n
+    assert "kdx_core.kernel.i18n" in i18n
     assert "def translate(" in i18n and "def available_locales(" in i18n
     pot = files["src/locale_check/locales/locale_check.pot"]
     assert pot.startswith("# Translatable strings for")
@@ -258,8 +258,8 @@ def test_chassis_dependency_follows_the_source_choice() -> None:
     """A seeded project must resolve the chassis today, not after an index publish."""
     git = build_files(project_from_inputs("git_child"))  # type: ignore[arg-type]
     index = build_files(project_from_inputs("index_child", chassis_source="index"))  # type: ignore[arg-type]
-    assert "git+https://github.com/korodexios/korodexios-core.git@v" in git["pyproject.toml"]
-    floor = f"korodexios-core>={__version__},<1.0"
+    assert "git+https://github.com/korodexios/kdx-core.git@v" in git["pyproject.toml"]
+    floor = f"kdx-core>={__version__},<1.0"
     assert floor not in git["pyproject.toml"]
     assert floor in index["pyproject.toml"]
     assert "git+" not in index["pyproject.toml"]
@@ -281,7 +281,7 @@ def test_free_text_fields_never_break_the_pyproject() -> None:
 
 
 def test_default_author_reads_git_or_falls_back(monkeypatch) -> None:
-    from korodexios_core.cli import init_project as module
+    from kdx_core.cli import init_project as module
 
     monkeypatch.setattr(module.shutil, "which", lambda name: None)
     assert module.default_author() == DEFAULT_AUTHOR

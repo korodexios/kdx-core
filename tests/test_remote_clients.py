@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.chassis import Chassis
+from kdx_core.cli.entry import main
+from kdx_core.kernel.chassis import Chassis
 from tests.conftest import PROJECT_CONFIG
 from tests.test_ipc import base_args, ipc_chassis
 
@@ -70,8 +70,8 @@ def test_publish_puts_an_inbound_event_on_the_bus(
 def test_publish_puts_the_event_name_into_the_query_url_encoded(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from korodexios_core.cli import remote as remote_module
-    from korodexios_core.kernel.cli_contract import CliRequest
+    from kdx_core.cli import remote as remote_module
+    from kdx_core.kernel.cli_contract import CliRequest
 
     captured: list[str] = []
 

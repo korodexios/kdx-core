@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>kdx-core</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="/api/v1/ui/theme.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <button id="skip" type="button" class="skip">Skip to the content</button>
+    <header class="topbar">
+      <button id="btn-list" type="button" class="icon-button narrow-only" title="Show the side list" aria-label="Show the side list"></button>
+      <button id="brand" type="button" class="brand" title="Go to Home"><span id="brand-logo" aria-hidden="true"></span><span id="app-name">kdx</span></button>
+      <span class="crumbs"><span id="crumb-area"></span><span id="crumb-item" class="muted"></span></span>
+      <span class="grow"></span>
+      <button id="btn-palette" type="button" class="palette-button" title="Command palette (Ctrl+K)" aria-label="Command palette"><span id="palette-icon"></span><span>Search</span><kbd>Ctrl+K</kbd></button>
+      <button id="btn-view" type="button" class="view-button" aria-haspopup="true" aria-expanded="false" aria-controls="view-menu" title="View: panes, theme, language" aria-label="View"><span id="view-icon"></span><span>View</span></button>
+      <button id="state-pill" type="button" class="pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="conn" title="Connection details">offline</button>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden><span id="banner-text"></span><button id="banner-retry" type="button">Try again</button></div>
+
+    <div class="body">
+      <nav id="ribbon" class="ribbon" aria-label="Areas"></nav>
+
+      <aside id="side" class="side" aria-label="Side list">
+        <div class="pane-head"><button id="side-back" type="button" class="plain narrow-only">Back</button><span id="side-title" class="pane-title"></span>
+          <span class="grow"></span>
+          <button id="btn-collapse" type="button" class="icon-button" title="Collapse all" aria-label="Collapse all"></button>
+        </div>
+        <div id="side-body" class="pane-body"></div>
+      </aside>
+      <button id="split-side" type="button" class="splitter vertical" aria-label="Resize side list. Arrow keys change the width, double click resets"></button>
+
+      <div class="center">
+        <main class="main" aria-label="Main surface">
+          <div id="tabbar" class="tabbar" hidden>
+            <div id="tabs" class="tabs" role="tablist" aria-label="Open screens"></div>
+            <button id="tab-more" type="button" class="tab-more" aria-haspopup="true" aria-expanded="false" aria-controls="tab-menu" title="Close several tabs" aria-label="Tab menu"></button>
+          </div>
+          <div id="surfaces" class="surfaces">
+            <div id="surface" class="surface" data-surface="a" role="tabpanel" tabindex="-1" aria-label="Content"></div>
+            <div id="surface-b" class="surface" data-surface="b" role="tabpanel" tabindex="-1" aria-label="Second pane" hidden></div>
+          </div>
+        </main>
+        <button id="split-bottom" type="button" class="splitter horizontal" aria-label="Resize bottom panel. Arrow keys change the height, double click resets"></button>
+        <section id="bottom" class="bottom" aria-label="Bottom panel">
+          <div class="pane-head"><span class="pane-title">Docked</span></div>
+          <div id="bottom-body" class="pane-body"></div>
+        </section>
+      </div>
+
+      <button id="split-inspector" type="button" class="splitter vertical" aria-label="Resize inspector. Arrow keys change the width, double click resets"></button>
+      <aside id="inspector" class="inspector" aria-label="Inspector">
+        <div class="pane-head"><span class="pane-title">Inspector</span></div>
+        <div id="inspector-body" class="pane-body"></div>
+      </aside>
+    </div>
+
+    <footer class="statusbar" aria-label="Status"><span id="status-state"></span><span id="status-uptime"></span><span id="status-version"></span><span class="grow"></span><span id="status-save" aria-live="polite"></span><span id="status-user"></span></footer>
+    <div id="view-menu" class="popover" role="group" aria-label="View" hidden></div>
+    <div id="conn" class="popover" role="dialog" aria-label="Connection" hidden></div>
+    <div id="tab-menu" class="popover" role="group" aria-label="Tab menu" hidden></div>
+  </div>
+
+  <!-- the sign-in page (shell-signin.js): first account, name and password, other ways in -->
+  <section id="token-gate" class="gate" hidden>
+    <div class="gate-card">
+      <p class="gate-brand"><span id="gate-logo" aria-hidden="true"></span><span id="gate-host"></span></p>
+      <p id="gate-status" class="gate-status" role="status" hidden></p>
+
+      <div id="gate-insecure" class="gate-note" hidden>
+        <p class="gate-note-title"><span aria-hidden="true">!</span> <strong>This connection is not encrypted</strong></p>
+        <p id="gate-insecure-risk">Others on the network could read your password.</p>
+        <p id="gate-strict" hidden>Here, passwords are accepted only over an encrypted connection.</p>
+        <p>To turn encryption on, run on the daemon's machine:</p>
+        <p class="gate-commands"><code>kdx tls init</code> <span>then</span> <code>kdx run --tls</code></p>
+        <p id="gate-secure" hidden><a id="gate-secure-link" href="./">Open the encrypted address</a></p>
+      </div>
+
+      <form id="setup-form" class="gate-form" novalidate hidden aria-labelledby="setup-title">
+        <h1 id="setup-title">Welcome</h1>
+        <p class="muted">Create the first account. It is the admin: it can add other people later.</p>
+        <div class="gate-field">
+          <label for="setup-name">Your name</label>
+          <input id="setup-name" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="setup-name-help">
+          <small id="setup-name-help">Small letters and digits; also . _ -</small>
+        </div>
+        <div class="gate-field">
+          <label for="setup-password">Password</label>
+          <input id="setup-password" type="password" autocomplete="new-password" aria-describedby="setup-password-help">
+          <small id="setup-password-help">At least 8 characters.</small>
+        </div>
+        <div class="gate-field">
+          <label for="setup-again">Password again</label>
+          <input id="setup-again" type="password" autocomplete="new-password">
+        </div>
+        <label class="gate-check"><input id="setup-show" type="checkbox"> <span>Show passwords</span></label>
+        <div id="setup-code-field" class="gate-field" hidden>
+          <label for="setup-code">Setup code</label>
+          <input id="setup-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-describedby="setup-code-help">
+          <small id="setup-code-help"><span>The 6 digits the daemon shows where it runs. To see them again:</span> <code>kdx ui setup-code</code></small>
+        </div>
+        <p id="setup-error" class="gate-error" role="alert" tabindex="-1" hidden></p>
+        <button type="submit" class="gate-submit">Create the account</button>
+      </form>
+
+      <div id="setup-done" class="gate-form" hidden>
+        <h1 id="setup-done-title" tabindex="-1">Your account is ready</h1>
+        <p>From now on, sign in with your name and password.</p>
+        <div class="gate-field">
+          <label for="setup-token">Your token, for the CLI and agents; you do not need it to sign in</label>
+          <div class="gate-token">
+            <input id="setup-token" type="text" readonly autocomplete="off" spellcheck="false" aria-describedby="setup-token-help">
+            <button id="setup-copy" type="button" class="plain">Copy</button>
+          </div>
+          <small id="setup-token-help">It is shown only this once.</small>
+          <small id="setup-copied" role="status"></small>
+        </div>
+        <button id="setup-continue" type="button" class="gate-submit">Open the console</button>
+      </div>
+
+      <!-- signed in, but below core.ui.console_role: the application is their side of the project -->
+      <div id="gate-closed" class="gate-form" hidden>
+        <h1 id="gate-closed-title" tabindex="-1">This console is for admins</h1>
+        <p id="gate-closed-who"></p>
+        <p><a id="gate-closed-home" class="gate-submit" href="./">Open the application</a></p>
+        <button id="gate-closed-out" type="button" class="plain">Sign out</button>
+      </div>
+
+      <form id="signin-form" class="gate-form" novalidate hidden aria-labelledby="signin-title">
+        <h1 id="signin-title">Sign in</h1>
+        <div class="gate-field">
+          <label for="signin-name">Your name</label>
+          <input id="signin-name" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="gate-field">
+          <label for="signin-password">Password</label>
+          <input id="signin-password" type="password" autocomplete="current-password">
+        </div>
+        <div class="gate-checks">
+          <label class="gate-check"><input id="signin-show" type="checkbox"> <span>Show password</span></label>
+          <label class="gate-check"><input id="signin-remember" type="checkbox" checked> <span>Remember me</span></label>
+        </div>
+        <p id="signin-error" class="gate-error" role="alert" tabindex="-1" hidden></p>
+        <button type="submit" class="gate-submit">Sign in</button>
+        <p class="gate-hint"><span>No password yet? The admin runs:</span> <code id="signin-passwd">kdx users passwd YOUR_NAME</code></p>
+      </form>
+
+      <details id="gate-other" class="gate-other">
+        <summary>Other ways to sign in</summary>
+        <div id="gate-link">
+          <h2>A one-time link</h2>
+          <p><span>On the daemon's machine, run</span> <code>kdx ui link</code></p>
+          <p class="muted">Open the link it prints within 60 seconds. It works once.</p>
+        </div>
+        <div id="gate-token">
+          <h2>A token</h2>
+          <form id="token-form" class="gate-token-form">
+            <div class="gate-field">
+              <label for="token-input">Token</label>
+              <input id="token-input" type="password" autocomplete="off" spellcheck="false">
+            </div>
+            <label class="gate-check keep"><span>Remember</span> <select id="token-keep"></select></label>
+            <div class="row">
+              <button type="submit">Connect</button>
+              <button id="token-forget" type="button" class="plain">Forget</button>
+            </div>
+          </form>
+          <p class="muted"><span>An admin makes a token for a new person:</span> <code>kdx users add NAME</code></p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <div id="palette" class="overlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+      <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" autocomplete="off" placeholder="Type to find an area, a panel or an action" aria-label="Command palette">
+      <ul id="palette-list" class="palette-list" role="listbox"></ul>
+    </div>
+  </div>
+
+  <div id="shortcuts" class="overlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="row"><h2 id="shortcuts-title">Keyboard shortcuts</h2><span class="grow"></span>
+        <button id="shortcuts-close" type="button" class="plain">Close</button></div>
+      <dl id="shortcuts-list" class="kv"></dl>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="token-store.js"></script>
+  <script src="shell-builtin.js"></script>
+  <script src="shell-help.js"></script>
+  <script src="shell-settings.js"></script>
+  <script src="shell-signin.js"></script>
+  <script src="shell-frame.js"></script>
+  <script src="shell-status.js"></script>
+  <script src="shell-rows.js"></script>
+  <script src="shell-detail.js"></script>
+  <script src="device-indicator.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

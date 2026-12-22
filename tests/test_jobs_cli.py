@@ -10,13 +10,13 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand, CliRequest
-from korodexios_core.kernel.ipc import JOBS_PATH
-from korodexios_core.kernel.users import Caller, acting_as
-from korodexios_core.modules.backup_engine.engine import BackupSettings, build_plan, execute_plan
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand, CliRequest
+from kdx_core.kernel.ipc import JOBS_PATH
+from kdx_core.kernel.users import Caller, acting_as
+from kdx_core.modules.backup_engine.engine import BackupSettings, build_plan, execute_plan
 
 from .test_ipc import base_args, ipc_chassis
 from .test_ipc_routes import http_call

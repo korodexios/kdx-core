@@ -6,8 +6,8 @@ import contextlib
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.kernel.ipc import IpcRequest, IpcRoute
-from korodexios_core.kernel.users import Caller, acting_as
+from kdx_core.kernel.ipc import IpcRequest, IpcRoute
+from kdx_core.kernel.users import Caller, acting_as
 
 from .test_console_token import TOKEN, build, call
 

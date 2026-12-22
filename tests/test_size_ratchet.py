@@ -12,15 +12,15 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[1] / "src" / "korodexios_core"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "kdx_core"
 FILE_LINES = 400
 FUNCTION_LINES = 40
 ARGUMENTS = 5
 
 FILES: dict[str, int] = {
     "cli/commands.py": 1546,
-    "cli/entry.py": 722,
-    "cli/init_project.py": 1690,
+    "cli/entry.py": 710,
+    "cli/init_project.py": 1684,
     "cli/language.py": 617,
     "cli/proposal.py": 498,
     "cli/service.py": 465,
@@ -89,7 +89,7 @@ FUNCTIONS: dict[str, int] = {
     "cli/init_project.py::_i18n_source": 69,
     "cli/init_project.py::_pyproject": 55,
     "cli/init_project.py::_readme": 109,
-    "cli/init_project.py::_smoke_test": 111,
+    "cli/init_project.py::_smoke_test": 107,
     "cli/init_project.py::build_files": 46,
     "cli/init_project.py::project_from_inputs": 76,
     "cli/init_project.py::prompt_project": 51,

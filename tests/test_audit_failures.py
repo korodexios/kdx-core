@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.audit import AuditLog
-from korodexios_core.kernel.users import Caller
+from kdx_core.kernel.audit import AuditLog
+from kdx_core.kernel.users import Caller
 
 OWNER = Caller("owner", "admin", "shared")
 

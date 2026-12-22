@@ -1,6 +1,6 @@
 # Architecture
 
-How korodexios-core is put together: a microkernel chassis that owns process
+How kdx-core is put together: a microkernel chassis that owns process
 lifecycle, and a discovery-driven module system that owns everything else.
 
 ## 1. The idea
@@ -75,11 +75,11 @@ start-up: modules not yet started are left alone.
 ```text
   defaults            CORE_DEFAULTS, flat dotted keys
       v
-  config file         kdx.yml | korodexios.yml        (first candidate wins)
+  config file         kdx.yml | kdx.yaml | kdx.json (first candidate wins)
       v
   local override      kdx.local.yml                            (gitignored, machine-local)
       v
-  environment         .env, then process env  (KDX_ > KORODEXIOS_)
+  environment         .env, then process env  (KDX_)
       v
   CLI overrides       --log-level, --ipc-host, --ipc-port, --auth ...
       v
@@ -377,7 +377,7 @@ The package root `__all__` is the frozen public surface (core API `v2`): the mod
 contract, the declarative CLI contract, layered configuration, the event bus, chassis
 lifecycle, paths, logging, exceptions, and the control plane. Additive changes are
 allowed inside `v2`; anything that breaks an import or a signature moves `CORE_API_VERSION`
-and the package's MINOR version while it is `0.x` (MAJOR from `1.0.0` on). `korodexios_core.__version__` is the single version source; `pyproject.toml`
+and the package's MINOR version while it is `0.x` (MAJOR from `1.0.0` on). `kdx_core.__version__` is the single version source; `pyproject.toml`
 reads it dynamically.
 
 The freeze policy is mechanical:
@@ -386,7 +386,7 @@ The freeze policy is mechanical:
 | --- | --- |
 | New export, new optional keyword, new command | additive: `v2` keeps going |
 | Renamed or removed export, changed signature | breaking: `CORE_API_VERSION` and MINOR move (MAJOR from `1.0.0`) |
-| `korodexios_core.CORE_API_VERSION` | the string a module can assert against |
+| `kdx_core.CORE_API_VERSION` | the string a module can assert against |
 
 The wheel ships a `py.typed` marker, so type information travels with the package. A patch
 release on the `0.2` line (`0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.2.5`, `0.2.6`, `0.2.7`,

@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from korodexios_core.kernel import user_passwords
-from korodexios_core.kernel.passwords import PasswordError
-from korodexios_core.kernel.user_passwords import check_password, has_admin, set_password
-from korodexios_core.kernel.users import UserError, UserStore
+from kdx_core.kernel import user_passwords
+from kdx_core.kernel.passwords import PasswordError
+from kdx_core.kernel.user_passwords import check_password, has_admin, set_password
+from kdx_core.kernel.users import UserError, UserStore
 
 
 def test_a_password_set_by_the_admin_signs_the_user_in(tmp_path):

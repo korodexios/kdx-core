@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from korodexios_core.version import parse_version
+from kdx_core.version import parse_version
 
 
 def test_a_prerelease_sorts_below_its_release() -> None:

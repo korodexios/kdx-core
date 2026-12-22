@@ -8,10 +8,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from korodexios_core.kernel import shutdown
-from korodexios_core.kernel.contract import ModuleState
-from korodexios_core.kernel.registry import ModuleRegistry
-from korodexios_core.kernel.shutdown import MIN_STEP_SECONDS, Budget
+from kdx_core.kernel import shutdown
+from kdx_core.kernel.contract import ModuleState
+from kdx_core.kernel.registry import ModuleRegistry
+from kdx_core.kernel.shutdown import MIN_STEP_SECONDS, Budget
 
 from .conftest import ScriptedModule
 from .test_registry import DummyLogger, make_spec

@@ -3,12 +3,9 @@
 from __future__ import annotations
 
 import json
-import sys
 
-import pytest
-
-from korodexios_core.cli.entry import _cli_overrides, build_bootstrap_parser, console_prog, main
-from korodexios_core.constants import ExitCode
+from kdx_core.cli.entry import _cli_overrides, build_bootstrap_parser, main
+from kdx_core.constants import ExitCode
 
 
 def base_args(project_root) -> list[str]:
@@ -18,7 +15,7 @@ def base_args(project_root) -> list[str]:
 def test_version_flag(capsys, project_root) -> None:
     assert main(["--version"]) == int(ExitCode.SUCCESS)
     captured = capsys.readouterr()
-    assert "korodexios-core" in captured.out
+    assert "kdx-core" in captured.out
     assert captured.err == ""
 
 
@@ -69,15 +66,6 @@ def test_global_flags_reach_every_core_setting() -> None:
     assert overrides["core.name"] == "acme"
 
 
-def test_console_prog_follows_the_invoked_alias(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(sys, "argv", ["/usr/local/bin/kdx", "--version"])
-    assert console_prog() == "kdx"
-    monkeypatch.setattr(sys, "argv", ["/usr/local/bin/korodexios", "status"])
-    assert console_prog() == "korodexios"
-    monkeypatch.setattr(sys, "argv", ["__main__.py", "status"])
-    assert console_prog() == "kdx"
-
-
 def test_no_command_prints_help(capsys, project_root) -> None:
     assert main(base_args(project_root)) == int(ExitCode.SUCCESS)
     captured = capsys.readouterr()
@@ -110,7 +98,7 @@ def test_doctor_json_is_parseable(capsys, project_root) -> None:
     args = [*base_args(project_root), "doctor", "--json"]
     assert main(args) == int(ExitCode.SUCCESS)
     report = json.loads(capsys.readouterr().out)
-    assert report["app"]["distribution"] == "korodexios-core"
+    assert report["app"]["distribution"] == "kdx-core"
     assert any(item["name"] == "heartbeat" for item in report["modules"]["modules"])
 
 
@@ -145,7 +133,7 @@ def test_wizard_runs_non_interactively(capsys, project_root) -> None:
     args = [*base_args(project_root), "wizard", "--yes"]
     assert main(args) == int(ExitCode.SUCCESS)
     captured = capsys.readouterr()
-    assert "korodexios-core wizard" in captured.out
+    assert "kdx-core wizard" in captured.out
     assert "default [1]" in captured.out
 
 

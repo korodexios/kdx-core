@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from korodexios_core.kernel.process_group import end_group, group_flags, reap
+from kdx_core.kernel.process_group import end_group, group_flags, reap
 
 STUBBORN = (
     "import signal, subprocess, sys, time\n"

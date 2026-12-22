@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Guided installer for the Korodexios core (kdx) on Windows.
+  Guided installer for the kdx core (kdx) on Windows.
 
 .DESCRIPTION
   Walks through four clearly separated steps - check, install, verify, first project -
@@ -40,7 +40,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new() } catch { }  # so ✓ and diacritics display
-$ReleaseSource = "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.16.0"
+$ReleaseSource = "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0"
 
 if (-not $Language) {
     $Language = if ((Get-UICulture).TwoLetterISOLanguageName -eq "sk") { "sk" } else { "en" }
@@ -48,7 +48,7 @@ if (-not $Language) {
 
 $Text = @{
     en = @{
-        title   = "Korodexios core - installation"
+        title   = "kdx core - installation"
         intro   = "Four short steps. Nothing is installed without asking, and you can stop at any time (Ctrl+C)."
         s1      = "Step 1 of 4 - check this computer"
         s2      = "Step 2 of 4 - install"
@@ -84,7 +84,7 @@ $Text = @{
         yn      = "[Y/n]"
     }
     sk = @{
-        title   = "Jadro Korodexios - inštalácia"
+        title   = "Jadro kdx - inštalácia"
         intro   = "Štyri krátke kroky. Nič sa nenainštaluje bez opýtania a môžeš kedykoľvek skončiť (Ctrl+C)."
         s1      = "Krok 1 zo 4 - kontrola počítača"
         s2      = "Krok 2 zo 4 - inštalácia"

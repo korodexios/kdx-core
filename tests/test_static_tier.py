@@ -11,9 +11,9 @@ import json
 import urllib.request
 from pathlib import Path
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import build_files, project_from_inputs
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
 
 
 def _get(url: str) -> tuple[int, str]:

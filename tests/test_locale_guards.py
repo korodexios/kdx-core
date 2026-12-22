@@ -7,15 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.i18n import I18n
+from kdx_core.cli.entry import main
+from kdx_core.kernel.i18n import I18n
 
-LOCALES = Path(__file__).resolve().parent.parent / "src" / "korodexios_core" / "locales"
+LOCALES = Path(__file__).resolve().parent.parent / "src" / "kdx_core" / "locales"
 
 
 def test_no_message_uses_a_domain_field() -> None:
     """translate(domain=...) selects a catalogue, so {domain} in a message can never fill."""
-    template = (LOCALES / "korodexios.pot").read_text(encoding="utf-8")
+    template = (LOCALES / "kdx.pot").read_text(encoding="utf-8")
     assert not re.findall(r"^msgid .*\{domain\}", template, flags=re.MULTILINE)
 
 
@@ -44,7 +44,7 @@ def test_extract_refuses_a_source_without_python_strings(
                 "locale",
                 "extract",
                 "--domain",
-                "korodexios-web",
+                "kdx-web",
                 "--source",
                 str(empty),
             ]

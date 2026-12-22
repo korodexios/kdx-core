@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel import ui_session
-from korodexios_core.modules.web_console.token_session import SESSION_PATH
+from kdx_core.kernel import ui_session
+from kdx_core.modules.web_console.token_session import SESSION_PATH
 
 from .test_console_token import TOKEN, build, call
 

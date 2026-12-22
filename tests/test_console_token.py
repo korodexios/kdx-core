@@ -10,17 +10,17 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.ipc import TOKEN_HEADER, IpcRequest
-from korodexios_core.modules.web_console.module import (
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.ipc import TOKEN_HEADER, IpcRequest
+from kdx_core.modules.web_console.module import (
     STATIC_DIR,
 )
-from korodexios_core.modules.web_console.token_session import (
+from kdx_core.modules.web_console.token_session import (
     SESSION_PATH,
     TOKEN_POLICY_PATH,
     token_policy,
 )
-from korodexios_core.paths import AppPaths
+from kdx_core.paths import AppPaths
 
 TOKEN = "t0ken-for-tests"
 

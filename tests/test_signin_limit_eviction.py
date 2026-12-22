@@ -15,13 +15,13 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel import signin_limit, signin_refusals
-from korodexios_core.kernel.audit import AUDIT_FILE_NAME, read_audit
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.signin_limit import FREE_TRIES, QUIET_RESET, SignInLimiter
-from korodexios_core.kernel.signin_refusals import RefusalLog, RefusalReport
-from korodexios_core.kernel.user_passwords import set_password
-from korodexios_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
+from kdx_core.kernel import signin_limit, signin_refusals
+from kdx_core.kernel.audit import AUDIT_FILE_NAME, read_audit
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.signin_limit import FREE_TRIES, QUIET_RESET, SignInLimiter
+from kdx_core.kernel.signin_refusals import RefusalLog, RefusalReport
+from kdx_core.kernel.user_passwords import set_password
+from kdx_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
 
 from .test_console_token import build, call
 

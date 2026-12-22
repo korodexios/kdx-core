@@ -18,12 +18,12 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli import users_repair
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.user_names import UserError, UsersDamaged
-from korodexios_core.kernel.user_passwords import check_password, has_admin, set_password
-from korodexios_core.kernel.users import UserStore
-from korodexios_core.paths import AppPaths
+from kdx_core.cli import users_repair
+from kdx_core.cli.entry import main
+from kdx_core.kernel.user_names import UserError, UsersDamaged
+from kdx_core.kernel.user_passwords import check_password, has_admin, set_password
+from kdx_core.kernel.users import UserStore
+from kdx_core.paths import AppPaths
 
 from .test_ipc import base_args
 

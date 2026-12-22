@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from datetime import datetime
 
-from korodexios_core.kernel.scheduler import TaskScheduler
+from kdx_core.kernel.scheduler import TaskScheduler
 
 
 def simulate(

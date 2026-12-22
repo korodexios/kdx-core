@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.users import Caller
-from korodexios_core.paths import AppPaths
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.users import Caller
+from kdx_core.paths import AppPaths
 
 from .test_mcp import post, rpc
 

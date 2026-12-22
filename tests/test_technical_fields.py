@@ -8,16 +8,16 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.config_edit import apply_edits
-from korodexios_core.config.defaults import CORE_DEFAULTS
-from korodexios_core.config.editor import ConfigEditError, declared_keys, plan_edits
-from korodexios_core.config.ui_fields import MAX_SHOW_FIELDS, clean_show_fields
-from korodexios_core.kernel.ipc import IpcRequest
-from korodexios_core.kernel.ui_manifest import build_manifest
-from korodexios_core.kernel.ui_prefs import PrefsError, PrefsStore, validate_prefs
-from korodexios_core.kernel.ui_status import TECHNICAL_PATTERNS
-from korodexios_core.modules.web_console import technical_fields
-from korodexios_core.modules.web_console.module import CONFIG_EDIT_PATH, STATIC_DIR
+from kdx_core.cli.config_edit import apply_edits
+from kdx_core.config.defaults import CORE_DEFAULTS
+from kdx_core.config.editor import ConfigEditError, declared_keys, plan_edits
+from kdx_core.config.ui_fields import MAX_SHOW_FIELDS, clean_show_fields
+from kdx_core.kernel.ipc import IpcRequest
+from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.ui_prefs import PrefsError, PrefsStore, validate_prefs
+from kdx_core.kernel.ui_status import TECHNICAL_PATTERNS
+from kdx_core.modules.web_console import technical_fields
+from kdx_core.modules.web_console.module import CONFIG_EDIT_PATH, STATIC_DIR
 
 from .test_status_demo import demo_chassis
 from .test_web_console import console_of, ipc_chassis
@@ -230,11 +230,11 @@ def test_the_words_are_in_every_catalogue() -> None:
         "Copied",
         "{action}: {row}",
     )
-    for path in [locales / "korodexios-web.pot", *sorted(locales.glob("*/korodexios-web.po"))]:
+    for path in [locales / "kdx-web.pot", *sorted(locales.glob("*/kdx-web.po"))]:
         text = path.read_text(encoding="utf-8")
         for word in words:
             assert f'msgid "{word}"' in text, (path.parent.name, word)
-    slovak = (locales / "sk" / "korodexios-web.po").read_text(encoding="utf-8")
+    slovak = (locales / "sk" / "kdx-web.po").read_text(encoding="utf-8")
     assert 'msgstr "Technické údaje ({count})"' in slovak
 
 

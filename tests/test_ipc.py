@@ -16,12 +16,12 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import IPC_SCHEMA_VERSION, ExitCode
-from korodexios_core.kernel import ipc as ipc_module
-from korodexios_core.kernel import ipc_handler
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions, ChassisState
-from korodexios_core.kernel.ipc import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import IPC_SCHEMA_VERSION, ExitCode
+from kdx_core.kernel import ipc as ipc_module
+from kdx_core.kernel import ipc_handler
+from kdx_core.kernel.chassis import Chassis, ChassisOptions, ChassisState
+from kdx_core.kernel.ipc import (
     DEFAULT_ROUTE_METHODS,
     DISCOVERY_NAME,
     HEALTH_PATH,
@@ -44,9 +44,9 @@ from korodexios_core.kernel.ipc import (
     process_memory,
     sys_is_linux,
 )
-from korodexios_core.paths import AppPaths
-from korodexios_core.units import DEFAULT_PAGE_SIZE
-from korodexios_core.version import CORE_API_VERSION
+from kdx_core.paths import AppPaths
+from kdx_core.units import DEFAULT_PAGE_SIZE
+from kdx_core.version import CORE_API_VERSION
 
 from .test_chassis import build_chassis
 

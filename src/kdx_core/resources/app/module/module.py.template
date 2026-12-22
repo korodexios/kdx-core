@@ -1,0 +1,30 @@
+"""Serves @SERVED@ on the control plane at /app/."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from kdx_core.kernel.contract import Module
+from kdx_core.kernel.ipc import IpcStaticMount
+
+
+class WebAppModule(Module):
+    """Publishes @WEB_DIR@; until it is built, a page that says how to build it."""
+
+    name = "web_app"
+    description = "Serves @SERVED@ at /app/ on the control plane."
+    version = "0.1.0"
+
+    def static_dirs(self) -> tuple[IpcStaticMount, ...]:
+        """Mount the page. Its files carry no secret, so no token is needed; it is embeddable
+        because the console shows it too (the [ui] table of kdx_module.toml)."""
+        if self.context is None:
+            return ()
+        served = Path(self.paths.root) / @WEB_PATH@
+        if not served.is_dir():
+            served = Path(__file__).resolve().parent / "placeholder"
+        page = IpcStaticMount(route_prefix="/app", directory=served, auth=False, embeddable=True)
+        return (page,)
+
+
+MODULE = WebAppModule()

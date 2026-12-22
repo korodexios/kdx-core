@@ -8,12 +8,12 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.ipc import IpcRequest
-from korodexios_core.kernel.ui_manifest import build_manifest
-from korodexios_core.kernel.ui_prefs import PrefsError, PrefsStore, empty_prefs, validate_prefs
-from korodexios_core.modules.web_console.module import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.ipc import IpcRequest
+from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.ui_prefs import PrefsError, PrefsStore, empty_prefs, validate_prefs
+from kdx_core.modules.web_console.module import (
     MANIFEST_PATH,
     PREFS_PATH,
     STATIC_DIR,
@@ -338,7 +338,7 @@ def test_the_prefs_store_is_shared_so_concurrent_changes_are_not_lost(project_ro
 
 
 def test_a_module_without_a_ui_spec_hook_is_skipped_not_reported(project_root, monkeypatch) -> None:
-    from korodexios_core.kernel.contract import Module
+    from kdx_core.kernel.contract import Module
 
     chassis = ipc_chassis(project_root)
     chassis.initialize()
@@ -605,7 +605,7 @@ def test_row_action_fields_are_validated() -> None:
 
 
 def test_ui_fields_module_owns_field_kinds() -> None:
-    from korodexios_core.kernel import ui_fields, ui_manifest
+    from kdx_core.kernel import ui_fields, ui_manifest
 
     assert ui_fields.FIELD_KINDS == (
         "text",

@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.ui_test import detect_package_manager, run_command, run_gui_tests
+from kdx_core.cli.entry import main
+from kdx_core.cli.ui_test import detect_package_manager, run_command, run_gui_tests
 
 from .test_ipc import base_args
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from korodexios_core.modules.backup_engine import BackupEngineModule
+from kdx_core.modules.backup_engine import BackupEngineModule
 from tests.test_chassis import build_chassis
 
 

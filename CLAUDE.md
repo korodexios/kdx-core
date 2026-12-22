@@ -1,4 +1,4 @@
-# CLAUDE.md - korodexios-core
+# CLAUDE.md - kdx-core
 
 @AGENTS.md
 
@@ -8,9 +8,9 @@ Keep it short: per-release history goes to `CHANGELOG.md`, not here.
 
 ## Project in one line
 
-Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
-runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth).
+Headless microkernel chassis that seeds every kdx project. Python >= 3.11,
+runtime deps only PyYAML + rich. Console entry point: `kdx`.
+Version lives in `src/kdx_core/version.py` (single source of truth).
 
 ## Working preferences
 
@@ -25,12 +25,12 @@ Version lives in `src/korodexios_core/version.py` (single source of truth).
   deliberate i18n content (installer texts, language names, test data). Do not copy this to
   other projects.
 - **i18n.** Language service `kernel/i18n.py` (stdlib only, reads `.po` directly), config key
-  `core.locale`, catalogues in `src/korodexios_core/locales/` (sk is reviewed; cs, de, es, fr,
+  `core.locale`, catalogues in `src/kdx_core/locales/` (sk is reviewed; cs, de, es, fr,
   pl are machine translations), CLI `kdx locale show|list|set|check|extract|add|todo|apply`,
-  web domain `korodexios-web`. Rendering helpers (`print_section`, labels, table headers,
+  web domain `kdx-web`. Rendering helpers (`print_section`, labels, table headers,
   static `write_line`/`write_status`, `help=`) are translated centrally; dynamic text needs
   `_t(request, "... {field}", field=x)` or `context.translate()`. After adding or changing UI
-  text run `kdx locale extract`, then fill the new `msgstr` lines in `locales/sk/korodexios.po`;
+  text run `kdx locale extract`, then fill the new `msgstr` lines in `locales/sk/kdx.po`;
   `make check` fails when the template is stale or `sk` is incomplete. Translate only what a
   person reads; never command/flag names, `--json`, logs, stderr, exit codes, the
   `[✓] [?] [!] [i]` tags or config keys. Never `git checkout` the locales folder to undo an
@@ -68,9 +68,8 @@ Version lives in `src/korodexios_core/version.py` (single source of truth).
   `CLAUDE.local.md`, which git ignores: no host, address or private repository is named in
   this repository (`tests/test_no_downstream_names.py` guards it). Other projects install
   the core from GitHub, never from a development checkout.
-- The repo has a local git identity "Korodexios Engineering" (`.git/config`).
+- The repo has a local git identity (`.git/config`).
 - Lessons: run `mypy` and the tests on Linux before a release (`make typecheck` also checks
   win32 and darwin); Windows-only code is type-checked, not run - say so. On a shared test
   host never kill processes or containers that are not your own; `kdx container fix` is the
   only thing that touches system ids and it always asks first.
-- Docs or help that mention the CLI lead with `kdx`, not `korodexios`.

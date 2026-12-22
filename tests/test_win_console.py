@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from korodexios_core.kernel.win_console import (
+from kdx_core.kernel.win_console import (
     CTRL_CLOSE_EVENT,
     CTRL_LOGOFF_EVENT,
     CTRL_SHUTDOWN_EVENT,

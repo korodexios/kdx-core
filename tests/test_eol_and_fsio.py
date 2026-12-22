@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core import fsio
-from korodexios_core.kernel.audit import AuditLog
-from korodexios_core.kernel.contracts import ContractRow, sha256_file, verify_contracts
-from korodexios_core.text import TEXT_HASH_ALGORITHM, normalize_eol, sha256_text_file
+from kdx_core import fsio
+from kdx_core.kernel.audit import AuditLog
+from kdx_core.kernel.contracts import ContractRow, sha256_file, verify_contracts
+from kdx_core.text import TEXT_HASH_ALGORITHM, normalize_eol, sha256_text_file
 
 
 def test_normalize_eol_rewrites_only_crlf() -> None:
@@ -32,7 +32,7 @@ def test_text_hash_ignores_line_endings_and_raw_hash_does_not(tmp_path: Path) ->
 
 
 def test_crlf_split_across_blocks_is_one_line_ending(tmp_path: Path) -> None:
-    from korodexios_core import text as text_module
+    from kdx_core import text as text_module
 
     body = b"a" * (text_module._CHUNK - 1) + b"\r\n" + b"tail\r"
     path = tmp_path / "edge.txt"

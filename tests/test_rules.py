@@ -14,7 +14,7 @@ import re
 import tokenize
 from pathlib import Path
 
-PACKAGE = "korodexios_core"
+PACKAGE = "kdx_core"
 SOURCE = Path(__file__).resolve().parents[1] / "src" / PACKAGE
 MODULES = SOURCE / "modules"
 MARKER = re.compile(r"\bTODO\b")

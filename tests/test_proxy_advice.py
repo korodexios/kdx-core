@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.proxy_advice import FIX_COMMAND, shares_one_address
+from kdx_core.cli.entry import main
+from kdx_core.kernel.proxy_advice import FIX_COMMAND, shares_one_address
 
 from .test_ipc import base_args
 

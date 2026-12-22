@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.audit import AuditLog, read_audit
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.kernel.ipc import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.audit import AuditLog, read_audit
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.ipc import (
     RELOAD_PATH,
     RPC_PATH,
     SHUTDOWN_PATH,
@@ -23,7 +23,7 @@ from korodexios_core.kernel.ipc import (
     IpcError,
     IpcRoute,
 )
-from korodexios_core.kernel.users import (
+from kdx_core.kernel.users import (
     OWNER_NAME,
     Caller,
     UserError,

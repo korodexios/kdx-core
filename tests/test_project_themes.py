@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc import TOKEN_HEADER
-from korodexios_core.kernel.ui_page_colors import colors_in, page_colors
-from korodexios_core.kernel.ui_theme import (
+from kdx_core.cli.entry import main
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc import TOKEN_HEADER
+from kdx_core.kernel.ui_page_colors import colors_in, page_colors
+from kdx_core.kernel.ui_theme import (
     BUILTIN,
     OPTIONAL,
     TOKENS,
@@ -28,7 +28,7 @@ from korodexios_core.kernel.ui_theme import (
 from .test_console_token import build
 
 CSS = "/api/v1/ui/theme.css"
-APP = Path(__file__).resolve().parents[1] / "src/korodexios_core/resources/app"
+APP = Path(__file__).resolve().parents[1] / "src/kdx_core/resources/app"
 
 
 @pytest.fixture
@@ -107,7 +107,7 @@ def test_the_stylesheet_needs_no_token_and_tells_colours_only(chassis: Chassis) 
 
 
 def test_a_person_s_choice_wins_over_the_project_s(chassis: Chassis) -> None:
-    from korodexios_core.modules.web_console.module import WebConsoleModule
+    from kdx_core.modules.web_console.module import WebConsoleModule
 
     assert chassis.users is not None
     token = chassis.users.add("eve", "viewer")

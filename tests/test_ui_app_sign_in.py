@@ -5,12 +5,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from korodexios_core.cli.entry import main
-from korodexios_core.modules.web_console.module import STATIC_DIR
+from kdx_core.cli.entry import main
+from kdx_core.modules.web_console.module import STATIC_DIR
 
 from .test_ipc import base_args
 
-APP_ROOT = Path(__file__).resolve().parents[1] / "src" / "korodexios_core" / "resources" / "app"
+APP_ROOT = Path(__file__).resolve().parents[1] / "src" / "kdx_core" / "resources" / "app"
 KDX = APP_ROOT / "common" / "src" / "kdx"
 SIGN_IN_FIELD = r'<input\b[^>]*aria-label="(?:name|password|password again|token)"[^>]*>'
 

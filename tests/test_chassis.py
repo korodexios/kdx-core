@@ -6,9 +6,9 @@ import signal
 import threading
 import time
 
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions, ChassisState
-from korodexios_core.paths import AppPaths
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis, ChassisOptions, ChassisState
+from kdx_core.paths import AppPaths
 
 
 def build_chassis(project_root, install_signals: bool = False) -> Chassis:
@@ -65,9 +65,9 @@ def test_run_forever_duration_survives_a_wall_clock_jump(project_root, monkeypat
     """A clock jump must not change the run length: the deadline is monotonic."""
     import time as time_module
 
-    from korodexios_core.kernel import chassis as chassis_module
-    from korodexios_core.kernel.chassis import TICK_EVENT
-    from korodexios_core.paths import AppPaths
+    from kdx_core.kernel import chassis as chassis_module
+    from kdx_core.kernel.chassis import TICK_EVENT
+    from kdx_core.paths import AppPaths
 
     class WallClock:
         """time.time() jumps a day after its first reading; monotonic stays real."""
@@ -129,7 +129,7 @@ def test_sigterm_maps_to_143(project_root) -> None:
 
 def test_failed_module_marks_chassis_failed(project_root) -> None:
     chassis = build_chassis(project_root)
-    from korodexios_core.kernel.contract import ModuleSpec
+    from kdx_core.kernel.contract import ModuleSpec
 
     from .conftest import ScriptedModule
 

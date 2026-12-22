@@ -12,9 +12,9 @@ import contextlib
 import json
 from pathlib import Path
 
-from korodexios_core.modules.backup_engine.engine import BackupSettings, build_plan, execute_plan
-from korodexios_core.modules.backup_engine.marker import INCOMPLETE_MARKER, is_incomplete
-from korodexios_core.modules.backup_engine.module import BackupEngineModule
+from kdx_core.modules.backup_engine.engine import BackupSettings, build_plan, execute_plan
+from kdx_core.modules.backup_engine.marker import INCOMPLETE_MARKER, is_incomplete
+from kdx_core.modules.backup_engine.module import BackupEngineModule
 
 
 def _source(tmp_path: Path) -> Path:

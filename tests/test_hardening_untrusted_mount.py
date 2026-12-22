@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.http_files import PAGE_POLICY
-from korodexios_core.kernel.ipc import IpcStaticMount
+from kdx_core.kernel.http_files import PAGE_POLICY
+from kdx_core.kernel.ipc import IpcStaticMount
 
 from .test_hardening_static_stream import _fetch
 from .test_ipc import make_server

@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.security import keystore
+from kdx_core.security import keystore
 
 
 @pytest.fixture(autouse=True)
@@ -101,7 +101,7 @@ def test_keychain_goes_through_the_security_tool(
 def test_status_names_the_level_and_the_key_store(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from korodexios_core.cli.entry import main
+    from kdx_core.cli.entry import main
 
     from .test_console_token import build
     from .test_ipc import base_args

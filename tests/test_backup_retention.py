@@ -6,10 +6,10 @@ import json
 import time
 from pathlib import Path
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.modules.backup_engine import BackupEngineModule
-from korodexios_core.modules.backup_engine.engine import default_stamp
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.modules.backup_engine import BackupEngineModule
+from kdx_core.modules.backup_engine.engine import default_stamp
 from tests.test_backup_engine import (
     RecordingSurface,
     backdated,

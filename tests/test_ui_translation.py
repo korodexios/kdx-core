@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli import render
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.ux import UserExperience
-from korodexios_core.kernel.i18n import build_i18n
-from korodexios_core.kernel.i18n_extract import scan_source
+from kdx_core.cli import render
+from kdx_core.cli.entry import main
+from kdx_core.cli.ux import UserExperience
+from kdx_core.kernel.i18n import build_i18n
+from kdx_core.kernel.i18n_extract import scan_source
 
 
 @pytest.fixture
@@ -86,7 +86,7 @@ def test_the_global_options_help_is_translated(
 
 # --- proposal 012: the shell reads a module's words first ---------------------------------
 
-STATIC = Path(__file__).resolve().parent.parent / "src/korodexios_core/modules/web_console/static"
+STATIC = Path(__file__).resolve().parent.parent / "src/kdx_core/modules/web_console/static"
 
 
 def test_the_shell_looks_a_module_word_up_in_its_entry_first() -> None:

@@ -10,14 +10,14 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.cli_contract import CliArgument, CliRequest
-from korodexios_core.kernel.ipc import IpcDiscovery, IpcRequest
-from korodexios_core.modules.web_console import module as web_module
-from korodexios_core.modules.web_console.login_cli import console_url
-from korodexios_core.modules.web_console.module import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.cli_contract import CliArgument, CliRequest
+from kdx_core.kernel.ipc import IpcDiscovery, IpcRequest
+from kdx_core.modules.web_console import module as web_module
+from kdx_core.modules.web_console.login_cli import console_url
+from kdx_core.modules.web_console.module import (
     CATALOG_PATH,
     CONFIG_PATH,
     EVENTS_PATH,
@@ -164,7 +164,7 @@ def test_daemon_serves_the_page_and_guards_its_data(project_root) -> None:
         with urllib.request.urlopen(base + "/ui/", timeout=5) as response:
             assert response.status == 200
             assert response.headers["Content-Type"].startswith("text/html")
-            assert b"Korodexios Shell" in response.read()
+            assert b"<title>kdx-core" in response.read()
         with urllib.request.urlopen(base + "/ui/console.html", timeout=5) as response:
             assert b"console-redirect.js" in response.read()  # an old bookmark is forwarded
         assert http_call(base, CATALOG_PATH)[0] == 401
@@ -303,9 +303,9 @@ def test_i18n_route_translates_the_page(project_root) -> None:
 
 
 def test_the_browser_language_is_used_only_when_nobody_chose_one(project_root) -> None:
-    from korodexios_core.kernel.chassis import ChassisOptions
-    from korodexios_core.kernel.i18n import accepted_locale
-    from korodexios_core.paths import AppPaths
+    from kdx_core.kernel.chassis import ChassisOptions
+    from kdx_core.kernel.i18n import accepted_locale
+    from kdx_core.paths import AppPaths
 
     assert accepted_locale("de-AT,de;q=0.9,en;q=0.5", ["sk", "de"]) == "de"
     assert accepted_locale("fi, sk-SK;q=0.8", ["sk"]) == "sk"
@@ -359,15 +359,15 @@ def test_every_static_text_of_the_page_has_a_message() -> None:
     """A text added to index.html without a catalogue entry would stay English."""
     import re
 
-    from korodexios_core.kernel.i18n import parse_po
-    from korodexios_core.modules.web_console.module import WEB_LOCALES_DIR
+    from kdx_core.kernel.i18n import parse_po
+    from kdx_core.modules.web_console.module import WEB_LOCALES_DIR
 
-    known = {e.msgid for e in parse_po((WEB_LOCALES_DIR / "korodexios-web.pot").read_text("utf-8"))}
+    known = {e.msgid for e in parse_po((WEB_LOCALES_DIR / "kdx-web.pot").read_text("utf-8"))}
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     for match in re.finditer(r'(?:placeholder|aria-label)="([^"]+)"', page):
         assert match.group(1) in known, match.group(1)
     for locale in ("sk", "cs", "de", "es", "fr", "pl"):
-        text = (WEB_LOCALES_DIR / locale / "korodexios-web.po").read_text("utf-8")
+        text = (WEB_LOCALES_DIR / locale / "kdx-web.po").read_text("utf-8")
         done = {e.msgid for e in parse_po(text) if e.translated}
         assert known <= done, (locale, sorted(known - done))
 
@@ -376,10 +376,10 @@ def test_every_text_the_shell_and_the_app_tiers_draw_has_a_message() -> None:
     """t("...") in the shell parts and the app tiers, and el() text/title/placeholder literals."""
     import re
 
-    from korodexios_core.kernel.i18n import parse_po
-    from korodexios_core.modules.web_console.module import WEB_LOCALES_DIR
+    from kdx_core.kernel.i18n import parse_po
+    from kdx_core.modules.web_console.module import WEB_LOCALES_DIR
 
-    known = {e.msgid for e in parse_po((WEB_LOCALES_DIR / "korodexios-web.pot").read_text("utf-8"))}
+    known = {e.msgid for e in parse_po((WEB_LOCALES_DIR / "kdx-web.pot").read_text("utf-8"))}
     quoted = r'"((?:[^"\\]|\\.)+)"'
     shell = [
         re.compile(r"\b(?:K\.)?tf?\(\s*" + quoted),
@@ -406,8 +406,8 @@ def test_every_text_the_shell_and_the_app_tiers_draw_has_a_message() -> None:
 
 
 def test_the_frontend_key_picks_the_page_served_at_ui(project_root) -> None:
-    from korodexios_core.kernel.chassis import ChassisOptions
-    from korodexios_core.paths import AppPaths
+    from kdx_core.kernel.chassis import ChassisOptions
+    from kdx_core.paths import AppPaths
 
     paths = AppPaths.discover(root=str(project_root), environ={})
     chassis = Chassis.create(
@@ -428,8 +428,8 @@ def test_the_frontend_key_picks_the_page_served_at_ui(project_root) -> None:
     try:
         base = chassis.ipc.discovery.base_url()  # type: ignore[union-attr]
         with urllib.request.urlopen(base + "/ui/", timeout=5) as response:
-            assert b"Korodexios Shell" in response.read()  # 'console' is kept, serves the shell
+            assert b"<title>kdx-core" in response.read()  # 'console' is kept, serves the shell
         with urllib.request.urlopen(base + "/ui/shell.html", timeout=5) as response:
-            assert b"Korodexios Shell" in response.read()
+            assert b"<title>kdx-core" in response.read()
     finally:
         chassis.shutdown()

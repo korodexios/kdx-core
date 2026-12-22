@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from korodexios_core.cli.agents import MARKER, TARGETS, sync_agents
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.cli.agents import MARKER, TARGETS, sync_agents
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import build_files, project_from_inputs
 
 from .test_ipc import base_args
 

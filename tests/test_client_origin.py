@@ -6,7 +6,7 @@ from email.message import Message
 
 import pytest
 
-from korodexios_core.kernel.client_origin import (
+from kdx_core.kernel.client_origin import (
     FORWARD_HEADERS,
     client_address,
     is_local,
@@ -80,7 +80,7 @@ def test_secure_through_a_trusted_proxy_or_tls():
 
 
 def test_trusted_proxies_must_be_addresses_or_cidrs():
-    from korodexios_core.kernel.client_origin import clean_trusted_proxies
+    from kdx_core.kernel.client_origin import clean_trusted_proxies
 
     assert clean_trusted_proxies([" 10.0.0.0/8 ", "::1", ""]) == ("10.0.0.0/8", "::1")
     with pytest.raises(ValueError, match="trusted_proxies"):
@@ -88,7 +88,7 @@ def test_trusted_proxies_must_be_addresses_or_cidrs():
 
 
 def test_public_url_is_empty_or_http_url():
-    from korodexios_core.kernel.client_origin import clean_public_url
+    from kdx_core.kernel.client_origin import clean_public_url
 
     assert clean_public_url("") == ""
     assert clean_public_url("https://kdx.example.org/") == "https://kdx.example.org"

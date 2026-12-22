@@ -12,18 +12,18 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc import IpcRequest
-from korodexios_core.kernel.user_names import AdminExists, UsersDamaged
-from korodexios_core.kernel.user_passwords import check_password, has_admin
-from korodexios_core.kernel.users import Caller
-from korodexios_core.modules.web_console.first_account import (
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc import IpcRequest
+from kdx_core.kernel.user_names import AdminExists, UsersDamaged
+from kdx_core.kernel.user_passwords import check_password, has_admin
+from kdx_core.kernel.users import Caller
+from kdx_core.modules.web_console.first_account import (
     SETUP_CODE_PATH,
     SETUP_PATH,
     SetupCode,
     _code_route,
 )
-from korodexios_core.modules.web_console.password_login import SIGN_IN_INFO_PATH
+from kdx_core.modules.web_console.password_login import SIGN_IN_INFO_PATH
 
 from .test_console_token import TOKEN, build, call
 from .test_login_link import _kdx

@@ -10,13 +10,13 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.audit import read_audit
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc import ROUTES
-from korodexios_core.kernel.token_paths import clean_paths, opens
-from korodexios_core.kernel.user_passwords import set_password
-from korodexios_core.kernel.users import UserError, UserStore
+from kdx_core.cli.entry import main
+from kdx_core.kernel.audit import read_audit
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc import ROUTES
+from kdx_core.kernel.token_paths import clean_paths, opens
+from kdx_core.kernel.user_passwords import set_password
+from kdx_core.kernel.users import UserError, UserStore
 
 from .test_console_role import Feed, Socket, add_shop, fetch, port_of, rpc, until
 from .test_console_token import TOKEN, build

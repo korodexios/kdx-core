@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli import tls as tls_module
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.tls import certificate_names, find_openssl, openssl_arguments
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.ipc import (
+from kdx_core.cli import tls as tls_module
+from kdx_core.cli.entry import main
+from kdx_core.cli.tls import certificate_names, find_openssl, openssl_arguments
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.ipc import (
     DISCOVERY_NAME,
     HEALTH_PATH,
     STATUS_PATH,
@@ -25,7 +25,7 @@ from korodexios_core.kernel.ipc import (
     IpcOptions,
     IpcServer,
 )
-from korodexios_core.paths import AppPaths, restrict_to_owner
+from kdx_core.paths import AppPaths, restrict_to_owner
 
 from .test_ipc import base_args
 

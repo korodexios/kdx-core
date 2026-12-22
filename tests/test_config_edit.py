@@ -9,19 +9,19 @@ from typing import Any
 import pytest
 import yaml
 
-from korodexios_core.cli.config_edit import apply_edits, editable_keys, schema_view
-from korodexios_core.cli.entry import main
-from korodexios_core.config.editor import (
+from kdx_core.cli.config_edit import apply_edits, editable_keys, schema_view
+from kdx_core.cli.entry import main
+from kdx_core.config.editor import (
     ConfigEditError,
     declared_keys,
     plan_edits,
     write_local,
 )
-from korodexios_core.config.schema import ConfigField, ConfigKind, ConfigSchema
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.cli_contract import CliArgument, add_command_arguments
-from korodexios_core.kernel.ipc import IpcRequest
-from korodexios_core.modules.web_console.module import (
+from kdx_core.config.schema import ConfigField, ConfigKind, ConfigSchema
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.cli_contract import CliArgument, add_command_arguments
+from kdx_core.kernel.ipc import IpcRequest
+from kdx_core.modules.web_console.module import (
     CONFIG_EDIT_PATH,
     CONFIG_SCHEMA_PATH,
 )

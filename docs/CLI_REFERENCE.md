@@ -1,17 +1,15 @@
 # CLI Reference
 
 Every command is a thin client of the core: the same behaviour is available through
-the Python API. All examples use the primary alias `kdx`.
+the Python API.
 
 ## Invocation
 
 ```bash
-kdx <command> [subcommand] [flags]     # primary short alias
-korodexios <command>                   # canonical name
+kdx <command> [subcommand] [flags]
 ```
 
-Help text follows the alias you invoke (`usage: kdx ...`), so screenshots match the
-docs. `kdx --help` lists every command, including the ones modules contributed.
+`kdx --help` lists every command, including the ones modules contributed.
 
 ## Distribution and installation
 
@@ -19,11 +17,11 @@ docs. `kdx --help` lists every command, including the ones modules contributed.
 | --- | --- | --- |
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
-| uv tool | `uv tool install korodexios-core` | a global `kdx` on PATH, no project involved |
-| git pin, the consumer path | `uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.16.0"` | the documented pin before an index publish; needs network |
-| git bootstrap, ssh form | `pip install "korodexios-core @ git+ssh://git@github.com/korodexios/korodexios-core.git@v0.16.0"` | what `kdx init --chassis-source git` writes into the seed |
-| pipx, or venv + pip | `pipx install korodexios-core`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
-| from an index | `uv pip install korodexios-core`, or `pip install korodexios-core` | once published; a consumer pins it with `uv lock` |
+| uv tool | `uv tool install kdx-core` | a global `kdx` on PATH, no project involved |
+| git pin, the consumer path | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0"` | the documented pin before an index publish; needs network |
+| git bootstrap, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.17.0"` | what `kdx init --chassis-source git` writes into the seed |
+| pipx, or venv + pip | `pipx install kdx-core`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
+| from an index | `uv pip install kdx-core`, or `pip install kdx-core` | once published; a consumer pins it with `uv lock` |
 
 A consumer project pins the chassis with uv: `uv lock` records the resolved git pin in
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
@@ -40,7 +38,7 @@ manifests it needs. The sdist carries `docs/`, `README.md`, `AGENTS.md`, `llms.t
 | --- | --- | --- |
 | `--version` | print chassis and core API version, exit | - |
 | `--home PATH` | chassis root directory | discovered root |
-| `--config FILE` | explicit config file (`kdx.yml`, `korodexios.yml`); a relative path is read under `--home` | first candidate |
+| `--config FILE` | explicit config file (`kdx.yml`); a relative path is read under `--home` | first candidate |
 | `--env-file FILE` | explicit `.env` path; a relative path is read under `--home` | `<root>/.env` |
 | `--log-level LEVEL` | console log level (diagnostics go to stderr) | `INFO` |
 | `--log-json` | emit JSON log lines | off |
@@ -68,7 +66,7 @@ manifests it needs. The sdist carries `docs/`, `README.md`, `AGENTS.md`, `llms.t
 | `--confirmations` / `--no-confirmations` | ask before destructive module actions | on |
 | `--no-autodiscover` | disable module auto-discovery for this run | autodiscover on |
 | `--enable-module NAME` / `--disable-module NAME` | force one module on or off (repeatable) | - |
-| `--name NAME` | chassis display name (banner, doctor) | `korodexios` |
+| `--name NAME` | chassis display name (banner, doctor) | `kdx` |
 | `--locale LOCALE` | language of help and messages (`core.locale`); command and flag names stay English | `en` |
 | `--no-color` | disable coloured output | colour on a TTY |
 | `-q, --quiet` | warnings and errors only | - |
@@ -245,7 +243,7 @@ kdx txn undo ID [--json]      # take back a finished transaction
 ```
 
 A module that changes several files at once builds a `TransactionManager`
-(`korodexios_core.kernel.txn`) and calls `run([TxnOp.write(path, text), TxnOp.delete(path)])`.
+(`kdx_core.kernel.txn`) and calls `run([TxnOp.write(path, text), TxnOp.delete(path)])`.
 The transaction is journalled phase by phase (`prepared`, `backed_up`, `applied`,
 `committed`, `finalized`) under `data/txn`, which `kdx reset` never touches. A failure rolls
 the files back before it is raised; a crash is settled by `recover()` (call it from the
@@ -385,7 +383,7 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 smoke tests. It passes `make check` on arrival.
 
 The chassis dependency is pinned to the repository by default
-(`korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.16.0`), so a fresh
+(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0`), so a fresh
 venv can `pip install -e .` the seeded project before any index publish. Pass
 `--chassis-source index` once the package is on an index; an unknown choice is refused
 with a hint. A git pin needs network and uv at install time - `uv venv`,
@@ -434,7 +432,7 @@ The chassis primitives, and the keys that configure them:
 | State the project's own name | `core.project.name` | `KDX_CORE__PROJECT__NAME` | `core.name`, then the home directory name |
 | State the project's own version | `core.project.version` | `KDX_CORE__PROJECT__VERSION` | installed version of `core.distribution`, then the chassis version |
 | Point at the verified file set | `core.project.contract_dir` | `KDX_CORE__PROJECT__CONTRACT_DIR` | `contracts` under the home |
-| Folder for core proposals (outside the project) | `core.proposals.dir` | `KDX_CORE__PROPOSALS__DIR` | `$XDG_DATA_HOME/korodexios/proposals/<project>/` (`~/.local/share/...`; `%LOCALAPPDATA%` on Windows, `~/Library/Application Support` on macOS) |
+| Folder for core proposals (outside the project) | `core.proposals.dir` | `KDX_CORE__PROPOSALS__DIR` | `$XDG_DATA_HOME/kdx/proposals/<project>/` (`~/.local/share/...`; `%LOCALAPPDATA%` on Windows, `~/Library/Application Support` on macOS) |
 | Declare *no opinion* tokens | `core.config.sentinels` | `KDX_CORE__CONFIG__SENTINELS` | `[]` |
 
 Named locks live in `<state_dir>/locks/<name>.lock`: `kdx doctor` lists them, and shutdown
@@ -597,11 +595,11 @@ administrator rights:
 
 | Host | Registration | Restart on failure |
 | --- | --- | --- |
-| Windows | Task Scheduler task `\Korodexios\<name>` at logon, defined by XML in `var/service/`, run through `pythonw.exe` (no console window) | 3 times, a minute apart |
+| Windows | Task Scheduler task `\kdx\<name>` at logon, defined by XML in `var/service/`, run through `pythonw.exe` (no console window) | 3 times, a minute apart |
 | Linux | systemd user unit `~/.config/systemd/user/<name>.service` (`loginctl enable-linger USER` to start at boot without logging in) | `Restart=on-failure` |
-| macOS | LaunchAgent `~/Library/LaunchAgents/dev.korodexios.<name>.plist` | `KeepAlive` on failure |
+| macOS | LaunchAgent `~/Library/LaunchAgents/local.kdx.<name>.plist` | `KeepAlive` on failure |
 
-The daemon runs as `<python> -m korodexios_core --home <root> run`, so it keeps working when
+The daemon runs as `<python> -m kdx_core --home <root> run`, so it keeps working when
 the `kdx` shim is not on `PATH`; its output goes to the rotating log (`kdx logs`).
 `--service NAME` picks another name, for several projects on one machine.
 

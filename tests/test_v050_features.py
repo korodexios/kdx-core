@@ -12,20 +12,20 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.cli.init_project import build_files, project_from_inputs
-from korodexios_core.constants import ExitCode
-from korodexios_core.events.bus import EventBus
-from korodexios_core.kernel.calendar import CalendarSpec, parse_days, parse_spec, parse_time
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.limiter import (
+from kdx_core.cli.entry import main
+from kdx_core.cli.init_project import build_files, project_from_inputs
+from kdx_core.constants import ExitCode
+from kdx_core.events.bus import EventBus
+from kdx_core.kernel.calendar import CalendarSpec, parse_days, parse_spec, parse_time
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.limiter import (
     LimiterBlocked,
     LimiterRegistry,
     read_limiter_states,
 )
-from korodexios_core.kernel.process import ProcessError, ProcessSupervisor
-from korodexios_core.kernel.queue import JobQueue, PermanentJobError
-from korodexios_core.kernel.scheduler import TaskScheduler
+from kdx_core.kernel.process import ProcessError, ProcessSupervisor
+from kdx_core.kernel.queue import JobQueue, PermanentJobError
+from kdx_core.kernel.scheduler import TaskScheduler
 
 from .test_ipc_routes import http_call
 from .test_scheduler import FakeClock
@@ -208,7 +208,7 @@ def test_seconds_until_midnight_follows_the_wall_clock_across_a_dst_change(
     """A flat 86400 s is wrong on DST days: the next midnight is a wall-clock day away."""
     from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-    from korodexios_core.kernel import limiter as limiter_module
+    from kdx_core.kernel import limiter as limiter_module
 
     try:
         ny = ZoneInfo("America/New_York")
@@ -564,7 +564,7 @@ def test_kdx_queue_cli_round_trip(tmp_path: Path, capsys: pytest.CaptureFixture[
 
 
 def test_new_primitives_are_importable_from_the_package_root() -> None:
-    import korodexios_core
+    import kdx_core
 
     for name in (
         "LimiterBlocked",
@@ -577,7 +577,7 @@ def test_new_primitives_are_importable_from_the_package_root() -> None:
         "QueueTask",
         "PermanentJobError",
     ):
-        assert name in korodexios_core.__all__ and hasattr(korodexios_core, name)
+        assert name in kdx_core.__all__ and hasattr(kdx_core, name)
 
 
 def test_a_bare_limiter_handle_keeps_the_stored_limits_and_enforces_them(tmp_path: Path) -> None:

@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.users import UserStore
-from korodexios_core.paths import AppPaths
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.users import UserStore
+from kdx_core.paths import AppPaths
 
 
 @pytest.fixture

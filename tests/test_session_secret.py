@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel import session_keys
-from korodexios_core.kernel.ui_session import caller_for, mint, signing_key
-from korodexios_core.kernel.users import UserStore
+from kdx_core.kernel import session_keys
+from kdx_core.kernel.ui_session import caller_for, mint, signing_key
+from kdx_core.kernel.users import UserStore
 
 
 def test_users_json_alone_cannot_forge_a_session(tmp_path: Path) -> None:

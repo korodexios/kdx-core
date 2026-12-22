@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from korodexios_core import Chassis, ChassisOptions
-from korodexios_core.cli.entry import main
-from korodexios_core.config import keys as key_rules
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.contract import Module, ModuleSpec
-from korodexios_core.kernel.diagnostics import DiagnosticCheck
-from korodexios_core.kernel.registry import ModuleRegistry
+from kdx_core import Chassis, ChassisOptions
+from kdx_core.cli.entry import main
+from kdx_core.config import keys as key_rules
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.contract import Module, ModuleSpec
+from kdx_core.kernel.diagnostics import DiagnosticCheck
+from kdx_core.kernel.registry import ModuleRegistry
 
 from .conftest import PROJECT_CONFIG
 
@@ -167,7 +167,7 @@ def test_declarations_are_collected_again_after_init(project_root: Path) -> None
 VERDICT_MODULE = """
 \"\"\"A discovered module that reads its context in every optional hook.\"\"\"
 
-from korodexios_core import CliCommand, DiagnosticCheck, Module
+from kdx_core import CliCommand, DiagnosticCheck, Module
 
 NEEDS_REINDEX = 4
 

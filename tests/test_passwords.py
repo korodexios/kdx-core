@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from korodexios_core.kernel.passwords import (
+from kdx_core.kernel.passwords import (
     PasswordError,
     check_strength,
     dummy_hash,

@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.exceptions import PathDiscoveryError
-from korodexios_core.paths import AppPaths
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.exceptions import PathDiscoveryError
+from kdx_core.paths import AppPaths
 
 
 def project(tmp_path: Path) -> Path:

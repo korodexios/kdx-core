@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from korodexios_core import Chassis, ChassisOptions
-from korodexios_core.cli.entry import main
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.discovery import (
+from kdx_core import Chassis, ChassisOptions
+from kdx_core.cli.entry import main
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.discovery import (
     DiscoveryOptional,
     classify_import_error,
     foreign_roots_from,
@@ -69,7 +69,7 @@ core:
 """
 
 STALE_SOURCE = """
-from korodexios_core.kernel.contract import Module
+from kdx_core.kernel.contract import Module
 
 
 class Stale(Module):
@@ -91,7 +91,7 @@ requires_core = "==99.99.99"
 """
 
 SNEAKY_SOURCE = """
-from korodexios_core.kernel.contract import Module
+from kdx_core.kernel.contract import Module
 
 
 class Sneaky(Module):
@@ -372,8 +372,8 @@ def test_undeclared_roots_keep_their_current_verdict() -> None:
     """Nothing is foreign until the project declares it: the chassis roots stay hard."""
     unknown = classify_import_error(_missing("llmwiki_ext.plugins.x"), "trigger")
     assert isinstance(unknown, DiscoveryOptional)
-    assert classify_import_error(_missing("korodexios_ext.ledger"), "trigger") is None
-    assert classify_import_error(_missing("korodexios_core.paths"), "trigger") is None
+    assert classify_import_error(_missing("kdx_ext.ledger"), "trigger") is None
+    assert classify_import_error(_missing("kdx_core.paths"), "trigger") is None
 
 
 def test_foreign_roots_are_read_through_configuration(tmp_path: Path) -> None:

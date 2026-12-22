@@ -11,9 +11,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc import TOKEN_HEADER
-from korodexios_core.kernel.user_passwords import check_password
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc import TOKEN_HEADER
+from kdx_core.kernel.user_passwords import check_password
 
 from .test_console_token import build, call
 

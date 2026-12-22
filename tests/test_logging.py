@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.logging.engine import JsonFormatter, TextFormatter
+from kdx_core.logging.engine import JsonFormatter, TextFormatter
 
 
 def record(fields: dict[str, Any], level: int = logging.INFO) -> logging.LogRecord:

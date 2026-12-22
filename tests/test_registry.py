@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from korodexios_core.exceptions import ModuleContractError
-from korodexios_core.kernel.contract import (
+from kdx_core.exceptions import ModuleContractError
+from kdx_core.kernel.contract import (
     Module,
     ModuleProtocol,
     ModuleSpec,
     ModuleState,
     check_contract,
 )
-from korodexios_core.kernel.registry import ModuleRegistry, call_with_timeout
+from kdx_core.kernel.registry import ModuleRegistry, call_with_timeout
 
 from .conftest import ScriptedModule
 

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from korodexios_core.exceptions import LockTimeoutError
-from korodexios_core.paths import AppPaths, lock_name
+from kdx_core.exceptions import LockTimeoutError
+from kdx_core.paths import AppPaths, lock_name
 
 
 def test_durable_dir_is_a_project_level_role(paths: AppPaths) -> None:
@@ -51,7 +51,7 @@ def test_as_dict_and_from_mapping_keep_every_role(paths: AppPaths) -> None:
     assert data["locks_dir"] == str(paths.locks_dir)
     rebuilt = AppPaths.from_dict(data) if hasattr(AppPaths, "from_dict") else None
     del rebuilt
-    from korodexios_core.paths import paths_from_mapping
+    from kdx_core.paths import paths_from_mapping
 
     cloned = paths_from_mapping(data)
     assert cloned.durable_dir == paths.durable_dir

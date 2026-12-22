@@ -1,23 +1,23 @@
-# korodexios-core
+# kdx-core
 
-Industrial-grade, headless **microkernel chassis** that seeds every Korodexios project.
+Industrial-grade, headless **microkernel chassis** that seeds every kdx project.
 The core is a daemon-style engine that owns lifecycle, configuration, structured logging,
 module discovery, and signal-safe shutdown. User interfaces (CLI, web console, REST) are thin
 clients that talk to the same core and never reimplement it.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/architecture-dark.svg">
-  <img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/architecture-light.svg" alt="Diagram: thin clients (kdx CLI, web console, MCP, HTTP and WebSocket) on top, one headless chassis in the middle, built-in modules and your own modules below" width="860">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/korodexios/kdx-core/main/docs/images/architecture-dark.svg">
+  <img src="https://raw.githubusercontent.com/korodexios/kdx-core/main/docs/images/architecture-light.svg" alt="Diagram: thin clients (kdx CLI, web console, MCP, HTTP and WebSocket) on top, one headless chassis in the middle, built-in modules and your own modules below" width="860">
 </picture>
 
-- **Package:** `korodexios-core` (import name `korodexios_core`)
-- **Names:** the project, package, and repository are all `korodexios-core`; `kdx` is only the
-  short command - everything you type starts with `kdx` (`korodexios` works the same)
+- **Package:** `kdx-core` (import name `kdx_core`)
+- **Names:** the project, package, and repository are all `kdx-core`; everything you type
+  starts with the command `kdx`
 - **Python:** 3.11+ (developed on 3.13), `uv`-first, `venv` + `pip` compatible
 - **Bootstrap:** uv (Astral) owns the environment - `uv venv`, `uv sync --extra dev`,
-  `uv run kdx ...`, `uv tool install korodexios-core`, `uv lock` for a consumer's own pins
+  `uv run kdx ...`, `uv tool install kdx-core`, `uv lock` for a consumer's own pins
 - **Dependencies:** `pyyaml` (config files), `rich` (the wizard layer)
-- **Release:** `v0.16.0`, core API frozen at `v2`
+- **Release:** `v0.17.0`, core API frozen at `v2`
 
 **Install in one go:** `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) - a guided,
 coloured installer in English or Slovak (`--dry-run` shows the steps without running them).
@@ -28,18 +28,18 @@ coloured installer in English or Slovak (`--dry-run` shows the steps without run
 
 Start in the terminal: `kdx init` writes a complete project (log lines on stderr are hidden here).
 
-<img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/terminal-init.svg" alt="Terminal: kdx init my_service writes 35 files, then kdx hello answers from the new project" width="860">
+<img src="https://raw.githubusercontent.com/korodexios/kdx-core/main/docs/images/terminal-init.svg" alt="Terminal: kdx init my_service writes 35 files, then kdx hello answers from the new project" width="860">
 
 Ask the running daemon with `kdx status`, run a command inside it with `kdx rpc`:
 
-<img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/terminal-status.svg" alt="Terminal: kdx status lists 13 running modules, then kdx rpc runs a command of the demo inventory module" width="560">
+<img src="https://raw.githubusercontent.com/korodexios/kdx-core/main/docs/images/terminal-status.svg" alt="Terminal: kdx status lists 13 running modules, then kdx rpc runs a command of the demo inventory module" width="560">
 
 The web console (`kdx ui`) is an optional layer. This page comes from a demo module's `[ui]` table,
 with no HTML or JavaScript; it follows the system's light or dark theme.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/console-dark.png">
-  <img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/console-light.png" alt="The shell (kdx ui) on Home in a freshly seeded project: areas on the left, the project module and the queue as cards with their numbers, then the daemon at a glance" width="860">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/korodexios/kdx-core/main/docs/images/console-dark.png">
+  <img src="https://raw.githubusercontent.com/korodexios/kdx-core/main/docs/images/console-light.png" alt="The shell (kdx ui) on Home in a freshly seeded project: areas on the left, the project module and the queue as cards with their numbers, then the daemon at a glance" width="860">
 </picture>
 
 ---
@@ -76,7 +76,7 @@ uv sync --extra dev              # resolve and install dev tools; or: uv pip ins
 uv run kdx --version             # run any command inside that environment
 source .venv/bin/activate        # or stay activated and drop the 'uv run' prefix
 
-kdx --version                    # byte-identical from korodexios too
+kdx --version
 kdx doctor                       # environment, config provenance, modules (--json for CI)
 kdx status                       # query the running daemon over its control plane
 kdx logs -n 50                   # tail the rotating log file (no POSIX tail needed)
@@ -102,8 +102,8 @@ kdx service install              # start the daemon at logon (Task Scheduler / s
 Pin the chassis the way a consumer project does, entirely with uv:
 
 ```bash
-uv tool install korodexios-core   # a global kdx on PATH, no project involved
-uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.16.0"
+uv tool install kdx-core   # a global kdx on PATH, no project involved
+uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0"
 uv lock                          # and 'uv add' for this project's own pinned dependencies
 ```
 
@@ -120,8 +120,7 @@ non-TTY stdin and forces `core.cli.interactive=false`. Development shortcuts:
 ## What the chassis guarantees
 
 - **Precedence is sacred.** `CLI > env > kdx.local.yml > kdx.yml > defaults`. The env
-  layer maps `KDX_CORE__IPC__PORT` to `core.ipc.port`; the canonical
-  `KORODEXIOS_` prefix is understood too. `kdx config show` names the layer of every
+  layer maps `KDX_CORE__IPC__PORT` to `core.ipc.port`. `kdx config show` names the layer of every
   key and masks secret-shaped values (`--reveal` to see them); `kdx config check` fails CI
   on a key nothing reads or a module schema violation; and `kdx --env-alias LEGACY=core.key`
   gives an old environment variable a home in that same provenance.
@@ -150,7 +149,7 @@ non-TTY stdin and forces `core.cli.interactive=false`. Development shortcuts:
 ## Layout
 
 ```text
-src/korodexios_core/
+src/kdx_core/
   version.py / constants.py / exceptions.py   # versions, exit codes, error hierarchy
   paths.py / validate.py / units.py           # root discovery, polite validators, formatters
   config/    # LayeredConfig: five layers, dotted keys, typed getters, provenance
@@ -268,7 +267,7 @@ The chassis expects an AI agent to install and set it up, so every decision is a
 (`--json`) and nothing system-wide changes without an explicit answer. In this order:
 
 ```bash
-./install.sh                      # or: uv tool install korodexios-core   (asks before it installs anything)
+./install.sh                      # or: uv tool install kdx-core   (asks before it installs anything)
 kdx doctor --json                 # environment, configuration provenance, modules
 kdx playbook                      # the working guide for the agent (also docs/AGENTS_GUIDE.md, llms.txt)
 kdx ui doctor --json              # what can run here: Node/Bun, browsers, display, container engines
@@ -288,7 +287,7 @@ The package root `__all__` is the public surface, versioned as `CORE_API_VERSION
 (`v2`). Modules import only from the package root:
 
 ```python
-from korodexios_core import CliArgument, CliCommand, ConfigField, IpcRoute, Module
+from kdx_core import CliArgument, CliCommand, ConfigField, IpcRoute, Module
 ```
 
 Additive changes are allowed inside `v2`; anything that breaks an import or a signature

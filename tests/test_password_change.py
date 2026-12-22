@@ -8,11 +8,11 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc import TOKEN_HEADER
-from korodexios_core.kernel.user_passwords import check_password, set_password
-from korodexios_core.modules.web_console.password_change import PASSWORD_CHANGE_PATH
-from korodexios_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc import TOKEN_HEADER
+from kdx_core.kernel.user_passwords import check_password, set_password
+from kdx_core.modules.web_console.password_change import PASSWORD_CHANGE_PATH
+from kdx_core.modules.web_console.password_login import PASSWORD_LOGIN_PATH
 
 from .test_console_token import TOKEN, build, call
 
@@ -178,7 +178,7 @@ def test_the_fresh_cookie_keeps_the_persistence_of_the_session_it_replaces(
 def test_a_sign_in_that_verified_the_old_password_cannot_mint_under_the_new_one(
     chassis: Chassis, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from korodexios_core.modules.web_console import password_login
+    from kdx_core.modules.web_console import password_login
 
     real = password_login.check_password
 

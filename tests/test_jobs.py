@@ -9,10 +9,10 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.cli_contract import CliCommand, CliRequest
-from korodexios_core.kernel.ipc import JOBS_PATH, RPC_PATH, IpcOptions, IpcServer
-from korodexios_core.kernel.jobs import Job, JobLimitError, JobRegistry
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.cli_contract import CliCommand, CliRequest
+from kdx_core.kernel.ipc import JOBS_PATH, RPC_PATH, IpcOptions, IpcServer
+from kdx_core.kernel.jobs import Job, JobLimitError, JobRegistry
 
 from .test_ipc import ipc_chassis
 from .test_ipc_routes import http_call

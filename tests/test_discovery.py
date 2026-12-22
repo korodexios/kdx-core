@@ -5,11 +5,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from korodexios_core.kernel.discovery import ModuleDiscovery, version_satisfies
-from korodexios_core.paths import AppPaths
+from kdx_core.kernel.discovery import ModuleDiscovery, version_satisfies
+from kdx_core.paths import AppPaths
 
 PACKAGE_MODULE = """
-from korodexios_core.kernel.contract import Module
+from kdx_core.kernel.contract import Module
 
 
 class ProbeModule(Module):
@@ -23,7 +23,7 @@ MODULE = ProbeModule()
 
 SOLO_MODULE = '''"""Solo module discovered from a single file."""
 
-from korodexios_core.kernel.contract import Module
+from kdx_core.kernel.contract import Module
 
 
 class SoloModule(Module):
@@ -54,7 +54,7 @@ owner = "tests"
 
 OWN_MODULE = '''"""A plugin that imports the package it lives in."""
 
-from korodexios_core.kernel.contract import Module
+from kdx_core.kernel.contract import Module
 from own_pkg import MARK  # the project package, not installed
 
 
@@ -151,7 +151,7 @@ def test_environment_can_disable_a_module(tmp_path: Path) -> None:
     Precedence is sacred: KDX_MODULES__<name>__ENABLED=false must behave like
     the same key in kdx.yml, so discovery reads it through the typed getter.
     """
-    from korodexios_core.config.layered import LayeredConfig
+    from kdx_core.config.layered import LayeredConfig
 
     plugins = build_plugins(tmp_path / "plugins")
     config_root = tmp_path / "project"
@@ -202,7 +202,7 @@ def test_builtin_heartbeat_is_discovered(paths: AppPaths) -> None:
 
 SOLO_HELPER_MODULE = '''"""Solo module that imports a sibling helper by plain module name."""
 
-from korodexios_core.kernel.contract import Module
+from kdx_core.kernel.contract import Module
 
 from helpers import GREETING
 

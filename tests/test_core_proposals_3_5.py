@@ -8,15 +8,15 @@ from typing import Any
 
 import pytest
 
-from korodexios_core import Chassis, ChassisOptions
-from korodexios_core.exceptions import ModuleContractError
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.kernel.contract import Module, ModuleSpec
-from korodexios_core.kernel.diagnostics import DiagnosticCheck
-from korodexios_core.kernel.mcp import McpServer, command_tools
-from korodexios_core.kernel.mcp_outcomes import with_outcome
-from korodexios_core.kernel.registry import RegisteredModule
-from korodexios_core.modules.mcp_server.health import health_summary, health_tool
+from kdx_core import Chassis, ChassisOptions
+from kdx_core.exceptions import ModuleContractError
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.contract import Module, ModuleSpec
+from kdx_core.kernel.diagnostics import DiagnosticCheck
+from kdx_core.kernel.mcp import McpServer, command_tools
+from kdx_core.kernel.mcp_outcomes import with_outcome
+from kdx_core.kernel.registry import RegisteredModule
+from kdx_core.modules.mcp_server.health import health_summary, health_tool
 
 from .test_mcp import rpc
 

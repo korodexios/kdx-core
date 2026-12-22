@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-import korodexios_core
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
+import kdx_core
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
 from tests.conftest import PROJECT_CONFIG
 from tests.test_ipc import ipc_chassis
 
@@ -106,9 +106,9 @@ def test_exit_codes_are_pinned() -> None:
 
 def test_frozen_functions_keep_their_signatures() -> None:
     functions = {
-        name: str(inspect.signature(getattr(korodexios_core, name)))
-        for name in sorted(korodexios_core.__all__)
-        if inspect.isfunction(getattr(korodexios_core, name))
+        name: str(inspect.signature(getattr(kdx_core, name)))
+        for name in sorted(kdx_core.__all__)
+        if inspect.isfunction(getattr(kdx_core, name))
     }
     assert functions, "the package root exports no function"
     check("api-signatures", functions)

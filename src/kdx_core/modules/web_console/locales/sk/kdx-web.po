@@ -1,0 +1,2182 @@
+# Translation of the kdx-web domain into sk.
+msgid ""
+msgstr ""
+"Language: sk
+"
+"Content-Type: text/plain; charset=UTF-8
+"
+
+#: static/index.html
+msgid "Audit"
+msgstr "Audit"
+
+#: static/index.html
+msgid "Cancel"
+msgstr "Zrušiť"
+
+#: static/index.html
+msgid "Commands"
+msgstr "Príkazy"
+
+#: static/index.html
+msgid "Config"
+msgstr "Konfigurácia"
+
+#: static/index.html
+msgid "Connect"
+msgstr "Pripojiť"
+
+#: static/index.html
+msgid "Diagnostics"
+msgstr "Diagnostika"
+
+#: static/index.html
+msgid "Events"
+msgstr "Udalosti"
+
+#: static/index.html
+msgid "Language"
+msgstr "Jazyk"
+
+#: static/index.html
+msgid "Logs"
+msgstr "Logy"
+
+#: static/index.html
+msgid "Modules"
+msgstr "Moduly"
+
+#: static/index.html
+msgid "No records yet."
+msgstr "Zatiaľ žiadne záznamy."
+
+#: static/index.html
+msgid "Overview"
+msgstr "Prehľad"
+
+#: static/index.html
+msgid "Pick a command on the left. Every module command appears here automatically, with a form built from its declared arguments."
+msgstr "Vyberte príkaz vľavo. Každý príkaz modulu sa tu objaví automaticky s formulárom zostaveným z jeho argumentov."
+
+#: static/index.html
+msgid "Re-read configuration (kdx reload)"
+msgstr "Znova načítať konfiguráciu (kdx reload)"
+
+#: static/index.html
+msgid "Refresh"
+msgstr "Obnoviť"
+
+#: static/index.html
+msgid "Refresh everything"
+msgstr "Obnoviť všetko"
+
+#: static/index.html
+msgid "Reload config"
+msgstr "Načítať konfiguráciu"
+
+#: static/index.html
+msgid "Run"
+msgstr "Spustiť"
+
+#: static/index.html
+msgid "Scheduled tasks"
+msgstr "Plánované úlohy"
+
+#: static/index.html
+msgid "Session token needed"
+msgstr "Treba token relácie"
+
+#: static/index.html
+msgid "Stop daemon"
+msgstr "Zastaviť démona"
+
+#: static/index.html
+msgid "Stop the daemon (exit 0)"
+msgstr "Zastaviť démona (exit 0)"
+
+#: static/index.html
+msgid "action"
+msgstr "akcia"
+
+#: static/index.html
+msgid "changes"
+msgstr "mení"
+
+#: static/index.html
+msgid "command"
+msgstr "príkaz"
+
+#: static/index.html
+msgid "commands"
+msgstr "príkazy"
+
+#: static/index.html
+msgid "connecting…"
+msgstr "pripájanie…"
+
+#: static/index.html
+msgid "daemon is stopping"
+msgstr "démon sa zastavuje"
+
+#: static/index.html
+msgid "description"
+msgstr "popis"
+
+#: static/index.html
+msgid "event"
+msgstr "udalosť"
+
+#: static/index.html
+msgid "failures"
+msgstr "zlyhania"
+
+#: static/index.html
+msgid "filter"
+msgstr "filter"
+
+#: static/index.html
+msgid "filter audit"
+msgstr "filtrovať audit"
+
+#: static/index.html
+msgid "filter by user, action, command"
+msgstr "filtrovať podľa používateľa, akcie, príkazu"
+
+#: static/index.html
+msgid "filter commands"
+msgstr "filtrovať príkazy"
+
+#: static/index.html
+msgid "filter events"
+msgstr "filtrovať udalosti"
+
+#: static/index.html
+msgid "filter keys"
+msgstr "filtrovať kľúče"
+
+#: static/index.html
+msgid "filter keys, e.g. core.ipc."
+msgstr "filtrovať kľúče, napr. core.ipc."
+
+#: static/index.html
+msgid "filter log lines"
+msgstr "filtrovať riadky logu"
+
+#: static/index.html
+msgid "follow"
+msgstr "sledovať"
+
+#: static/index.html
+msgid "from"
+msgstr "odkiaľ"
+
+#: static/index.html
+msgid "interval"
+msgstr "interval"
+
+#: static/index.html
+msgid "key"
+msgstr "kľúč"
+
+#: static/index.html
+msgid "last error"
+msgstr "posledná chyba"
+
+#: static/index.html
+msgid "lines"
+msgstr "riadky"
+
+#: static/index.html
+msgid "module"
+msgstr "modul"
+
+#: static/index.html
+msgid "name"
+msgstr "názov"
+
+#: static/index.html
+msgid "no module commands"
+msgstr "žiadne príkazy modulov"
+
+#: static/index.html
+msgid "offline"
+msgstr "offline"
+
+#: static/index.html
+msgid "origin"
+msgstr "pôvod"
+
+#: static/index.html
+msgid "outcome"
+msgstr "výsledok"
+
+#: static/index.html
+msgid "pause"
+msgstr "pozastaviť"
+
+#: static/index.html
+msgid "payload"
+msgstr "dáta"
+
+#: static/index.html
+msgid "precedence: CLI > environment > kdx.local.yml > kdx.yml > defaults; secrets are masked"
+msgstr "poradie: CLI > prostredie > kdx.local.yml > kdx.yml > predvolené; tajné hodnoty sú zamaskované"
+
+#: static/index.html
+msgid "reloaded: nothing changed"
+msgstr "načítané znova: nič sa nezmenilo"
+
+#: static/index.html
+msgid "running"
+msgstr "beží"
+
+#: static/index.html
+msgid "runs"
+msgstr "behy"
+
+#: static/index.html
+msgid "show routine (tick, heartbeat, tasks)"
+msgstr "zobraziť rutinné (tick, heartbeat, úlohy)"
+
+#: static/index.html
+msgid "source"
+msgstr "zdroj"
+
+#: static/index.html
+msgid "starting…"
+msgstr "spúšťa sa…"
+
+#: static/index.html
+msgid "state"
+msgstr "stav"
+
+#: static/index.html
+msgid "task"
+msgstr "úloha"
+
+#: static/index.html
+msgid "terminal"
+msgstr "terminál"
+
+#: static/index.html
+msgid "time"
+msgstr "čas"
+
+#: static/index.html
+msgid "token"
+msgstr "token"
+
+#: static/index.html
+msgid "user"
+msgstr "používateľ"
+
+#: static/index.html
+msgid "value"
+msgstr "hodnota"
+
+#: static/index.html
+msgid "version"
+msgstr "verzia"
+
+#: static/index.html
+msgid "who this token belongs to"
+msgstr "komu patrí tento token"
+
+#: static/modules.js static/index.html
+msgid "Customize"
+msgstr "Prispôsobiť"
+
+#: static/modules.js static/index.html
+msgid "Rename, hide and reorder tabs and panels; add your own buttons"
+msgstr "Premenovať, skryť a preusporiadať karty a panely; pridať vlastné tlačidlá"
+
+#: static/modules.js static/index.html
+msgid "Shortcuts"
+msgstr "Skratky"
+
+#: static/modules.js static/index.html
+msgid "Your shortcuts"
+msgstr "Vaše skratky"
+
+#: static/modules.js static/index.html
+msgid "Add a shortcut"
+msgstr "Pridať skratku"
+
+#: static/modules.js static/index.html
+msgid "button label"
+msgstr "názov tlačidla"
+
+#: static/modules.js static/index.html
+msgid "arguments, e.g. days=30, dry_run=true"
+msgstr "argumenty, napr. days=30, dry_run=true"
+
+#: static/modules.js static/index.html
+msgid "Ask before running"
+msgstr "Opýtať sa pred spustením"
+
+#: static/modules.js static/index.html
+msgid "Add"
+msgstr "Pridať"
+
+#: static/modules.js static/index.html
+msgid "Pinned defaults"
+msgstr "Pripnuté predvolené hodnoty"
+
+#: static/modules.js static/index.html
+msgid "Reset layout"
+msgstr "Obnoviť rozloženie"
+
+#: static/modules.js static/index.html
+msgid "Forget the remembered layout, labels, shortcuts and form values (pinned defaults stay)"
+msgstr "Zabudnúť zapamätané rozloženie, názvy, skratky a hodnoty formulárov (pripnuté predvolené hodnoty ostanú)"
+
+#: static/modules.js static/index.html
+msgid "Up"
+msgstr "Hore"
+
+#: static/modules.js static/index.html
+msgid "Down"
+msgstr "Dole"
+
+#: static/modules.js static/index.html
+msgid "Show"
+msgstr "Zobraziť"
+
+#: static/modules.js static/index.html
+msgid "Hide"
+msgstr "Skryť"
+
+#: static/modules.js static/index.html
+msgid "Remove"
+msgstr "Odstrániť"
+
+#: static/modules.js static/index.html
+msgid "Save as default"
+msgstr "Uložiť ako predvolené"
+
+#: static/modules.js static/index.html
+msgid "Restore defaults"
+msgstr "Obnoviť predvolené"
+
+#: static/modules.js static/index.html
+msgid "Clear default"
+msgstr "Zrušiť predvolené"
+
+#: static/modules.js static/index.html
+msgid "Nothing to show."
+msgstr "Nie je čo zobraziť."
+
+#: static/modules.js static/index.html
+msgid "No shortcuts yet. Use Customize, then add one below."
+msgstr "Zatiaľ žiadne skratky. Zapnite Prispôsobiť a pridajte ju nižšie."
+
+#: static/modules.js static/index.html
+msgid "No pinned defaults."
+msgstr "Žiadne pripnuté predvolené hodnoty."
+
+#: static/modules.js static/index.html
+msgid "Default saved"
+msgstr "Predvolené uložené"
+
+#: static/modules.js static/index.html
+msgid "Layout reset"
+msgstr "Rozloženie obnovené"
+
+#: static/modules.js static/index.html
+msgid "Click again to run"
+msgstr "Kliknite znova na spustenie"
+
+#: static/modules.js static/index.html
+msgid "Click again to reset"
+msgstr "Kliknite znova na obnovenie"
+
+#: static/modules.js static/index.html
+msgid "this command is not available to you here"
+msgstr "tento príkaz tu nie je pre vás dostupný"
+
+#: static/modules.js static/index.html
+msgid "unknown command"
+msgstr "neznámy príkaz"
+
+#: static/modules.js
+msgid "Details"
+msgstr "Podrobnosti"
+
+#: static/modules.js
+msgid "Close"
+msgstr "Zavrieť"
+
+#: static/modules.js
+msgid "Reset"
+msgstr "Obnoviť pôvodné"
+
+#: static/modules.js
+msgid "Save changes"
+msgstr "Uložiť zmeny"
+
+#: static/modules.js
+msgid "Nothing changed"
+msgstr "Nič sa nezmenilo"
+
+#: static/modules.js
+msgid "Settings saved"
+msgstr "Nastavenia uložené"
+
+#: static/modules.js
+msgid "applies live"
+msgstr "platí hneď"
+
+#: static/modules.js
+msgid "needs restart"
+msgstr "vyžaduje reštart"
+
+#: static/modules.js
+msgid "overridden by environment or CLI"
+msgstr "prepísané prostredím alebo CLI"
+
+#: static/modules.js
+msgid "secret: set it in .env"
+msgstr "tajné: nastavte v .env"
+
+#: static/modules.js
+msgid "applied now"
+msgstr "použité hneď"
+
+#: static/modules.js
+msgid "saved; needs a restart"
+msgstr "uložené; vyžaduje reštart"
+
+#: static/modules.js
+msgid "saved, but a higher layer still wins"
+msgstr "uložené, ale vyššia vrstva stále víťazí"
+
+#: static/modules.js
+msgid "saved"
+msgstr "uložené"
+
+#: static/modules.js
+msgid "No declared settings."
+msgstr "Žiadne deklarované nastavenia."
+
+#: static/modules.js
+msgid "Saving needs the admin role."
+msgstr "Ukladanie vyžaduje rolu admin."
+
+#: static/shell.js
+msgid "Search"
+msgstr "Hľadať"
+
+#: static/shell.js
+msgid "Command palette"
+msgstr "Paleta príkazov"
+
+#: static/shell.js
+msgid "Command palette (Ctrl+K)"
+msgstr "Paleta príkazov (Ctrl+K)"
+
+#: static/shell.js
+msgid "Show or hide panels"
+msgstr "Zobraziť alebo skryť panely"
+
+#: static/shell.js
+msgid "Theme"
+msgstr "Téma"
+
+#: static/shell.js
+msgid "Classic console"
+msgstr "Klasická konzola"
+
+#: static/shell.js
+msgid "The classic console: commands, logs, config, events"
+msgstr "Klasická konzola: príkazy, logy, konfigurácia, udalosti"
+
+#: static/shell.js
+msgid "Areas"
+msgstr "Oblasti"
+
+#: static/shell.js
+msgid "Side list"
+msgstr "Bočný zoznam"
+
+#: static/shell.js
+msgid "Collapse all"
+msgstr "Zbaliť všetko"
+
+#: static/shell.js
+msgid "Resize side list. Arrow keys change the width, double click resets"
+msgstr "Zmeniť veľkosť bočného zoznamu. Šípky menia šírku, dvojklik vráti pôvodnú"
+
+#: static/shell.js
+msgid "Main surface"
+msgstr "Hlavná plocha"
+
+#: static/shell.js
+msgid "Resize bottom panel. Arrow keys change the height, double click resets"
+msgstr "Zmeniť veľkosť spodného panela. Šípky menia výšku, dvojklik vráti pôvodnú"
+
+#: static/shell.js
+msgid "Bottom panel"
+msgstr "Spodný panel"
+
+#: static/shell.js
+msgid "Docked"
+msgstr "Pripnuté"
+
+#: static/shell.js
+msgid "Resize inspector. Arrow keys change the width, double click resets"
+msgstr "Zmeniť veľkosť inspektora. Šípky menia šírku, dvojklik vráti pôvodnú"
+
+#: static/shell.js
+msgid "Inspector"
+msgstr "Inspektor"
+
+#: static/shell.js
+msgid "Open the shell with \"kdx ui --shell\", or paste a token."
+msgstr "Otvorte shell príkazom \"kdx ui --shell\" alebo vložte token."
+
+#: static/shell.js
+msgid "Type to find an area, a panel or an action"
+msgstr "Píšte a nájdite oblasť, panel alebo akciu"
+
+#: static/shell.js
+msgid "Keyboard shortcuts"
+msgstr "Klávesové skratky"
+
+#: static/shell.js
+msgid "Ribbon"
+msgstr "Ikonový pruh"
+
+#: static/shell.js
+msgid "Split view (Ctrl+\\)"
+msgstr "Rozdelené zobrazenie (Ctrl+\\)"
+
+#: static/shell.js
+msgid "Focus: hide or show all panels"
+msgstr "Sústredenie: skryť alebo zobraziť všetky panely"
+
+#: static/shell.js
+msgid "Expand or shrink the ribbon"
+msgstr "Rozbaliť alebo zbaliť ikonový pruh"
+
+#: static/shell.js
+msgid "Panels"
+msgstr "Panely"
+
+#: static/shell.js
+msgid "Classic console (commands, events, audit)"
+msgstr "Klasická konzola (príkazy, udalosti, audit)"
+
+#: static/shell.js
+msgid "This area declares nothing to list."
+msgstr "Táto oblasť nedeklaruje nič na vypísanie."
+
+#: static/shell.js
+msgid "Loading…"
+msgstr "Načítava sa…"
+
+#: static/shell.js
+msgid "Nothing here."
+msgstr "Tu nič nie je."
+
+
+#: static/shell.js
+msgid "Close {title}"
+msgstr "Zavrieť {title}"
+
+#: static/shell.js
+msgid "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code."
+msgstr "Vyberte niečo v bočnom zozname. Každý panel, ktorý modul deklaruje v tabuľke [ui], sa objaví tu, bez GUI kódu."
+
+
+#: static/shell.js
+msgid "Unknown panel type {type}."
+msgstr "Neznámy typ panela {type}."
+
+#: static/shell.js
+msgid "Click again to cancel"
+msgstr "Kliknite znova pre zrušenie"
+
+#: static/shell.js
+msgid "unknown command: {command}"
+msgstr "neznámy príkaz: {command}"
+
+#: static/shell.js
+msgid "(default)"
+msgstr "(predvolené)"
+
+#: static/shell.js
+msgid "default: {value}"
+msgstr "predvolené: {value}"
+
+#: static/shell.js
+msgid "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/. In the terminal: kdx ui theme list | set | check."
+msgstr "Témy sú súbory CSS tokenov: zabudované, <project>/themes/ a data/ui/themes/. V termináli: kdx ui theme list | set | check."
+
+#: static/shell.js
+msgid "Drag a splitter, or focus it and use the arrow keys. In the terminal: kdx ui layout show | set | reset."
+msgstr "Potiahnite oddeľovač, alebo ho zaostrite a použite šípky. V termináli: kdx ui layout show | set | reset."
+
+#: static/shell.js
+msgid "{pane} (px)"
+msgstr "{pane} (px)"
+
+#: static/shell.js
+msgid "{pane} size"
+msgstr "veľkosť: {pane}"
+
+#: static/shell.js
+msgid "side"
+msgstr "bočný zoznam"
+
+#: static/shell.js
+msgid "bottom"
+msgstr "spodný panel"
+
+#: static/shell.js
+msgid "inspector"
+msgstr "inspektor"
+
+#: static/shell.js
+msgid "Area"
+msgstr "Oblasť"
+
+#: static/shell.js
+msgid "Panel"
+msgstr "Panel"
+
+#: static/shell.js
+msgid "View"
+msgstr "Zobrazenie"
+
+#: static/shell.js
+msgid "Help"
+msgstr "Pomoc"
+
+#: static/shell.js
+msgid "Show or hide the ribbon"
+msgstr "Zobraziť alebo skryť ikonový pruh"
+
+#: static/shell.js
+msgid "Show or hide the side list"
+msgstr "Zobraziť alebo skryť bočný zoznam"
+
+#: static/shell.js
+msgid "Show or hide the bottom panel"
+msgstr "Zobraziť alebo skryť spodný panel"
+
+#: static/shell.js
+msgid "Show or hide the inspector"
+msgstr "Zobraziť alebo skryť inspektor"
+
+#: static/shell.js
+msgid "Split view: off, side by side, stacked"
+msgstr "Rozdelené zobrazenie: vypnuté, vedľa seba, pod sebou"
+
+#: static/shell.js
+msgid "Theme: {name}"
+msgstr "Téma: {name}"
+
+#: static/shell.js
+msgid "Nothing matches."
+msgstr "Nič nevyhovuje."
+
+#: static/shell.js
+msgid "Split the main surface: off, side by side, stacked"
+msgstr "Rozdeliť hlavnú plochu: vypnuté, vedľa seba, pod sebou"
+
+#: static/shell.js
+msgid "This list"
+msgstr "Tento zoznam"
+
+#: static/shell.js
+msgid "Close the palette or this list"
+msgstr "Zavrieť paletu alebo tento zoznam"
+
+#: static/shell.js
+msgid "Resize a focused splitter by 12 px"
+msgstr "Zmeniť veľkosť zaostreného oddeľovača o 12 px"
+
+#: static/shell.js
+msgid "Arrow keys"
+msgstr "Šípky"
+
+#: static/shell.js
+msgid "layout not saved: {reason}"
+msgstr "rozloženie sa neuložilo: {reason}"
+
+#: static/shell.js
+msgid "layout saved"
+msgstr "rozloženie uložené"
+
+#: static/shell.js
+msgid "theme: {name}"
+msgstr "téma: {name}"
+
+#: static/shell.js
+msgid "anonymous"
+msgstr "anonymný"
+
+#: static/shell.js
+msgid "System"
+msgstr "Systém"
+
+#: static/shell.js
+msgid "Settings"
+msgstr "Nastavenia"
+
+#: static/shell.js
+msgid "Status"
+msgstr "Stav"
+
+#: static/shell.js
+msgid "Appearance"
+msgstr "Vzhľad"
+
+#: static/shell.js
+msgid "Layout"
+msgstr "Rozloženie"
+
+#: static/shell.js
+msgid "{count} items"
+msgstr "{count} položiek"
+
+#: static/shell.js
+msgid "{count} keys"
+msgstr "{count} kľúčov"
+
+#: static/shell.html
+msgid "Show the side list"
+msgstr "Zobraziť zoznam"
+
+#: static/shell.html
+msgid "Back"
+msgstr "Späť"
+
+#: static/token-store.js
+msgid "Remember"
+msgstr "Zapamätať"
+
+#: static/token-store.js
+msgid "Forget"
+msgstr "Zabudnúť"
+
+#: static/token-store.js
+msgid "Token forgotten."
+msgstr "Token zabudnutý."
+
+#: static/token-store.js
+msgid "until I forget it"
+msgstr "kým ho nezabudnem"
+
+#: static/token-store.js
+msgid "7 days"
+msgstr "7 dní"
+
+#: static/token-store.js
+msgid "12 hours"
+msgstr "12 hodín"
+
+#: static/token-store.js
+msgid "this tab only"
+msgstr "len táto karta"
+
+#: static/token-store.js
+msgid "do not remember"
+msgstr "nepamätať"
+
+#: app tiers (web/src)
+msgid "Sign in"
+msgstr "Prihlásiť sa"
+
+#: app tiers (web/src)
+msgid "Paste the token from 'kdx ui --no-browser' or var/chassis.ipc."
+msgstr "Vložte token z 'kdx ui --no-browser' alebo z var/chassis.ipc."
+
+#: app tiers (web/src)
+msgid "Settings are edited in the built-in console or in the terminal:"
+msgstr "Nastavenia sa upravujú vo vstavanej konzole alebo v termináli:"
+
+msgid "Connection"
+msgstr "Pripojenie"
+
+msgid "Go to Home"
+msgstr "Prejsť na Domov"
+
+msgid "View: panes, theme, language"
+msgstr "Zobrazenie: panely, téma, jazyk"
+
+msgid "Connection details"
+msgstr "Podrobnosti pripojenia"
+
+msgid "Content"
+msgstr "Obsah"
+
+msgid "Second pane"
+msgstr "Druhý panel"
+
+msgid "Open screens"
+msgstr "Otvorené obrazovky"
+
+#: static/shell-builtin.js
+msgid "Home"
+msgstr "Domov"
+
+#: static/shell-builtin.js
+msgid "Activity"
+msgstr "Aktivita"
+
+#: static/shell-builtin.js
+msgid "Jobs"
+msgstr "Úlohy"
+
+#: static/shell-builtin.js
+msgid "Daemon"
+msgstr "Démon"
+
+#: static/shell-builtin.js
+msgid "Errors: {errors} · warnings: {warnings}"
+msgstr "Chyby: {errors} · varovania: {warnings}"
+
+#: static/shell-builtin.js
+msgid "Tasks: {count} · failed: {failures}"
+msgstr "Úlohy: {count} · zlyhané: {failures}"
+
+#: static/shell-builtin.js
+msgid "Served: {served} · errors: {errors}"
+msgstr "Vybavené: {served} · chyby: {errors}"
+
+#: static/shell-builtin.js
+msgid "Name"
+msgstr "Názov"
+
+#: static/shell-builtin.js
+msgid "Version"
+msgstr "Verzia"
+
+#: static/shell-builtin.js
+msgid "State"
+msgstr "Stav"
+
+#: static/shell-builtin.js
+msgid "Up for"
+msgstr "Beží"
+
+#: static/shell-builtin.js
+msgid "Control plane"
+msgstr "Riadiaca rovina"
+
+#: static/shell-builtin.js
+msgid "Memory"
+msgstr "Pamäť"
+
+#: static/shell-builtin.js
+msgid "Requests"
+msgstr "Požiadavky"
+
+#: static/shell-builtin.js
+msgid "Reloaded: {keys}"
+msgstr "Znovu načítané: {keys}"
+
+#: static/shell-builtin.js
+msgid "Reloaded: nothing changed"
+msgstr "Znovu načítané: nič sa nezmenilo"
+
+#: static/shell-builtin.js
+msgid "Click again to stop the daemon"
+msgstr "Kliknite znova a démon sa zastaví"
+
+#: static/shell-builtin.js
+msgid "The daemon is stopping"
+msgstr "Démon sa zastavuje"
+
+#: static/shell-builtin.js
+msgid "Filter keys"
+msgstr "Filtrovať kľúče"
+
+#: static/shell-builtin.js
+msgid "(empty)"
+msgstr "(prázdne)"
+
+#: static/shell-builtin.js
+msgid "Filter lines"
+msgstr "Filtrovať riadky"
+
+#: static/shell-builtin.js
+msgid "{count} received"
+msgstr "prijaté: {count}"
+
+#: static/shell-builtin.js
+msgid "{count} routine hidden"
+msgstr "skryté bežné: {count}"
+
+#: static/shell-builtin.js
+msgid "Filter events"
+msgstr "Filtrovať udalosti"
+
+#: static/shell-builtin.js
+msgid "Filter records"
+msgstr "Filtrovať záznamy"
+
+#: static/shell-builtin.js
+msgid "Your modules"
+msgstr "Vaše moduly"
+
+#: static/shell-builtin.js
+msgid "Favourites"
+msgstr "Obľúbené"
+
+#: static/shell-builtin.js
+msgid "Your buttons"
+msgstr "Vaše tlačidlá"
+
+#: static/shell-builtin.js
+msgid "Tip: the star beside a screen's title pins it here, and a command form can add itself here as a button."
+msgstr "Tip: hviezdička pri názve obrazovky ju pripne sem a formulár príkazu sa sem môže pridať ako tlačidlo."
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx status, kdx reload, kdx stop."
+msgstr "To isté v termináli: kdx status, kdx reload, kdx stop."
+
+#: static/shell-builtin.js
+msgid "Reload"
+msgstr "Znovu načítať"
+
+#: static/shell-builtin.js
+msgid "No errors and no warnings."
+msgstr "Žiadne chyby ani varovania."
+
+#: static/shell-builtin.js
+msgid "Show notes too"
+msgstr "Ukázať aj poznámky"
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx doctor."
+msgstr "To isté v termináli: kdx doctor."
+
+#: static/shell-builtin.js
+msgid "Secrets are never shown. Change a value in a module's Settings panel, or in a terminal: kdx config set KEY VALUE."
+msgstr "Tajomstvá sa nikdy neukazujú. Hodnotu zmeníte na paneli Nastavenia modulu alebo v termináli: kdx config set KEY VALUE."
+
+#: static/shell-builtin.js
+msgid "Lines"
+msgstr "Riadky"
+
+#: static/shell-builtin.js
+msgid "Follow"
+msgstr "Sledovať"
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx logs -n 200 (add -f to follow)."
+msgstr "To isté v termináli: kdx logs -n 200 (s -f sleduje ďalej)."
+
+#: static/shell-builtin.js
+msgid "Show routine"
+msgstr "Ukázať bežné"
+
+#: static/shell-builtin.js
+msgid "Pause"
+msgstr "Pozastaviť"
+
+#: static/shell-builtin.js
+msgid "Clear"
+msgstr "Vymazať"
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx events."
+msgstr "To isté v termináli: kdx events."
+
+#: static/shell-builtin.js
+msgid "Output"
+msgstr "Výstup"
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx jobs."
+msgstr "To isté v termináli: kdx jobs."
+
+#: static/shell-builtin.js
+msgid "The audit log needs the admin role."
+msgstr "Auditný záznam vyžaduje rolu admin."
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx audit."
+msgstr "To isté v termináli: kdx audit."
+
+#: static/shell-frame.js
+msgid "Split view"
+msgstr "Rozdelené zobrazenie"
+
+#: static/shell-frame.js
+msgid "Off"
+msgstr "Vypnuté"
+
+#: static/shell-frame.js
+msgid "Side by side"
+msgstr "Vedľa seba"
+
+#: static/shell-frame.js
+msgid "Stacked"
+msgstr "Pod sebou"
+
+#: static/shell-frame.js
+msgid "Density"
+msgstr "Hustota"
+
+#: static/shell-frame.js
+msgid "Comfortable"
+msgstr "Pohodlná"
+
+#: static/shell-frame.js
+msgid "Compact"
+msgstr "Kompaktná"
+
+#: static/shell-frame.js
+msgid "{m} min"
+msgstr "{m} min"
+
+#: static/shell-frame.js
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+#: static/shell-frame.js
+msgid "Address"
+msgstr "Adresa"
+
+#: static/shell-frame.js
+msgid "Signed in as"
+msgstr "Prihlásený ako"
+
+#: static/shell-frame.js
+msgid "Same in a terminal:"
+msgstr "To isté v termináli:"
+
+#: static/shell-frame.js
+msgid "Signed out."
+msgstr "Odhlásené."
+
+#: static/shell-frame.js
+msgid "Daemon {state}"
+msgstr "Démon: {state}"
+
+#: static/shell-frame.js
+msgid "Daemon offline"
+msgstr "Démon neodpovedá"
+
+#: static/shell-frame.js
+msgid "up {time}"
+msgstr "beží {time}"
+
+#: static/shell-frame.js
+msgid "All settings"
+msgstr "Všetky nastavenia"
+
+#: static/shell-frame.js
+msgid "Check now"
+msgstr "Skontrolovať teraz"
+
+#: static/shell-frame.js
+msgid "Sign out"
+msgstr "Odhlásiť sa"
+
+#: static/shell-help.js
+msgid "Getting started"
+msgstr "Ako začať"
+
+#: static/shell-help.js
+msgid "Same in a terminal"
+msgstr "To isté v termináli"
+
+#: static/shell-help.js
+msgid "Panels of the {name} module."
+msgstr "Panely modulu {name}."
+
+#: static/shell-help.js
+msgid "The strip on the left lists the areas. Pick one, then pick a screen in the list next to it. Every screen also works from a terminal."
+msgstr "Pás vľavo ukazuje oblasti. Vyberte jednu a potom obrazovku v zozname vedľa. Každá obrazovka funguje aj z terminálu."
+
+#: static/shell-help.js
+msgid "Show the tour again"
+msgstr "Ukázať prehliadku znova"
+
+#: static/shell-help.js
+msgid "Nothing here needs the browser. The same things from a terminal:"
+msgstr "Nič z toho nepotrebuje prehliadač. To isté z terminálu:"
+
+#: static/shell-help.js
+msgid "These are the areas. Home first, then your modules, then the tools: Commands, Activity, System, Settings and Help."
+msgstr "Toto sú oblasti. Najprv Domov, potom vaše moduly, potom nástroje: Príkazy, Aktivita, Systém, Nastavenia a Pomoc."
+
+#: static/shell-help.js
+msgid "This list shows what is inside the chosen area. Pick a line to open it in the middle."
+msgstr "Tento zoznam ukazuje, čo je vo vybranej oblasti. Kliknutím na riadok ho otvoríte v strede."
+
+#: static/shell-help.js
+msgid "Search finds any screen or action. Press Ctrl+K anywhere."
+msgstr "Hľadanie nájde akúkoľvek obrazovku či akciu. Stlačte kdekoľvek Ctrl+K."
+
+#: static/shell-help.js
+msgid "Settings change the look, the language and the layout. Everything is remembered on the daemon."
+msgstr "Nastavenia menia vzhľad, jazyk a rozloženie. Všetko si pamätá démon."
+
+#: static/shell-help.js
+msgid "Help explains each area and shows the same commands for a terminal. That is all; enjoy."
+msgstr "Pomoc vysvetľuje každú oblasť a ukazuje tie isté príkazy pre terminál. To je všetko, príjemnú prácu."
+
+#: static/shell-help.js
+msgid "Skip"
+msgstr "Preskočiť"
+
+#: static/shell-settings.js
+msgid "This colour is hard to see on this theme: contrast {ratio}:1, at least 3:1 is needed."
+msgstr "Táto farba je na tejto téme zle viditeľná: kontrast {ratio}:1, treba aspoň 3:1."
+
+#: static/shell-settings.js
+msgid "Small"
+msgstr "Malé"
+
+#: static/shell-settings.js
+msgid "Normal"
+msgstr "Normálne"
+
+#: static/shell-settings.js
+msgid "Large"
+msgstr "Veľké"
+
+#: static/shell-settings.js
+msgid "Name for {name}"
+msgstr "Názov pre {name}"
+
+#: static/shell-settings.js
+msgid "Move {name} up"
+msgstr "Posunúť {name} vyššie"
+
+#: static/shell-settings.js
+msgid "Move {name} down"
+msgstr "Posunúť {name} nižšie"
+
+#: static/shell-settings.js
+msgid "Screens ({count})"
+msgstr "Obrazovky ({count})"
+
+#: static/shell-settings.js
+msgid "Where I left off"
+msgstr "Kde som skončil"
+
+#: static/shell-settings.js
+msgid "Use the theme's colour"
+msgstr "Použiť farbu témy"
+
+#: static/shell-settings.js
+msgid "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/."
+msgstr "Témy sú súbory CSS tokenov: vstavané, <project>/themes/ a data/ui/themes/."
+
+#: static/shell-settings.js
+msgid "Shown"
+msgstr "Zobrazené"
+
+#: static/shell-settings.js
+msgid "Reset the menu"
+msgstr "Obnoviť ponuku"
+
+#: static/shell-settings.js
+msgid "Names beside the icons"
+msgstr "Názvy vedľa ikon"
+
+#: static/shell-settings.js
+msgid "Rename, hide or move an area; open it to rename or hide its screens. An empty name brings back the original."
+msgstr "Oblasť premenujte, skryte alebo presuňte; po otvorení premenujete alebo skryjete jej obrazovky. Prázdny názov vráti pôvodný."
+
+#: static/shell-settings.js
+msgid "Drag a splitter, or focus it and use the arrow keys."
+msgstr "Potiahnite rozdeľovač alebo naň prejdite a použite šípky."
+
+#: static/shell.js
+msgid "Menu"
+msgstr "Ponuka"
+
+#: static/shell.js
+msgid "Home: favourites and buttons"
+msgstr "Domov: obľúbené a tlačidlá"
+
+#: static/shell.js
+msgid "The daemon does not answer. Check that it runs (kdx status in a terminal), then try again."
+msgstr "Démon neodpovedá. Overte, že beží (kdx status v termináli), a skúste znova."
+
+#: static/shell.js
+msgid "This command runs only in a terminal on the daemon's machine. Copy the line below into a terminal there."
+msgstr "Tento príkaz beží len v termináli na počítači démona. Skopírujte riadok nižšie do terminálu tam."
+
+#: static/shell.js
+msgid "This command needs the {role} role; you are {mine}. An admin can change that: kdx users role NAME {role}"
+msgstr "Tento príkaz vyžaduje rolu {role}; vy máte {mine}. Admin to môže zmeniť: kdx users role NAME {role}"
+
+#: static/shell.js
+msgid "This command changes files or state, so Run asks for a second click."
+msgstr "Tento príkaz mení súbory alebo stav, preto Spustiť chce druhé kliknutie."
+
+#: static/shell.js
+msgid "The button is on Home"
+msgstr "Tlačidlo je na Domove"
+
+#: static/shell.js
+msgid "locked"
+msgstr "zamknuté"
+
+#: static/shell.js
+msgid "The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs."
+msgstr "Démon neodpovedá. Stránka to skúša znova každých {seconds} sekúnd; v termináli kdx status povie, či beží."
+
+#: static/shell.js
+msgid "Filter"
+msgstr "Filtrovať"
+
+#: static/shell.js
+msgid "Try again"
+msgstr "Skúsiť znova"
+
+#: static/shell.js
+msgid "Add to Home as a button"
+msgstr "Pridať na Domov ako tlačidlo"
+
+#: static/shell.js
+msgid "Label:"
+msgstr "Popis:"
+
+#: static/shell.js
+msgid "Save"
+msgstr "Uložiť"
+
+#: static/shell.html
+msgid "kdx-core"
+msgstr "kdx-core"
+
+#: static/shell.html
+msgid "Skip to the content"
+msgstr "Preskočiť na obsah"
+
+#: app/react/src/App.tsx
+msgid "The daemon does not answer. The page tries again every 15 seconds; in a terminal, kdx status tells whether it runs."
+msgstr "Démon neodpovedá. Stránka to skúša znova každých 15 sekúnd; v termináli kdx status povie, či beží."
+
+#: app/react/src/App.tsx
+msgid "No module declares a [ui] table yet. Add one to a kdx_module.toml."
+msgstr "Zatiaľ žiadny modul nedeklaruje tabuľku [ui]. Pridajte ju do kdx_module.toml."
+
+#: app/react/src/App.tsx
+msgid "up"
+msgstr "beží"
+
+#: app/react/src/builtin.tsx
+msgid "Modules running"
+msgstr "Bežiace moduly"
+
+#: app/react/src/builtin.tsx
+msgid "Accent colour"
+msgstr "Farba zvýraznenia"
+
+#: app/react/src/builtin.tsx
+msgid "This colour is hard to see on this theme: at least 3:1 is needed."
+msgstr "Táto farba je na tejto téme zle viditeľná: treba kontrast aspoň 3:1."
+
+#: app/react/src/builtin.tsx
+msgid "Text size"
+msgstr "Veľkosť písma"
+
+#: app/react/src/builtin.tsx
+msgid "auto"
+msgstr "automaticky"
+
+#: app/react/src/builtin.tsx
+msgid "Open on"
+msgstr "Otvoriť na"
+
+#: app/react/src/builtin.tsx
+msgid "Name for"
+msgstr "Názov pre"
+
+#: app/react/src/builtin.tsx
+msgid "Show again"
+msgstr "Ukázať znova"
+
+#: static/shell.js
+msgid "Problems"
+msgstr "Problémy"
+
+#: static/shell.js
+msgid "Module"
+msgstr "Modul"
+
+#: static/shell.js
+msgid "What it does"
+msgstr "Čo robí"
+
+#: static/shell.js
+msgid "No modules are loaded."
+msgstr "Nie je načítaný žiadny modul."
+
+#: static/shell.js
+msgid "Origin"
+msgstr "Pôvod"
+
+#: static/shell.js
+msgid "Errors"
+msgstr "Chyby"
+
+#: static/shell.js
+msgid "Warnings"
+msgstr "Varovania"
+
+#: static/shell.js
+msgid "Notes"
+msgstr "Poznámky"
+
+#: static/shell.js
+msgid "Task"
+msgstr "Úloha"
+
+#: static/shell.js
+msgid "Every"
+msgstr "Každých"
+
+#: static/shell.js
+msgid "Runs"
+msgstr "Behy"
+
+#: static/shell.js
+msgid "Failures"
+msgstr "Zlyhania"
+
+#: static/shell.js
+msgid "Last error"
+msgstr "Posledná chyba"
+
+#: static/shell.js
+msgid "Nothing is scheduled."
+msgstr "Nič nie je naplánované."
+
+#: static/shell.js
+msgid "Key"
+msgstr "Kľúč"
+
+#: static/shell.js
+msgid "Value"
+msgstr "Hodnota"
+
+#: static/shell.js
+msgid "From"
+msgstr "Odkiaľ"
+
+#: static/shell.js
+msgid "No key matches."
+msgstr "Žiadny kľúč nevyhovuje."
+
+#: static/shell.js
+msgid "Time"
+msgstr "Čas"
+
+#: static/shell.js
+msgid "Event"
+msgstr "Udalosť"
+
+#: static/shell.js
+msgid "Payload"
+msgstr "Obsah"
+
+#: static/shell.js
+msgid "Only routine ticks so far. Run a command, or tick 'Show routine'."
+msgstr "Zatiaľ len bežné tiknutia. Spustite príkaz alebo zaškrtnite 'Ukázať bežné'."
+
+#: static/shell.js
+msgid "Waiting for the first event…"
+msgstr "Čakám na prvú udalosť…"
+
+#: static/shell.js
+msgid "Job"
+msgstr "Úloha"
+
+#: static/shell.js
+msgid "Command"
+msgstr "Príkaz"
+
+#: static/shell.js
+msgid "By"
+msgstr "Kto"
+
+#: static/shell.js
+msgid "Took"
+msgstr "Trvalo"
+
+#: static/shell.js
+msgid "No commands ran lately. Start one in Commands; it shows up here."
+msgstr "V poslednom čase nebežal žiadny príkaz. Spustite niektorý v Príkazoch; zobrazí sa tu."
+
+#: static/shell.js
+msgid "Who"
+msgstr "Kto"
+
+#: static/shell.js
+msgid "Action"
+msgstr "Akcia"
+
+#: static/shell.js
+msgid "Outcome"
+msgstr "Výsledok"
+
+#: static/shell.js
+msgid "Areas strip"
+msgstr "Pás oblastí"
+
+#: static/shell.js
+msgid "Show all panes"
+msgstr "Ukázať všetky panely"
+
+#: static/shell.js
+msgid "Focus: hide all panes"
+msgstr "Sústredenie: skryť všetky panely"
+
+#: static/shell.js
+msgid "A summary of the daemon: what runs, what needs attention. Start here."
+msgstr "Prehľad démona: čo beží a čo potrebuje pozornosť. Začnite tu."
+
+#: static/shell.js
+msgid "Every command the modules offer, as a form. Each form shows the same line for a terminal."
+msgstr "Každý príkaz, ktorý moduly ponúkajú, ako formulár. Každý formulár ukazuje ten istý riadok pre terminál."
+
+#: static/shell.js
+msgid "What happens right now and lately: the log, live events, commands that ran, and who did what."
+msgstr "Čo sa deje teraz a nedávno: záznam, živé udalosti, spustené príkazy a kto čo urobil."
+
+#: static/shell.js
+msgid "The daemon itself: reload or stop it, its modules, health checks, scheduled tasks and configuration."
+msgstr "Samotný démon: znovu načítanie či zastavenie, jeho moduly, kontroly zdravia, naplánované úlohy a konfigurácia."
+
+#: static/shell.js
+msgid "Make the window yours: theme, language, layout."
+msgstr "Prispôsobte si okno: téma, jazyk, rozloženie."
+
+#: static/shell.js
+msgid "This page: what each area is for, the terminal commands, keyboard shortcuts and the tour."
+msgstr "Táto stránka: na čo je ktorá oblasť, príkazy pre terminál, klávesové skratky a prehliadka."
+
+#: static/shell.js
+msgid "Theme and layout"
+msgstr "Téma a rozloženie"
+
+#: static/shell.js
+msgid "Everything you changed here"
+msgstr "Všetko, čo ste tu zmenili"
+
+#: static/shell.js
+msgid "Done"
+msgstr "Hotovo"
+
+#: static/shell.js
+msgid "Next"
+msgstr "Ďalej"
+
+#: static/shell.js
+msgid "Tour"
+msgstr "Prehliadka"
+
+#: static/shell.js
+msgid "Nothing pinned yet. The star beside a screen's title pins it to Home."
+msgstr "Zatiaľ nič pripnuté. Hviezdička pri názve obrazovky ju pripne na Domov."
+
+#: static/shell.js
+msgid "No buttons yet. A command form can add itself to Home as a button, with the values you typed."
+msgstr "Zatiaľ žiadne tlačidlá. Formulár príkazu sa môže pridať na Domov ako tlačidlo aj so zadanými hodnotami."
+
+#: static/shell.js
+msgid "Saving..."
+msgstr "Ukladám..."
+
+#: static/shell.js
+msgid "Saved"
+msgstr "Uložené"
+
+#: static/shell.js
+msgid "Not saved"
+msgstr "Neuložené"
+
+#: static/shell.js
+msgid "Filter the list"
+msgstr "Filtrovať zoznam"
+
+#: static/shell.js
+msgid "Pinned to Home"
+msgstr "Pripnuté na Domov"
+
+#: static/shell.js
+msgid "Pin to Home"
+msgstr "Pripnúť na Domov"
+
+#: static/shell.js
+msgid "Button label"
+msgstr "Popis tlačidla"
+
+#: static/shell.js (state words)
+msgid "new"
+msgstr "nový"
+
+#: static/shell.js (state words)
+msgid "initialized"
+msgstr "pripravený"
+
+#: static/shell.js (state words)
+msgid "prepared"
+msgstr "nachystaný"
+
+#: static/shell.js (state words)
+msgid "stopped"
+msgstr "zastavený"
+
+#: static/shell.js (state words)
+msgid "failed"
+msgstr "zlyhal"
+
+#: static/shell.js (state words)
+msgid "disabled"
+msgstr "vypnutý"
+
+#: static/shell.js (state words)
+msgid "queued"
+msgstr "vo fronte"
+
+#: static/shell.js (state words)
+msgid "done"
+msgstr "hotovo"
+
+#: static/shell.js (state words)
+msgid "cancelled"
+msgstr "zrušené"
+
+#: static/shell.js (state words)
+msgid "error"
+msgstr "chyba"
+
+#: static/shell.js (state words)
+msgid "warning"
+msgstr "varovanie"
+
+#: static/shell.js (state words)
+msgid "info"
+msgstr "info"
+
+#: static/shell.js (state words)
+msgid "online"
+msgstr "dostupný"
+
+#: static/shell-frame.js
+msgid "Close several tabs"
+msgstr "Zavrieť viac tabov"
+
+#: static/shell-frame.js
+msgid "Tab menu"
+msgstr "Menu tabov"
+
+#: static/shell-frame.js
+msgid "Tabs"
+msgstr "Taby"
+
+#: static/shell-frame.js
+msgid "Keep each opened screen as a tab; off: one screen at a time"
+msgstr "Každú otvorenú obrazovku nechať ako tab; vypnuté: jedna obrazovka naraz"
+
+#: static/shell-frame.js
+msgid "Close this tab"
+msgstr "Zavrieť tento tab"
+
+#: static/shell-frame.js
+msgid "Close the other tabs"
+msgstr "Zavrieť ostatné taby"
+
+#: static/shell-frame.js
+msgid "Close the tabs to the right"
+msgstr "Zavrieť taby vpravo"
+
+#: static/shell-frame.js
+msgid "Close all tabs"
+msgstr "Zavrieť všetky taby"
+
+#: static/shell-frame.js
+msgid "Turn tabs off"
+msgstr "Vypnúť taby"
+
+#: static/shell.js
+msgid "Click a row in a table or an item in the side list: its properties show here."
+msgstr "Kliknite na riadok v tabuľke alebo na položku v bočnom zozname: tu uvidíte jej vlastnosti."
+
+#: static/shell.js
+msgid "Pin to the bottom panel"
+msgstr "Pripnúť do spodného panela"
+
+#: static/shell.js
+msgid "In the bottom panel"
+msgstr "V spodnom paneli"
+
+#: static/shell.js
+msgid "Unpin"
+msgstr "Odopnúť"
+
+#: static/shell.js
+msgid "Take it out of the bottom panel"
+msgstr "Vybrať zo spodného panela"
+
+#: static/shell.js
+msgid "Nothing is pinned here yet. Open a screen and choose Pin to the bottom panel beside its title (or kdx ui layout set --dock AREA/PANEL)."
+msgstr "Zatiaľ tu nie je nič pripnuté. Otvorte obrazovku a pri jej názve zvoľte Pripnúť do spodného panela (alebo kdx ui layout set --dock AREA/PANEL)."
+
+msgid "sealed: type a new value to replace it"
+msgstr "zapečatené: napíšte novú hodnotu, ktorá ju nahradí"
+
+msgid "secret: kept encrypted"
+msgstr "tajomstvo: uložené šifrovane"
+
+msgid "microphone"
+msgstr "mikrofón"
+
+msgid "camera"
+msgstr "kamera"
+
+msgid "screen"
+msgstr "obrazovka"
+
+msgid "location"
+msgstr "poloha"
+
+msgid "in use"
+msgstr "používa sa"
+
+msgid "Click to stop"
+msgstr "Kliknutím zastavíte"
+
+#: static/shell-signin.js
+msgid "This connection is not encrypted"
+msgstr "Toto spojenie nie je šifrované"
+
+#: static/shell-signin.js
+msgid "Others on the network could read your password."
+msgstr "Ostatní v sieti by mohli prečítať vaše heslo."
+
+#: static/shell-signin.js
+msgid "Here, passwords are accepted only over an encrypted connection."
+msgstr "Tu sa heslá prijímajú len cez šifrované spojenie."
+
+#: static/shell-signin.js
+msgid "To turn encryption on, run on the daemon's machine:"
+msgstr "Šifrovanie zapnete na počítači s démonom takto:"
+
+#: static/shell-signin.js
+msgid "then"
+msgstr "potom"
+
+#: static/shell-signin.js
+msgid "Open the encrypted address"
+msgstr "Otvoriť šifrovanú adresu"
+
+#: static/shell-signin.js
+msgid "Welcome"
+msgstr "Vitajte"
+
+#: static/shell-signin.js
+msgid "Create the first account. It is the admin: it can add other people later."
+msgstr "Vytvorte prvý účet. Bude adminom: neskôr môže pridať ďalších ľudí."
+
+#: static/shell-signin.js
+msgid "Your name"
+msgstr "Vaše meno"
+
+#: static/shell-signin.js
+msgid "Small letters and digits; also . _ -"
+msgstr "Malé písmená a číslice; aj . _ -"
+
+#: static/shell-signin.js
+msgid "Password"
+msgstr "Heslo"
+
+#: static/shell-signin.js
+msgid "At least 8 characters."
+msgstr "Aspoň 8 znakov."
+
+#: static/shell-signin.js
+msgid "Password again"
+msgstr "Heslo znova"
+
+#: static/shell-signin.js
+msgid "Show passwords"
+msgstr "Zobraziť heslá"
+
+#: static/shell-signin.js
+msgid "Setup code"
+msgstr "Kód na nastavenie"
+
+#: static/shell-signin.js
+msgid "The 6 digits the daemon shows where it runs. To see them again:"
+msgstr "6 číslic, ktoré démon ukáže tam, kde beží. Znova ich zobrazíte:"
+
+#: static/shell-signin.js
+msgid "Create the account"
+msgstr "Vytvoriť účet"
+
+#: static/shell-signin.js
+msgid "Your account is ready"
+msgstr "Váš účet je pripravený"
+
+#: static/shell-signin.js
+msgid "From now on, sign in with your name and password."
+msgstr "Odteraz sa prihlasujte menom a heslom."
+
+#: static/shell-signin.js
+msgid "Your token, for the CLI and agents; you do not need it to sign in"
+msgstr "Váš token pre CLI a agentov; na prihlásenie ho nepotrebujete"
+
+#: static/shell-signin.js
+msgid "Copy"
+msgstr "Kopírovať"
+
+#: static/shell-signin.js
+msgid "It is shown only this once."
+msgstr "Zobrazí sa len tento raz."
+
+#: static/shell-signin.js
+msgid "Open the console"
+msgstr "Otvoriť konzolu"
+
+#: static/shell-signin.js
+msgid "Show password"
+msgstr "Zobraziť heslo"
+
+#: static/shell-signin.js
+msgid "Remember me"
+msgstr "Zapamätať si ma"
+
+#: static/shell-signin.js
+msgid "No password yet? The admin runs:"
+msgstr "Ešte nemáte heslo? Admin spustí:"
+
+#: static/shell-signin.js
+msgid "Other ways to sign in"
+msgstr "Iné spôsoby prihlásenia"
+
+#: static/shell-signin.js
+msgid "A one-time link"
+msgstr "Jednorazový odkaz"
+
+#: static/shell-signin.js
+msgid "On the daemon's machine, run"
+msgstr "Na počítači s démonom spustite"
+
+#: static/shell-signin.js
+msgid "Open the link it prints within 60 seconds. It works once."
+msgstr "Odkaz, ktorý vypíše, otvorte do 60 sekúnd. Funguje raz."
+
+#: static/shell-signin.js
+msgid "A token"
+msgstr "Token"
+
+#: static/shell-signin.js
+msgid "Token"
+msgstr "Token"
+
+#: static/shell-signin.js
+msgid "An admin makes a token for a new person:"
+msgstr "Admin vytvorí token pre nového človeka:"
+
+#: static/shell-signin.js
+msgid "The daemon does not answer. Check that it runs, then try again."
+msgstr "Démon neodpovedá. Skontrolujte, či beží, a skúste to znova."
+
+#: static/shell-signin.js
+msgid "The daemon answered with error {status}."
+msgstr "Démon odpovedal chybou {status}."
+
+#: static/shell-signin.js
+msgid "One moment…"
+msgstr "Moment…"
+
+#: static/shell-signin.js
+msgid "Wait {seconds} s"
+msgstr "Počkajte {seconds} s"
+
+#: static/shell-signin.js
+msgid "Too many wrong tries. Try again in {seconds} seconds."
+msgstr "Priveľa nesprávnych pokusov. Skúste to znova o {seconds} s."
+
+#: static/shell-signin.js
+msgid "YOUR_NAME"
+msgstr "VASE_MENO"
+
+#: static/shell-signin.js
+msgid "This sign-in link is used up or expired. For a new one, run {command}."
+msgstr "Tento prihlasovací odkaz je už použitý alebo vypršal. Nový získate príkazom {command}."
+
+#: static/shell-signin.js
+msgid "Type a name and a password."
+msgstr "Zadajte meno a heslo."
+
+#: static/shell-signin.js
+msgid "The name may use small letters a-z, digits and . _ - (at most 32), starting with a letter or digit."
+msgstr "Meno môže mať malé písmená a-z, číslice a . _ - (najviac 32) a začína písmenom alebo číslicou."
+
+#: static/shell-signin.js
+msgid "The password needs at least {count} characters."
+msgstr "Heslo musí mať aspoň {count} znakov."
+
+#: static/shell-signin.js
+msgid "The two passwords are not the same."
+msgstr "Heslá sa nezhodujú."
+
+#: static/shell-signin.js
+msgid "Type the 6-digit setup code."
+msgstr "Zadajte 6-miestny kód na nastavenie."
+
+#: static/shell-signin.js
+msgid "The first account already exists. Sign in with it."
+msgstr "Prvý účet už existuje. Prihláste sa ním."
+
+#: static/shell-signin.js
+msgid "Copied."
+msgstr "Skopírované."
+
+#: static/shell-signin.js
+msgid "Selected: copy it with Ctrl+C or a long press."
+msgstr "Označené: skopírujte ho cez Ctrl+C alebo dlhým podržaním."
+
+#: static/shell-signin.js
+msgid "Type your name and password."
+msgstr "Zadajte svoje meno a heslo."
+
+#: static/shell-signin.js
+msgid "Setting to check: {key}"
+msgstr "Nastavenie na kontrolu: {key}"
+
+#: static/shell-signin.js
+msgid "wrong name or password"
+msgstr "Nesprávne meno alebo heslo."
+
+#: static/shell-signin.js
+msgid "the setup code is wrong or missing"
+msgstr "Kód na nastavenie je nesprávny alebo chýba."
+
+#: static/shell-signin.js
+msgid "run 'kdx ui setup-code' on the daemon's machine"
+msgstr "Na počítači s démonom spustite 'kdx ui setup-code'."
+
+#: static/shell-signin.js
+msgid "setup is already done; sign in"
+msgstr "Nastavenie je už hotové; prihláste sa."
+
+#: static/shell-signin.js
+msgid "strict security level: sign in over https only"
+msgstr "Prísna úroveň zabezpečenia: prihlásenie len cez https."
+
+#: static/shell-signin.js
+msgid "serve the console over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in core.ipc.trusted_proxies"
+msgstr "Spustite konzolu cez TLS ('kdx tls init', potom 'kdx run --tls') alebo za proxy uvedenou v core.ipc.trusted_proxies."
+
+#: static/shell-signin.js
+msgid "password sign-in is off"
+msgstr "Prihlásenie heslom je vypnuté."
+
+#: static/shell-signin.js
+msgid "cookie sessions are off"
+msgstr "Relácie cez cookie sú vypnuté."
+
+#: static/shell-signin.js
+msgid "this account was switched off after too many days without use"
+msgstr "Tento účet bol vypnutý po príliš mnohých dňoch bez použitia."
+
+#: static/shell-signin.js
+msgid "an admin switches it on again: kdx users enable NAME"
+msgstr "Admin ho znova zapne: kdx users enable NAME"
+
+#: static/shell-signin.js
+msgid "sign-in links are off"
+msgstr "Prihlasovacie odkazy sú vypnuté."
+
+#: static/shell-signin.js
+msgid "this sign-in link is spent or expired"
+msgstr "Tento prihlasovací odkaz je už použitý alebo vypršal."
+
+#: static/shell-signin.js
+msgid "run 'kdx ui link' for a new one"
+msgstr "Nový získate príkazom 'kdx ui link'."
+
+#: static/shell-signin.js
+msgid "The password must be at least 8 characters long."
+msgstr "Heslo musí mať aspoň 8 znakov."
+
+#: static/shell-signin.js
+msgid "a password is required"
+msgstr "Heslo je povinné."
+
+#: static/shell-settings.js
+msgid "Account"
+msgstr "Účet"
+
+#: static/shell-settings.js
+msgid "Change password"
+msgstr "Zmeniť heslo"
+
+#: static/shell-settings.js
+msgid "Current password"
+msgstr "Súčasné heslo"
+
+#: static/shell-settings.js
+msgid "New password"
+msgstr "Nové heslo"
+
+#: static/shell-settings.js
+msgid "New password again"
+msgstr "Nové heslo znova"
+
+#: static/shell-settings.js
+msgid "Password changed. Your other devices are signed out."
+msgstr "Heslo je zmenené. Ostatné zariadenia sú odhlásené."
+
+#: static/shell-settings.js
+msgid "Signed in as {name}."
+msgstr "Prihlásenie: {name}"
+
+#: static/shell-settings.js
+msgid "Type your current and your new password."
+msgstr "Zadajte súčasné aj nové heslo."
+
+#: static/shell-settings.js
+msgid "The two new passwords are not the same."
+msgstr "Nové heslá sa nezhodujú."
+
+#: static/shell-settings.js
+msgid "wrong password"
+msgstr "Nesprávne heslo."
+
+#: static/shell-settings.js
+msgid "the shared token has no password; create a user"
+msgstr "Spoločný token nemá heslo; vytvorte si používateľa."
+
+#: static/shell.js
+msgid "At least 8 characters. The console does not remember it."
+msgstr "Aspoň 8 znakov. Konzola si ho nepamätá."
+
+#: static/shell.js
+msgid "set"
+msgstr "nastavené"
+
+#: static/shell.js
+msgid "not set"
+msgstr "nenastavené"
+
+#: static/shell-status.js
+msgid "Errors: {n}"
+msgstr "Chyby: {n}"
+
+#: static/shell-status.js
+msgid "Waiting for you: {n}"
+msgstr "Čaká na vás: {n}"
+
+#: static/shell-status.js
+msgid "Warnings: {n}"
+msgstr "Upozornenia: {n}"
+
+#: static/shell-status.js
+msgid "Running: {n}"
+msgstr "Beží: {n}"
+
+#: static/shell-status.js
+msgid "{title}: {list}"
+msgstr "{title}: {list}"
+
+#: static/shell-rows.js
+msgid "View: colour and order of the rows"
+msgstr "Zobrazenie: farba a poradie riadkov"
+
+#: static/shell-rows.js
+msgid "Colour rows by state"
+msgstr "Farebne označiť riadky podľa stavu"
+
+#: static/shell-rows.js
+msgid "Sort rows"
+msgstr "Zoradiť riadky"
+
+#: static/shell-rows.js
+msgid "Original order"
+msgstr "Pôvodné poradie"
+
+#: static/shell-rows.js
+msgid "What waits first"
+msgstr "Čo čaká ako prvé"
+
+#: static/shell-rows.js
+msgid "Longest waiting"
+msgstr "Čaká najdlhšie"
+
+#: static/shell-rows.js
+msgid "State: {state}"
+msgstr "Stav: {state}"
+
+#: static/shell-builtin.js
+msgid "Open {area}"
+msgstr "Otvoriť {area}"
+
+#: static/shell-rows.js
+msgid "Error"
+msgstr "Chyba"
+
+#: static/shell-rows.js
+msgid "Waiting"
+msgstr "Čaká"
+
+#: static/shell-rows.js
+msgid "Warning"
+msgstr "Upozornenie"
+
+#: static/shell-rows.js
+msgid "Running"
+msgstr "Beží"
+
+#: static/shell-rows.js
+msgid "OK"
+msgstr "OK"
+
+#: static/shell-detail.js
+msgid "Technical details ({count})"
+msgstr "Technické údaje ({count})"
+
+#: static/shell-detail.js
+msgid "Show to everyone"
+msgstr "Zobraziť všetkým"
+
+#: static/shell-detail.js
+msgid "Show {field} to everyone"
+msgstr "Zobraziť pole {field} všetkým"
+
+#: static/shell-detail.js
+msgid "Copy {field}"
+msgstr "Kopírovať pole {field}"
+
+#: static/shell-detail.js
+msgid "Copied"
+msgstr "Skopírované"
+
+#: static/shell-detail.js
+msgid "Shown to everyone"
+msgstr "Zobrazené všetkým"
+
+#: static/shell-detail.js
+msgid "Always show technical details"
+msgstr "Vždy zobrazovať technické údaje"
+
+#: static/shell-detail.js
+msgid "{action}: {row}"
+msgstr "{action}: {row}"
+
+#: static/shell-detail.js
+msgid "Filled in from the row."
+msgstr "Vyplnené z riadka."
+
+#: static/shell-detail.js
+msgid "Filled in from the row, or arguments most people leave alone."
+msgstr "Vyplnené z riadka alebo argumenty, ktoré väčšina ľudí nemení."
+
+#: static/shell.js
+msgid "{field} is required."
+msgstr "{field} je povinné."
+
+#: static/shell-detail.js
+msgid "Arguments most people leave alone."
+msgstr "Argumenty, ktoré väčšina ľudí nemení."
+
+#: static/shell-settings.js
+msgid "Status colours"
+msgstr "Farby stavov"
+
+#: static/shell-settings.js
+msgid "Show as a bubble"
+msgstr "Zobraziť ako bublinu"
+
+#: static/shell-settings.js
+msgid "Bubbles show"
+msgstr "Bubliny zobrazujú"
+
+#: static/shell-settings.js
+msgid "Number"
+msgstr "Číslo"
+
+#: static/shell-settings.js
+msgid "Dot"
+msgstr "Bodku"
+
+#: static/shell-settings.js
+msgid "Reset to defaults"
+msgstr "Obnoviť predvolené"
+
+#: static/shell-settings.js
+msgid "This colour is hard to see on the {scheme} theme: contrast {ratio}:1, at least 3:1 is needed."
+msgstr "Túto farbu je na téme {scheme} zle vidieť: kontrast {ratio}:1, treba aspoň 3:1."
+
+#: static/shell-settings.js
+msgid "A colour must stand out on the theme you use (3:1). The icon of each state stays, so colour is never the only sign."
+msgstr "Farba musí vynikať na téme, ktorú používate (3:1). Ikona každého stavu zostáva, takže farba nikdy nie je jediným znakom."
+
+#: static/shell-settings.js
+msgid "Too faint on this theme; the default is used."
+msgstr "Na tejto téme je príliš nevýrazná; použije sa predvolená."
+
+#: static/shell.js
+msgid "more"
+msgstr "viac"
+
+#: static/shell.js
+msgid "less"
+msgstr "menej"
+
+#: static/shell-detail.js
+msgid "Role"
+msgstr "Rola"
+
+#: static/shell-detail.js
+msgid "Kind"
+msgstr "Druh"
+
+#: static/shell-detail.js
+msgid "Max attempts"
+msgstr "Najviac pokusov"
+
+#: static/shell-detail.js
+msgid "Delay"
+msgstr "Odklad"
+
+#: static/shell-detail.js
+msgid "JSON output"
+msgstr "Výstup JSON"
+
+#: static/shell.js
+msgid "Open on its own"
+msgstr "Otvoriť samostatne"
+
+#: static/shell-signin.js
+msgid "You are signed in as {name} ({role})."
+msgstr "Ste prihlásený ako {name} ({role})."
+
+#: static/shell-signin.js
+msgid "You are not signed in."
+msgstr "Nie ste prihlásený."
+
+#: resources/app/vue/src/App.vue
+msgid "There is nothing here for you yet."
+msgstr "Zatiaľ tu pre vás nič nie je."
+
+#: static/shell.html
+msgid "This console is for admins"
+msgstr "Táto konzola je pre adminov"
+
+#: static/shell.html
+msgid "Open the application"
+msgstr "Otvoriť aplikáciu"
+
+#: users_screen.py
+msgid "application only"
+msgstr "len aplikácia"
+
+#: users_screen.py
+msgid "application and console"
+msgstr "aplikácia a konzola"

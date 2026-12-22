@@ -11,11 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc_client import IpcDiscovery
-from korodexios_core.kernel.users import ROLES
-from korodexios_core.security.console_doctor import console_checks
+from kdx_core.cli.entry import main
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc_client import IpcDiscovery
+from kdx_core.kernel.users import ROLES
+from kdx_core.security.console_doctor import console_checks
 
 from .test_console_role import (
     ADMIN_ANYWAY,

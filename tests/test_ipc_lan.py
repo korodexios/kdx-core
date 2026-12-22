@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.ipc import (
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.ipc import (
     DISCOVERY_NAME,
     SHUTDOWN_PATH,
     STATUS_PATH,
@@ -24,7 +24,7 @@ from korodexios_core.kernel.ipc import (
     is_wildcard_host,
     new_token,
 )
-from korodexios_core.paths import AppPaths
+from kdx_core.paths import AppPaths
 
 from .test_ipc import base_args, http_call, ipc_chassis
 

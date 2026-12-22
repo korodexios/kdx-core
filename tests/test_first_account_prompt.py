@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli import first_account_prompt as prompt
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.user_passwords import has_admin
-from korodexios_core.kernel.users import USERS_FILE_NAME, UserStore
+from kdx_core.cli import first_account_prompt as prompt
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.user_passwords import has_admin
+from kdx_core.kernel.users import USERS_FILE_NAME, UserStore
 
 PASSWORD = "correct horse battery"
 WARNING = "Everyone on your network can open this console."

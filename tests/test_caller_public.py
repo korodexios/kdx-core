@@ -6,10 +6,10 @@ from typing import Any
 
 import pytest
 
-import korodexios_core
-from korodexios_core import Caller, CliRequest, IpcRequest, IpcRoute, current_caller
-from korodexios_core.kernel.cli_contract import CliCommand
-from korodexios_core.kernel.ipc import RPC_PATH
+import kdx_core
+from kdx_core import Caller, CliRequest, IpcRequest, IpcRoute, current_caller
+from kdx_core.kernel.cli_contract import CliCommand
+from kdx_core.kernel.ipc import RPC_PATH
 
 from .test_ipc_routes import http_call
 from .test_jobs_cli import Daemon, wait_for
@@ -113,7 +113,7 @@ def test_a_local_invocation_has_no_caller() -> None:
 
 def test_the_package_root_exports_the_caller_api() -> None:
     for name in ("Caller", "current_caller", "acting_as"):
-        assert name in korodexios_core.__all__
-    assert korodexios_core.current_caller() is None
-    with korodexios_core.acting_as(Caller("ada", "admin")):
-        assert korodexios_core.current_caller() == Caller("ada", "admin")
+        assert name in kdx_core.__all__
+    assert kdx_core.current_caller() is None
+    with kdx_core.acting_as(Caller("ada", "admin")):
+        assert kdx_core.current_caller() == Caller("ada", "admin")

@@ -12,7 +12,7 @@ import gettext, json, sys
 calls = []
 real = gettext.find
 gettext.find = lambda *a, **k: (calls.append(1), real(*a, **k))[1]
-from korodexios_core.cli.entry import main
+from kdx_core.cli.entry import main
 code = main(["--home", sys.argv[1], "modules", "list"])
 loaded = [name for name in ("asyncio", "rich.console") if name in sys.modules]
 sys.stderr.write("PROBE " + json.dumps([code, loaded, len(calls)]))

@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from http.server import BaseHTTPRequestHandler
 
-from korodexios_core.kernel import http_guard
-from korodexios_core.kernel.request_tracker import TrackedHTTPServer
+from kdx_core.kernel import http_guard
+from kdx_core.kernel.request_tracker import TrackedHTTPServer
 
 
 def test_the_listen_queue_holds_as_many_clients_as_are_served() -> None:

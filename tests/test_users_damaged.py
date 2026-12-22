@@ -13,12 +13,12 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.user_names import UsersDamaged
-from korodexios_core.kernel.user_passwords import set_password
-from korodexios_core.kernel.users import UserStore
-from korodexios_core.modules.web_console.first_account import SETUP_PATH
-from korodexios_core.modules.web_console.password_change import PASSWORD_CHANGE_PATH
-from korodexios_core.modules.web_console.password_login import (
+from kdx_core.kernel.user_names import UsersDamaged
+from kdx_core.kernel.user_passwords import set_password
+from kdx_core.kernel.users import UserStore
+from kdx_core.modules.web_console.first_account import SETUP_PATH
+from kdx_core.modules.web_console.password_change import PASSWORD_CHANGE_PATH
+from kdx_core.modules.web_console.password_login import (
     PASSWORD_LOGIN_PATH,
     SIGN_IN_INFO_PATH,
 )

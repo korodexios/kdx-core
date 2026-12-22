@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.security import keystore
-from korodexios_core.security.vault import VAULT_NAME, Vault, sealed_layer
+from kdx_core.cli.entry import main
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.security import keystore
+from kdx_core.security.vault import VAULT_NAME, Vault, sealed_layer
 
 from .test_ipc import base_args
 

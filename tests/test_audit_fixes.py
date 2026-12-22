@@ -11,30 +11,30 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli import commands as core_commands
-from korodexios_core.cli.service import _task_xml
-from korodexios_core.cli.systemd_unit import UnitOptions, unit_text
-from korodexios_core.config.layered import (
+from kdx_core.cli import commands as core_commands
+from kdx_core.cli.service import _task_xml
+from kdx_core.cli.systemd_unit import UnitOptions, unit_text
+from kdx_core.config.layered import (
     declare_secret_keys,
     is_secret_key,
     mask_url_credentials,
     redact_for_display,
     redact_value,
 )
-from korodexios_core.config.schema import ConfigField, ConfigSchema
-from korodexios_core.config.unloaded import declare_loaded_modules
-from korodexios_core.kernel.cli_contract import CliRequest
-from korodexios_core.kernel.ipc import (
+from kdx_core.config.schema import ConfigField, ConfigSchema
+from kdx_core.config.unloaded import declare_loaded_modules
+from kdx_core.kernel.cli_contract import CliRequest
+from kdx_core.kernel.ipc import (
     MAX_STREAMS,
     TOKEN_HEADER,
     IpcOptions,
     IpcServer,
     presented_token,
 )
-from korodexios_core.kernel.process import ProcessSupervisor, safe_argv
-from korodexios_core.kernel.queue import JobQueue, worker_identity
-from korodexios_core.kernel.registry import collect_schema
-from korodexios_core.modules.backup_engine.engine import (
+from kdx_core.kernel.process import ProcessSupervisor, safe_argv
+from kdx_core.kernel.queue import JobQueue, worker_identity
+from kdx_core.kernel.registry import collect_schema
+from kdx_core.modules.backup_engine.engine import (
     BackupSettings,
     build_plan,
     execute_plan,
@@ -242,7 +242,7 @@ def test_systemd_unit_escapes_specifiers(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("root", ["C:\\", "C:\\My Projects\\app"])
 def test_task_xml_quotes_arguments_like_the_scheduler_splits_them(root: str) -> None:
-    xml = _task_xml("python.exe", ["-m", "korodexios_core", "--home", root, "run"], Path(root), "x")
+    xml = _task_xml("python.exe", ["-m", "kdx_core", "--home", root, "run"], Path(root), "x")
     arguments = xml.split("<Arguments>", 1)[1].split("</Arguments>", 1)[0]
     if " " in root:
         assert f'"{root}"' in arguments
@@ -257,7 +257,7 @@ def test_locale_extract_writes_lf_catalogues(
 
     The writes are intercepted, so the package's own catalogues are never touched.
     """
-    from korodexios_core.cli.entry import main
+    from kdx_core.cli.entry import main
 
     seen: list[tuple[str, Any]] = []
 
@@ -281,7 +281,7 @@ def test_own_host_names_never_ask_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     """A reverse lookup stalled the first foreign-Host request past a client timeout on macOS."""
     import socket as socket_module
 
-    from korodexios_core.kernel import ipc_hosts as hosts_module
+    from kdx_core.kernel import ipc_hosts as hosts_module
 
     def no_dns(*_args: object) -> str:
         raise AssertionError("the control plane must not ask DNS for its own names")

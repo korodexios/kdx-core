@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from korodexios_core.kernel.ui_manifest import build_manifest
-from korodexios_core.kernel.ui_status import TECHNICAL_PATTERNS
+from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.ui_status import TECHNICAL_PATTERNS
 
 TABLE: dict[str, Any] = {
     "id": "loans",

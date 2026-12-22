@@ -9,20 +9,20 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.cli.surface import ArgparseSurface
-from korodexios_core.cli.ux import UserExperience
-from korodexios_core.cli.wizard import RootWizard
-from korodexios_core.config.defaults import CORE_DEFAULTS
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.cli_contract import (
+from kdx_core.cli.surface import ArgparseSurface
+from kdx_core.cli.ux import UserExperience
+from kdx_core.cli.wizard import RootWizard
+from kdx_core.config.defaults import CORE_DEFAULTS
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.cli_contract import (
     CliArgument,
     CliCommand,
     CliRequest,
     add_command_arguments,
 )
-from korodexios_core.kernel.contract import ModuleSpec
+from kdx_core.kernel.contract import ModuleSpec
 
 NESTING_CONFIG = """
 core:
@@ -245,7 +245,7 @@ class _FakeRegistry:
 
 
 class _FakeContext:
-    app_name = "korodexios"
+    app_name = "kdx"
     registry = _FakeRegistry()
 
 

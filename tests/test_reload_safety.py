@@ -13,10 +13,10 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.exceptions import ConfigurationError
-from korodexios_core.kernel import reload as reload_module
-from korodexios_core.kernel.chassis import RELOAD_EVENT, Chassis, ChassisOptions
-from korodexios_core.kernel.ipc import RELOAD_PATH
+from kdx_core.exceptions import ConfigurationError
+from kdx_core.kernel import reload as reload_module
+from kdx_core.kernel.chassis import RELOAD_EVENT, Chassis, ChassisOptions
+from kdx_core.kernel.ipc import RELOAD_PATH
 
 GOOD = """
 core:

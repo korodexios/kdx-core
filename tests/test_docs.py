@@ -6,11 +6,11 @@ import re
 from pathlib import Path
 from typing import Any
 
-from korodexios_core import CliRequest, ModuleState
-from korodexios_core.cli.init_project import ProjectTemplate, build_files
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.contract import check_contract
-from korodexios_core.paths import AppPaths
+from kdx_core import CliRequest, ModuleState
+from kdx_core.cli.init_project import ProjectTemplate, build_files
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.contract import check_contract
+from kdx_core.paths import AppPaths
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOCS = REPO_ROOT / "docs"
@@ -26,7 +26,7 @@ REQUIRED_DOCS = {
 
 def test_docs_name_the_released_version() -> None:
     """A tag ships docs that name its own version, never the previous one."""
-    source = read(REPO_ROOT / "src/korodexios_core/version.py")
+    source = read(REPO_ROOT / "src/kdx_core/version.py")
     match = re.search('__version__: Final\\[str\\] = "([^"]+)"', source)
     assert match is not None, "version.py must keep the annotated assignment"
     version = match.group(1)
@@ -50,7 +50,7 @@ def probe_project(minimal: bool = False) -> ProjectTemplate:
         package="probe",
         distribution="probe",
         title="Probe",
-        author="Korodexios",
+        author="kdx",
         ecosystem="python",
         minimal=minimal,
         description="Probe chassis.",
@@ -77,7 +77,7 @@ def test_changelog_exists_and_leads_with_unreleased() -> None:
 def test_the_changelog_names_the_app_client_files_by_a_path_that_exists() -> None:
     """A core path names a file in this repo; a project path says it is the project's."""
     section = read(REPO_ROOT / "CHANGELOG.md").split("## [0.11.0]", 1)[1].split("\n## [", 1)[0]
-    core = REPO_ROOT / "src" / "korodexios_core"
+    core = REPO_ROOT / "src" / "kdx_core"
     for path in re.findall(r"`(resources/app/[\w/.-]+\.ts)`", section):
         assert (core / path).is_file(), path
     assert "`resources/app/common/src/kdx/auth.ts`" in section
@@ -314,9 +314,9 @@ def test_bootstrap_leads_with_uv_and_the_new_keys_are_documented() -> None:
         "uv venv",
         "uv sync --extra dev",
         "uv run kdx",
-        "uv tool install korodexios-core",
+        "uv tool install kdx-core",
         "uv pip install",
-        "korodexios-core.git@v",
+        "kdx-core.git@v",
         "uv lock",
         "python3 -m venv",
     ):

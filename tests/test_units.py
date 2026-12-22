@@ -6,8 +6,8 @@ import os
 
 import pytest
 
-from korodexios_core import units
-from korodexios_core.units import (
+from kdx_core import units
+from kdx_core.units import (
     DEFAULT_PAGE_SIZE,
     format_bytes,
     format_duration,

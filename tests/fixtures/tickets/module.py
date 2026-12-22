@@ -5,11 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from korodexios_core.kernel import request_locale, translate
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
-from korodexios_core.kernel.contract import Module
-from korodexios_core.kernel.diagnostics import diagnostic_check
-from korodexios_core.kernel.ipc import IpcRoute
+from kdx_core.kernel import request_locale, translate
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
+from kdx_core.kernel.contract import Module
+from kdx_core.kernel.diagnostics import diagnostic_check
+from kdx_core.kernel.ipc import IpcRoute
 
 COUNTS = {"waiting": 3, "error": 1, "done": 9}
 OPEN = {"waiting": 3, "error": 1, "running": 2, "warning": 120}

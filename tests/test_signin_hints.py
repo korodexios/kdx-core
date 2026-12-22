@@ -11,11 +11,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from korodexios_core.cli.entry import main
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc import IpcRequest
-from korodexios_core.kernel.po import PoEntry, parse_po
-from korodexios_core.modules.web_console.module import (
+from kdx_core.cli.entry import main
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc import IpcRequest
+from kdx_core.kernel.po import PoEntry, parse_po
+from kdx_core.modules.web_console.module import (
     I18N_PATH,
     STATIC_DIR,
     WEB_LOCALES_DIR,
@@ -42,8 +42,8 @@ def sign_in_entries(path: Path) -> list[PoEntry]:
 
 
 def catalogues() -> list[Path]:
-    return [WEB_LOCALES_DIR / "korodexios-web.pot"] + [
-        WEB_LOCALES_DIR / locale / "korodexios-web.po" for locale in LOCALES
+    return [WEB_LOCALES_DIR / "kdx-web.pot"] + [
+        WEB_LOCALES_DIR / locale / "kdx-web.po" for locale in LOCALES
     ]
 
 
@@ -84,10 +84,10 @@ def test_the_command_finder_stops_at_prose_and_catches_a_wrong_command(project_r
 
 
 def test_every_sign_in_string_is_in_every_catalogue_and_complete_in_slovak() -> None:
-    template = {e.msgid for e in sign_in_entries(WEB_LOCALES_DIR / "korodexios-web.pot")}
+    template = {e.msgid for e in sign_in_entries(WEB_LOCALES_DIR / "kdx-web.pot")}
     assert len(template) >= 20, "the sign-in strings are tagged #: static/shell-signin.js"
     for locale in LOCALES:
-        path = WEB_LOCALES_DIR / locale / "korodexios-web.po"
+        path = WEB_LOCALES_DIR / locale / "kdx-web.po"
         done = {e.msgid for e in parse_po(path.read_text(encoding="utf-8")) if e.translated}
         assert template <= done, (locale, sorted(template - done))
 
@@ -99,7 +99,7 @@ def _console(chassis: Chassis) -> WebConsoleModule:
 
 
 def test_a_browser_language_without_a_catalogue_gets_english(project_root: Path) -> None:
-    template = {e.msgid for e in sign_in_entries(WEB_LOCALES_DIR / "korodexios-web.pot")}
+    template = {e.msgid for e in sign_in_entries(WEB_LOCALES_DIR / "kdx-web.pot")}
     assert template
 
     def page(accept: str) -> dict[str, str]:

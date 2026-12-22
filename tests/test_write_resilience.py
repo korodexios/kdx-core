@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core import fsio
-from korodexios_core.fsio import atomic_write_text
-from korodexios_core.kernel.ipc import IpcOptions, IpcServer
+from kdx_core import fsio
+from kdx_core.fsio import atomic_write_text
+from kdx_core.kernel.ipc import IpcOptions, IpcServer
 
 
 def _sharing_violation() -> PermissionError:
@@ -85,7 +85,7 @@ def test_a_failed_discovery_write_leaves_no_listening_port(
     def refuse(*_args: object, **_kwargs: object) -> None:
         raise PermissionError(13, "denied")
 
-    monkeypatch.setattr("korodexios_core.kernel.ipc.atomic_write_text", refuse)
+    monkeypatch.setattr("kdx_core.kernel.ipc.atomic_write_text", refuse)
     server = IpcServer(
         status_fn=dict,
         shutdown_fn=lambda: None,
@@ -158,8 +158,8 @@ def test_a_leftover_sibling_from_a_crash_does_not_block_the_write(tmp_path: Path
 def test_the_first_audit_record_lands_in_a_file_that_is_already_restricted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from korodexios_core.kernel import audit as audit_module
-    from korodexios_core.kernel.audit import AuditLog
+    from kdx_core.kernel import audit as audit_module
+    from kdx_core.kernel.audit import AuditLog
 
     sizes: list[int] = []
 
@@ -176,9 +176,9 @@ def test_the_first_audit_record_lands_in_a_file_that_is_already_restricted(
 
 def test_a_byte_order_mark_does_not_break_a_manifest_or_a_config_file(tmp_path: Path) -> None:
     """Review 2026-11-08, V6: Notepad and some editors prepend U+FEFF to UTF-8 files."""
-    from korodexios_core.config.loaders import read_text
-    from korodexios_core.kernel.discovery import ModuleDiscovery
-    from korodexios_core.paths import AppPaths
+    from kdx_core.config.loaders import read_text
+    from kdx_core.kernel.discovery import ModuleDiscovery
+    from kdx_core.paths import AppPaths
     from tests.test_discovery import MANIFEST, build_plugins
 
     bom = chr(0xFEFF)

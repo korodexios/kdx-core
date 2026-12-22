@@ -5,15 +5,15 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
-from korodexios_core.kernel.browser_features import (
+from kdx_core.kernel.browser_features import (
     FEATURES,
     browser_summary,
     declared,
     policy,
     requested,
 )
-from korodexios_core.kernel.http_files import SECURITY_HEADERS, page_headers
-from korodexios_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.http_files import SECURITY_HEADERS, page_headers
+from kdx_core.kernel.ui_manifest import build_manifest
 
 PANELS = [{"id": "talk", "type": "embed", "src": "/stt/"}]
 

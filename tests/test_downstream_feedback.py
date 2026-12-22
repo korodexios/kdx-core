@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.scaffold import scaffold_module
-from korodexios_core.config.layered import LayeredConfig
-from korodexios_core.kernel.chassis import Chassis, ChassisOptions
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand, add_command_arguments
-from korodexios_core.kernel.i18n import parse_po
-from korodexios_core.kernel.i18n_extract import compose_po, parse_obsolete, render_pot, tidy_po
-from korodexios_core.kernel.process import ProcessError
-from korodexios_core.version import __version__
+from kdx_core.cli.scaffold import scaffold_module
+from kdx_core.config.layered import LayeredConfig
+from kdx_core.kernel.chassis import Chassis, ChassisOptions
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand, add_command_arguments
+from kdx_core.kernel.i18n import parse_po
+from kdx_core.kernel.i18n_extract import compose_po, parse_obsolete, render_pot, tidy_po
+from kdx_core.kernel.process import ProcessError
+from kdx_core.version import __version__
 
 PY = sys.executable
 
@@ -48,12 +48,10 @@ def test_get_bool_opt_distinguishes_unset_from_false() -> None:
     assert unset.get_bool_opt("app.watermark") is None
     assert unset.get_bool("app.watermark") is False
     off = LayeredConfig.load(
-        config_file=None, env_file=None, environ={"KORODEXIOS_APP__WATERMARK": "false"}
+        config_file=None, env_file=None, environ={"KDX_APP__WATERMARK": "false"}
     )
     assert off.get_bool_opt("app.watermark") is False
-    on = LayeredConfig.load(
-        config_file=None, env_file=None, environ={"KORODEXIOS_APP__WATERMARK": "yes"}
-    )
+    on = LayeredConfig.load(config_file=None, env_file=None, environ={"KDX_APP__WATERMARK": "yes"})
     assert on.get_bool_opt("app.watermark") is True
     assert on.get_int_opt("app.missing") is None and on.get_str_opt("app.missing") is None
 
@@ -121,8 +119,8 @@ def test_registry_reports_a_module_claiming_a_core_verb(tmp_path: Path) -> None:
     class Claimant:
         name = "claimant"
 
-    from korodexios_core.kernel.contract import ModuleSpec
-    from korodexios_core.kernel.registry import RegisteredModule
+    from kdx_core.kernel.contract import ModuleSpec
+    from kdx_core.kernel.registry import RegisteredModule
 
     record = RegisteredModule(spec=ModuleSpec(name="claimant"), module=Claimant())
     record.commands = [CliCommand(name="jobs", help="x", handler=lambda request: 0)]

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
+from kdx_core.cli.entry import main
 
 
 @pytest.mark.parametrize(

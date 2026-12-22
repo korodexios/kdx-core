@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
-from korodexios_core.constants import ExitCode
-from korodexios_core.kernel.ui_prefs import PrefsError, PrefsStore, validate_prefs
-from korodexios_core.modules.web_console.module import STATIC_DIR
+from kdx_core.cli.entry import main
+from kdx_core.constants import ExitCode
+from kdx_core.kernel.ui_prefs import PrefsError, PrefsStore, validate_prefs
+from kdx_core.modules.web_console.module import STATIC_DIR
 
 from .test_ipc import base_args
 

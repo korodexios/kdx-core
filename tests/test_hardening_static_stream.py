@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel import http_files
-from korodexios_core.kernel.ipc import IpcRoute, IpcStaticMount
+from kdx_core.kernel import http_files
+from kdx_core.kernel.ipc import IpcRoute, IpcStaticMount
 
 from .test_ipc import make_server
 

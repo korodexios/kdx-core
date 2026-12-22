@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.ipc_client import IpcDiscovery
-from korodexios_core.modules.web_console import addresses
-from korodexios_core.modules.web_console.addresses import reachable_urls
+from kdx_core.kernel.ipc_client import IpcDiscovery
+from kdx_core.modules.web_console import addresses
+from kdx_core.modules.web_console.addresses import reachable_urls
 
 from .test_ipc import base_args
 from .test_ipc_hardening import raw_call, start
@@ -102,7 +102,7 @@ def test_kdx_ui_link_prints_the_lan_address(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from korodexios_core.cli.entry import main
+    from kdx_core.cli.entry import main
 
     path = chassis.ipc.discovery.path
     data = json.loads(Path(path).read_text())

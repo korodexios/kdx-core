@@ -8,19 +8,19 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.scaffold import (
+from kdx_core.cli.scaffold import (
     ScaffoldError,
     pascal_case,
     scaffold_module,
     validate_module_name,
 )
-from korodexios_core.kernel.contract import check_contract
+from kdx_core.kernel.contract import check_contract
 
 
 def project(tmp_path: Path) -> Path:
     """Return a chassis-like project root with a modules dir and a tests dir."""
     root = tmp_path / "project"
-    (root / "korodexios_core" / "modules").mkdir(parents=True)
+    (root / "kdx_core" / "modules").mkdir(parents=True)
     (root / "tests").mkdir()
     return root
 
@@ -40,7 +40,7 @@ def test_validate_module_name_accepts_and_rejects() -> None:
 
 def test_scaffold_writes_a_working_package(tmp_path: Path) -> None:
     root = project(tmp_path)
-    modules = root / "korodexios_core" / "modules"
+    modules = root / "kdx_core" / "modules"
     result = scaffold_module(modules, "demo_plugin", title="Demo plugin.", project_root=root)
     assert [item.name for item in result.created] == [
         "kdx_module.toml",
@@ -61,7 +61,7 @@ def test_scaffold_writes_a_working_package(tmp_path: Path) -> None:
 
 def test_scaffold_refuses_existing_module_without_force(tmp_path: Path) -> None:
     root = project(tmp_path)
-    modules = root / "korodexios_core" / "modules"
+    modules = root / "kdx_core" / "modules"
     scaffold_module(modules, "demo_plugin", project_root=root)
     with pytest.raises(ScaffoldError, match="already holds a module") as excinfo:
         scaffold_module(modules, "demo_plugin", project_root=root)
@@ -81,7 +81,7 @@ def test_scaffold_outside_the_package_skips_the_test_file(tmp_path: Path) -> Non
 def test_a_project_module_cannot_take_a_name_the_core_owns(tmp_path: Path) -> None:
     """Review 2026-11-08, Q3: 'metrics' is a built-in module and 'status' a command."""
     root = project(tmp_path)
-    modules = root / "korodexios_core" / "modules"
+    modules = root / "kdx_core" / "modules"
     for taken in ("metrics", "status", "wiki", "db"):
         with pytest.raises(ScaffoldError) as caught:
             scaffold_module(modules, taken)
@@ -92,7 +92,7 @@ def test_a_project_module_cannot_take_a_name_the_core_owns(tmp_path: Path) -> No
 
 def test_a_prerelease_sorts_below_its_release() -> None:
     """Review 2026-11-08, V1: a module needing >=0.7.0 must not load on 0.7.0rc1."""
-    from korodexios_core.version import parse_version
+    from kdx_core.version import parse_version
 
     assert parse_version("0.7.0rc1").as_tuple() < parse_version("0.7.0").as_tuple()
     assert parse_version("0.7.0").as_tuple() < parse_version("0.7.1").as_tuple()
@@ -102,7 +102,7 @@ def test_a_prerelease_sorts_below_its_release() -> None:
 
 def test_version_info_orders_like_its_own_tuple() -> None:
     """The operators follow as_tuple(): 0.7.2rc1 is below 0.7.2, not above it."""
-    from korodexios_core.version import parse_version
+    from kdx_core.version import parse_version
 
     rc = parse_version("0.7.2rc1")
     release = parse_version("0.7.2")

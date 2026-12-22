@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.entry import main
+from kdx_core.cli.entry import main
 
 SEEDED = ("Makefile", ".github/workflows/*.yml", ".pre-commit-config.yaml", "*.sh", "*.ps1")
 WORDS = r"[a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)*"
-CALL = re.compile(rf"(?:\bkdx|-m korodexios_core|\bkorodexios)\s+({WORDS})")
+CALL = re.compile(rf"(?:\bkdx|-m kdx_core)\s+({WORDS})")
 
 
 def seeded_calls(root: Path) -> set[tuple[str, ...]]:

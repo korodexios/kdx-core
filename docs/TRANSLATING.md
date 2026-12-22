@@ -15,8 +15,8 @@ English in every language, so scripts, docs and support look the same everywhere
 ## Add a language (human or agent)
 
 ```bash
-kdx locale extract            # refresh the template (src/korodexios_core/locales/korodexios.pot)
-kdx locale add de             # create locales/de/korodexios.po from the template
+kdx locale extract            # refresh the template (src/kdx_core/locales/kdx.pot)
+kdx locale add de             # create locales/de/kdx.po from the template
 kdx locale todo de --json     # what is left, with rules and the source location of each string
 # translate every "msgid" into a JSON object {msgid: translation}, then:
 kdx locale apply de answer.json        # validated; --dry-run checks without writing
@@ -45,7 +45,7 @@ batches (`kdx locale todo de --limit 50 --json`).
 
 | English | Slovak | Meaning |
 | --- | --- | --- |
-| chassis | šasi | the core that every Korodexios project is built on |
+| chassis | šasi | the core that every kdx project is built on |
 | daemon | démon | the long-running background process |
 | control plane | riadiaca rovina | the HTTP endpoint the daemon serves |
 | module | modul | a plug-in discovered by the chassis |

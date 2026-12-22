@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.exceptions import InstanceLockError
-from korodexios_core.kernel.instance_lock import InstanceLock, LockHolder, pid_alive
+from kdx_core.exceptions import InstanceLockError
+from kdx_core.kernel.instance_lock import InstanceLock, LockHolder, pid_alive
 
 
 def test_pid_alive_accepts_self_and_rejects_garbage() -> None:
@@ -29,7 +29,7 @@ def test_pid_alive_routes_to_the_windows_probe_on_win32(monkeypatch: pytest.Monk
     routes win32 to the OpenProcess probe, so this test proves the dispatch and
     that the probe's answer (dead -> False) is what flows out.
     """
-    import korodexios_core.kernel.instance_lock as il
+    import kdx_core.kernel.instance_lock as il
 
     monkeypatch.setattr(il.sys, "platform", "win32")
     seen: dict[str, object] = {}
@@ -164,7 +164,7 @@ def test_lock_survives_a_second_process(tmp_path: Path) -> None:
     """A real second process cannot take the lock while the first holds it."""
     script = (
         "import sys;"
-        "from korodexios_core.kernel.instance_lock import InstanceLock;"
+        "from kdx_core.kernel.instance_lock import InstanceLock;"
         "lock = InstanceLock(sys.argv[1], metadata={'label': 'second'});"
         "lock.acquire();"
         "print('acquired')"
@@ -211,7 +211,7 @@ def test_another_process_can_read_who_holds_the_lock(tmp_path: Path) -> None:
         script = (
             "import sys\n"
             "from pathlib import Path\n"
-            "from korodexios_core.kernel.instance_lock import InstanceLock, InstanceLockError\n"
+            "from kdx_core.kernel.instance_lock import InstanceLock, InstanceLockError\n"
             "other = InstanceLock(Path(sys.argv[1]))\n"
             "holder = other.holder()\n"
             "print(holder.label if holder else 'NONE', holder.pid if holder else 0)\n"
@@ -239,7 +239,7 @@ def test_a_blocking_windows_lock_waits_past_msvcrt_ten_tries(
 ) -> None:
     import msvcrt  # type: ignore[import-not-found,unused-ignore]
 
-    from korodexios_core.kernel import instance_lock
+    from kdx_core.kernel import instance_lock
 
     busy = {"left": 15}  # LK_LOCK would have raised after ten
     real = msvcrt.locking

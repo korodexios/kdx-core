@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.ipc import TOKEN_HEADER
-from korodexios_core.kernel.ui_manifest import build_manifest
-from korodexios_core.kernel.user_passwords import check_password
-from korodexios_core.modules.web_console.users_screen import USERS_PATH
+from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.ipc import TOKEN_HEADER
+from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.user_passwords import check_password
+from kdx_core.modules.web_console.users_screen import USERS_PATH
 
 from .test_console_token import TOKEN, build, call
 
@@ -75,7 +75,7 @@ def test_a_viewer_and_an_operator_see_no_users_area(chassis: Chassis) -> None:
 def test_ui_manifest_json_holds_the_panel(
     chassis: Chassis, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from korodexios_core.cli.entry import main
+    from kdx_core.cli.entry import main
 
     assert chassis.paths.root is not None
     code = main(["--home", str(chassis.paths.root), "--no-log-file", "ui", "manifest", "--json"])

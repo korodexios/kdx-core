@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.cli.init_project import init_project, project_from_inputs
+from kdx_core.cli.init_project import init_project, project_from_inputs
 
 REPO = Path(__file__).resolve().parents[1]
-APP = REPO / "src/korodexios_core/resources/app"
-STATIC = REPO / "src/korodexios_core/modules/web_console/static"
+APP = REPO / "src/kdx_core/resources/app"
+STATIC = REPO / "src/kdx_core/modules/web_console/static"
 
 
 def part_three() -> str:

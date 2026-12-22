@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import re
+import subprocess
 from pathlib import Path
 
-from korodexios_core.config.defaults import CORE_DEFAULTS
-from korodexios_core.config.layered import ConfigSource, LayeredConfig
-from korodexios_core.config.loaders import env_prefixes, load_environment, normalize_env_key
-from korodexios_core.constants import (
+from kdx_core.config.defaults import CORE_DEFAULTS
+from kdx_core.config.layered import ConfigSource, LayeredConfig
+from kdx_core.config.loaders import env_prefixes, normalize_env_key
+from kdx_core.constants import (
     CONFIG_CANDIDATES,
     ENV_PREFIX,
     ENV_PREFIX_ALIASES,
@@ -15,7 +17,7 @@ from korodexios_core.constants import (
     LOCAL_CONFIG_CANDIDATES,
     ROOT_MARKER_FILES,
 )
-from korodexios_core.paths import AppPaths
+from kdx_core.paths import AppPaths
 
 PRIMARY_YAML = """
 core:
@@ -43,30 +45,19 @@ def write(path: Path, text: str) -> Path:
     return path
 
 
-def test_candidate_order_leads_with_the_project_names() -> None:
-    """kdx.* first, korodexios.* second; no other aliases are candidates."""
-    assert CONFIG_CANDIDATES[:3] == ("kdx.yml", "kdx.yaml", "kdx.json")
-    assert CONFIG_CANDIDATES[3:6] == (
-        "korodexios.yml",
-        "korodexios.yaml",
-        "korodexios.json",
-    )
-    assert len(CONFIG_CANDIDATES) == 6
-    assert LOCAL_CONFIG_CANDIDATES[0] == "kdx.local.yml"
-    assert "korodexios.local.yml" in LOCAL_CONFIG_CANDIDATES
-    assert len(LOCAL_CONFIG_CANDIDATES) == 6
+def test_only_kdx_files_are_candidates() -> None:
+    assert CONFIG_CANDIDATES == ("kdx.yml", "kdx.yaml", "kdx.json")
+    assert LOCAL_CONFIG_CANDIDATES == ("kdx.local.yml", "kdx.local.yaml", "kdx.local.json")
     assert ".kdx-root" in ROOT_MARKER_FILES
     assert "kdx.yml" in ROOT_MARKER_FILES
 
 
-def test_environment_prefix_defaults_to_the_short_alias() -> None:
-    """KDX_ is primary; KORODEXIOS_ is the canonical long prefix."""
+def test_the_environment_prefix_is_kdx() -> None:
     assert ENV_PREFIX == "KDX"
-    assert ENV_PREFIX_ALIASES == ("KDX", "KORODEXIOS")
+    assert ENV_PREFIX_ALIASES == ("KDX",)
     assert CORE_DEFAULTS["core.env.prefix"] == "KDX"
     assert normalize_env_key("KDX_CORE__LOG__LEVEL") == "core.log.level"
-    assert normalize_env_key("KORODEXIOS_CORE__LOG__LEVEL") == "core.log.level"
-    assert normalize_env_key("KORODEX_CORE__LOG__LEVEL") is None
+    assert normalize_env_key("OTHER_CORE__LOG__LEVEL") is None
     assert normalize_env_key("KDX_") is None
     assert normalize_env_key("PATH") is None
 
@@ -79,18 +70,6 @@ def test_a_private_prefix_does_not_inherit_the_aliases() -> None:
     assert env_prefixes(None) == ENV_PREFIX_ALIASES
 
 
-def test_primary_prefix_wins_over_the_canonical_one() -> None:
-    values = load_environment(
-        {
-            "KORODEXIOS_CORE__IPC__HOST": "127.0.0.1",
-            "KDX_CORE__IPC__HOST": "0.0.0.0",
-            "KORODEXIOS_CORE__IPC__PORT": "18123",
-        }
-    )
-    assert values["core.ipc.host"] == "0.0.0.0"
-    assert values["core.ipc.port"] == "18123"
-
-
 def test_chassis_discovers_kdx_yml(tmp_path: Path) -> None:
     write(tmp_path / "kdx.yml", PRIMARY_YAML)
     paths = AppPaths.discover(root=str(tmp_path), environ={})
@@ -101,20 +80,12 @@ def test_chassis_discovers_kdx_yml(tmp_path: Path) -> None:
     assert config.source_of("core.name") is ConfigSource.FILE
 
 
-def test_kdx_yml_wins_over_korodexios_yml(tmp_path: Path) -> None:
-    write(tmp_path / "kdx.yml", PRIMARY_YAML)
-    write(tmp_path / "korodexios.yml", LEGACY_YAML)
+def test_another_name_is_no_candidate(tmp_path: Path) -> None:
+    write(tmp_path / "kdx.yml", LEGACY_YAML)
+    write(tmp_path / "other.yml", PRIMARY_YAML)  # inert: not a candidate
     paths = AppPaths.discover(root=str(tmp_path), environ={})
     assert paths.config_file is not None
     assert paths.config_file.name == "kdx.yml"
-
-
-def test_korodexios_yml_is_the_canonical_candidate(tmp_path: Path) -> None:
-    write(tmp_path / "korodexios.yml", LEGACY_YAML)
-    write(tmp_path / "korodex.yml", PRIMARY_YAML)  # inert: not a candidate
-    paths = AppPaths.discover(root=str(tmp_path), environ={})
-    assert paths.config_file is not None
-    assert paths.config_file.name == "korodexios.yml"
 
 
 def test_local_override_layer_sits_between_file_and_env(tmp_path: Path) -> None:
@@ -171,3 +142,27 @@ def test_local_override_file_is_a_root_marker(tmp_path: Path) -> None:
     assert paths.root == nested
     discovered = AppPaths.discover(root=str(nested), environ={})
     assert discovered.root.parent.parent == tmp_path / "project"
+
+
+def test_the_former_name_is_gone() -> None:
+    """What still says it: the GitHub account, the author, and the history of versions."""
+    root = Path(__file__).resolve().parents[1]
+    former = "koro" + "dexios"
+    account = re.compile(
+        rf"(?:github(?:usercontent)?\.com|git@github\.com)[/:]{former}/|{former}/kdx-core"
+    )
+    history = {"CHANGELOG.md", "docs/ROADMAP.md"}
+    listed = subprocess.run(
+        ["git", "ls-files"], cwd=root, capture_output=True, text=True, check=False
+    ).stdout.split("\n")
+    found = []
+    for name in filter(None, listed):
+        assert former not in name.lower(), name
+        path = root / name
+        if name in history or not path.is_file():
+            continue
+        text = path.read_bytes().decode("utf-8", errors="ignore")
+        for line in account.sub("", text).splitlines():
+            if former in line.replace(former.capitalize(), ""):
+                found.append(f"{name}: {line.strip()[:100]}")
+    assert not found

@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel.cli_contract import CliArgument, CliCommand
-from korodexios_core.modules.web_console.module import STATIC_DIR
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand
+from kdx_core.modules.web_console.module import STATIC_DIR
 
 MODULES = STATIC_DIR.parent.parent
 LOCALES = STATIC_DIR.parent / "locales"
@@ -54,7 +54,7 @@ def core_form_arguments() -> list[CliArgument]:
         if not commands:
             continue
         wanted += commands
-        module = import_module(f"korodexios_core.modules.{manifest_path.parent.name}.module").MODULE
+        module = import_module(f"kdx_core.modules.{manifest_path.parent.name}.module").MODULE
         module.register_cli(surface)
     known = {path: c for top in surface.commands for path, c in top.walk()}
     missing = [path for path in wanted if path not in known]
@@ -84,10 +84,10 @@ def test_the_core_forms_have_words() -> None:
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_every_core_form_word_is_translated(language: str) -> None:
-    template = _pairs((LOCALES / "korodexios-web.pot").read_text(encoding="utf-8"))
+    template = _pairs((LOCALES / "kdx-web.pot").read_text(encoding="utf-8"))
     translated: dict[str, Any] = _pairs(
-        (LOCALES / language / "korodexios-web.po").read_text(encoding="utf-8")
+        (LOCALES / language / "kdx-web.po").read_text(encoding="utf-8")
     )
     for word in sorted({words_of(a) for a in core_form_arguments()}):
-        assert word in template, f"{word!r} is not in korodexios-web.pot"
+        assert word in template, f"{word!r} is not in kdx-web.pot"
         assert translated.get(word), f"{word!r} has no {language} translation"

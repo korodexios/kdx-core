@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from korodexios_core.kernel import http_guard
+from kdx_core.kernel import http_guard
 
 from .test_ipc import HEALTH_PATH, http_call, make_server
 

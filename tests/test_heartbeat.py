@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core import Chassis, ChassisOptions
-from korodexios_core.kernel.contract import ModuleState
-from korodexios_core.kernel.diagnostics import DiagnosticSeverity
-from korodexios_core.modules.heartbeat.module import (
+from kdx_core import Chassis, ChassisOptions
+from kdx_core.kernel.contract import ModuleState
+from kdx_core.kernel.diagnostics import DiagnosticSeverity
+from kdx_core.modules.heartbeat.module import (
     HEARTBEAT_EVENT,
     TICKER_TASK,
     HeartbeatModule,
 )
-from korodexios_core.paths import AppPaths
+from kdx_core.paths import AppPaths
 
 FAST_TICKER = {
     "core.log.file_enabled": False,

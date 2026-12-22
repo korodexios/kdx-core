@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.users import Caller, acting_as
+from kdx_core.kernel.users import Caller, acting_as
 
 from .test_ipc import ipc_chassis
 

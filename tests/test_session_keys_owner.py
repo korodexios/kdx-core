@@ -8,11 +8,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from korodexios_core.kernel import session_keys
-from korodexios_core.kernel.owner_secret import owner_secret, shared_base
-from korodexios_core.kernel.ui_session import caller_for, mint, signing_key
-from korodexios_core.kernel.user_passwords import set_password
-from korodexios_core.kernel.users import UserStore
+from kdx_core.kernel import session_keys
+from kdx_core.kernel.owner_secret import owner_secret, shared_base
+from kdx_core.kernel.ui_session import caller_for, mint, signing_key
+from kdx_core.kernel.user_passwords import set_password
+from kdx_core.kernel.users import UserStore
 
 
 def _server(tmp_path: Path, token: str, source: str) -> SimpleNamespace:

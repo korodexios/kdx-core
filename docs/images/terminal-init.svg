@@ -23,9 +23,9 @@
 <text x="36.8" y="216" textLength="109.2">files written</text>
 <text x="263.6" y="216" textLength="16.8">35</text>
 <text x="36.8" y="236" textLength="58.8">chassis</text>
-<text x="263.6" y="236" textLength="176.4">korodexios-core 0.8.2</text>
+<text x="263.6" y="236" textLength="176.4">kdx-core 0.8.2</text>
 <text x="36.8" y="256" textLength="151.2">chassis dependency</text>
-<text x="263.6" y="256" textLength="655.2">korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.8.2</text>
+<text x="263.6" y="256" textLength="655.2">kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.8.2</text>
 <text x="20.0" y="276" textLength="638.4">[i] next: cd /srv/my_service &amp;&amp; uv sync --extra dev &amp;&amp; uv run my-service run</text>
 <text x="20.0" y="296" textLength="478.8">[i] without uv: pip install -e &#x27;.[dev]&#x27; &amp;&amp; my-service run</text>
 <text x="20.0" y="336" textLength="8.4" fill="#6fe3a5">$</text>

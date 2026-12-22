@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.ui_states import SEVERITY, STATES, ranges_of, states_map
-from korodexios_core.kernel.ui_theme import ThemeError, parse_theme
-from korodexios_core.kernel.ui_tree import TreeError, node, nodes_payload
+from kdx_core.kernel.ui_states import SEVERITY, STATES, ranges_of, states_map
+from kdx_core.kernel.ui_theme import ThemeError, parse_theme
+from kdx_core.kernel.ui_tree import TreeError, node, nodes_payload
 
 from .test_ui_extras import messages, one
 from .test_ui_manifest import panel_of
 
-CORE = Path(__file__).resolve().parents[1] / "src" / "korodexios_core"
+CORE = Path(__file__).resolve().parents[1] / "src" / "kdx_core"
 
 
 class _Build:

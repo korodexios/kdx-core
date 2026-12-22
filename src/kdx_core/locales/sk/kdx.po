@@ -1,0 +1,4667 @@
+# Translation of the kdx domain into sk.
+msgid ""
+msgstr ""
+"Language: sk
+"
+"Content-Type: text/plain; charset=UTF-8
+"
+
+#: cli/commands.py
+msgid "  [optional] {name}: needs {module} - {hint}"
+msgstr "  [voliteľné] {name}: potrebuje {module} - {hint}"
+
+#: cli/commands.py
+msgid "  [skipped] {name}: {reason}"
+msgstr "  [preskočené] {name}: {reason}"
+
+#: kernel/ui_tier_data.py
+msgid "'<pm> run e2e' starts the project's own daemon with 'uv run <script> run': run 'uv sync --extra dev' in the project first, so the chassis dependency resolves."
+msgstr "'<pm> run e2e' spustí vlastný démon projektu cez 'uv run <script> run': najprv v projekte spustite 'uv sync --extra dev', aby sa závislosť na jadre vyriešila."
+
+#: cli/container_doctor.py
+msgid "'kdx container fix' explains and runs this for you"
+msgstr "'kdx container fix' to vysvetlí a spustí za vás"
+
+#: cli/docs_sync.py
+msgid "'kdx docs update' rewrites them from the installed core"
+msgstr "'kdx docs update' ich prepíše z nainštalovaného jadra"
+
+#: cli/commands.py
+msgid "(did you mean {hint}?)"
+msgstr "(mysleli ste {hint}?)"
+
+#: renderer
+msgid "(empty)"
+msgstr "(prázdne)"
+
+#: renderer
+msgid "(free)"
+msgstr "(voľný)"
+
+#: cli/commands.py
+msgid "(module {name} is discovered)"
+msgstr "(modul {name} je objavený)"
+
+#: renderer
+msgid "(none)"
+msgstr "(žiadne)"
+
+#: renderer
+msgid "(none: defaults only)"
+msgstr "(žiadny: len predvolené)"
+
+#: renderer
+msgid "(not running)"
+msgstr "(nebeží)"
+
+#: cli/commands.py
+msgid "+{hidden} more findings; pass --json for all of them"
+msgstr "+{hidden} ďalších nálezov; všetky vypíše --json"
+
+#: cli/commands.py
+msgid "--args is not valid JSON: {exc}"
+msgstr "--args nie je platný JSON: {exc}"
+
+#: cli/commands.py
+msgid "--args must be a JSON object"
+msgstr "--args musí byť objekt JSON"
+
+#: cli/commands.py
+msgid "--lines must be at least 1, got {count}"
+msgstr "--lines musí byť aspoň 1, zadané {count}"
+
+#: modules/job_queue/module.py
+msgid "--payload is not valid JSON: {error}"
+msgstr "--payload nie je platný JSON: {error}"
+
+#: cli/remote.py
+msgid "--payload is not valid JSON: {exc}"
+msgstr "--payload nie je platný JSON: {exc}"
+
+#: cli/service.py
+msgid "--print changed nothing"
+msgstr "--print nič nezmenilo"
+
+#: cli/proposal.py
+msgid "--repo must be OWNER/NAME, got {repo}"
+msgstr "--repo musí byť OWNER/NAME, zadané {repo}"
+
+#: cli/commands.py
+msgid "--rotate and --clear are mutually exclusive"
+msgstr "--rotate a --clear sa navzájom vylučujú"
+
+#: cli/service.py
+msgid "--system and the unit options need systemd (Linux)"
+msgstr "--system a voľby unitu vyžadujú systemd (Linux)"
+
+#: cli/service.py
+msgid "--system changes /etc/systemd/system: run it as root"
+msgstr "--system mení /etc/systemd/system: spustite ho ako root"
+
+#: cli/reset.py
+msgid "... and {count} more"
+msgstr "... a ďalších {count}"
+
+#: modules/web_console/tier_commands.py
+msgid ".gitignore gains: {rules}"
+msgstr ".gitignore dostane: {rules}"
+
+#: cli/config_edit.py
+msgid "A dotted key, e.g. core.log.level."
+msgstr "Kľúč s bodkami, napr. core.log.level."
+
+#: cli/config_edit.py
+msgid "A dotted key."
+msgstr "Kľúč s bodkami."
+
+#: modules/web_console/themes.py
+msgid "A page's file or folder: list its colours outside a :root fallback."
+msgstr "Súbor alebo priečinok stránky: vypíše farby mimo zálohy v :root."
+
+#: kernel/ui_tiers.py
+msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
+msgstr "Voľby človeka v GUI (názvy, skryté panely, hodnoty formulárov) patria do 'kdx ui prefs', nie do kódu projektu."
+
+#: modules/web_console/themes.py
+msgid "A theme name or a .css/.json file."
+msgstr "Názov témy alebo súbor .css/.json."
+
+#: modules/web_console/themes.py
+msgid "AA is 4.5:1 [default], AAA is 7:1."
+msgstr "AA je 4,5:1 [predvolené], AAA je 7:1."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "AI agents"
+msgstr "AI agenti"
+
+#: modules/web_console/personal_commands.py
+msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
+msgstr "Farba zvýraznenia, napríklad #5b3fd1 ('none': farba témy)."
+
+#: cli/entry.py
+msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
+msgstr "Prijať predvolené hodnoty a nikdy sa nepýtať (zistí sa aj pri behu mimo terminálu)."
+
+#: modules/web_console/kdx_module.toml
+msgid "Add a person"
+msgstr "Pridať osobu"
+
+#: modules/web_console/users_screen.py
+msgid "Add a person with a password."
+msgstr "Pridá osobu s heslom."
+
+#: modules/web_console/users_screen.py
+msgid "Add people and change their password or role (admin; the Users screen)."
+msgstr "Pridajte ľudí a meňte ich heslo alebo rolu (admin; obrazovka Používatelia)."
+
+#: modules/web_console/kdx_module.toml
+msgid "Add people, set their password and change what they may do."
+msgstr "Pridajte ľudí, nastavte im heslo a zmeňte, čo môžu robiť."
+
+#: cli/container_doctor.py
+msgid "Add the keys .env lacks (never overwrites)."
+msgstr "Pridať kľúče, ktoré .env nemá (nikdy neprepisuje)."
+
+#: modules/web_console/login_cli.py
+msgid "Address the other device reaches this machine by [first address listed]."
+msgstr "Adresa, na ktorej druhé zariadenie dosiahne tento stroj [prvá uvedená adresa]."
+
+#: modules/job_queue/module.py
+msgid "Age in days."
+msgstr "Vek v dňoch."
+
+#: cli/entry.py
+msgid "Allow anonymous /health and /api/v1/status reads."
+msgstr "Povoliť anonymné čítanie /health a /api/v1/status."
+
+#: cli/agents.py
+msgid "Also overwrite a rule file a person wrote."
+msgstr "Prepíše aj súbor s pravidlami, ktorý napísal človek."
+
+#: modules/web_console/tier_commands.py
+msgid "Also run the e2e tests with a visible browser window (needs a display)."
+msgstr "Spustiť e2e testy aj s viditeľným oknom prehliadača (vyžaduje displej)."
+
+#: cli/systemd_unit.py
+msgid "Also start this systemd unit (repeatable)."
+msgstr "Spustí aj tento systemd unit (opakovateľné)."
+
+#: kernel/ui_tier_data.py
+msgid "An app tier (react, vue) draws the same frame as the built-in shell (areas, side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings change theme, accent, density, text size, language and the areas' names, order and visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or with 'kdx ui menu'; the app shows them."
+msgstr "Aplikačná vrstva (react, vue) kreslí rovnaký rám ako vstavaný shell (časti, bočný zoznam, Domov, Nastavenia, stavový riadok) a zdieľa jeho uložené voľby GUI: jej Nastavenia menia tému, akcentovú farbu, hustotu, veľkosť písma, jazyk a názvy, poradie a viditeľnosť častí. Skrytie jednotlivých panelov, obľúbené a vlastné tlačidlá sa upravujú v 'kdx ui' alebo cez 'kdx ui menu'; aplikácia ich zobrazí."
+
+#: modules/backup_engine/restore.py
+msgid "An empty folder."
+msgstr "Prázdny priečinok."
+
+#: modules/web_console/personal_commands.py
+msgid "Area the shell opens on: home, an area id, or last."
+msgstr "Časť, na ktorej sa shell otvorí: home, id časti alebo last."
+
+#: cli/jobs.py
+msgid "Ask a job to stop (its command decides when it can)."
+msgstr "Požiada úlohu o zastavenie (kedy sa zastaví, určuje jej príkaz)."
+
+#: cli/commands.py
+msgid "Ask a running daemon to re-read its configuration (SIGHUP over IPC)."
+msgstr "Požiada bežiaceho démona, aby znova načítal konfiguráciu (SIGHUP cez IPC)."
+
+#: cli/entry.py
+msgid "Ask before destructive module actions."
+msgstr "Pýtať sa pred ničivými akciami modulov."
+
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr "Opýta sa na heslo do konzoly (dvakrát) a nastaví ho."
+
+#: modules/backup_engine/module.py
+msgid "Backup engine: plan, run, or configure a backup."
+msgstr "Zálohovanie: naplánuje, spustí alebo nastaví zálohu."
+
+#: modules/backup_engine/module.py
+msgid "Backup plan"
+msgstr "Plán zálohy"
+
+#: modules/backup_engine/module.py
+msgid "Backup result"
+msgstr "Výsledok zálohy"
+
+#: modules/backup_engine/module.py
+msgid "Backup retention"
+msgstr "Uchovávanie záloh"
+
+#: cli/brief.py
+msgid "Brief file to use."
+msgstr "Súbor zadania, ktorý sa použije."
+
+#: modules/web_console/status_look.py
+msgid "Bubbles show a number or a dot."
+msgstr "Bubliny zobrazujú číslo alebo bodku."
+
+#: cli/entry.py
+msgid "Budget for module stop() hooks [5.0]."
+msgstr "Rozpočet pre hooky stop() modulov [5.0]."
+
+#: cli/reset.py
+msgid "Bytes"
+msgstr "Bajty"
+
+#: modules/system_info/module.py
+msgid "CPU"
+msgstr "CPU"
+
+#: modules/job_queue/kdx_module.toml
+msgid "Cancel"
+msgstr "Zrušiť"
+
+#: modules/job_queue/module.py
+msgid "Cancel a queued task (a running one cannot be recalled)."
+msgstr "Zruší úlohu vo fronte (bežiacu nemožno odvolať)."
+
+#: cli/entry.py
+msgid "Certificate to trust when calling a remote https control plane."
+msgstr "Certifikát, ktorému dôverovať pri volaní vzdialenej https riadiacej roviny."
+
+#: modules/web_console/users_screen.py
+msgid "Change a person's role."
+msgstr "Zmení rolu osoby."
+
+#: cli/users.py
+msgid "Change a user's role."
+msgstr "Zmení rolu používateľa."
+
+#: cli/playbook.py
+msgid "Change nothing; exit 1 and print a diff when AGENT_PLAYBOOK.md differs."
+msgstr "Nič nemení; skončí s kódom 1 a vypíše rozdiely, keď sa AGENT_PLAYBOOK.md líši."
+
+#: cli/docs_sync.py
+msgid "Change nothing; exit 1 and print a diff when a seeded document differs."
+msgstr "Nič nemení; skončí s kódom 1 a vypíše rozdiely, keď sa nasadený dokument líši."
+
+#: cli/conventions.py
+msgid "Change nothing; exit 1 and print a diff when docs/CONVENTIONS.md differs."
+msgstr "Nič nemení; skončí s kódom 1 a vypíše rozdiely, keď sa docs/CONVENTIONS.md líši."
+
+#: cli/agents.py
+msgid "Change nothing; exit 1 when a file is missing or stale (for CI)."
+msgstr "Nič nemení; skončí s kódom 1, keď súbor chýba alebo je zastaraný (pre CI)."
+
+#: cli/language.py
+msgid "Change nothing; exit 3 when the template is out of date."
+msgstr "Nič nemení; skončí kódom 3, ak je šablóna zastaraná."
+
+#: cli/remote.py
+msgid "Change one setting on the daemon (admin)."
+msgstr "Zmení jedno nastavenie na démonovi (admin)."
+
+#: modules/web_console/personal_commands.py
+msgid "Change pane sizes, hide or show panes, pick the ribbon mode."
+msgstr "Zmení veľkosti panelov, skryje alebo zobrazí panely, vyberie režim ikonového pruhu."
+
+#: cli/commands.py
+msgid "Chassis"
+msgstr "Šasi"
+
+#: cli/entry.py
+msgid "Chassis display name (banner, doctor)."
+msgstr "Zobrazovaný názov jadra (banner, doctor)."
+
+#: cli/commands.py
+msgid "Chassis primitives"
+msgstr "Základné prvky šasi"
+
+#: cli/entry.py
+msgid "Chassis root directory."
+msgstr "Koreňový adresár jadra."
+
+#: modules/web_console/themes.py
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
+msgstr "Skontroluje kontrast témy alebo súboru témy (--level AAA pre hranicu 7:1), alebo vypíše farby, ktoré má stránka napísané ručne (--page)."
+
+#: cli/language.py
+msgid "Check the file and report; write nothing."
+msgstr "Skontroluje súbor a ohlási výsledok; nič nezapíše."
+
+#: cli/container_doctor.py
+msgid "Check user ids and container engines; propose settings, change nothing."
+msgstr "Skontrolovať id používateľa a kontajnerové nástroje; navrhnúť nastavenia, nič nemeniť."
+
+#: cli/language.py
+msgid "Choose the language for this machine (writes kdx.local.yml)."
+msgstr "Zvolí jazyk pre tento počítač (zapíše kdx.local.yml)."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Client"
+msgstr "Klient"
+
+#: cli/entry.py
+msgid "Client timeout for control-plane reads [2.0]."
+msgstr "Časový limit klienta pre čítanie riadiacej roviny [2.0]."
+
+#: cli/language.py
+msgid "Collect translatable strings into the template and update translations."
+msgstr "Zbiera preložiteľné texty do šablóny a dopĺňa preklady."
+
+#: modules/web_console/status_look.py
+msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on the theme you use."
+msgstr "Farba stavového slova, napríklad waiting=#b45309; viac naraz oddelených čiarkami ('waiting=none': farba jadra). Vyžaduje 3:1 na téme, ktorú používate."
+
+#: modules/web_console/view_commands.py
+msgid "Colour the rows of that table by their state (off by default)."
+msgstr "Farebne označí riadky tej tabuľky podľa stavu (predvolene vypnuté)."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of area ids in the order the ribbon shows them."
+msgstr "Zoznam id častí oddelený čiarkami v poradí, v akom ich ukáže pás."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to hide."
+msgstr "Zoznam častí (alebo ČASŤ/PANEL) oddelený čiarkami, ktoré sa skryjú."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to show again."
+msgstr "Zoznam častí (alebo ČASŤ/PANEL) oddelený čiarkami, ktoré sa znova ukážu."
+
+#: modules/web_console/status_look.py
+msgid "Comma list of the states that show as bubbles: error, waiting, warning, running ('none': no bubbles at all)."
+msgstr "Zoznam stavov oddelený čiarkami, ktoré sa zobrazia ako bubliny: error, waiting, warning, running ('none': žiadne bubliny)."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
+msgstr "Zoznam oddelený čiarkami, čo zobraziť (alebo 'all'); zobrazený spodný panel alebo inšpektor zostane aj prázdny."
+
+#: modules/wiki/module.py
+msgid "Comma-separated names of the source pages used."
+msgstr "Názvy použitých zdrojových stránok oddelené čiarkou."
+
+#: modules/wiki/module.py
+msgid "Comma-separated tags."
+msgstr "Štítky oddelené čiarkou."
+
+#: cli/language.py
+msgid "Compare catalogues with their templates; exit 3 when one is incomplete."
+msgstr "Porovná katalógy so šablónami; skončí kódom 3, ak je niektorý neúplný."
+
+#: cli/commands.py
+msgid "Configuration"
+msgstr "Konfigurácia"
+
+#: cli/remote.py
+msgid "Configuration key, for example core.locale."
+msgstr "Konfiguračný kľúč, napríklad core.locale."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Configuration to paste"
+msgstr "Konfigurácia na vloženie"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Connect an AI agent (Claude Code, Cursor, VS Code, n8n) over MCP: what it may do and what to paste."
+msgstr "Pripojte AI agenta (Claude Code, Cursor, VS Code, n8n) cez MCP: čo smie robiť a čo vložiť."
+
+#: cli/entry.py
+msgid "Console log level (diagnostics go to stderr)."
+msgstr "Úroveň logu v konzole (diagnostika ide na stderr)."
+
+#: cli/commands.py
+msgid "Contracts"
+msgstr "Kontrakty"
+
+#: cli/commands.py
+msgid "Control plane"
+msgstr "Riadiaca rovina"
+
+#: cli/entry.py
+msgid "Control-plane bind address (0.0.0.0 for LAN access) [127.0.0.1]."
+msgstr "Adresa riadiacej roviny (0.0.0.0 pre prístup z LAN) [127.0.0.1]."
+
+#: cli/entry.py
+msgid "Control-plane port (0 for ephemeral) [18123]."
+msgstr "Port riadiacej roviny (0 pre náhodný) [18123]."
+
+#: cli/db.py
+msgid "Copy a database with SQLite's online backup (safe while it is in use)."
+msgstr "Skopírovať databázu online zálohou SQLite (bezpečné, aj keď sa používa)."
+
+#: modules/wiki/module.py
+msgid "Copy a source into raw/ and create its source page to fill in."
+msgstr "Skopíruje zdroj do raw/ a vytvorí jeho zdrojovú stránku na doplnenie."
+
+#: modules/backup_engine/module.py
+msgid "Copy even when the size budget is exceeded."
+msgstr "Skopíruje aj pri prekročení limitu veľkosti."
+
+#: cli/proposal.py
+msgid "Create a numbered proposal note from the template."
+msgstr "Vytvorí očíslovaný návrh zo šablóny."
+
+#: modules/wiki/module.py
+msgid "Create a page with its header (type, title, tags, sources)."
+msgstr "Vytvorí stránku s hlavičkou (typ, názov, štítky, zdroje)."
+
+#: cli/tls.py
+msgid "Create a self-signed certificate for 'kdx run --tls'."
+msgstr "Vytvorí samopodpísaný certifikát pre 'kdx run --tls'."
+
+#: cli/users.py
+msgid "Create a user; prints the new token once."
+msgstr "Vytvorí používateľa; nový token vypíše iba raz."
+
+#: modules/wiki/module.py
+msgid "Create both wikis (SCHEMA.md, raw/, log.md) and keep the internal one out of git."
+msgstr "Vytvorí obe wiki (SCHEMA.md, raw/, log.md) a internú vylúči z gitu."
+
+#: cli/commands.py
+msgid "Create modules (kdx module new NAME writes the module trio and a test)."
+msgstr "Vytvára moduly (kdx module new NAME zapíše trojicu súborov modulu a test)."
+
+#: cli/tls.py
+msgid "Create the certificate for an https control plane."
+msgstr "Vytvorí certifikát pre riadiacu rovinu cez https."
+
+#: cli/proposal.py
+msgid "Create the issue on github.com/{repo}?"
+msgstr "Vytvoriť issue na github.com/{repo}?"
+
+#: cli/db.py
+msgid "Database name (see 'kdx db list') [main]."
+msgstr "Názov databázy (pozrite 'kdx db list') [main]."
+
+#: cli/entry.py
+msgid "Debug logging and tracebacks."
+msgstr "Ladiaci log a tracebacky."
+
+#: cli/entry.py
+msgid "Delegate the command to a live daemon; never boot a chassis here."
+msgstr "Delegovať príkaz bežiacemu démonovi; tu nikdy nespúšťať jadro."
+
+#: cli/users.py
+msgid "Delete a user; their token stops working at once."
+msgstr "Zmaže používateľa; jeho token okamžite prestane platiť."
+
+#: modules/job_queue/module.py
+msgid "Delete finished tasks older than --days."
+msgstr "Zmaže dokončené úlohy staršie ako --days."
+
+#: cli/secrets.py
+msgid "Delete the vault when its master key is lost; set the secrets again afterwards."
+msgstr "Zmaže trezor, keď sa stratil jeho hlavný kľúč; tajomstvá potom nastavte znova."
+
+#: cli/reset.py
+msgid "Delete {count} item(s) ({size} bytes)?"
+msgstr "Zmazať {count} položiek ({size} bajtov)?"
+
+#: modules/backup_engine/module.py
+msgid "Destination directory for copies."
+msgstr "Cieľový adresár pre kópie."
+
+#: cli/commands.py
+msgid "Diagnostics"
+msgstr "Diagnostika"
+
+#: cli/commands.py
+msgid "Directory to create the module in."
+msgstr "Adresár, v ktorom sa modul vytvorí."
+
+#: cli/entry.py
+msgid "Disable coloured output."
+msgstr "Vypnúť farebný výstup."
+
+#: cli/entry.py
+msgid "Disable module auto-discovery for this run."
+msgstr "Pre tento beh vypnúť automatické hľadanie modulov."
+
+#: modules/system_info/module.py
+msgid "Disk"
+msgstr "Disk"
+
+#: cli/entry.py
+msgid "Do not open the control plane in 'kdx run'."
+msgstr "V 'kdx run' neotvárať riadiacu rovinu."
+
+#: modules/backup_engine/module.py
+msgid "Dry run (no files written)"
+msgstr "Skúšobný beh (nezapíše sa žiadny súbor)"
+
+#: modules/job_queue/module.py
+msgid "Durable work queue: list, submit, cancel, retry."
+msgstr "Trvalá fronta úloh: zoznam, zadanie, zrušenie, opakovanie."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
+msgstr "Trvalá práca: čo čaká, beží, zlyhalo alebo skončilo, a nástroje na opakovanie či vyčistenie."
+
+#: cli/entry.py
+msgid "Emit JSON log lines."
+msgstr "Riadky logu ako JSON."
+
+#: cli/agents.py
+msgid "Emit JSON."
+msgstr "Vypíše JSON."
+
+#: modules/heartbeat/module.py
+msgid "Emit machine-readable JSON."
+msgstr "Vypíše JSON pre stroje."
+
+#: modules/metrics/module.py
+msgid "Emit the Prometheus text format."
+msgstr "Vypíše textový formát Prometheus."
+
+#: cli/commands.py
+msgid "Emit the created files as JSON."
+msgstr "Vypíše vytvorené súbory ako JSON."
+
+#: cli/commands.py
+msgid "Emit the daemon's reply as JSON."
+msgstr "Vypíše odpoveď démona ako JSON."
+
+#: cli/commands.py
+msgid "Emit the detail as JSON."
+msgstr "Vypíše detail ako JSON."
+
+#: cli/commands.py
+msgid "Emit the listing as JSON."
+msgstr "Vypíše zoznam ako JSON."
+
+#: cli/commands.py
+msgid "Emit the live report as JSON."
+msgstr "Vypíše živý report ako JSON."
+
+#: cli/commands.py
+msgid "Emit the mapping as JSON."
+msgstr "Vypíše mapovanie ako JSON."
+
+#: cli/reset.py
+msgid "Emit the plan and result as JSON."
+msgstr "Vypíše plán a výsledok ako JSON."
+
+#: cli/commands.py
+msgid "Emit the reload summary as JSON."
+msgstr "Vypíše súhrn načítania ako JSON."
+
+#: cli/commands.py
+msgid "Emit the report as JSON."
+msgstr "Vypíše report ako JSON."
+
+#: cli/brief.py
+msgid "Emit the result as JSON."
+msgstr "Vypíše výsledok ako JSON."
+
+#: modules/system_info/module.py
+msgid "Emit the snapshot as JSON."
+msgstr "Vypíše snímku ako JSON."
+
+#: cli/limiter.py
+msgid "End a cooldown early."
+msgstr "Ukončí cooldown predčasne."
+
+#: cli/wizard.py
+msgid "Enter accepts the default in brackets; choose by number or name."
+msgstr "Enter prijme predvolenú hodnotu v zátvorkách; vyberte číslom alebo menom."
+
+#: modules/wiki/module.py
+msgid "Entry kind: update, query, lint, schema, ..."
+msgstr "Druh záznamu: update, query, lint, schema, ..."
+
+#: cli/commands.py
+msgid "Event bus"
+msgstr "Zbernica udalostí"
+
+#: modules/webhooks/module.py
+msgid "Event name to send [webhooks.test]."
+msgstr "Názov udalosti na odoslanie [webhooks.test]."
+
+#: cli/remote.py
+msgid "Event name, for example order.paid."
+msgstr "Názov udalosti, napríklad order.paid."
+
+#: cli/jobs.py
+msgid "Event pattern: 'backup.*', 'core.job.**', '*' for all [*]."
+msgstr "Vzor udalostí: 'backup.*', 'core.job.**', '*' pre všetky [*]."
+
+#: cli/entry.py
+msgid "Every command accepts the global flags above. Use --yes in CI to accept defaults."
+msgstr "Každý príkaz prijíma globálne voľby vyššie. V CI použite --yes na prijatie predvolených hodnôt."
+
+#: cli/first_account_prompt.py
+msgid "Everyone on your network can open this console. The first account will ask for a code from this terminal (core.ui.setup_code)."
+msgstr "Každý vo vašej sieti môže otvoriť túto konzolu. Prvý účet si vypýta kód z tohto terminálu (core.ui.setup_code)."
+
+#: kernel/ui_tiers.py
+msgid "Everything the GUI can do must also work from the kdx CLI (terminal first)."
+msgstr "Všetko, čo vie GUI, musí fungovať aj z kdx CLI (terminál na prvom mieste)."
+
+#: modules/web_console/tier_commands.py
+msgid "Exit 1 when --out differs from the daemon's contract."
+msgstr "Skončiť s kódom 1, keď sa --out líši od kontraktu daemona."
+
+#: modules/web_console/tier_commands.py
+msgid "Explain the GUI tiers a project can choose and when to pick each."
+msgstr "Vysvetliť úrovne GUI, ktoré si projekt môže zvoliť, a kedy ktorú vybrať."
+
+#: modules/wiki/module.py
+msgid "Export the internal wiki (it leaves the project)."
+msgstr "Exportuje internú wiki (opustí projekt)."
+
+#: cli/tls.py
+msgid "Extra host name or IP the certificate covers (repeatable)."
+msgstr "Ďalší názov hostiteľa alebo IP, ktoré certifikát pokrýva (opakovateľné)."
+
+#: cli/entry.py
+msgid "Extra plugin directory (repeatable)."
+msgstr "Ďalší adresár s pluginmi (opakovateľné)."
+
+#: modules/backup_engine/module.py
+msgid "Fail if the copy exceeds SIZE, e.g. 500MB."
+msgstr "Zlyhá, ak kópia presiahne VEĽKOSŤ, napr. 500MB."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Failed queue tasks"
+msgstr "Zlyhané úlohy vo fronte"
+
+#: modules/web_console/themes.py
+msgid "File"
+msgstr "Súbor"
+
+#: modules/system_info/module.py
+msgid "Filesystem path to inspect."
+msgstr "Cesta v súborovom systéme na kontrolu."
+
+#: modules/wiki/module.py
+msgid "Find pages holding every word of the query."
+msgstr "Nájde stránky, ktoré obsahujú všetky slová dopytu."
+
+#: cli/txn.py
+msgid "Finish or roll back every transaction a crash left in flight."
+msgstr "Dokončí alebo vráti späť každú transakciu, ktorú pád nechal rozpracovanú."
+
+#: modules/wiki/module.py
+msgid "Folder in the target [the project name]."
+msgstr "Priečinok v cieli [názov projektu]."
+
+#: cli/entry.py
+msgid "Follow poll interval for 'kdx logs' [0.5]."
+msgstr "Interval čítania pre 'kdx logs' pri sledovaní [0.5]."
+
+#: cli/jobs.py
+msgid "Follow the daemon's live events (Ctrl+C to stop)."
+msgstr "Sleduje udalosti démona naživo (zastavíte ich Ctrl+C)."
+
+#: cli/entry.py
+msgid "Force-disable one module (repeatable)."
+msgstr "Vynútene vypnúť jeden modul (opakovateľné)."
+
+#: cli/entry.py
+msgid "Force-enable one module (repeatable)."
+msgstr "Vynútene zapnúť jeden modul (opakovateľné)."
+
+#: modules/web_console/module.py
+msgid "Forget the remembered choices (defaults stay unless named)."
+msgstr "Zabudnúť zapamätané voľby (predvolené hodnoty ostanú, ak ich nepomenujete)."
+
+#: modules/web_console/personal_commands.py
+msgid "Forget the stored window layout."
+msgstr "Zabudne uložené rozloženie okna."
+
+#: modules/web_console/status_look.py
+msgid "Forget your status colours, bubbles and style: back to the core's defaults."
+msgstr "Zabudne vaše farby stavov, bubliny a štýl: späť na predvolené hodnoty jadra."
+
+#: modules/web_console/themes.py
+msgid "From"
+msgstr "Zdroj"
+
+#: cli/init_command.py
+msgid "GUI tier: none | static | react | vue [none]; see 'kdx ui guide'"
+msgstr "úroveň GUI: none | static | react | vue [none]; pozrite 'kdx ui guide'"
+
+#: modules/web_console/tier_commands.py
+msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
+msgstr "Vygenerovať typy trás v TypeScripte z /api/v1/schema daemona."
+
+#: modules/web_console/personal_commands.py
+msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
+msgstr "Dajte časti alebo ČASŤ/PANEL vlastný názov (prázdny názov: pôvodný)."
+
+#: modules/web_console/tier_commands.py
+msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
+msgstr "Pridať existujúcemu projektu úroveň GUI (súbory, ktoré zapíše 'kdx init --ui'); nikdy neprepíše súbor."
+
+#: kernel/ui_tiers.py
+msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
+msgstr "Dajte každému modulu ikonu, jednoriadkovú nápovedu, karty na Domove ([[ui.cards]]) a pri každom paneli riadok 'terminal'; 'kdx ui manifest' pomenuje každú chybu aj s opravou."
+
+#: modules/web_console/first_account.py
+msgid "HTTP {status}"
+msgstr "HTTP {status}"
+
+#: modules/job_queue/module.py
+msgid "Handler kind."
+msgstr "Druh handlera."
+
+#: cli/commands.py
+msgid "Hash every declared file and report drift; exit 3 on drift."
+msgstr "Spočíta hash každého deklarovaného súboru a ohlási odchýlky; pri odchýlke skončí kódom 3."
+
+#: modules/heartbeat/module.py
+msgid "Heartbeat module utilities."
+msgstr "Nástroje modulu heartbeat."
+
+#: modules/web_console/personal_commands.py
+msgid "Height of the bottom panel in pixels."
+msgstr "Výška spodného panela v pixeloch."
+
+#: modules/mcp_server/module.py
+msgid "Highest role the agent acts with [modules.mcp.role, operator]."
+msgstr "Najvyššia rola, s ktorou agent koná [modules.mcp.role, operator]."
+
+#: modules/system_info/module.py
+msgid "Host diagnostics (OS, CPU, memory, disk)."
+msgstr "Diagnostika hostiteľa (OS, CPU, pamäť, disk)."
+
+#: cli/limiter.py
+msgid "Hours to cool down."
+msgstr "Hodiny cooldownu."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Housekeeping"
+msgstr "Údržba"
+
+#: cli/users.py
+msgid "How long the old token keeps working, e.g. 7d, 12h [by level]."
+msgstr "Ako dlho starý token ešte funguje, napr. 7d, 12h [podľa úrovne]."
+
+#: cli/remote.py
+msgid "How many [50]."
+msgstr "Koľko [50]."
+
+#: modules/wiki/module.py
+msgid "How many entries to show [20]."
+msgstr "Koľko záznamov zobraziť [20]."
+
+#: cli/users.py
+msgid "How many records to show [50]."
+msgstr "Koľko záznamov zobraziť [50]."
+
+#: modules/job_queue/module.py
+msgid "How many to show."
+msgstr "Koľko zobraziť."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "How to connect"
+msgstr "Ako pripojiť"
+
+#: cli/brief.py
+msgid "How will you know it works? Observable results, separated by ';'"
+msgstr "Ako spoznáte, že to funguje? Pozorovateľné výsledky, oddelené „;“"
+
+#: cli/proposal.py
+msgid "I have read the text: send it without asking."
+msgstr "Text som si prečítal: odoslať ho bez otázky."
+
+#: cli/jobs.py
+msgid "Include routine ticks, heartbeats, and scheduler runs."
+msgstr "Zahrnie pravidelné tiky, heartbeaty a behy plánovača."
+
+#: cli/proposal.py
+msgid "Include the project's name (left out by default)."
+msgstr "Zahrnie názov projektu (predvolene sa vynecháva)."
+
+#: cli/commands.py
+msgid "Inspect auto-discovered modules."
+msgstr "Preskúma automaticky nájdené moduly."
+
+#: cli/commands.py
+msgid "Inspect the environment, configuration, logging, and modules."
+msgstr "Skontroluje prostredie, konfiguráciu, logovanie a moduly."
+
+#: cli/db.py
+msgid "Inspect the project's SQLite databases (they exist only when a module asks)."
+msgstr "Preskúmať SQLite databázy projektu (existujú, len keď si ich vyžiada modul)."
+
+#: cli/commands.py
+msgid "Instance and concurrency"
+msgstr "Inštancia a súbežnosť"
+
+#: modules/system_info/module.py
+msgid "Interactive diagnostics menu (pick the sections to show)."
+msgstr "Interaktívne menu diagnostiky (vyberte sekcie na zobrazenie)."
+
+#: modules/backup_engine/module.py
+msgid "Interactive setup: source, destination, filters, then run."
+msgstr "Interaktívne nastavenie: zdroj, cieľ, filtre a potom spustenie."
+
+#: cli/users.py
+msgid "Issue a new token for a user; the old one keeps working for the grace period."
+msgstr "Vydá používateľovi nový token; starý ešte funguje počas prechodnej doby."
+
+#: cli/language.py
+msgid "JSON object mapping each source string to its translation."
+msgstr "Objekt JSON, ktorý priradí každému zdrojovému textu jeho preklad."
+
+#: modules/job_queue/module.py
+msgid "JSON payload, e.g. '{\"id\": 7}'."
+msgstr "Dáta úlohy ako JSON, napr. '{\"id\": 7}'."
+
+#: cli/jobs.py
+msgid "Job id, for example job-3."
+msgstr "Id úlohy, napríklad job-3."
+
+#: cli/agents.py
+msgid "Keep every AI agent's rule file in step with AGENTS.md."
+msgstr "Udržiava súbory s pravidlami všetkých AI agentov v súlade s AGENTS.md."
+
+#: modules/web_console/personal_commands.py
+msgid "Keep opened screens as tabs (on) or show one screen at a time (off)."
+msgstr "Nechať otvorené obrazovky ako taby (on) alebo ukazovať jednu obrazovku naraz (off)."
+
+#: kernel/ui_tiers.py
+msgid "Keep the choice in docs/BRIEF.md so the next agent does not have to guess."
+msgstr "Voľbu zapíšte do docs/BRIEF.md, aby ďalší agent nemusel hádať."
+
+#: cli/docs_sync.py
+msgid "Keep the documents 'kdx init' seeded in step with the installed core."
+msgstr "Udržiava dokumenty, ktoré 'kdx init' nasadil, v súlade s nainštalovaným jadrom."
+
+#: cli/reset.py
+msgid "Kind"
+msgstr "Druh"
+
+#: cli/commands.py
+msgid "Language"
+msgstr "Jazyk"
+
+#: cli/language.py
+msgid "Language code, such as de or pt_BR."
+msgstr "Kód jazyka, napríklad de alebo pt_BR."
+
+#: cli/entry.py
+msgid "Language of messages, such as sk or sk_SK, or auto [en]."
+msgstr "Jazyk správ, napríklad sk alebo sk_SK, alebo auto [en]."
+
+#: modules/wiki/module.py
+msgid "Language suffix, e.g. en, sk, de [modules.wiki.default_language]."
+msgstr "Jazyková prípona, napr. en, sk, de [modules.wiki.default_language]."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Latest tasks"
+msgstr "Posledné úlohy"
+
+#: cli/entry.py
+msgid "Let a second daemon share this chassis root."
+msgstr "Dovoliť druhému démonovi zdieľať tento koreň jadra."
+
+#: cli/entry.py
+msgid "Let unauthenticated clients POST /api/v1/shutdown."
+msgstr "Dovoliť neprihláseným klientom POST /api/v1/shutdown."
+
+#: cli/entry.py
+msgid "Lifecycle tick interval [1.0]."
+msgstr "Interval cyklu životného cyklu [1.0]."
+
+#: cli/limiter.py
+msgid "Limiter name (see 'kdx limiter list')."
+msgstr "Názov limitera (pozrite 'kdx limiter list')."
+
+#: cli/brief.py
+msgid "Limits to respect: platforms, languages, data, security (optional)"
+msgstr "Obmedzenia: platformy, jazyky, dáta, bezpečnosť (voliteľné)"
+
+#: modules/web_console/themes.py
+msgid "Line"
+msgstr "Riadok"
+
+#: modules/wiki/module.py
+msgid "Lint: links, sources, orphans, raw files, translations, size."
+msgstr "Lint: odkazy, zdroje, siroty, raw súbory, preklady, veľkosť."
+
+#: cli/systemd_unit.py
+msgid "Linux, as root: a system unit that starts at boot, not a user unit."
+msgstr "Linux, ako root: systémový unit, ktorý štartuje pri zavedení systému, nie používateľský."
+
+#: cli/jobs.py
+msgid "List background jobs, newest first."
+msgstr "Vypíše úlohy na pozadí, najnovšie prvé."
+
+#: cli/commands.py
+msgid "List discovered modules and their state."
+msgstr "Vypíše nájdené moduly a ich stav."
+
+#: cli/config_edit.py
+msgid "List every key that can be set: type, default, choices, live, current value."
+msgstr "Zoznam všetkých kľúčov, ktoré možno nastaviť: typ, predvolená hodnota, voľby, živá zmena, aktuálna hodnota."
+
+#: cli/remote.py
+msgid "List every route the daemon serves, with its role."
+msgstr "Vypíše všetky routy, ktoré démon ponúka, s ich rolou."
+
+#: cli/limiter.py
+msgid "List limiters: calls today, budget left, cooldown."
+msgstr "Zoznam limiterov: dnešné volania, zostávajúci rozpočet, cooldown."
+
+#: modules/wiki/module.py
+msgid "List pages with their type, languages and tags."
+msgstr "Vypíše stránky s typom, jazykmi a štítkami."
+
+#: cli/secrets.py
+msgid "List sealed and clear-text secret keys (no values)."
+msgstr "Vypíše zapečatené a otvorené tajné kľúče (bez hodnôt)."
+
+#: modules/job_queue/module.py
+msgid "List tasks, newest first."
+msgstr "Zoznam úloh, najnovšie prvé."
+
+#: modules/webhooks/module.py
+msgid "List the configured targets (URLs masked)."
+msgstr "Vypíše nastavené ciele (URL maskované)."
+
+#: cli/db.py
+msgid "List the databases with size and schema version."
+msgstr "Vypísať databázy s veľkosťou a verziou schémy."
+
+#: modules/web_console/tier_commands.py
+msgid "List the files without writing them."
+msgstr "Vypísať súbory bez zápisu."
+
+#: cli/language.py
+msgid "List the languages that have a catalogue, per message domain."
+msgstr "Vypíše jazyky, ktoré majú katalóg, podľa domény správ."
+
+#: cli/proposal.py
+msgid "List the proposals of this project."
+msgstr "Vypíše návrhy tohto projektu."
+
+#: cli/language.py
+msgid "List the strings a language still needs, for a translator or an agent."
+msgstr "Vypíše texty, ktoré jazyku ešte chýbajú, pre prekladateľa alebo agenta."
+
+#: modules/mcp_server/module.py
+msgid "List the tools an agent would see."
+msgstr "Vypíše nástroje, ktoré by agent videl."
+
+#: cli/txn.py
+msgid "List transactions, newest first; unfinished ones are marked."
+msgstr "Vypíše transakcie od najnovšej; nedokončené sú označené."
+
+#: cli/users.py
+msgid "List users and their roles."
+msgstr "Vypíše používateľov a ich role."
+
+#: cli/jobs.py
+msgid "List, follow, or cancel commands running in the background on the daemon."
+msgstr "Vypíše, sleduje alebo zruší príkazy bežiace na pozadí v démonovi."
+
+#: cli/txn.py
+msgid "List, recover, and undo file transactions."
+msgstr "Vypíše, obnoví a vráti späť súborové transakcie."
+
+#: modules/web_console/themes.py
+msgid "List, show, choose or check themes (CSS tokens every console reads)."
+msgstr "Vypíše, zobrazí, vyberie alebo skontroluje témy (CSS tokeny, ktoré číta každá konzola)."
+
+#: cli/reset.py
+msgid "List, then with --apply delete, the disposable development data."
+msgstr "Vypíše, a s --apply zmaže, jednorazové vývojové dáta."
+
+#: cli/entry.py
+msgid "Log warnings and errors only."
+msgstr "Logovať len varovania a chyby."
+
+#: cli/commands.py
+msgid "Logging"
+msgstr "Logovanie"
+
+#: modules/web_console/personal_commands.py
+msgid "Main surface in one pane (off) or two panes side by side or stacked."
+msgstr "Hlavná plocha v jednom paneli (off) alebo v dvoch vedľa seba alebo pod sebou."
+
+#: modules/web_console/kdx_module.toml
+msgid "Make admin"
+msgstr "Urobiť adminom"
+
+#: modules/web_console/kdx_module.toml
+msgid "Make operator"
+msgstr "Urobiť operátorom"
+
+#: modules/web_console/kdx_module.toml
+msgid "Make viewer"
+msgstr "Urobiť pozorovateľom"
+
+#: cli/users.py
+msgid "Manage named control-plane users and their roles."
+msgstr "Spravuje pomenovaných používateľov riadiacej roviny a ich role."
+
+#: cli/entry.py
+msgid "Map a legacy environment variable onto a config key (repeatable)."
+msgstr "Namapovať starú premennú prostredia na konfiguračný kľúč (opakovateľné)."
+
+#: cli/commands.py
+msgid "Memory"
+msgstr "Pamäť"
+
+#: modules/web_console/module.py
+msgid "Merge a JSON object into the preferences (a null value deletes that key)."
+msgstr "Zlúčiť JSON objekt do nastavení (hodnota null daný kľúč zmaže)."
+
+#: modules/wiki/module.py
+msgid "Merge this wiki into another one (an LLM-wiki, Obsidian, a git wiki), or print it as JSON."
+msgstr "Zlúči túto wiki do inej (LLM-wiki, Obsidian, git wiki) alebo ju vypíše ako JSON."
+
+#: cli/language.py
+msgid "Merge translations from a JSON file {source: translation}, checked."
+msgstr "Zlúči preklady zo súboru JSON {zdroj: preklad} po kontrole."
+
+#: cli/limiter.py
+msgid "Minutes to cool down."
+msgstr "Minúty cooldownu."
+
+#: cli/commands.py
+msgid "Module configuration schemas"
+msgstr "Schémy konfigurácie modulov"
+
+#: cli/commands.py
+msgid "Module name, for example backup_engine."
+msgstr "Názov modulu, napríklad backup_engine."
+
+#: cli/commands.py
+msgid "Module name; omit for all."
+msgstr "Názov modulu; bez neho všetky."
+
+#: cli/commands.py
+msgid "Modules"
+msgstr "Moduly"
+
+#: cli/db.py
+msgid "Most rows to print [100]."
+msgstr "Najviac riadkov na výpis [100]."
+
+#: cli/secrets.py
+msgid "Move clear-text secrets from kdx.local.yml into the vault."
+msgstr "Presunie otvorené tajomstvá z kdx.local.yml do trezoru."
+
+#: cli/secrets.py
+msgid "Move sealed secrets back into kdx.local.yml in clear text."
+msgstr "Vráti zapečatené tajomstvá do kdx.local.yml ako otvorený text."
+
+#: kernel/ui_tiers.py
+msgid "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many screens with shared state; an existing project adopts one with 'kdx ui add'."
+msgstr "Prejdite na 'static' pre jednu malú vlastnú stránku, alebo na 'react' či 'vue' pre veľa obrazoviek so spoločným stavom; existujúci projekt si úroveň pridá cez 'kdx ui add'."
+
+#: cli/first_account_prompt.py
+msgid "Name of the first administrator"
+msgstr "Meno prvého admina"
+
+#: modules/web_console/themes.py
+msgid "Need"
+msgstr "Treba"
+
+#: cli/password_prompt.py
+msgid "New password: "
+msgstr "Nové heslo: "
+
+#: kernel/ui_tier_data.py
+msgid "Newer npm versions may block the esbuild install script. The build normally works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts approve esbuild') and reinstall."
+msgstr "Novšie verzie npm môžu blokovať inštalačný skript esbuild. Build zvyčajne funguje aj tak; ak vite zlyhá s chybou esbuild, povoľte ho ('npm install-scripts approve esbuild') a nainštalujte znova."
+
+#: kernel/ui_tier_data.py
+msgid "No GUI files in the project; the built-in console shows every module."
+msgstr "Žiadne súbory GUI v projekte; vstavaná konzola zobrazí každý modul."
+
+#: cli/jobs.py
+msgid "One JSON object per line."
+msgstr "Jeden objekt JSON na riadok."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "One block per client. In a terminal, kdx mcp config --write writes .mcp.json, .cursor/mcp.json and .vscode/mcp.json for you."
+msgstr "Jeden blok pre každého klienta. V termináli kdx mcp config --write zapíše .mcp.json, .cursor/mcp.json a .vscode/mcp.json za vás."
+
+#: cli/db.py
+msgid "One statement, e.g. 'SELECT 1'."
+msgstr "Jeden príkaz, napr. 'SELECT 1'."
+
+#: cli/commands.py
+msgid "One-line module description."
+msgstr "Jednoriadkový popis modulu."
+
+#: modules/wiki/module.py
+msgid "One-line summary."
+msgstr "Zhrnutie na jeden riadok."
+
+#: modules/backup_engine/module.py
+msgid "Only copy paths matching PATTERN (repeatable)."
+msgstr "Skopíruje iba cesty zodpovedajúce VZORU (opakovateľné)."
+
+#: cli/config_edit.py
+msgid "Only keys starting with PREFIX."
+msgstr "Iba kľúče začínajúce PREFIX."
+
+#: cli/remote.py
+msgid "Only keys starting with this."
+msgstr "Len kľúče, ktoré začínajú týmto."
+
+#: modules/metrics/module.py
+msgid "Only metrics whose name contains TEXT."
+msgstr "Len metriky, ktorých názov obsahuje TEXT."
+
+#: cli/brief.py
+msgid "Only report whether the brief is complete (exit 1 when it is not)."
+msgstr "Iba oznámi, či je zadanie úplné (pri neúplnom skončí kódom 1)."
+
+#: cli/commands.py
+msgid "Only show keys starting with KEY."
+msgstr "Zobrazí iba kľúče začínajúce na KĽÚČ."
+
+#: modules/job_queue/module.py
+msgid "Only tasks in this state."
+msgstr "Iba úlohy v tomto stave."
+
+#: cli/language.py
+msgid "Only the first N strings [all]."
+msgstr "Iba prvých N textov [všetky]."
+
+#: cli/users.py
+msgid "Only this kind of action."
+msgstr "Iba tento druh akcie."
+
+#: cli/language.py
+msgid "Only this language."
+msgstr "Iba tento jazyk."
+
+#: cli/language.py
+msgid "Only this message domain."
+msgstr "Iba táto doména správ."
+
+#: cli/users.py
+msgid "Only this user's records."
+msgstr "Iba záznamy tohto používateľa."
+
+#: modules/web_console/module.py
+msgid "Open the browser console (starts the daemon when none is running)."
+msgstr "Otvorí konzolu v prehliadači (ak démon nebeží, spustí ho)."
+
+#: cli/commands.py
+msgid "Open the interactive command wizard."
+msgstr "Otvorí interaktívneho sprievodcu príkazmi."
+
+#: modules/web_console/module.py
+msgid "Open the one-window shell, whatever frontend is set."
+msgstr "Otvorí jednookienkový shell bez ohľadu na nastavenie frontend."
+
+#: modules/system_info/module.py
+msgid "Operating system"
+msgstr "Operačný systém"
+
+#: modules/web_console/view_commands.py
+msgid "Order of that table: original, waiting_first or oldest_first."
+msgstr "Poradie tej tabuľky: original, waiting_first alebo oldest_first."
+
+#: modules/webhooks/module.py
+msgid "Outbound webhooks for bus events (n8n, Zapier, Make, Slack, ...)."
+msgstr "Odchádzajúce webhooky pre udalosti zbernice (n8n, Zapier, Make, Slack, ...)."
+
+#: modules/web_console/tier_commands.py
+msgid "Package manager of an app tier's web/ [npm]."
+msgstr "Package manager pre web/ aplikačnej úrovne [npm]."
+
+#: modules/wiki/module.py
+msgid "Page name [from the file name]."
+msgstr "Názov stránky [podľa názvu súboru]."
+
+#: modules/wiki/module.py
+msgid "Page name, e.g. deploy or ops/deploy."
+msgstr "Názov stránky, napr. deploy alebo ops/deploy."
+
+#: modules/wiki/module.py
+msgid "Page name."
+msgstr "Názov stránky."
+
+#: modules/wiki/module.py
+msgid "Page text after the heading."
+msgstr "Text stránky za nadpisom."
+
+#: modules/wiki/module.py
+msgid "Page title [from the slug]."
+msgstr "Názov stránky [podľa slugu]."
+
+#: modules/wiki/module.py
+msgid "Page type: page, source, entity, concept, synthesis, decision, guide, or your own [page]."
+msgstr "Typ stránky: page, source, entity, concept, synthesis, decision, guide alebo vlastný [page]."
+
+#: modules/web_console/login_cli.py
+msgid "Page under /ui/ [the shell]."
+msgstr "Stránka pod /ui/ [shell]."
+
+#: modules/web_console/themes.py
+msgid "Pair"
+msgstr "Dvojica"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Paste this"
+msgstr "Vložte toto"
+
+#: cli/reset.py
+msgid "Path"
+msgstr "Cesta"
+
+#: cli/entry.py
+msgid "Path to a .env file."
+msgstr "Cesta k súboru .env."
+
+#: cli/entry.py
+msgid "Path to kdx.yml."
+msgstr "Cesta k súboru kdx.yml."
+
+#: cli/commands.py
+msgid "Paths"
+msgstr "Cesty"
+
+#: modules/web_console/kdx_module.toml
+msgid "People"
+msgstr "Ľudia"
+
+#: modules/web_console/personal_commands.py
+msgid "Pin a panel to Home."
+msgstr "Pripni panel na Domov."
+
+#: modules/web_console/personal_commands.py
+msgid "Pin a screen to the bottom panel (repeatable), e.g. activity/logs."
+msgstr "Pripne obrazovku do spodného panela (dá sa opakovať), napr. activity/logs."
+
+#: kernel/ui_tier_data.py
+msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
+msgstr "Čisté HTML, CSS a ES moduly vo web/; žiadny build, žiadne balíky Node."
+
+#: kernel/ui_tier_data.py
+msgid "Playwright needs a browser: 'kdx ui doctor' prints the recommended setting (PW_CHANNEL=chrome|msedge for an installed browser, or 'npx playwright install chromium'). Headed runs (PW_HEADED=1) need a display; doctor says if there is one."
+msgstr "Playwright potrebuje prehliadač: 'kdx ui doctor' vypíše odporúčané nastavenie (PW_CHANNEL=chrome|msedge pre nainštalovaný prehliadač, alebo 'npx playwright install chromium'). Behy s oknom (PW_HEADED=1) potrebujú displej; doctor povie, či je."
+
+#: modules/mcp_server/module.py
+msgid "Print (or write) the MCP client configuration for this project."
+msgstr "Vypíše (alebo zapíše) konfiguráciu MCP klienta pre tento projekt."
+
+#: cli/container_doctor.py
+msgid "Print KDX_UID and KDX_GID for compose; --write adds missing keys to .env."
+msgstr "Vypísať KDX_UID a KDX_GID pre compose; --write doplní chýbajúce kľúče do .env."
+
+#: modules/system_info/module.py
+msgid "Print a full system snapshot."
+msgstr "Vypíše úplnú snímku systému."
+
+#: modules/web_console/login_cli.py
+msgid "Print a one-time sign-in link (valid 60 s) for this or another device."
+msgstr "Vypíše jednorazový prihlasovací odkaz (platí 60 s) pre toto alebo iné zariadenie."
+
+#: cli/commands.py
+msgid "Print every resolved key with the layer that won."
+msgstr "Vypíše každý vyriešený kľúč s vrstvou, ktorá vyhrala."
+
+#: modules/heartbeat/module.py
+msgid "Print heartbeat counters and the configured interval."
+msgstr "Vypíše počítadlá heartbeatu a nastavený interval."
+
+#: cli/jobs.py
+msgid "Print new output as it arrives, until the job ends."
+msgstr "Priebežne vypisuje nový výstup, kým úloha neskončí."
+
+#: modules/wiki/module.py
+msgid "Print one page (the default language when LANG is missing)."
+msgstr "Vypíše jednu stránku (v predvolenom jazyku, keď LANG chýba)."
+
+#: cli/proposal.py
+msgid "Print one proposal note."
+msgstr "Vypíše jeden návrh."
+
+#: modules/web_console/themes.py
+msgid "Print the :root rule instead."
+msgstr "Namiesto toho vypíše pravidlo :root."
+
+#: modules/web_console/module.py
+msgid "Print the GUI every loaded module declares (what the browser gets)."
+msgstr "Vypísať GUI, ktoré deklaruje každý načítaný modul (to, čo dostane prehliadač)."
+
+#: cli/language.py
+msgid "Print the active language and where the choice came from."
+msgstr "Vypíše aktívny jazyk a odkiaľ sa jeho voľba vzala."
+
+#: cli/commands.py
+msgid "Print the chassis and core API version."
+msgstr "Vypíše verziu šasi a core API."
+
+#: modules/web_console/first_account.py
+msgid "Print the code that lets another device make the first account."
+msgstr "Vypíše kód, ktorým môže iné zariadenie vytvoriť prvý účet."
+
+#: modules/web_console/module.py
+msgid "Print the console URL instead of opening a browser."
+msgstr "Vypíše adresu konzoly namiesto otvorenia prehliadača."
+
+#: cli/conventions.py
+msgid "Print the conventions every kdx project follows."
+msgstr "Vypíše konvencie, ktoré dodržiava každý projekt kdx."
+
+#: cli/remote.py
+msgid "Print the daemon's audit records (admin)."
+msgstr "Vypíše auditné záznamy démona (admin)."
+
+#: cli/remote.py
+msgid "Print the daemon's resolved configuration."
+msgstr "Vypíše vyriešenú konfiguráciu démona."
+
+#: cli/commands.py
+msgid "Print the discovered config and env file paths."
+msgstr "Vypíše cesty nájdených konfiguračných súborov a súboru env."
+
+#: cli/remote.py
+msgid "Print the newest log lines of the daemon."
+msgstr "Vypíše najnovšie riadky logu démona."
+
+#: cli/playbook.py
+msgid "Print the playbook for AI agents (how to work in a project on the core)."
+msgstr "Vypísať príručku pre AI agentov (ako pracovať v projekte na jadre)."
+
+#: cli/proposal.py
+msgid "Print the text 'send' would submit (nothing leaves the machine)."
+msgstr "Vypíše text, ktorý by 'send' odoslal (nič neopustí počítač)."
+
+#: cli/entry.py
+msgid "Print the version and exit."
+msgstr "Vypísať verziu a skončiť."
+
+#: cli/commands.py
+msgid "Project identity"
+msgstr "Identita projektu"
+
+#: modules/web_console/tier_commands.py
+msgid "Project root [the chassis root]."
+msgstr "Koreň projektu [koreň chassis]."
+
+#: cli/proposal.py
+msgid "Proposal number (see 'kdx proposal list')."
+msgstr "Číslo návrhu (pozrite 'kdx proposal list')."
+
+#: cli/proposal.py
+msgid "Proposal title"
+msgstr "Názov návrhu"
+
+#: cli/remote.py
+msgid "Publish an 'inbound.NAME' event on the daemon's bus."
+msgstr "Publikuje udalosť 'inbound.NAME' na zbernici démona."
+
+#: cli/commands.py
+msgid "Publish one tick and stop (CI and smoke tests)."
+msgstr "Publikuje jeden tik a skončí (CI a rýchle testy)."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Purge finished tasks"
+msgstr "Vyčistiť dokončené úlohy"
+
+#: cli/language.py
+msgid "Python source to scan [the chassis package]."
+msgstr "Zdrojový kód v Pythone na prehľadanie [balík šasi]."
+
+#: cli/commands.py
+msgid "Query a running chassis over its control plane (local or remote)."
+msgstr "Opýta sa bežiaceho šasi cez riadiacu rovinu (lokálne alebo vzdialene)."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queue"
+msgstr "Front"
+
+#: modules/job_queue/module.py
+msgid "Queue a failed or cancelled task again."
+msgstr "Znova zaradí zlyhanú alebo zrušenú úlohu do frontu."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queue a task"
+msgstr "Zaradiť úlohu"
+
+#: modules/job_queue/module.py
+msgid "Queue a task for the running daemon's handler of that kind."
+msgstr "Zaradí úlohu pre handler daemona tohto druhu."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queued tasks"
+msgstr "Úlohy vo fronte"
+
+#: modules/web_console/themes.py
+msgid "Ratio"
+msgstr "Pomer"
+
+#: cli/remote.py
+msgid "Read a daemon's HTTP API contract."
+msgstr "Prečíta HTTP kontrakt API démona."
+
+#: cli/remote.py
+msgid "Read a running daemon's logs, configuration and audit log."
+msgstr "Prečíta logy, konfiguráciu a audit bežiaceho démona."
+
+#: cli/remote.py
+msgid "Read or change the daemon's configuration."
+msgstr "Prečíta alebo zmení konfiguráciu démona."
+
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr "Načíta heslo do konzoly z jedného riadka na stdin."
+
+#: modules/web_console/tier_commands.py
+msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
+msgstr "Načítať kontrakt zo súboru ('kdx api schema --json') namiesto z daemona."
+
+#: cli/secrets.py
+msgid "Really delete it."
+msgstr "Naozaj zmazať."
+
+#: modules/wiki/module.py
+msgid "Record the check in log.md."
+msgstr "Zapíše kontrolu do log.md."
+
+#: cli/limiter.py
+msgid "Refuse every call of a limiter for a while (after a 429 or 503)."
+msgstr "Na chvíľu odmietne každé volanie limitera (po chybe 429 alebo 503)."
+
+#: cli/service.py
+msgid "Register the daemon to start at logon, and start it now."
+msgstr "Zaregistruje démona na spustenie pri prihlásení a hneď ho spustí."
+
+#: modules/module_admin/module.py
+msgid "Reload one module of the running daemon without restarting it."
+msgstr "Znovu načíta jeden modul bežiaceho démona bez jeho reštartu."
+
+#: modules/web_console/kdx_module.toml
+msgid "Remove"
+msgstr "Odstrániť"
+
+#: cli/config_edit.py
+msgid "Remove a key from the local layer, so the layer below it applies again."
+msgstr "Odstráni kľúč z lokálnej vrstvy, takže opäť platí vrstva pod ňou."
+
+#: modules/web_console/users_screen.py
+msgid "Remove a person; their token stops working."
+msgstr "Odstráni osobu; jej token prestane fungovať."
+
+#: cli/language.py
+msgid "Remove obsolete translations (strings no longer in the template)."
+msgstr "Odstráni zastarané preklady (reťazce, ktoré už nie sú v šablóne)."
+
+#: cli/remote.py
+msgid "Remove one setting from the daemon's local layer."
+msgstr "Odstráni jedno nastavenie z lokálnej vrstvy démona."
+
+#: modules/wiki/module.py
+msgid "Rename exported pages NAME-<page> to avoid clashes."
+msgstr "Premenuje exportované stránky na NAME-<stránka>, aby nekolidovali."
+
+#: cli/password_prompt.py
+msgid "Repeat the password: "
+msgstr "Zopakujte heslo: "
+
+#: cli/tls.py
+msgid "Replace an existing certificate."
+msgstr "Nahradí existujúci certifikát."
+
+#: cli/commands.py
+msgid "Replace an existing module directory."
+msgstr "Nahradí existujúci adresár modulu."
+
+#: cli/commands.py
+msgid "Replace existing module {name}?"
+msgstr "Nahradiť existujúci modul {name}?"
+
+#: modules/system_info/module.py
+msgid "Report disk usage for a path."
+msgstr "Ohlási využitie disku pre cestu."
+
+#: cli/commands.py
+msgid "Report keys nothing reads; exit 3 when a key is a typo."
+msgstr "Ohlási kľúče, ktoré nič nečíta; ak je kľúč preklep, skončí kódom 3."
+
+#: modules/backup_engine/module.py
+msgid "Report the retention window, standing copies, and sweep record."
+msgstr "Ohlási okno uchovávania, platné kópie a záznam o čistení."
+
+#: cli/container_doctor.py
+msgid "Report uid, gid, id mapping and rootless readiness; propose a free subuid range if one is needed."
+msgstr "Ukázať uid, gid, mapovanie id a pripravenosť rootless; v prípade potreby navrhnúť voľný rozsah subuid."
+
+#: modules/web_console/tier_commands.py
+msgid "Report what this machine can run for a GUI: Node, Bun, browsers, a display, headless testing."
+msgstr "Ukázať, čo tento stroj zvládne pre GUI: Node, Bun, prehliadače, displej, headless testovanie."
+
+#: modules/backup_engine/module.py
+msgid "Report what would be copied without writing."
+msgstr "Ohlási, čo by sa skopírovalo, bez zápisu."
+
+#: cli/entry.py
+msgid "Require the chassis-level instance lock (default)."
+msgstr "Vyžadovať zámok inštancie na úrovni jadra (predvolené)."
+
+#: cli/entry.py
+msgid "Require the shared token on control-plane reads."
+msgstr "Vyžadovať zdieľaný token pri čítaní riadiacej roviny."
+
+#: cli/users_repair.py
+msgid "Rescue a damaged users file: keep every readable record, set the original aside."
+msgstr "Zachráni poškodený súbor používateľov: ponechá každý čitateľný záznam, originál odloží."
+
+#: modules/backup_engine/restore.py
+msgid "Restore a backup copy into an empty folder, decrypting it when it was encrypted."
+msgstr "Obnoví kópiu zálohy do prázdneho priečinka a dešifruje ju, ak bola šifrovaná."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Retry"
+msgstr "Skúsiť znova"
+
+#: cli/docs_sync.py
+msgid "Rewrite the conventions, the playbook and the spec template from the core."
+msgstr "Prepíše konvencie, playbook a šablónu špecifikácie z jadra."
+
+#: modules/web_console/personal_commands.py
+msgid "Ribbon with icons only or with labels."
+msgstr "Ikonový pruh iba s ikonami alebo aj s popismi."
+
+#: modules/web_console/users_screen.py
+msgid "Role [viewer]."
+msgstr "Rola [viewer]."
+
+#: modules/web_console/users_screen.py
+msgid "Role."
+msgstr "Rola."
+
+#: modules/web_console/personal_commands.py
+msgid "Room between lines."
+msgstr "Medzery medzi riadkami."
+
+#: modules/wiki/module.py
+msgid "Root of the wiki to merge into."
+msgstr "Koreň wiki, do ktorej sa zlučuje."
+
+#: cli/commands.py
+msgid "Rotate log file {path}?"
+msgstr "Rotovať súbor logu {path}?"
+
+#: cli/entry.py
+msgid "Rotating log archives kept [5]."
+msgstr "Počet uchovaných rotovaných archívov logu [5]."
+
+#: cli/entry.py
+msgid "Rotating log size limit [1048576]."
+msgstr "Limit veľkosti rotovaného logu [1048576]."
+
+#: kernel/ui_tiers.py
+msgid "Run 'kdx ui doctor --json' first: a tier whose tools are missing here is not ready."
+msgstr "Najprv spustite 'kdx ui doctor --json': úroveň, ktorej tu chýbajú nástroje, nie je pripravená."
+
+#: cli/db.py
+msgid "Run ONE read-only SQL statement (SELECT, PRAGMA ...) and print the rows."
+msgstr "Spustiť JEDEN SQL príkaz len na čítanie (SELECT, PRAGMA ...) a vypísať riadky."
+
+#: cli/commands.py
+msgid "Run it as a job and print its output live; no timeout."
+msgstr "Spustí ho ako úlohu a vypisuje výstup naživo; bez časového limitu."
+
+#: cli/entry.py
+msgid "Run module coroutines on a chassis-managed asyncio loop."
+msgstr "Spúšťať korutiny modulov v asyncio slučke spravovanej jadrom."
+
+#: cli/commands.py
+msgid "Run one module command inside a live daemon instead of booting a chassis."
+msgstr "Spustí príkaz modulu v bežiacom démonovi namiesto štartu šasi."
+
+#: modules/web_console/tier_commands.py
+msgid "Run the GUI tests this machine can run: manifest, then the web app's type check, component tests and headless e2e (--headed adds a window)."
+msgstr "Spustiť GUI testy, ktoré tento stroj zvládne: manifest, potom kontrolu typov web aplikácie, testy komponentov a headless e2e (--headed pridá okno)."
+
+#: modules/backup_engine/module.py
+msgid "Run the backup (copies files unless --dry-run)."
+msgstr "Spustí zálohu (kopíruje súbory, ak nie je --dry-run)."
+
+#: modules/web_console/tier_commands.py
+msgid "Run the package manager's install if node_modules is missing."
+msgstr "Spustiť install package managera, ak chýba node_modules."
+
+#: cli/container_doctor.py
+msgid "Run these commands now?"
+msgstr "Spustiť tieto príkazy teraz?"
+
+#: modules/backup_engine/module.py
+msgid "Run this backup now"
+msgstr "Spustiť túto zálohu teraz"
+
+#: modules/mcp_server/module.py
+msgid "Run tools here even when a daemon is running."
+msgstr "Spúšťa nástroje tu, aj keď beží démon."
+
+#: cli/commands.py
+msgid "Runtime"
+msgstr "Beh"
+
+#: modules/web_console/module.py
+msgid "Same as --shell (one shell since 0.9.0)."
+msgstr "To isté ako --shell (od 0.9.0 je jeden shell)."
+
+#: cli/service.py
+msgid "Say whether the service is registered and the daemon answers."
+msgstr "Povie, či je služba registrovaná a či démon odpovedá."
+
+#: cli/commands.py
+msgid "Scaffold a module in the project's modules directory, with a test."
+msgstr "Vytvorí modul v adresári modulov projektu spolu s testom."
+
+#: cli/commands.py
+msgid "Scaffold a new module package (asks for a name when omitted)."
+msgstr "Vytvorí kostru nového modulu (bez názvu sa ho opýta)."
+
+#: cli/init_command.py
+msgid "Scaffold a new project from the chassis template."
+msgstr "Vytvorí kostru nového projektu zo šablóny šasi."
+
+#: cli/systemd_unit.py
+msgid "Seconds systemd waits for a clean stop [30]."
+msgstr "Sekundy, ktoré systemd čaká na čisté zastavenie [30]."
+
+#: modules/job_queue/module.py
+msgid "Seconds to wait."
+msgstr "Sekundy čakania."
+
+#: modules/system_info/module.py
+msgid "Section to display without prompting."
+msgstr "Sekcia na zobrazenie bez otázok."
+
+#: cli/secrets.py
+msgid "See and move the config secrets kept encrypted in kdx.local.vault."
+msgstr "Zobrazí a presúva tajomstvá konfigurácie šifrované v kdx.local.vault."
+
+#: cli/proposal.py
+msgid "Send although the note already names an issue."
+msgstr "Pošle aj vtedy, keď poznámka už uvádza issue."
+
+#: modules/webhooks/module.py
+msgid "Send one signed test event to every target and report the answer."
+msgstr "Pošle každému cieľu jednu podpísanú testovaciu udalosť a vypíše odpoveď."
+
+#: cli/entry.py
+msgid "Serve the control plane over https (certificate from 'kdx tls init')."
+msgstr "Poskytovať riadiacu rovinu cez https (certifikát z 'kdx tls init')."
+
+#: modules/mcp_server/module.py
+msgid "Serve this project to AI agents over the Model Context Protocol."
+msgstr "Sprístupní tento projekt AI agentom cez Model Context Protocol."
+
+#: cli/service.py
+msgid "Service name [kdx-<project>]."
+msgstr "Názov služby [kdx-<projekt>]."
+
+#: cli/config_edit.py
+msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
+msgstr "Nastaví kľúč v lokálnej vrstve (kdx.local.yml) po kontrole voči jeho deklarácii."
+
+#: modules/web_console/users_screen.py
+msgid "Set a person's password."
+msgstr "Nastaví heslo osoby."
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
+msgstr "Nastaví používateľovi heslo do konzoly; jeho ostatné relácie sa skončia."
+
+#: modules/web_console/kdx_module.toml
+msgid "Set password"
+msgstr "Nastaviť heslo"
+
+#: cli/container_doctor.py
+msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
+msgstr "Nastaviť id pre rootless nástroj: vysvetlí, prečo treba sudo, ukáže príkazy, opýta sa a heslo si vypýta sudo samo."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Settings"
+msgstr "Nastavenia"
+
+#: cli/proposal.py
+msgid "Short title of the proposal."
+msgstr "Krátky názov návrhu."
+
+#: cli/db.py
+msgid "Show a database's tables, columns and row counts."
+msgstr "Ukázať tabuľky, stĺpce a počty riadkov databázy."
+
+#: cli/jobs.py
+msgid "Show one job's state and output."
+msgstr "Zobrazí stav a výstup jednej úlohy."
+
+#: cli/commands.py
+msgid "Show one module in detail (initializes modules)."
+msgstr "Zobrazí jeden modul podrobne (inicializuje moduly)."
+
+#: modules/job_queue/module.py
+msgid "Show one task with its payload, result and error."
+msgstr "Zobrazí jednu úlohu s dátami, výsledkom a chybou."
+
+#: cli/txn.py
+msgid "Show one transaction and what each file hashed to."
+msgstr "Ukáže jednu transakciu a hash každého súboru."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the look: accent colour, density, font size, start area."
+msgstr "Ukáže alebo zmení vzhľad: farbu zvýraznenia, hustotu, veľkosť písma, úvodnú časť."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the menu: order, hidden or renamed areas and panels, favourites on Home."
+msgstr "Ukáže alebo zmení menu: poradie, skryté alebo premenované časti a panely, obľúbené na Domove."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the shape of the window: pane sizes, hidden panes, ribbon mode."
+msgstr "Zobrazí alebo zmení tvar okna: veľkosti panelov, skryté panely, režim ikonového pruhu."
+
+#: cli/limiter.py
+msgid "Show rate limiters; start or end a cooldown."
+msgstr "Zobrazí limitery; spustí alebo ukončí cooldown."
+
+#: modules/backup_engine/restore.py
+msgid "Show the backup key file and its recovery phrase (write it down)."
+msgstr "Ukáže súbor kľúča záloh a jeho obnovovaciu frázu (zapíšte si ju)."
+
+#: cli/service.py
+msgid "Show the definition and commands; change nothing."
+msgstr "Zobrazí definíciu a príkazy; nič nemení."
+
+#: modules/metrics/module.py
+msgid "Show the measurements (from the running daemon when there is one)."
+msgstr "Zobrazí merania (z bežiaceho démona, ak beží)."
+
+#: modules/wiki/module.py
+msgid "Show the plan; write nothing."
+msgstr "Zobrazí plán; nič nezapíše."
+
+#: modules/web_console/module.py
+msgid "Show the stored GUI preferences."
+msgstr "Zobraziť uložené nastavenia GUI."
+
+#: modules/web_console/personal_commands.py
+msgid "Show the stored window layout."
+msgstr "Zobrazí uložené rozloženie okna."
+
+#: modules/wiki/module.py
+msgid "Show the wiki log, or append one entry to it."
+msgstr "Zobrazí log wiki alebo doň pridá jeden záznam."
+
+#: cli/remote.py
+msgid "Show who a daemon sees you as, and what that role may do."
+msgstr "Ukáže, ako vás démon vidí a čo smie vaša rola."
+
+#: cli/users.py
+msgid "Show who acted over the control plane (commands, jobs, reloads, stops)."
+msgstr "Zobrazí, kto konal cez riadiacu rovinu (príkazy, úlohy, načítania, zastavenia)."
+
+#: modules/web_console/module.py
+msgid "Show, change or reset the remembered GUI choices."
+msgstr "Zobraziť, zmeniť alebo obnoviť zapamätané voľby GUI."
+
+#: cli/language.py
+msgid "Show, choose, and verify the language (message catalogues)."
+msgstr "Zobrazí, zvolí a overí jazyk (katalógy správ)."
+
+#: cli/commands.py
+msgid "Show, follow, truncate, or rotate the chassis log file."
+msgstr "Zobrazí, sleduje, vyprázdni alebo rotuje logový súbor šasi."
+
+#: cli/commands.py
+msgid "Show, prove, and validate the resolved configuration."
+msgstr "Zobrazí, preukáže a overí vyriešenú konfiguráciu."
+
+#: modules/web_console/login_cli.py
+msgid "Sign in as this user (admin only) [yourself]."
+msgstr "Prihlásiť ako tento používateľ (len admin) [vy sami]."
+
+#: cli/commands.py
+msgid "Signals"
+msgstr "Signály"
+
+#: modules/web_console/personal_commands.py
+msgid "Size of the text."
+msgstr "Veľkosť písma."
+
+#: cli/entry.py
+msgid "Skip destructive confirmations."
+msgstr "Preskočiť potvrdenia ničivých akcií."
+
+#: modules/backup_engine/module.py
+msgid "Skip paths matching PATTERN (repeatable)."
+msgstr "Preskočí cesty zodpovedajúce VZORU (opakovateľné)."
+
+#: cli/entry.py
+msgid "Skip the asyncio loop; 'run_async' uses a private loop per call."
+msgstr "Nepoužívať asyncio slučku; 'run_async' použije vlastnú slučku na každé volanie."
+
+#: cli/init_project.py
+msgid "Skip the example modules for a bare chassis?"
+msgstr "Vynechať ukážkové moduly pre holé jadro?"
+
+#: cli/entry.py
+msgid "Skip the rotating log file."
+msgstr "Nepoužívať rotujúci súbor logu."
+
+#: modules/backup_engine/module.py
+msgid "Source directory to back up."
+msgstr "Zdrojový adresár na zálohovanie."
+
+#: modules/wiki/module.py
+msgid "Source title [from the file name]."
+msgstr "Názov zdroja [podľa názvu súboru]."
+
+#: modules/mcp_server/module.py
+msgid "Speak MCP on stdin/stdout (what an agent launches)."
+msgstr "Hovorí MCP cez stdin/stdout (to, čo agent spúšťa)."
+
+#: cli/language.py
+msgid "Start a new language: an empty catalogue built from the template."
+msgstr "Založí nový jazyk: prázdny katalóg vytvorený zo šablóny."
+
+#: cli/systemd_unit.py
+msgid "Start after this systemd unit (repeatable)."
+msgstr "Štartovať po tomto systemd unite (opakovateľné)."
+
+#: cli/systemd_unit.py
+msgid "Start before this systemd unit (repeatable)."
+msgstr "Štartovať pred týmto systemd unitom (opakovateľné)."
+
+#: kernel/ui_tiers.py
+msgid "Start from 'none': give each module a [ui] table and look at 'kdx ui'."
+msgstr "Začnite od 'none': dajte každému modulu tabuľku [ui] a pozrite sa na 'kdx ui'."
+
+#: cli/commands.py
+msgid "Start it as a job and return its id at once (see 'kdx jobs')."
+msgstr "Spustí ho ako úlohu a hneď vráti jej id (pozrite 'kdx jobs')."
+
+#: cli/service.py
+msgid "Start the daemon automatically at logon (Task Scheduler, systemd, launchd)."
+msgstr "Spustí démona automaticky pri prihlásení (Task Scheduler, systemd, launchd)."
+
+#: kernel/ui_tier_data.py
+msgid "State lives in the app-var and app-data volumes: 'docker compose down -v' deletes it. The control plane needs KDX_TOKEN and is published on 127.0.0.1 only; put TLS in front of it before widening the bind."
+msgstr "Stav je vo zväzkoch app-var a app-data: 'docker compose down -v' ho zmaže. Riadiaca vrstva potrebuje KDX_TOKEN a je publikovaná len na 127.0.0.1; pred rozšírením bindu pred ňu dajte TLS."
+
+#: cli/entry.py
+msgid "Static shared secret for the control plane."
+msgstr "Statické zdieľané tajomstvo pre riadiacu rovinu."
+
+#: cli/jobs.py
+msgid "Stop after this many events (scripts, tests)."
+msgstr "Skončí po tomto počte udalostí (skripty, testy)."
+
+#: cli/commands.py
+msgid "Stop automatically after SECONDS."
+msgstr "Automaticky skončí po SEKUNDÁCH."
+
+#: cli/service.py
+msgid "Stop the daemon cleanly and remove the logon registration."
+msgstr "Čisto zastaví démona a odstráni registráciu pri prihlásení."
+
+#: cli/users.py
+msgid "Stop the old token at once (it leaked)."
+msgstr "Starý token vypnúť hneď (unikol)."
+
+#: cli/jobs.py
+msgid "Stop the running daemon cleanly (needs the admin role)."
+msgstr "Čisto zastaví bežiaceho démona (vyžaduje rolu admin)."
+
+#: cli/proposal.py
+msgid "Submit a proposal as a GitHub issue, after showing it and asking."
+msgstr "Odošle návrh ako GitHub issue po zobrazení a otázke."
+
+#: cli/proposal.py
+msgid "Suggest a change to the core (projects never edit the core)."
+msgstr "Navrhne zmenu jadra (projekty jadro nikdy neupravujú)."
+
+#: modules/web_console/themes.py
+msgid "System"
+msgstr "Systém"
+
+#: modules/web_console/personal_commands.py
+msgid "Take a panel off Home."
+msgstr "Odopne panel z Domova."
+
+#: modules/web_console/personal_commands.py
+msgid "Take a screen out of the bottom panel (repeatable)."
+msgstr "Vyberie obrazovku zo spodného panela (dá sa opakovať)."
+
+#: cli/txn.py
+msgid "Take back a finished transaction (refused if its files changed since)."
+msgstr "Vráti späť dokončenú transakciu (odmietne, ak sa jej súbory medzitým zmenili)."
+
+#: cli/db.py
+msgid "Target file (default: data/db/backups/NAME-<time>.sqlite3)."
+msgstr "Cieľový súbor (predvolene: data/db/backups/NAME-<čas>.sqlite3)."
+
+#: modules/job_queue/module.py
+msgid "Task id (see 'kdx queue list')."
+msgstr "ID úlohy (pozrite 'kdx queue list')."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Tasks by state"
+msgstr "Úlohy podľa stavu"
+
+#: modules/web_console/status_look.py
+msgid "Technical fields: always open, or folded under 'Technical details'."
+msgstr "Technické polia: vždy otvorené, alebo zbalené pod „Technické údaje“."
+
+#: cli/entry.py
+msgid "Terminal table width for the CLI [100]."
+msgstr "Šírka tabuliek v termináli [100]."
+
+#: kernel/ui_tiers.py
+msgid "Test headless first; run headed checks only when doctor reports a display."
+msgstr "Testujte najprv bez okna; kontroly s oknom spúšťajte, len keď doctor hlási displej."
+
+#: cli/brief.py
+msgid "The 3 to 5 things it must do, separated by ';'"
+msgstr "3 až 5 vecí, ktoré musí robiť, oddelené „;“"
+
+#: kernel/ui_tiers.py
+msgid "The GUI is a client of the control plane (/api/v1/*); it never holds core logic."
+msgstr "GUI je klient riadiacej vrstvy (/api/v1/*); nikdy nedrží logiku jadra."
+
+#: modules/web_console/tier_commands.py
+msgid "The GUI tier to add."
+msgstr "Úroveň GUI, ktorá sa má pridať."
+
+#: modules/backup_engine/restore.py
+msgid "The backup copy folder."
+msgstr "Priečinok kópie zálohy."
+
+#: kernel/ui_tier_data.py
+msgid "The container files are verified with Docker running Linux containers: on Debian and with Docker Desktop on Windows (Linux engine), and with rootless Podman 5.4 on Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container fix'). Podman compose providers were not tried; Windows containers (the Windows engine) are not supported - the image is Linux. The build stage needs network access (package index, and git for the default git chassis source)."
+msgstr "Súbory kontajnera sú overené s Dockerom s Linux kontajnermi: na Debiane a s Docker Desktop na Windows (Linux engine), a s rootless Podman 5.4 na Debiane 13 v LXC (build a beh s --network=host, id z 'kdx container fix'). Podman compose provideri skúšaní neboli; Windows kontajnery (Windows engine) nie sú podporované - obraz je Linux. Fáza buildu potrebuje sieť (index balíkov a git pre predvolený git zdroj jadra)."
+
+#: cli/remote.py
+msgid "The event's payload as a JSON value [{}]."
+msgstr "Obsah udalosti ako JSON hodnota [{}]."
+
+#: modules/backup_engine/restore.py
+msgid "The identity file (AGE-SECRET-KEY-1...)."
+msgstr "Súbor identity (AGE-SECRET-KEY-1...)."
+
+#: cli/config_edit.py
+msgid "The key belongs to this module (modules.NAME.KEY)."
+msgstr "Kľúč patrí tomuto modulu (modules.NAME.KEY)."
+
+#: cli/config_edit.py
+msgid "The new value."
+msgstr "Nová hodnota."
+
+#: modules/module_admin/module.py
+msgid "The previous version is running again."
+msgstr "Predchádzajúca verzia opäť beží."
+
+#: modules/wiki/module.py
+msgid "The project wiki (LLM-wiki layout): public and internal, per language."
+msgstr "Wiki projektu (rozloženie LLM-wiki): verejná a interná, po jazykoch."
+
+#: modules/backup_engine/restore.py
+msgid "The recovery phrase 'kdx backup key' showed."
+msgstr "Obnovovacia fráza, ktorú ukázal 'kdx backup key'."
+
+#: kernel/ui_tier_data.py
+msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
+msgstr "Priečinok web/ statickej úrovne servíruje založený modul web_app na /app/ na vlastnom porte démona. Volajte /api/v1/* z tejto stránky; control plane iné originy odmieta, takže samostatný dev server sa k nemu nedostane."
+
+#: modules/wiki/module.py
+msgid "The source: an article, PDF, transcript, notes."
+msgstr "Zdroj: článok, PDF, prepis, poznámky."
+
+#: modules/web_console/view_commands.py
+msgid "The table --highlight and --sort are about."
+msgstr "Tabuľka, ktorej sa týkajú --highlight a --sort."
+
+#: cli/users.py
+msgid "The token opens only this path and what is below it (repeatable) [everything]."
+msgstr "Token otvorí len túto cestu a to, čo je pod ňou (dá sa opakovať) [všetko]."
+
+#: modules/web_console/themes.py
+msgid "Theme"
+msgstr "Téma"
+
+#: modules/web_console/themes.py
+msgid "Theme name [the active theme]."
+msgstr "Názov témy [aktívna téma]."
+
+#: modules/web_console/themes.py
+msgid "Theme name, see 'kdx ui theme list'."
+msgstr "Názov témy, pozrite 'kdx ui theme list'."
+
+#: modules/web_console/kdx_module.toml
+msgid "They sign in with the name and the password you set here. viewer reads, operator also runs commands, admin also manages people."
+msgstr "Prihlasujú sa menom a heslom, ktoré tu nastavíte. Pozorovateľ (viewer) číta, operátor (operator) navyše spúšťa príkazy, admin navyše spravuje ľudí."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tool"
+msgstr "Nástroj"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools"
+msgstr "Nástroje"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools an AI agent sees"
+msgstr "Nástroje, ktoré AI agent vidí"
+
+#: cli/txn.py
+msgid "Transaction id (see 'kdx txn list')."
+msgstr "ID transakcie (pozrite 'kdx txn list')."
+
+#: modules/job_queue/module.py
+msgid "Tries before the task is marked failed."
+msgstr "Počet pokusov, kým sa úloha označí za zlyhanú."
+
+#: cli/commands.py
+msgid "Truncate log file {path}?"
+msgstr "Skrátiť súbor logu {path}?"
+
+#: kernel/ui_tiers.py
+msgid "UI texts go through the language service; machine output stays English."
+msgstr "Texty rozhrania idú cez jazykovú službu; strojový výstup ostáva anglicky."
+
+#: modules/system_info/module.py
+msgid "Uptime"
+msgstr "Doba behu"
+
+#: cli/users.py
+msgid "User name (a-z, 0-9, '.', '_', '-')."
+msgstr "Meno používateľa (a-z, 0-9, '.', '_', '-')."
+
+#: modules/web_console/kdx_module.toml
+msgid "Users"
+msgstr "Používatelia"
+
+#: modules/backup_engine/module.py
+msgid "Validate inputs and show what a backup would copy."
+msgstr "Overí vstupy a ukáže, čo by záloha skopírovala."
+
+#: cli/commands.py
+msgid "Verify the project's declared file set without rewriting it."
+msgstr "Overí deklarovanú sadu súborov projektu bez jej prepísania."
+
+#: kernel/ui_tier_data.py
+msgid "Vite + React + TypeScript app in web/ that draws the module manifest."
+msgstr "Aplikácia Vite + React + TypeScript vo web/, ktorá kreslí manifest modulov."
+
+#: kernel/ui_tier_data.py
+msgid "Vite + Vue 3 + TypeScript app in web/ that draws the module manifest."
+msgstr "Aplikácia Vite + Vue 3 + TypeScript vo web/, ktorá kreslí manifest modulov."
+
+#: cli/users.py
+msgid "Wake a token switched off for being unused; now counts as its last use."
+msgstr "Prebudí token vypnutý pre nečinnosť; teraz sa počíta ako jeho posledné použitie."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "What an agent with this role can call. Every call is checked against the agent's own token and written to the audit log."
+msgstr "Čo môže agent s touto rolou volať. Každé volanie sa overí voči vlastnému tokenu agenta a zapíše do auditného záznamu."
+
+#: cli/brief.py
+msgid "What could go wrong, or who could abuse it? (optional)"
+msgstr "Čo sa môže pokaziť alebo kto to môže zneužiť? (voliteľné)"
+
+#: modules/wiki/module.py
+msgid "What happened, in one line."
+msgstr "Čo sa stalo, jedným riadkom."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "What it does"
+msgstr "Čo robí"
+
+#: cli/brief.py
+msgid "What it will NOT do, separated by ';'"
+msgstr "Čo NEBUDE robiť, oddelené „;“"
+
+#: cli/brief.py
+msgid "What should this application do, and why? (one sentence)"
+msgstr "Čo má táto aplikácia robiť a prečo? (jedna veta)"
+
+#: modules/mcp_server/module.py
+msgid "Which client to configure [all]."
+msgstr "Ktorého klienta nastaviť [all]."
+
+#: cli/systemd_unit.py
+msgid "Which processes systemd stops: control-group | process | mixed | none [systemd's default, control-group]."
+msgstr "Ktoré procesy systemd zastaví: control-group | process | mixed | none [predvolené v systemd, control-group]."
+
+#: modules/wiki/module.py
+msgid "Which wiki [all]."
+msgstr "Ktorá wiki [all]."
+
+#: cli/first_account_prompt.py
+msgid "Who may open the console?"
+msgstr "Kto smie otvoriť konzolu?"
+
+#: cli/brief.py
+msgid "Who uses it, and how (terminal, web page, other programs)?"
+msgstr "Kto ju používa a ako (terminál, webová stránka, iné programy)?"
+
+#: modules/web_console/personal_commands.py
+msgid "Whose preferences (default: the signed-in user, else 'default')."
+msgstr "Čie nastavenia (predvolene prihlásený používateľ, inak 'default')."
+
+#: cli/limiter.py
+msgid "Why, shown in doctor."
+msgstr "Dôvod, zobrazí sa v doctor."
+
+#: modules/web_console/personal_commands.py
+msgid "Width of the inspector in pixels."
+msgstr "Šírka inspektora v pixeloch."
+
+#: modules/web_console/personal_commands.py
+msgid "Width of the side list in pixels."
+msgstr "Šírka bočného zoznamu v pixeloch."
+
+#: cli/proposal.py
+msgid "Without gh: open the issue form in the browser."
+msgstr "Bez gh: otvorí formulár issue v prehliadači."
+
+#: modules/wiki/module.py
+msgid "Words to look for."
+msgstr "Slová, ktoré sa hľadajú."
+
+#: modules/mcp_server/module.py
+msgid "Write .mcp.json, .cursor/mcp.json and .vscode/mcp.json."
+msgstr "Zapíše .mcp.json, .cursor/mcp.json a .vscode/mcp.json."
+
+#: cli/agents.py
+msgid "Write CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf and Cline rules from AGENTS.md."
+msgstr "Zapíše pravidlá CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf a Cline z AGENTS.md."
+
+#: cli/brief.py
+msgid "Write down what the project must do (interview), or check that it is complete."
+msgstr "Zapíše, čo má projekt robiť (rozhovor), alebo skontroluje, či je úplné."
+
+#: modules/web_console/tier_commands.py
+msgid "Write here, e.g. web/src/kdx/schema.ts [print to stdout]."
+msgstr "Zapísať sem, napr. web/src/kdx/schema.ts [vypísať na stdout]."
+
+#: modules/wiki/module.py
+msgid "Write index.md for each wiki (what an agent reads first)."
+msgstr "Zapíše index.md pre každú wiki (to, čo agent číta ako prvé)."
+
+#: cli/conventions.py
+msgid "Write the conventions to FILE instead of printing them (overwrites)."
+msgstr "Zapíše konvencie do FILE namiesto vypísania (prepíše súbor)."
+
+#: cli/playbook.py
+msgid "Write the playbook to FILE instead of printing it."
+msgstr "Zapísať príručku do FILE namiesto vypísania."
+
+#: cli/users_repair.py
+msgid "Write the readable records (count: {count}) and keep the original as {name}?"
+msgstr "Zapísať čitateľné záznamy (počet: {count}) a ponechať originál ako {name}?"
+
+#: cli/proposal.py
+msgid "Write the text to FILE."
+msgstr "Zapíše text do FILE."
+
+#: modules/wiki/module.py
+msgid "Write to the internal (git-ignored) wiki."
+msgstr "Zapíše do internej (git-ignorovanej) wiki."
+
+#: cli/commands.py
+msgid "a SIGHUP to the daemon does the same thing"
+msgstr "to isté urobí SIGHUP poslaný démonovi"
+
+#: cli/container_doctor.py
+msgid "a command failed (exit {code}); nothing further was run"
+msgstr "príkaz zlyhal (exit {code}); nič ďalšie sa nespustilo"
+
+#: cli/agents.py
+msgid "a file a person wrote is kept; --force replaces it"
+msgstr "súbor, ktorý napísal človek, zostáva; --force ho nahradí"
+
+#: cli/container_doctor.py
+msgid "a free range that nobody uses (review it, then run as admin):"
+msgstr "voľný rozsah, ktorý nikto nepoužíva (skontrolujte ho a spustite ako admin):"
+
+#: modules/web_console/users_screen.py
+msgid "a limited token manages no people"
+msgstr "obmedzený token nespravuje ľudí"
+
+#: kernel/ui_tier_data.py
+msgid "a module [ui] table or one static page is enough (less to build and maintain)"
+msgstr "stačí tabuľka [ui] modulu alebo jedna statická stránka (menej na build a údržbu)"
+
+#: modules/web_console/users_screen.py
+msgid "a new person needs a password: they sign in with it"
+msgstr "nová osoba potrebuje heslo: prihlasuje sa ním"
+
+#: cli/proposal.py
+msgid "a proposal needs a title"
+msgstr "návrh potrebuje názov"
+
+#: cli/container_doctor.py
+msgid "a rootless engine has the ids it needs"
+msgstr "rootless nástroj má id, ktoré potrebuje"
+
+#: kernel/ui_tier_data.py
+msgid "a small own page is needed: a status view, a form, a few screens"
+msgstr "treba malú vlastnú stránku: prehľad stavu, formulár, pár obrazoviek"
+
+#: cli/users_repair.py
+msgid "a value is not valid ({detail})"
+msgstr "hodnota nie je platná ({detail})"
+
+#: cli/remote.py
+msgid "action"
+msgstr "akcia"
+
+#: cli/commands.py
+msgid "active"
+msgstr "aktívny"
+
+#: cli/users_list.py
+msgid "add one with: kdx users add NAME --role operator"
+msgstr "pridajte ho cez: kdx users add MENO --role operator"
+
+#: modules/web_console/tier_commands.py
+msgid "add to a project: {command}"
+msgstr "pridanie do projektu: {command}"
+
+#: cli/container_doctor.py
+msgid "added to .env: {keys}"
+msgstr "pridané do .env: {keys}"
+
+#: cli/txn.py
+msgid "after"
+msgstr "po"
+
+#: kernel/ui_tier_data.py
+msgid "agents and developers should work with the most widely known UI stack"
+msgstr "agenti a vývojári majú pracovať s najznámejším UI stackom"
+
+#: cli/proposal.py
+msgid "already sent: {url} (--again sends it once more)"
+msgstr "už odoslané: {url} (--again ho pošle znova)"
+
+#: modules/module_admin/module.py
+msgid "also restart the running modules that depend on it"
+msgstr "reštartuje aj bežiace moduly, ktoré od neho závisia"
+
+#: cli/init_command.py
+msgid "also write a Dockerfile, compose.yaml and .dockerignore"
+msgstr "zapísať aj Dockerfile, compose.yaml a .dockerignore"
+
+#: kernel/ui_tier_data.py
+msgid "an AI agent should be able to change the page without a toolchain"
+msgstr "AI agent má vedieť zmeniť stránku bez sady nástrojov"
+
+#: kernel/ui_tier_data.py
+msgid "an operator dashboard is enough: tabs, tables, forms and buttons per module"
+msgstr "stačí operátorský prehľad: karty, tabuľky, formuláre a tlačidlá pre každý modul"
+
+#: cli/commands.py
+msgid "app"
+msgstr "aplikácia"
+
+#: cli/users_list.py
+msgid "application and console"
+msgstr "aplikácia a konzola"
+
+#: cli/users_list.py
+msgid "application only"
+msgstr "len aplikácia"
+
+#: cli/config_edit.py
+msgid "applied now"
+msgstr "použité hneď"
+
+#: cli/commands.py
+msgid "archive the log file and start a fresh one"
+msgstr "archivuje logový súbor a začne nový"
+
+#: cli/commands.py
+msgid "arguments as a JSON object, for example --args JSON"
+msgstr "argumenty ako objekt JSON, napríklad --args JSON"
+
+#: cli/service.py
+msgid "asked the running daemon to stop cleanly"
+msgstr "požiadal som bežiaceho démona o čisté zastavenie"
+
+#: cli/jobs.py
+msgid "asked {job_id} to stop; it ends at its next safe point"
+msgstr "požiadal som {job_id} o zastavenie; skončí v najbližšom bezpečnom bode"
+
+#: cli/commands.py
+msgid "async tasks"
+msgstr "asynchrónne úlohy"
+
+#: cli/commands.py
+msgid "asyncio loop"
+msgstr "slučka asyncio"
+
+#: cli/remote.py
+msgid "at"
+msgstr "čas"
+
+#: modules/job_queue/module.py
+msgid "attempts"
+msgstr "pokusy"
+
+#: cli/commands.py
+msgid "auth"
+msgstr "overenie"
+
+#: cli/init_command.py
+msgid "author or owner [Korodexios]"
+msgstr "autor alebo vlastník [Korodexios]"
+
+#: cli/commands.py
+msgid "available"
+msgstr "dostupné"
+
+#: cli/init_command.py
+msgid "bare chassis: no example modules"
+msgstr "holé šasi: bez ukážkových modulov"
+
+#: cli/txn.py
+msgid "before"
+msgstr "pred"
+
+#: cli/commands.py
+msgid "bind the control plane here (0.0.0.0 for LAN access)"
+msgstr "sprístupní riadiacu rovinu tu (0.0.0.0 pre prístup z LAN)"
+
+#: cli/brief.py
+msgid "brief is complete: {path}"
+msgstr "zadanie je úplné: {path}"
+
+#: cli/language.py
+msgid "broken"
+msgstr "pokazené"
+
+#: cli/commands.py
+msgid "browser"
+msgstr "prehliadač"
+
+#: cli/users.py
+msgid "browser:  open http://HOST:18123/ui/ and paste the token"
+msgstr "prehliadač: otvorte http://HOST:18123/ui/ a vložte token"
+
+#: modules/web_console/tier_commands.py
+msgid "browsers"
+msgstr "prehliadače"
+
+#: cli/language.py
+msgid "built-in default"
+msgstr "vstavaná predvolená hodnota"
+
+#: renderer
+msgid "builtin_modules_dir"
+msgstr "priečinok vstavaných modulov"
+
+#: cli/db.py
+msgid "bytes"
+msgstr "bajty"
+
+#: cli/remote.py
+msgid "can"
+msgstr "môže"
+
+#: modules/backup_engine/module.py
+msgid "cancelled after {copied} file(s); the partial copy stays at {target}"
+msgstr "zrušené po {copied} súbore(och); čiastočná kópia ostáva v {target}"
+
+#: modules/web_console/tier_commands.py
+msgid "cannot read {path}: {exc}"
+msgstr "nedá sa načítať {path}: {exc}"
+
+#: cli/tls.py
+msgid "certificate"
+msgstr "certifikát"
+
+#: cli/tls.py
+msgid "certificate ready; start the daemon with 'kdx run --tls'"
+msgstr "certifikát je pripravený; spustite démona cez 'kdx run --tls'"
+
+#: cli/commands.py
+msgid "changed"
+msgstr "zmenené"
+
+#: cli/init_command.py
+msgid "chassis"
+msgstr "šasi"
+
+#: cli/commands.py
+msgid "chassis daemon is not running"
+msgstr "démon šasi nebeží"
+
+#: cli/init_command.py
+msgid "chassis dependency"
+msgstr "závislosť na šasi"
+
+#: cli/service.py
+msgid "check it: kdx service status   remove it: kdx service uninstall"
+msgstr "overiť: kdx service status   odstrániť: kdx service uninstall"
+
+#: cli/service.py
+msgid "check it: kdx service status --system"
+msgstr "overte to: kdx service status --system"
+
+#: cli/language.py
+msgid "chosen by"
+msgstr "zvolil"
+
+#: cli/commands.py
+msgid "claimed by"
+msgstr "nárokuje si"
+
+#: renderer
+msgid "clean_stop"
+msgstr "čisté zastavenie"
+
+#: cli/commands.py
+msgid "cli-collision: module commands shadowed by another owner:"
+msgstr "cli-collision: príkazy modulu zatienil iný vlastník:"
+
+#: renderer
+msgid "color"
+msgstr "farba"
+
+#: cli/db.py
+msgid "columns"
+msgstr "stĺpce"
+
+#: cli/commands.py
+msgid "command"
+msgstr "príkaz"
+
+#: cli/commands.py
+msgid "commands"
+msgstr "príkazy"
+
+#: cli/commands.py
+msgid "config file"
+msgstr "konfiguračný súbor"
+
+#: renderer
+msgid "config_file"
+msgstr "konfiguračný súbor"
+
+#: cli/commands.py
+msgid "configuration is understood"
+msgstr "konfigurácii sa rozumie"
+
+#: cli/commands.py
+msgid "configuration reloaded; the daemon kept running"
+msgstr "konfigurácia sa znova načítala; démon bežal ďalej"
+
+#: cli/language.py
+msgid "configured"
+msgstr "nastavený"
+
+#: modules/backup_engine/module.py
+msgid "configured, but not run"
+msgstr "nastavené, ale nespustené"
+
+#: modules/web_console/login_cli.py
+msgid "console"
+msgstr "konzola"
+
+#: cli/init_command.py
+msgid "container"
+msgstr "kontajner"
+
+#: modules/web_console/tier_commands.py
+msgid "container engines"
+msgstr "kontajnerové nástroje"
+
+#: cli/container_doctor.py
+msgid "container user"
+msgstr "používateľ v kontajneri"
+
+#: cli/commands.py
+msgid "contract directory"
+msgstr "adresár kontraktov"
+
+#: cli/commands.py
+msgid "contracts: {summary}"
+msgstr "kontrakty: {summary}"
+
+#: cli/commands.py
+msgid "control-plane port (0 for an ephemeral port)"
+msgstr "port riadiacej roviny (0 pre dočasný port)"
+
+#: cli/limiter.py
+msgid "cooldown"
+msgstr "cooldown"
+
+#: cli/commands.py
+msgid "core api"
+msgstr "core api"
+
+#: cli/status_token.py
+msgid "core.ipc.token is not sent to {host}; pass --token for a remote daemon"
+msgstr "core.ipc.token sa na {host} neposiela; pre vzdialeného démona zadajte --token"
+
+#: cli/language.py
+msgid "core.locale = {value} saved in {path}"
+msgstr "core.locale = {value} uložené v {path}"
+
+#: kernel/proxy_advice.py
+msgid "core.ui.public_url is set but core.ipc.trusted_proxies is empty: every visitor reaches the daemon from the proxy's address and shares one sign-in throttle, so a few wrong passwords from anyone make everyone wait"
+msgstr "core.ui.public_url je nastavené, ale core.ipc.trusted_proxies je prázdne: každý návštevník prichádza k démonovi z adresy proxy a všetci zdieľajú jedno obmedzenie prihlásení, takže pár zlých hesiel od kohokoľvek prinúti čakať všetkých"
+
+#: modules/web_console/first_account.py
+msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
+msgstr "core.ui.setup_code je vypnuté: kto otvorí stránku ako prvý, stane sa administrátorom"
+
+#: renderer
+msgid "count"
+msgstr "počet"
+
+#: cli/tls.py
+msgid "covers"
+msgstr "pokrýva"
+
+#: cli/first_account_prompt.py
+msgid "create the first account later: {command}"
+msgstr "prvý účet vytvoríte neskôr: {command}"
+
+#: modules/web_console/tier_commands.py
+msgid "create: {command}"
+msgstr "vytvorenie: {command}"
+
+#: cli/users_list.py
+msgid "created"
+msgstr "vytvorené"
+
+#: cli/commands.py
+msgid "cwd"
+msgstr "pracovný adresár"
+
+#: cli/commands.py
+msgid "daemon"
+msgstr "démon"
+
+#: renderer
+msgid "data_dir"
+msgstr "priečinok dát"
+
+#: cli/db.py
+msgid "database {name} does not exist yet"
+msgstr "databáza {name} ešte neexistuje"
+
+#: cli/commands.py
+msgid "declared"
+msgstr "deklarované"
+
+#: cli/service.py
+msgid "definition"
+msgstr "definícia"
+
+#: cli/commands.py
+msgid "delivered"
+msgstr "doručené"
+
+#: cli/commands.py
+msgid "dependency cycles"
+msgstr "cykly závislostí"
+
+#: cli/commands.py
+msgid "depends"
+msgstr "závisí od"
+
+#: cli/commands.py
+msgid "description"
+msgstr "popis"
+
+#: cli/first_account_prompt.py
+msgid "devices on my network"
+msgstr "zariadenia v mojej sieti"
+
+#: modules/module_admin/module.py
+msgid "did not restart: {names}"
+msgstr "nereštartovali sa: {names}"
+
+#: cli/docs_sync.py
+msgid "differs from the installed core"
+msgstr "líši sa od nainštalovaného jadra"
+
+#: cli/commands.py
+msgid "discovery file"
+msgstr "súbor objavovania"
+
+#: cli/commands.py
+msgid "discovery needs {parent} in core.modules.extra_paths or passed as --modules-dir"
+msgstr "objavovanie potrebuje {parent} v core.modules.extra_paths alebo zadané cez --modules-dir"
+
+#: modules/web_console/tier_commands.py
+msgid "display"
+msgstr "displej"
+
+#: cli/reset.py
+msgid "disposable root: {root}"
+msgstr "jednorazový koreň: {root}"
+
+#: cli/language.py
+msgid "domain"
+msgstr "doména"
+
+#: cli/language.py
+msgid "done"
+msgstr "hotovo"
+
+#: cli/container_doctor.py
+msgid "done: a rootless engine now has the ids it needs"
+msgstr "hotovo: rootless nástroj má teraz id, ktoré potrebuje"
+
+#: cli/commands.py
+msgid "drifted"
+msgstr "odchýlené"
+
+#: modules/wiki/module.py
+msgid "dry run: nothing was written"
+msgstr "skúšobný beh: nič sa nezapísalo"
+
+#: cli/reset.py
+msgid "durable, never touched: {root}"
+msgstr "trvalé, nikdy sa ich nedotkne: {root}"
+
+#: renderer
+msgid "durable_dir"
+msgstr "trvalý priečinok"
+
+#: modules/web_console/module.py
+msgid "e.g. '{\"defaults\": {\"job_queue.submit\":{\"kind\": \"demo\"}}}'."
+msgstr "napr. '{\"defaults\": {\"job_queue.submit\": {\"kind\": \"demo\"}}}'."
+
+#: cli/init_command.py
+msgid "ecosystem"
+msgstr "ekosystém"
+
+#: modules/web_console/tier_commands.py
+msgid "embed protocol"
+msgstr "protokol embed"
+
+#: cli/commands.py
+msgid "endpoint"
+msgstr "koncový bod"
+
+#: cli/container_doctor.py
+msgid "engines"
+msgstr "nástroje"
+
+#: cli/commands.py
+msgid "entrypoint"
+msgstr "vstupný bod"
+
+#: cli/commands.py
+msgid "env file"
+msgstr "súbor env"
+
+#: cli/commands.py
+msgid "env prefix"
+msgstr "prefix env"
+
+#: renderer
+msgid "env_file"
+msgstr "súbor env"
+
+#: cli/commands.py
+msgid "error"
+msgstr "chyba"
+
+#: cli/commands.py
+msgid "errors served"
+msgstr "obslúžené chyby"
+
+#: cli/language.py
+msgid "every catalogue is complete"
+msgstr "každý katalóg je úplný"
+
+#: modules/web_console/themes.py
+msgid "every colour of this page follows the theme"
+msgstr "každá farba tejto stránky sa riadi témou"
+
+#: modules/web_console/themes.py
+msgid "every pair meets {level}"
+msgstr "každá dvojica spĺňa {level}"
+
+#: modules/backup_engine/module.py
+msgid "every standing copy is inside the window"
+msgstr "každá platná kópia je v okne"
+
+#: cli/commands.py
+msgid "executable"
+msgstr "spustiteľný súbor"
+
+#: cli/jobs.py
+msgid "exit"
+msgstr "koniec"
+
+#: cli/rpc_exit.py
+msgid "exit code"
+msgstr "kód ukončenia"
+
+#: renderer
+msgid "extra_module_dirs"
+msgstr "ďalšie priečinky modulov"
+
+#: cli/commands.py
+msgid "failed"
+msgstr "zlyhalo"
+
+#: cli/txn.py
+msgid "files"
+msgstr "súbory"
+
+#: modules/wiki/module.py
+msgid "files (merge into DIR) or json (print a bundle)."
+msgstr "files (zlúčiť do DIR) alebo json (vypísať balík)."
+
+#: cli/init_command.py
+msgid "files written"
+msgstr "zapísané súbory"
+
+#: cli/first_account_prompt.py
+msgid "first account {name} created; this token is shown only now"
+msgstr "prvý účet {name} je vytvorený; tento token sa zobrazí iba teraz"
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url}"
+msgstr "prvý účet: otvorte {url}"
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url} — code {code}"
+msgstr "prvý účet: otvorte {url} — kód {code}"
+
+#: kernel/proxy_advice.py
+msgid "fix: {command} (the proxy's own address when it runs on another machine)"
+msgstr "oprava: {command} (adresa samotnej proxy, ak beží na inom počítači)"
+
+#: cli/commands.py
+msgid "follow it: kdx jobs show {job_id} --follow"
+msgstr "sledujte ju: kdx jobs show {job_id} --follow"
+
+#: cli/jobs.py
+msgid "following events at {base_url} (Ctrl+C to stop)"
+msgstr "sledujem udalosti na {base_url} (zastavíte Ctrl+C)"
+
+#: modules/web_console/tier_commands.py
+msgid "for browser tests: {setting}={value}"
+msgstr "pre testy v prehliadači: {setting}={value}"
+
+#: modules/system_info/module.py
+msgid "free"
+msgstr "voľné"
+
+#: cli/users.py
+msgid "from"
+msgstr "od"
+
+#: cli/language.py
+msgid "fuzzy"
+msgstr "nepresné"
+
+#: cli/limiter.py
+msgid "give --hours or --minutes"
+msgstr "zadajte --hours alebo --minutes"
+
+#: cli/remote.py
+msgid "give a value: kdx daemon config set KEY VALUE"
+msgstr "zadajte hodnotu: kdx daemon config set KEY VALUE"
+
+#: cli/commands.py
+msgid "handler errors"
+msgstr "chyby obslužných funkcií"
+
+#: renderer
+msgid "handlers"
+msgstr "handlery"
+
+#: modules/web_console/tier_commands.py
+msgid "headed browser tests: {state}"
+msgstr "testy v prehliadači s displejom: {state}"
+
+#: modules/web_console/tier_commands.py
+msgid "headless browser tests: {state}"
+msgstr "headless testy v prehliadači: {state}"
+
+#: cli/commands.py
+msgid "health"
+msgstr "zdravie"
+
+#: modules/heartbeat/module.py
+msgid "heartbeat module is not registered"
+msgstr "modul heartbeat nie je registrovaný"
+
+#: modules/heartbeat/module.py
+msgid "heartbeat {version} is {value}"
+msgstr "heartbeat {version} je {value}"
+
+#: cli/init_command.py
+msgid "how the project resolves the chassis: git | index [git]"
+msgstr "ako projekt získa šasi: git | index [git]"
+
+#: modules/web_console/tier_commands.py
+msgid "how to decide"
+msgstr "ako sa rozhodnúť"
+
+#: cli/jobs.py
+msgid "id"
+msgstr "id"
+
+#: cli/container_doctor.py
+msgid "id mapping"
+msgstr "mapovanie id"
+
+#: cli/container_doctor.py
+msgid "if usermod refuses (the user has running processes), replace the two lines directly:"
+msgstr "ak usermod odmietne (používateľ má bežiace procesy), nahraďte tie dva riadky priamo:"
+
+#: modules/system_info/module.py
+msgid "inodes"
+msgstr "inódy"
+
+#: cli/tls.py
+msgid "install it (Git for Windows ships one), or run this yourself:"
+msgstr "nainštalujte ho (Git for Windows ho obsahuje), alebo to spustite sami:"
+
+#: renderer
+msgid "installed"
+msgstr "nainštalované"
+
+#: cli/commands.py
+msgid "instance lock"
+msgstr "zámok inštancie"
+
+#: cli/commands.py
+msgid "interactive mode"
+msgstr "interaktívny režim"
+
+#: modules/heartbeat/module.py
+msgid "interval seconds"
+msgstr "interval v sekundách"
+
+#: cli/proposal.py
+msgid "issue"
+msgstr "problém"
+
+#: cli/proposal.py
+msgid "issue created: {url}"
+msgstr "issue vytvorené: {url}"
+
+#: cli/proposal.py
+msgid "issues with a similar title - check them first:"
+msgstr "issues s podobným názvom - najprv ich skontrolujte:"
+
+#: cli/commands.py
+msgid "kdx logs -n 200"
+msgstr "kdx logs -n 200"
+
+#: cli/commands.py
+msgid "kdx rpc heartbeat status -- -n 5"
+msgstr "kdx rpc heartbeat status -- -n 5"
+
+#: cli/commands.py
+msgid "kdx rpc needs a command to delegate"
+msgstr "kdx rpc potrebuje príkaz na delegovanie"
+
+#: cli/entry.py
+msgid "kdx-core chassis console: headless core, thin clients."
+msgstr "konzola jadra kdx: bezhlavé jadro, tenkí klienti."
+
+#: cli/agents.py
+msgid "kept (written by a person)"
+msgstr "ponechaný (napísal ho človek)"
+
+#: cli/commands.py
+msgid "key"
+msgstr "kľúč"
+
+#: cli/commands.py
+msgid "keys changed"
+msgstr "zmenené kľúče"
+
+#: cli/commands.py
+msgid "keys checked"
+msgstr "skontrolované kľúče"
+
+#: modules/job_queue/module.py
+msgid "kind"
+msgstr "druh"
+
+#: cli/commands.py
+msgid "known keys"
+msgstr "známe kľúče"
+
+#: modules/web_console/tier_commands.py
+msgid "known limits"
+msgstr "známe obmedzenia"
+
+#: cli/txn.py
+msgid "label"
+msgstr "štítok"
+
+#: modules/metrics/module.py
+msgid "labels"
+msgstr "štítky"
+
+#: modules/wiki/module.py
+msgid "lang"
+msgstr "jazyk"
+
+#: cli/language.py
+msgid "language"
+msgstr "jazyk"
+
+#: cli/language.py
+msgid "languages"
+msgstr "jazyky"
+
+#: cli/users_list.py
+msgid "last used"
+msgstr "naposledy použitý"
+
+#: cli/config_edit.py
+msgid "layer"
+msgstr "vrstva"
+
+#: modules/web_console/personal_commands.py
+msgid "layout forgotten"
+msgstr "rozloženie zabudnuté"
+
+#: cli/limiter.py
+msgid "left today"
+msgstr "zostáva dnes"
+
+#: cli/config_edit.py
+msgid "live"
+msgstr "živé"
+
+#: cli/config_edit.py
+msgid "local file"
+msgstr "lokálny súbor"
+
+#: renderer
+msgid "local_config_file"
+msgstr "lokálny konfiguračný súbor"
+
+#: cli/commands.py
+msgid "lock held"
+msgstr "zámok držaný"
+
+#: cli/commands.py
+msgid "lock holder"
+msgstr "držiteľ zámku"
+
+#: cli/commands.py
+msgid "lock names"
+msgstr "názvy zámkov"
+
+#: renderer
+msgid "lock_file"
+msgstr "súbor zámku"
+
+#: renderer
+msgid "locks_dir"
+msgstr "priečinok zámkov"
+
+#: cli/commands.py
+msgid "log file rotated to {name} ({archived} bytes archived)"
+msgstr "logový súbor bol rotovaný do {name} (archivovaných {archived} bajtov)"
+
+#: cli/commands.py
+msgid "log file truncated ({removed} bytes freed)"
+msgstr "logový súbor bol vyprázdnený (uvoľnených {removed} bajtov)"
+
+#: renderer
+msgid "log_dir"
+msgstr "priečinok logov"
+
+#: renderer
+msgid "log_file"
+msgstr "súbor logu"
+
+#: renderer
+msgid "logger"
+msgstr "logger"
+
+#: cli/commands.py
+msgid "looked for {discovery_path}"
+msgstr "hľadal som {discovery_path}"
+
+#: cli/jobs.py
+msgid "looked for {path}"
+msgstr "hľadal som {path}"
+
+#: cli/service.py
+msgid "manager says"
+msgstr "service manager hlási"
+
+#: kernel/ui_tier_data.py
+msgid "many interactive screens share state (a framework earns its weight there)"
+msgstr "veľa interaktívnych obrazoviek zdieľa stav (tam si framework zaslúži svoju váhu)"
+
+#: cli/commands.py
+msgid "match"
+msgstr "zhoda"
+
+#: cli/language.py
+msgid "message domains"
+msgstr "domény správ"
+
+#: cli/remote.py
+msgid "method"
+msgstr "metóda"
+
+#: modules/metrics/module.py
+msgid "metric"
+msgstr "metrika"
+
+#: cli/agents.py
+msgid "missing"
+msgstr "chýba"
+
+#: cli/remote.py
+msgid "module"
+msgstr "modul"
+
+#: cli/commands.py
+msgid "module command path to delegate, for example: kdx rpc heartbeat status"
+msgstr "cesta príkazu modulu na delegovanie, napríklad: kdx rpc heartbeat status"
+
+#: cli/commands.py
+msgid "module discovery problems:"
+msgstr "problémy pri objavovaní modulov:"
+
+#: cli/commands.py
+msgid "module routes"
+msgstr "trasy modulov"
+
+#: modules/module_admin/module.py
+msgid "module to reload"
+msgstr "modul na opätovné načítanie"
+
+#: cli/commands.py
+msgid "module {name} created"
+msgstr "modul {name} bol vytvorený"
+
+#: modules/module_admin/module.py
+msgid "module {name} reloaded ({before} -> {after})"
+msgstr "modul {name} znovu načítaný ({before} -> {after})"
+
+#: modules/module_admin/module.py
+msgid "module {name} was not reloaded: {error}"
+msgstr "modul {name} sa nenačítal znovu: {error}"
+
+#: cli/init_command.py
+msgid "modules"
+msgstr "moduly"
+
+#: cli/commands.py
+msgid "name"
+msgstr "názov"
+
+#: modules/wiki/module.py
+msgid "name the wiki to merge into: kdx wiki export DIR"
+msgstr "uveďte wiki, do ktorej sa zlučuje: kdx wiki export DIR"
+
+#: cli/commands.py
+msgid "named locks"
+msgstr "pomenované zámky"
+
+#: modules/web_console/module.py
+msgid "nav, panels, buttons, values, defaults, settings, layout; none means all but defaults."
+msgstr "nav, panels, buttons, values, defaults, settings, layout; bez názvu sa myslia všetky okrem defaults."
+
+#: kernel/ui_tier_data.py
+msgid "neither Node nor Bun can be installed on the build host"
+msgstr "na stroj pre build sa nedá nainštalovať ani Node, ani Bun"
+
+#: modules/web_console/tier_commands.py
+msgid "next"
+msgstr "ďalej"
+
+#: cli/init_command.py
+msgid "next: cd {root} && uv sync --extra dev && uv run {script} run"
+msgstr "ďalej: cd {root} && uv sync --extra dev && uv run {script} run"
+
+#: cli/language.py
+msgid "next: kdx locale todo {locale} --json"
+msgstr "ďalej: kdx locale todo {locale} --json"
+
+#: cli/commands.py
+msgid "next: kdx modules list"
+msgstr "ďalej: kdx modules list"
+
+#: modules/wiki/module.py
+msgid "next: kdx wiki new home --title \"Start here\""
+msgstr "ďalej: kdx wiki new home --title \"Start here\""
+
+#: modules/wiki/module.py
+msgid "next: write the summary, update the pages it touches, then kdx wiki index"
+msgstr "ďalej: napíšte zhrnutie, upravte dotknuté stránky, potom kdx wiki index"
+
+#: renderer
+msgid "no"
+msgstr "nie"
+
+#: cli/language.py
+msgid "no Python strings to extract under {path}"
+msgstr "v {path} sa nenašli žiadne reťazce Pythonu na extrakciu"
+
+#: cli/users_repair.py
+msgid "no admin is kept: the console offers first-account setup again; make an admin at once with 'kdx users add NAME --role admin --password'"
+msgstr "nezostane žiadny admin: konzola znova ponúkne vytvorenie prvého účtu; hneď vytvorte admina príkazom 'kdx users add NAME --role admin --password'"
+
+#: cli/users.py
+msgid "no audit records yet in {path}"
+msgstr "v {path} zatiaľ nie sú žiadne záznamy auditu"
+
+#: cli/jobs.py
+msgid "no background jobs yet; start one with: kdx rpc --follow COMMAND"
+msgstr "zatiaľ žiadne úlohy na pozadí; spustite jednu cez: kdx rpc --follow PRÍKAZ"
+
+#: modules/backup_engine/restore.py
+msgid "no backup key yet: the first backup at level strict makes it"
+msgstr "kľúč záloh ešte nie je: vytvorí ho prvá záloha na úrovni strict"
+
+#: cli/language.py
+msgid "no catalogue for {locale}; run kdx locale add {locale}"
+msgstr "pre {locale} nie je katalóg; spustite kdx locale add {locale}"
+
+#: cli/commands.py
+msgid "no chassis daemon answering; run 'kdx run' first"
+msgstr "žiadny démon šasi neodpovedá; najprv spustite 'kdx run'"
+
+#: cli/commands.py
+msgid "no commands are registered yet"
+msgstr "zatiaľ nie sú registrované žiadne príkazy"
+
+#: cli/commands.py
+msgid "no configuration keys start with {prefix}"
+msgstr "žiadne konfiguračné kľúče nezačínajú na {prefix}"
+
+#: cli/commands.py
+msgid "no control plane answering at {base_url}"
+msgstr "na {base_url} neodpovedá žiadna riadiaca rovina"
+
+#: cli/jobs.py
+msgid "no control plane answering at {base_url}: {exc}"
+msgstr "na {base_url} neodpovedá žiadna riadiaca rovina: {exc}"
+
+#: cli/commands.py
+msgid "no control plane answering at {endpoint}"
+msgstr "na {endpoint} neodpovedá žiadna riadiaca rovina"
+
+#: cli/jobs.py
+msgid "no daemon is answering; start one with 'kdx run'"
+msgstr "žiadny démon neodpovedá; spustite ho cez 'kdx run'"
+
+#: modules/web_console/module.py
+msgid "no daemon is running and this command has no chassis"
+msgstr "nebeží žiadny démon a tento príkaz nemá šasi"
+
+#: modules/web_console/first_account.py
+msgid "no daemon is running here; start one with 'kdx run'"
+msgstr "tu nebeží žiadny démon; spustite ho cez 'kdx run'"
+
+#: cli/config_edit.py
+msgid "no daemon is running; the change applies on the next start"
+msgstr "démon nebeží; zmena sa prejaví pri ďalšom štarte"
+
+#: cli/db.py
+msgid "no databases: no module has asked for one"
+msgstr "žiadne databázy: žiaden modul si ju nevyžiadal"
+
+#: cli/config_edit.py
+msgid "no declared key matches"
+msgstr "žiadny deklarovaný kľúč nezodpovedá"
+
+#: cli/commands.py
+msgid "no diagnostics findings"
+msgstr "žiadne nálezy diagnostiky"
+
+#: cli/limiter.py
+msgid "no limiters recorded"
+msgstr "nie sú zaznamenané žiadne limitery"
+
+#: modules/web_console/module.py
+msgid "no loaded module declares a [ui] table"
+msgstr "žiadny načítaný modul nedeklaruje tabuľku [ui]"
+
+#: cli/commands.py
+msgid "no log file found at {log_path}"
+msgstr "v {log_path} sa nenašiel logový súbor"
+
+#: cli/language.py
+msgid "no message domain named {name}; known: {known}"
+msgstr "žiadna doména správ s názvom {name}; známe: {known}"
+
+#: cli/commands.py
+msgid "no module declares a configuration schema"
+msgstr "žiadny modul nedeklaruje schému konfigurácie"
+
+#: cli/commands.py
+msgid "no modules discovered yet"
+msgstr "zatiaľ neboli nájdené žiadne moduly"
+
+#: cli/commands.py
+msgid "no modules registered"
+msgstr "žiadne registrované moduly"
+
+#: cli/users_list.py
+msgid "no named users yet; the shared core.ipc.token is the owner"
+msgstr "zatiaľ žiadni pomenovaní používatelia; vlastníkom je zdieľaný core.ipc.token"
+
+#: modules/wiki/module.py
+msgid "no page {slug}; try 'kdx wiki search'"
+msgstr "stránka {slug} neexistuje; skúste 'kdx wiki search'"
+
+#: cli/commands.py
+msgid "no project or module declared a contract file set"
+msgstr "žiadny projekt ani modul nedeklaroval sadu súborov kontraktu"
+
+#: cli/proposal.py
+msgid "no proposal {number}; see 'kdx proposal list'"
+msgstr "návrh {number} neexistuje; pozrite 'kdx proposal list'"
+
+#: cli/proposal.py
+msgid "no proposals yet"
+msgstr "zatiaľ žiadne návrhy"
+
+#: cli/users_repair.py
+msgid "no record is readable, so nothing was written and the file stays as it is: put back users.json from a backup, or move it aside and make an admin with 'kdx users add NAME --role admin --password'"
+msgstr "žiadny záznam nie je čitateľný, preto sa nič nezapísalo a súbor zostáva bez zmeny: obnovte users.json zo zálohy alebo ho presuňte nabok a vytvorte admina príkazom 'kdx users add NAME --role admin --password'"
+
+#: cli/db.py
+msgid "no rows"
+msgstr "žiadne riadky"
+
+#: cli/container_doctor.py
+msgid "no safe automatic change is possible; see 'kdx container doctor'"
+msgstr "bezpečná automatická zmena nie je možná; pozrite 'kdx container doctor'"
+
+#: modules/web_console/first_account.py
+msgid "no setup needed: an admin exists"
+msgstr "nastavenie netreba: administrátor už existuje"
+
+#: modules/job_queue/module.py
+msgid "no such task"
+msgstr "taká úloha neexistuje"
+
+#: cli/txn.py
+msgid "no transactions recorded"
+msgstr "nie sú zaznamenané žiadne transakcie"
+
+#: cli/language.py
+msgid "no translation of {name} found under {path}"
+msgstr "nenašiel sa žiadny preklad pre {name} v {path}"
+
+#: cli/language.py
+msgid "no translations to check; only the source language exists"
+msgstr "niet čo kontrolovať; existuje len zdrojový jazyk"
+
+#: modules/webhooks/module.py
+msgid "no webhook targets; set modules.webhooks.targets"
+msgstr "žiadne ciele webhookov; nastavte modules.webhooks.targets"
+
+#: modules/wiki/module.py
+msgid "no {wanted} version; showing {language}"
+msgstr "verzia {wanted} neexistuje; zobrazuje sa {language}"
+
+#: modules/wiki/module.py
+msgid "not a git repository: keep the internal wiki out of version control yourself"
+msgstr "nie je to git repozitár: internú wiki držte mimo správy verzií sami"
+
+#: cli/users_repair.py
+msgid "not a record"
+msgstr "nie je to záznam"
+
+#: modules/backup_engine/module.py
+msgid "nothing copied yet: this was a plan"
+msgstr "zatiaľ sa nič neskopírovalo: išlo o plán"
+
+#: modules/wiki/module.py
+msgid "nothing found for {query}"
+msgstr "pre {query} sa nič nenašlo"
+
+#: modules/web_console/personal_commands.py
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock alebo --undock"
+
+#: cli/container_doctor.py
+msgid "nothing to fix: a rootless engine has the ids it needs"
+msgstr "niet čo opravovať: rootless nástroj má id, ktoré potrebuje"
+
+#: cli/txn.py
+msgid "nothing to recover"
+msgstr "nie je čo obnovovať"
+
+#: cli/reset.py
+msgid "nothing to remove"
+msgstr "nie je čo odstrániť"
+
+#: cli/users_repair.py
+msgid "nothing was changed"
+msgstr "nič sa nezmenilo"
+
+#: cli/container_doctor.py
+msgid "nothing was changed; run the commands yourself when ready"
+msgstr "nič sa nezmenilo; príkazy spustite sami, keď budete pripravení"
+
+#: cli/reset.py
+msgid "nothing was deleted"
+msgstr "nič sa nezmazalo"
+
+#: cli/proposal.py
+msgid "nothing was sent; read the text, then rerun with --confirm or answer yes"
+msgstr "nič sa neodoslalo; prečítajte si text a spustite znova s --confirm alebo odpovedzte áno"
+
+#: cli/users_repair.py
+msgid "nothing was written: run 'kdx users repair --yes' to write"
+msgstr "nič sa nezapísalo: na zápis spustite 'kdx users repair --yes'"
+
+#: cli/commands.py
+msgid "nothing written"
+msgstr "nič sa nezapísalo"
+
+#: modules/web_console/tier_commands.py
+msgid "npm | bun | pnpm [from the lockfile, else npm]."
+msgstr "npm | bun | pnpm [podľa lockfile, inak npm]."
+
+#: kernel/ui_tier_data.py
+msgid "npm, pnpm 12 and bun 1.4 were each verified by hand on Linux with both app tiers (install, typecheck, component tests); npm also end to end. The chassis tests run none of them, so run '<pm> run typecheck && <pm> run test' first. With pnpm the seeded web/pnpm-workspace.yaml allows esbuild's build script (newer pnpm refuses it)."
+msgstr "npm, pnpm 12 a bun 1.4 boli ručne overené na Linuxe s oboma aplikačnými úrovňami (inštalácia, typecheck, testy komponentov); npm aj end to end. Testy jadra nespúšťajú ani jeden, preto najprv spustite '<pm> run typecheck && <pm> run test'. Pri pnpm vygenerovaný web/pnpm-workspace.yaml povoľuje build skript esbuild (novšie pnpm ho inak odmietne)."
+
+#: cli/proposal.py
+msgid "number"
+msgstr "číslo"
+
+#: cli/language.py
+msgid "obsolete"
+msgstr "zastarané"
+
+#: cli/tls.py
+msgid "on another machine, trust it with: kdx --tls-ca cert.pem status --target https://HOST:18123"
+msgstr "na inom počítači mu dôveruj cez: kdx --tls-ca cert.pem status --target https://HOST:18123"
+
+#: kernel/ui_embed.py
+msgid "one ask outstanding at a time; never retry a token the server refused"
+msgstr "naraz len jedna otvorená otázka; token, ktorý server odmietol, nikdy neskúšať znova"
+
+#: cli/first_account_prompt.py
+msgid "only this computer (default)"
+msgstr "iba tento počítač (predvolené)"
+
+#: cli/proposal.py
+msgid "open {url} and paste the text of {path}"
+msgstr "otvorte {url} a vložte text zo {path}"
+
+#: modules/web_console/module.py
+msgid "opened the web console in your browser"
+msgstr "webová konzola sa otvorila v prehliadači"
+
+#: cli/users_list.py
+msgid "opens"
+msgstr "otvára"
+
+#: cli/tls.py
+msgid "openssl could not run: {exc}"
+msgstr "openssl sa nepodarilo spustiť: {exc}"
+
+#: cli/tls.py
+msgid "openssl failed: {reason}"
+msgstr "openssl zlyhal: {reason}"
+
+#: cli/tls.py
+msgid "openssl was not found on this host"
+msgstr "openssl sa na tomto počítači nenašiel"
+
+#: cli/commands.py
+msgid "origin"
+msgstr "pôvod"
+
+#: cli/remote.py
+msgid "outcome"
+msgstr "výsledok"
+
+#: cli/commands.py
+msgid "owner"
+msgstr "vlastník"
+
+#: cli/init_command.py
+msgid "package"
+msgstr "balík"
+
+#: cli/init_command.py
+msgid "package manager of an app tier (react, vue): npm | bun | pnpm [npm]"
+msgstr "package manager aplikačnej úrovne (react, vue): npm | bun | pnpm [npm]"
+
+#: modules/wiki/module.py
+msgid "page"
+msgstr "stránka"
+
+#: modules/web_console/module.py
+msgid "panel"
+msgstr "panel"
+
+#: modules/backup_engine/module.py
+msgid "pass --force to copy anyway"
+msgstr "ak chcete aj tak kopírovať, pridajte --force"
+
+#: cli/commands.py
+msgid "pass --force to replace its files"
+msgstr "ak chcete nahradiť jeho súbory, pridajte --force"
+
+#: cli/commands.py
+msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
+msgstr "zadajte --token TOKEN alebo nastavte core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
+msgstr "heslo používateľa {name} nastavené; jeho ostatné relácie sa skončili"
+
+#: cli/commands.py
+msgid "path"
+msgstr "cesta"
+
+#: modules/webhooks/module.py
+msgid "pattern"
+msgstr "vzor"
+
+#: cli/txn.py
+msgid "phase"
+msgstr "fáza"
+
+#: cli/commands.py
+msgid "pid"
+msgstr "pid"
+
+#: cli/language.py
+msgid "placeholders"
+msgstr "zástupné polia"
+
+#: cli/commands.py
+msgid "platform"
+msgstr "platforma"
+
+#: modules/web_console/tier_commands.py
+msgid "playwright browsers"
+msgstr "prehliadače Playwright"
+
+#: cli/commands.py
+msgid "port of --host [core.ui.port or core.ipc.port]"
+msgstr "port pre --host [core.ui.port alebo core.ipc.port]"
+
+#: cli/commands.py
+msgid "post to http://host:port directly, skipping the local discovery file"
+msgstr "pošle priamo na http://host:port bez lokálneho súboru objavovania"
+
+#: cli/commands.py
+msgid "precedence: CLI > environment > config file > built-in defaults"
+msgstr "priorita: CLI > prostredie > konfiguračný súbor > vstavané predvolené hodnoty"
+
+#: cli/commands.py
+msgid "print only log lines, no decorations"
+msgstr "vypíše iba riadky logu, bez ozdôb"
+
+#: cli/commands.py
+msgid "print sensitive values in clear instead of masked"
+msgstr "vypíše citlivé hodnoty otvorene namiesto maskovaných"
+
+#: cli/commands.py
+msgid "print the last N lines [50]"
+msgstr "vypíše posledných N riadkov [50]"
+
+#: cli/commands.py
+msgid "priority"
+msgstr "priorita"
+
+#: cli/commands.py
+msgid "process memory"
+msgstr "pamäť procesu"
+
+#: cli/commands.py
+msgid "project keys"
+msgstr "kľúče projektu"
+
+#: cli/init_command.py
+msgid "project name; prompted when omitted"
+msgstr "názov projektu; ak chýba, opýta sa"
+
+#: cli/init_command.py
+msgid "project {name} created"
+msgstr "projekt {name} bol vytvorený"
+
+#: cli/commands.py
+msgid "published"
+msgstr "publikované"
+
+#: cli/remote.py
+msgid "published {event}"
+msgstr "publikované {event}"
+
+#: cli/commands.py
+msgid "python"
+msgstr "python"
+
+#: cli/init_command.py
+msgid "python | fullstack (older word; --ui is the precise one)"
+msgstr "python | fullstack (staršie slovo; presnejšie je --ui)"
+
+#: cli/commands.py
+msgid "query http://host:port directly, skipping the local discovery file"
+msgstr "opýta sa priamo na http://host:port bez lokálneho súboru objavovania"
+
+#: cli/commands.py
+msgid "query this host (with --port) instead of the local endpoint"
+msgstr "opýta sa tohto hostiteľa (s --port) namiesto lokálneho koncového bodu"
+
+#: modules/job_queue/module.py
+msgid "queued task {id} ({kind})"
+msgstr "úloha {id} ({kind}) zaradená do frontu"
+
+#: cli/init_command.py
+msgid "read the first admin's password from one line of stdin."
+msgstr "prečíta heslo prvého admina z jedného riadku stdin."
+
+#: cli/reset.py
+msgid "really delete (without it the command only lists what it would remove)"
+msgstr "naozaj zmazať (bez tohto príkaz iba vypíše, čo by odstránil)"
+
+#: cli/limiter.py
+msgid "reason"
+msgstr "dôvod"
+
+#: renderer
+msgid "received"
+msgstr "prijaté"
+
+#: cli/users_repair.py
+msgid "record {number}"
+msgstr "záznam {number}"
+
+#: cli/service.py
+msgid "register it with: kdx service install"
+msgstr "zaregistruj ho cez: kdx service install"
+
+#: cli/service.py
+msgid "register it with: kdx service install --system"
+msgstr "zaregistrujte ho príkazom: kdx service install --system"
+
+#: cli/service.py
+msgid "registered"
+msgstr "registrované"
+
+#: cli/commands.py
+msgid "reload failed: {payload}"
+msgstr "načítanie zlyhalo: {payload}"
+
+#: renderer
+msgid "reload_count"
+msgstr "počet reloadov"
+
+#: renderer
+msgid "reload_enabled"
+msgstr "reload zapnutý"
+
+#: renderer
+msgid "reload_requested"
+msgstr "reload vyžiadaný"
+
+#: renderer
+msgid "reload_signals"
+msgstr "signály reloadu"
+
+#: cli/commands.py
+msgid "reloads"
+msgstr "načítania"
+
+#: cli/reset.py
+msgid "removed {count} item(s), freed {size} bytes"
+msgstr "odstránených {count} položiek, uvoľnených {size} bajtov"
+
+#: cli/commands.py
+msgid "requests served"
+msgstr "obslúžené požiadavky"
+
+#: cli/commands.py
+msgid "requires core"
+msgstr "vyžaduje core"
+
+#: cli/commands.py
+msgid "resident"
+msgstr "rezidentná"
+
+#: modules/mcp_server/module.py
+msgid "restart the agent so it picks up the kdx server"
+msgstr "reštartujte agenta, aby načítal server kdx"
+
+#: modules/module_admin/module.py
+msgid "restarted with it: {names}"
+msgstr "reštartované spolu s ním: {names}"
+
+#: cli/first_account_prompt.py
+msgid "role"
+msgstr "rola"
+
+#: cli/commands.py
+msgid "root"
+msgstr "koreň"
+
+#: cli/remote.py
+msgid "route"
+msgstr "routa"
+
+#: cli/db.py
+msgid "rows"
+msgstr "riadky"
+
+#: modules/web_console/tier_commands.py
+msgid "rules"
+msgstr "pravidlá"
+
+#: cli/brief.py
+msgid "run 'kdx brief' to answer the questions"
+msgstr "spustite „kdx brief“ a odpovedzte na otázky"
+
+#: cli/brief.py
+msgid "run 'kdx brief' to create it"
+msgstr "spustite „kdx brief“, aby sa vytvorilo"
+
+#: cli/commands.py
+msgid "running"
+msgstr "beží"
+
+#: modules/web_console/tier_commands.py
+msgid "running inside"
+msgstr "beží v"
+
+#: cli/config_edit.py
+msgid "saved, but a higher layer (environment or CLI) still wins"
+msgstr "uložené, ale vyššia vrstva (prostredie alebo CLI) stále víťazí"
+
+#: cli/config_edit.py
+msgid "saved; applies on the next start or reload"
+msgstr "uložené; platí od ďalšieho štartu alebo reloadu"
+
+#: cli/config_edit.py
+msgid "saved; needs a restart to take effect"
+msgstr "uložené; na prejavenie treba reštart"
+
+#: modules/wiki/module.py
+msgid "say what happened: kdx wiki log update \"what changed\""
+msgstr "povedzte, čo sa stalo: kdx wiki log update \"čo sa zmenilo\""
+
+#: cli/commands.py
+msgid "scheduled tasks"
+msgstr "naplánované úlohy"
+
+#: cli/db.py
+msgid "schema version"
+msgstr "verzia schémy"
+
+#: modules/wiki/module.py
+msgid "scope"
+msgstr "rozsah"
+
+#: modules/heartbeat/module.py
+msgid "seconds since last beat"
+msgstr "sekúnd od posledného úderu"
+
+#: cli/commands.py
+msgid "security"
+msgstr "bezpečnosť"
+
+#: cli/commands.py
+msgid "sensitive values are masked; pass --reveal to print them in clear"
+msgstr "citlivé hodnoty sú maskované; na otvorený výpis pridajte --reveal"
+
+#: cli/service.py
+msgid "service"
+msgstr "služba"
+
+#: modules/web_console/first_account.py
+msgid "setup code: {code}"
+msgstr "kód na nastavenie: {code}"
+
+#: modules/web_console/first_account.py
+msgid "setup needed; no code is asked (core.ui.setup_code is off)"
+msgstr "treba nastavenie; kód sa nepýta (core.ui.setup_code je vypnuté)"
+
+#: cli/commands.py
+msgid "shared token for a remote endpoint with auth enabled"
+msgstr "zdieľaný token pre vzdialený koncový bod so zapnutým overením"
+
+#: cli/commands.py
+msgid "shutdown"
+msgstr "vypnutie"
+
+#: renderer
+msgid "shutdown_requested"
+msgstr "zastavenie vyžiadané"
+
+#: cli/proposal.py
+msgid "sign in with 'gh auth login', or send it by hand with 'kdx proposal export'"
+msgstr "prihláste sa cez 'gh auth login' alebo ho pošlite ručne cez 'kdx proposal export'"
+
+#: cli/commands.py
+msgid "slow handlers"
+msgstr "pomalé obslužné funkcie"
+
+#: cli/commands.py
+msgid "source"
+msgstr "zdroj"
+
+#: modules/web_console/module.py
+msgid "source / command"
+msgstr "zdroj / príkaz"
+
+#: cli/agents.py
+msgid "stale"
+msgstr "zastaraný"
+
+#: cli/commands.py
+msgid "start 'kdx run' again so {discovery_path} is refreshed"
+msgstr "spustite 'kdx run' znova, aby sa {discovery_path} obnovil"
+
+#: modules/web_console/module.py
+msgid "start one with 'kdx run', then run 'kdx ui' again"
+msgstr "spustite ho cez 'kdx run' a potom znova 'kdx ui'"
+
+#: cli/txn.py
+msgid "started"
+msgstr "začiatok"
+
+#: cli/commands.py
+msgid "started {job_id}: {command}"
+msgstr "spustená {job_id}: {command}"
+
+#: cli/commands.py
+msgid "state"
+msgstr "stav"
+
+#: renderer
+msgid "state_dir"
+msgstr "priečinok stavu"
+
+#: cli/commands.py
+msgid "static mounts"
+msgstr "statické pripojenia"
+
+#: cli/proposal.py
+msgid "status"
+msgstr "stav"
+
+#: cli/commands.py
+msgid "stderr encoding"
+msgstr "kódovanie stderr"
+
+#: cli/commands.py
+msgid "stdin tty"
+msgstr "stdin je terminál"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "stdio: the command a local agent starts. http: the address a remote agent or n8n posts to, with a token. role: the most an agent may do; its tools follow it (modules.mcp.role)."
+msgstr "stdio: príkaz, ktorý spustí lokálny agent. http: adresa, na ktorú posiela vzdialený agent alebo n8n, s tokenom. role: najviac, čo agent smie; jeho nástroje sa podľa nej riadia (modules.mcp.role)."
+
+#: cli/commands.py
+msgid "stdout encoding"
+msgstr "kódovanie stdout"
+
+#: cli/commands.py
+msgid "stdout tty"
+msgstr "stdout je terminál"
+
+#: cli/jobs.py
+msgid "still running; follow it with: kdx jobs show {job_id} --follow"
+msgstr "stále beží; sledujte ju cez: kdx jobs show {job_id} --follow"
+
+#: cli/commands.py
+msgid "stop --follow after SECONDS (CI friendly)"
+msgstr "ukončí --follow po SEKUNDÁCH (vhodné pre CI)"
+
+#: cli/commands.py
+msgid "stop it:   kdx jobs cancel {job_id}"
+msgstr "zastavte ju: kdx jobs cancel {job_id}"
+
+#: cli/commands.py
+msgid "stream newly appended lines until Ctrl-C"
+msgstr "priebežne vypisuje nové riadky, kým nestlačíte Ctrl-C"
+
+#: modules/web_console/users_screen.py
+msgid "strict security level: a password is sent over https only; serve the console over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in core.ipc.trusted_proxies"
+msgstr "prísna úroveň zabezpečenia: heslo sa posiela len cez https; poskytujte konzolu cez TLS ('kdx tls init', potom 'kdx run --tls') alebo za proxy uvedenou v core.ipc.trusted_proxies"
+
+#: cli/commands.py
+msgid "subscriptions"
+msgstr "odbery"
+
+#: cli/container_doctor.py
+msgid "subuid"
+msgstr "subuid"
+
+#: cli/container_doctor.py
+msgid "sudo asks for your password itself; this program never sees it"
+msgstr "sudo si heslo vypýta samo; tento program ho nikdy nevidí"
+
+#: cli/container_doctor.py
+msgid "sudo is not installed; run the commands as an administrator"
+msgstr "sudo nie je nainštalované; spustite príkazy ako administrátor"
+
+#: cli/remote.py
+msgid "summary"
+msgstr "zhrnutie"
+
+#: cli/db.py
+msgid "table"
+msgstr "tabuľka"
+
+#: modules/wiki/module.py
+msgid "tags"
+msgstr "štítky"
+
+#: kernel/cli_contract.py
+msgid "takes no value typed on a command line; {hint}"
+msgstr "neprijíma hodnotu zadanú na príkazovom riadku; {hint}"
+
+#: cli/jobs.py
+msgid "talk to http(s)://host:port instead of the local daemon"
+msgstr "komunikuje s http(s)://host:port namiesto lokálneho démona"
+
+#: cli/init_command.py
+msgid "target directory (default: ./<name>)"
+msgstr "cieľový adresár (predvolene: ./<názov>)"
+
+#: cli/commands.py
+msgid "task names"
+msgstr "názvy úloh"
+
+#: modules/job_queue/module.py
+msgid "task {id} cancelled"
+msgstr "úloha {id} zrušená"
+
+#: modules/job_queue/module.py
+msgid "task {id} is not failed or cancelled"
+msgstr "úloha {id} nie je zlyhaná ani zrušená"
+
+#: modules/job_queue/module.py
+msgid "task {id} is not queued"
+msgstr "úloha {id} nie je vo fronte"
+
+#: modules/job_queue/module.py
+msgid "task {id} queued again"
+msgstr "úloha {id} znova zaradená do frontu"
+
+#: cli/users.py
+msgid "terminal: kdx status --target http://HOST:18123 --token TOKEN"
+msgstr "terminál: kdx status --target http://HOST:18123 --token TOKEN"
+
+#: cli/proposal.py
+msgid "the GitHub CLI (gh) is not installed; nothing was sent"
+msgstr "GitHub CLI (gh) nie je nainštalované; nič sa neodoslalo"
+
+#: cli/commands.py
+msgid "the chassis reads these files and never rewrites one"
+msgstr "šasi tieto súbory iba číta a žiadny neprepisuje"
+
+#: modules/web_console/users_screen.py
+msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
+msgstr "toto heslo posiela formulár konzoly; v termináli použite 'kdx users add NAME --password' alebo 'kdx users passwd NAME' (skripty: --password-stdin)"
+
+#: modules/web_console/module.py
+msgid "the control plane is disabled (core.ipc.enabled: false)"
+msgstr "riadiaca rovina je vypnutá (core.ipc.enabled: false)"
+
+#: cli/commands.py
+msgid "the daemon answered HTTP {code}"
+msgstr "démon odpovedal HTTP {code}"
+
+#: cli/jobs.py
+msgid "the daemon at {base_url} is stopping"
+msgstr "démon na {base_url} sa zastavuje"
+
+#: cli/jobs.py
+msgid "the daemon closed the feed (it is stopping)"
+msgstr "démon ukončil prenos (zastavuje sa)"
+
+#: cli/reset.py
+msgid "the daemon is running; stop it first: kdx stop"
+msgstr "daemon beží; najprv ho zastavte: kdx stop"
+
+#: cli/jobs.py
+msgid "the daemon refused the event feed (HTTP {code})"
+msgstr "démon odmietol prenos udalostí (HTTP {code})"
+
+#: cli/config_edit.py
+msgid "the daemon refused the reload; run kdx reload as an admin"
+msgstr "démon odmietol reload; spustite kdx reload ako admin"
+
+#: cli/commands.py
+msgid "the daemon rejected this client (token required)"
+msgstr "démon tohto klienta odmietol (vyžaduje token)"
+
+#: cli/commands.py
+msgid "the daemon rejected this client ({endpoint} requires a token)"
+msgstr "démon tohto klienta odmietol ({endpoint} vyžaduje token)"
+
+#: cli/service.py
+msgid "the daemon starts at boot and is starting now"
+msgstr "démon sa spúšťa pri zavedení systému a práve sa spúšťa"
+
+#: cli/service.py
+msgid "the daemon starts at logon and is starting now"
+msgstr "démon sa spúšťa pri prihlásení a práve sa spúšťa"
+
+#: cli/jobs.py
+msgid "the event feed ended: {exc}"
+msgstr "prenos udalostí skončil: {exc}"
+
+#: cli/users_repair.py
+msgid "the field {field} is missing"
+msgstr "chýba pole {field}"
+
+#: cli/users_repair.py
+msgid "the file holds no list of users"
+msgstr "súbor neobsahuje zoznam používateľov"
+
+#: cli/users_repair.py
+msgid "the file is not readable JSON ({detail})"
+msgstr "súbor nie je čitateľný JSON ({detail})"
+
+#: kernel/ui_embed.py
+msgid "the frame accepts only window.parent on location.origin"
+msgstr "rámec prijíma len window.parent na location.origin"
+
+#: kernel/ui_embed.py
+msgid "the frame posts the ask to window.parent with targetOrigin location.origin"
+msgstr "rámec pošle otázku do window.parent s targetOrigin location.origin"
+
+#: cli/container_doctor.py
+msgid "the free range was chosen so that no account or other user's range is touched. The commands:"
+msgstr "voľný rozsah je vybraný tak, aby sa nedotkol žiadneho účtu ani cudzieho rozsahu. Príkazy:"
+
+#: kernel/ui_embed.py
+msgid "the host answers only its own iframe (event.source) on its own origin"
+msgstr "hostiteľ odpovedá len vlastnému iframe (event.source) na vlastnom pôvode"
+
+#: kernel/ui_tier_data.py
+msgid "the host has no Node or Bun, or installing them is not wanted"
+msgstr "stroj nemá Node ani Bun, alebo ich inštalácia nie je žiadúca"
+
+#: cli/container_doctor.py
+msgid "the ids are still not usable; run 'kdx container doctor'"
+msgstr "id stále nie sú použiteľné; spustite 'kdx container doctor'"
+
+#: modules/wiki/module.py
+msgid "the internal wiki is exported: its notes leave the project"
+msgstr "exportuje sa interná wiki: jej poznámky opustia projekt"
+
+#: cli/commands.py
+msgid "the live state of a running daemon: 'kdx status' or 'kdx ui'"
+msgstr "živý stav bežiaceho démona: 'kdx status' alebo 'kdx ui'"
+
+#: cli/users_repair.py
+msgid "the name is listed twice; the first record is kept"
+msgstr "meno je uvedené dvakrát; ponechá sa prvý záznam"
+
+#: cli/users.py
+msgid "the old token stopped working"
+msgstr "starý token prestal fungovať"
+
+#: cli/users.py
+msgid "the old token works until {when}; switch n8n and scripts to the new one"
+msgstr "starý token funguje do {when}; prepnite n8n a skripty na nový"
+
+#: kernel/ui_tier_data.py
+msgid "the page needs component libraries from npm"
+msgstr "stránka potrebuje knižnice komponentov z npm"
+
+#: kernel/ui_tier_data.py
+msgid "the product needs its own screens and the team prefers Vue's single-file components"
+msgstr "produkt potrebuje vlastné obrazovky a tím uprednostňuje jednosúborové komponenty Vue"
+
+#: kernel/ui_tier_data.py
+msgid "the product needs its own screens, branding or interaction"
+msgstr "produkt potrebuje vlastné obrazovky, značku alebo interakciu"
+
+#: kernel/ui_tier_data.py
+msgid "the product needs its own screens, many interactive views or shared state"
+msgstr "produkt potrebuje vlastné obrazovky, veľa interaktívnych pohľadov alebo spoločný stav"
+
+#: kernel/ui_tier_data.py
+msgid "the project is a daemon, a CLI or an API and people mostly use the terminal"
+msgstr "projekt je démon, CLI alebo API a ľudia väčšinou používajú terminál"
+
+#: cli/proposal_paths.py
+msgid "the proposal folder {folder} is inside the project ({project}); proposals are handed to the owner and never kept in the project - set core.proposals.dir (or XDG_DATA_HOME) to a folder outside it"
+msgstr "priečinok návrhov {folder} je vo vnútri projektu ({project}); návrhy sa odovzdávajú vlastníkovi a v projekte sa nikdy neuchovávajú - nastavte core.proposals.dir (alebo XDG_DATA_HOME) na priečinok mimo projektu"
+
+#: modules/job_queue/module.py
+msgid "the queue is empty"
+msgstr "fronta je prázdna"
+
+#: modules/metrics/module.py
+msgid "the running daemon"
+msgstr "bežiaceho démona"
+
+#: cli/users_list.py
+msgid "the shared core.ipc.token is the built-in admin 'owner'"
+msgstr "zdieľaný core.ipc.token je vstavaný admin 'owner'"
+
+#: modules/wiki/module.py
+msgid "the target already has pages with these names; pass --prefix NAME"
+msgstr "cieľ už má stránky s týmito názvami; zadajte --prefix NAME"
+
+#: modules/web_console/users_screen.py
+msgid "the token of {name} is limited; it takes no password"
+msgstr "token používateľa {name} je obmedzený; heslo nemôže mať"
+
+#: cli/users.py
+msgid "the token of {name} works again"
+msgstr "token používateľa {name} opäť funguje"
+
+#: modules/wiki/module.py
+msgid "the wiki is empty; start with 'kdx wiki init'"
+msgstr "wiki je prázdna; začnite s 'kdx wiki init'"
+
+#: modules/wiki/module.py
+msgid "the wiki is in order"
+msgstr "wiki je v poriadku"
+
+#: modules/backup_engine/module.py
+msgid "the window is off: copies stand until the window opens or a sweep is asked for"
+msgstr "okno je vypnuté: kópie ostávajú, kým sa okno neotvorí alebo sa nepožiada o čistenie"
+
+#: modules/web_console/themes.py
+msgid "theme: {name}"
+msgstr "téma: {name}"
+
+#: modules/web_console/users_screen.py
+msgid "there is no user named {name}"
+msgstr "používateľ s menom {name} neexistuje"
+
+#: cli/users_repair.py
+msgid "there is no {path}: nothing to repair"
+msgstr "{path} neexistuje: nie je čo opraviť"
+
+#: cli/agents.py
+msgid "these read AGENTS.md directly: {names}"
+msgstr "tieto čítajú AGENTS.md priamo: {names}"
+
+#: cli/secrets.py
+msgid "this deletes {path}; add --confirm"
+msgstr "toto zmaže {path}; pridajte --confirm"
+
+#: modules/metrics/module.py
+msgid "this process (no daemon is running; start one with 'kdx run')"
+msgstr "tohto procesu (nebeží žiadny démon; spustite ho cez 'kdx run')"
+
+#: cli/proposal.py
+msgid "this text would be sent to github.com/{repo}:"
+msgstr "tento text by sa odoslal na github.com/{repo}:"
+
+#: cli/users.py
+msgid "this token opens only: {paths}"
+msgstr "tento token otvorí len: {paths}"
+
+#: modules/heartbeat/module.py
+msgid "ticker runs"
+msgstr "behy tickera"
+
+#: modules/heartbeat/module.py
+msgid "ticker scheduled"
+msgstr "ticker naplánovaný"
+
+#: modules/heartbeat/module.py
+msgid "ticks"
+msgstr "tiky"
+
+#: modules/web_console/tier_commands.py
+msgid "tier {name}: {state}"
+msgstr "úroveň {name}: {state}"
+
+#: modules/web_console/tier_commands.py
+msgid "tier {tier}: would write {count} files"
+msgstr "úroveň {tier}: zapísalo by sa {count} súborov"
+
+#: modules/web_console/tier_commands.py
+msgid "tier {tier}: wrote {count} files"
+msgstr "úroveň {tier}: zapísaných {count} súborov"
+
+#: cli/jobs.py
+msgid "time"
+msgstr "čas"
+
+#: cli/commands.py
+msgid "timings"
+msgstr "časovanie"
+
+#: cli/proposal.py
+msgid "title"
+msgstr "názov"
+
+#: cli/first_account_prompt.py
+msgid "token"
+msgstr "token"
+
+#: kernel/ui_embed.py
+msgid "token empty and cookie false: nobody is signed in"
+msgstr "token prázdny a cookie false: nikto nie je prihlásený"
+
+#: kernel/ui_embed.py
+msgid "token empty and cookie true: the session cookie authenticates; send no header"
+msgstr "token prázdny a cookie true: overuje session cookie; neposielajte hlavičku"
+
+#: kernel/ui_embed.py
+msgid "token set: send it as X-Kdx-Token"
+msgstr "token je nastavený: pošlite ho ako X-Kdx-Token"
+
+#: modules/mcp_server/module.py
+msgid "tool"
+msgstr "nástroj"
+
+#: cli/commands.py
+msgid "total"
+msgstr "spolu"
+
+#: cli/commands.py
+msgid "truncate the log file (asks first)"
+msgstr "vyprázdni logový súbor (najprv sa opýta)"
+
+#: cli/config_edit.py
+msgid "type"
+msgstr "typ"
+
+#: cli/init_command.py
+msgid "ui"
+msgstr "ui"
+
+#: cli/commands.py
+msgid "unknown configuration key {key} [{origin}]"
+msgstr "neznámy konfiguračný kľúč {key} [{origin}]"
+
+#: cli/commands.py
+msgid "unknown dependencies"
+msgstr "neznáme závislosti"
+
+#: cli/commands.py
+msgid "unknown keys"
+msgstr "neznáme kľúče"
+
+#: cli/agents.py
+msgid "up to date"
+msgstr "aktuálny"
+
+#: cli/commands.py
+msgid "uptime"
+msgstr "doba behu"
+
+#: modules/webhooks/module.py
+msgid "url"
+msgstr "url"
+
+#: cli/init_command.py
+msgid "use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"
+msgstr "použite IP adresu alebo názov hostiteľa, napr. 0.0.0.0 alebo 127.0.0.1"
+
+#: modules/system_info/module.py
+msgid "used"
+msgstr "využité"
+
+#: cli/limiter.py
+msgid "used today"
+msgstr "použité dnes"
+
+#: cli/container_doctor.py
+msgid "user"
+msgstr "používateľ"
+
+#: cli/users.py
+msgid "user {name} removed; their token no longer works"
+msgstr "používateľ {name} bol odstránený; jeho token už nefunguje"
+
+#: cli/commands.py
+msgid "value"
+msgstr "hodnota"
+
+#: cli/secrets.py
+msgid "vault deleted; set the secrets again with 'kdx config set'"
+msgstr "trezor zmazaný; tajomstvá nastavte znova cez 'kdx config set'"
+
+#: cli/secrets.py
+msgid "vault {path}, master key {store}"
+msgstr "trezor {path}, hlavný kľúč {store}"
+
+#: cli/commands.py
+msgid "version"
+msgstr "verzia"
+
+#: cli/jobs.py
+msgid "watch it with: kdx jobs show {job_id} --follow"
+msgstr "sledujte ju cez: kdx jobs show {job_id} --follow"
+
+#: cli/remote.py
+msgid "who"
+msgstr "kto"
+
+#: cli/container_doctor.py
+msgid "why sudo: /etc/subuid and /etc/subgid are owned by root and say which user ids your containers may use; no other file is changed"
+msgstr "prečo sudo: /etc/subuid a /etc/subgid vlastní root a určujú, ktoré id môžu vaše kontajnery používať; žiadny iný súbor sa nemení"
+
+#: cli/init_command.py
+msgid "with a network address: create this first admin (needs --password-stdin)."
+msgstr "so sieťovou adresou: vytvorí tohto prvého admina (vyžaduje --password-stdin)."
+
+#: cli/init_command.py
+msgid "without uv: pip install -e '.[dev]' && {script} run"
+msgstr "bez uv: pip install -e '.[dev]' && {script} run"
+
+#: cli/commands.py
+msgid "workers dead"
+msgstr "mŕtve vlákna"
+
+#: cli/commands.py
+msgid "workers watched"
+msgstr "sledované vlákna"
+
+#: cli/agents.py
+msgid "write AGENTS.md first ('kdx init' seeds one)"
+msgstr "najprv napíšte AGENTS.md ('kdx init' ho vytvorí)"
+
+#: cli/init_command.py
+msgid "write into a directory that already holds files"
+msgstr "zapíše do adresára, ktorý už obsahuje súbory"
+
+#: modules/backup_engine/restore.py
+msgid "write the phrase down away from this machine; it restores every encrypted backup"
+msgstr "frázu si zapíšte mimo tohto stroja; obnoví každú šifrovanú zálohu"
+
+#: cli/agents.py
+msgid "written"
+msgstr "zapísaný"
+
+#: modules/web_console/tier_commands.py
+msgid "wrote {path}"
+msgstr "zapísané {path}"
+
+#: renderer
+msgid "yes"
+msgstr "áno"
+
+#: modules/web_console/users_screen.py
+msgid "you cannot remove yourself; ask another admin"
+msgstr "nemôžete odstrániť sami seba; požiadajte iného admina"
+
+#: kernel/ui_tier_data.py
+msgid "you want component tests (Vitest + @vue/test-utils) and end-to-end tests (Playwright)"
+msgstr "chcete testy komponentov (Vitest + @vue/test-utils) a end-to-end testy (Playwright)"
+
+#: kernel/ui_tier_data.py
+msgid "you want component tests (Vitest) and end-to-end tests (Playwright)"
+msgstr "chcete testy komponentov (Vitest) a end-to-end testy (Playwright)"
+
+#: kernel/ui_tier_data.py
+msgid "you want the least to maintain: nothing is built, nothing is installed"
+msgstr "chcete čo najmenej údržby: nič sa nebuilduje, nič sa neinštaluje"
+
+#: cli/jobs.py
+msgid "your token for that daemon (core.ipc.token or one from 'kdx users add')"
+msgstr "váš token pre toho démona (core.ipc.token alebo z 'kdx users add')"
+
+#: cli/tls.py
+msgid "{cert} already exists; pass --force to replace it"
+msgstr "{cert} už existuje; na nahradenie pridajte --force"
+
+#: modules/backup_engine/module.py
+msgid "{copied}/{total} file(s), {size} so far"
+msgstr "{copied}/{total} súbor(ov), zatiaľ {size}"
+
+#: cli/language.py
+msgid "{count} catalogue(s) need attention"
+msgstr "{count} katalóg(ov) vyžaduje pozornosť"
+
+#: modules/wiki/module.py
+msgid "{count} change(s) written to {path}"
+msgstr "{count} zmien zapísaných do {path}"
+
+#: cli/commands.py
+msgid "{count} configuration findings need attention"
+msgstr "{count} nálezov v konfigurácii vyžaduje pozornosť"
+
+#: modules/backup_engine/restore.py
+msgid "{count} file(s) restored into {target}"
+msgstr "obnovené súbory: {count} do {target}"
+
+#: modules/wiki/module.py
+msgid "{count} file(s) unchanged"
+msgstr "{count} súborov bez zmeny"
+
+#: modules/job_queue/module.py
+msgid "{count} finished task(s) removed"
+msgstr "odstránených dokončených úloh: {count}"
+
+#: cli/reset.py
+msgid "{count} item(s), {size} bytes; run kdx reset --apply to delete them"
+msgstr "{count} položiek, {size} bajtov; zmažete ich príkazom kdx reset --apply"
+
+#: cli/language.py
+msgid "{count} obsolete translation(s) removed"
+msgstr "Odstránených zastaraných prekladov: {count}"
+
+#: modules/metrics/module.py
+msgid "{count} samples from {source}"
+msgstr "{count} vzoriek z {source}"
+
+#: cli/secrets.py
+msgid "{count} secret(s) back in clear text"
+msgstr "tajomstvá vrátené ako otvorený text: {count}"
+
+#: cli/secrets.py
+msgid "{count} secret(s) sealed"
+msgstr "zapečatené tajomstvá: {count}"
+
+#: cli/language.py
+msgid "{count} string(s) left for {locale}"
+msgstr "pre {locale} ostáva {count} textov"
+
+#: cli/language.py
+msgid "{count} strings written to {path}"
+msgstr "{count} textov zapísaných do {path}"
+
+#: modules/mcp_server/module.py
+msgid "{count} tools for the {role} role"
+msgstr "{count} nástrojov pre rolu {role}"
+
+#: cli/language.py
+msgid "{count} translation(s) accepted for {locale}"
+msgstr "pre {locale} sa prijalo prekladov: {count}"
+
+#: cli/txn.py
+msgid "{count} unfinished; run: kdx txn recover"
+msgstr "{count} nedokončených; spustite: kdx txn recover"
+
+#: cli/commands.py
+msgid "{directory} already holds a module"
+msgstr "{directory} už obsahuje modul"
+
+#: modules/backup_engine/module.py
+msgid "{expired_now} copy(ies) stand past the window; the next sweep removes them"
+msgstr "{expired_now} kópií presahuje okno; ďalšie čistenie ich odstráni"
+
+#: modules/web_console/first_account.py
+msgid "{file} holds records that cannot be read; no first account is made until it is fixed"
+msgstr "{file} obsahuje záznamy, ktoré sa nedajú prečítať; kým sa to neopraví, nevytvorí sa žiadny prvý účet"
+
+#: cli/init_command.py
+msgid "{host} is not a usable address"
+msgstr "{host} nie je použiteľná adresa"
+
+#: cli/jobs.py
+msgid "{id}  {state}  {command}  (by {value}, {seconds}s)"
+msgstr "{id}  {state}  {command}  (spustil {value}, {seconds}s)"
+
+#: cli/txn.py
+msgid "{id} undone"
+msgstr "{id} vrátená späť"
+
+#: cli/jobs.py
+msgid "{job_id} is already {state}; nothing to stop"
+msgstr "{job_id} je už {state}; nie je čo zastaviť"
+
+#: cli/commands.py
+msgid "{job_id} started; Ctrl+C stops watching, not the job"
+msgstr "{job_id} sa spustila; Ctrl+C zastaví sledovanie, nie úlohu"
+
+#: cli/jobs.py
+msgid "{job_id} {state} after {seconds}s"
+msgstr "{job_id} {state} po {seconds}s"
+
+#: cli/remote.py
+msgid "{key} changed on the daemon"
+msgstr "{key} zmenený na démonovi"
+
+#: cli/config_edit.py
+msgid "{key}{shown} {verb} in {file}"
+msgstr "{key}{shown} {verb} v {file}"
+
+#: modules/wiki/module.py
+msgid "{line} added to .gitignore"
+msgstr "{line} pridané do .gitignore"
+
+#: cli/language.py
+msgid "{locale}: {added} new, {stale} obsolete"
+msgstr "{locale}: {added} nových, {stale} zastaraných"
+
+#: cli/language.py
+msgid "{locale}: {count} obsolete removed"
+msgstr "{locale}: odstránených zastaraných: {count}"
+
+#: cli/systemd_unit.py
+msgid "{mode} is not a kill mode: control-group | process | mixed | none"
+msgstr "{mode} nie je kill mode: control-group | process | mixed | none"
+
+#: modules/web_console/users_screen.py
+msgid "{name} added as {role}; they can sign in with the password"
+msgstr "{name} bol(a) pridaný(á) ako {role}; môže sa prihlásiť heslom"
+
+#: cli/db.py
+msgid "{name} backed up to {path}"
+msgstr "{name} zálohovaná do {path}"
+
+#: cli/limiter.py
+msgid "{name} cooldown ended"
+msgstr "cooldown {name} skončil"
+
+#: cli/limiter.py
+msgid "{name} cooling down until {when}"
+msgstr "{name} je v cooldowne do {when}"
+
+#: cli/systemd_unit.py
+msgid "{name} is not a systemd unit name"
+msgstr "{name} nie je názov systemd unitu"
+
+#: cli/users.py
+msgid "{name} is now {role}"
+msgstr "{name} má teraz rolu {role}"
+
+#: modules/web_console/users_screen.py
+msgid "{name} is the last admin; make another admin first"
+msgstr "{name} je posledný admin; najprv urobte adminom niekoho iného"
+
+#: cli/service.py
+msgid "{name} removed; it no longer starts at boot"
+msgstr "{name} odstránený; už sa nespúšťa pri zavedení systému"
+
+#: cli/service.py
+msgid "{name} removed; the daemon no longer starts at logon"
+msgstr "{name} bola odstránená; démon sa už nespúšťa pri prihlásení"
+
+#: cli/limiter.py
+msgid "{name} was not cooling down"
+msgstr "{name} nebol v cooldowne"
+
+#: cli/service.py
+msgid "{name} was not registered; nothing to remove"
+msgstr "{name} nebola registrovaná; nie je čo odstrániť"
+
+#: cli/users_list.py
+msgid "{name}: the old token works until {until} (last used {used})"
+msgstr "{name}: starý token funguje do {until} (naposledy použitý {used})"
+
+#: cli/commands.py
+msgid "{name}: {count} keys, required={required} secrets={secrets}"
+msgstr "{name}: {count} kľúčov, povinné={required} tajné={secrets}"
+
+#: modules/web_console/personal_commands.py
+msgid "{note} no layout stored; the shell uses its defaults."
+msgstr "{note} nie je uložené žiadne rozloženie; shell použije predvolené."
+
+#: modules/web_console/status_look.py
+msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
+msgstr "{note} akcentová farba je zle viditeľná na: {themes} (treba aspoň 3:1)."
+
+#: modules/web_console/themes.py
+msgid "{n} pair(s) below {level}"
+msgstr "{n} dvojíc(e) pod {level}"
+
+#: cli/language.py
+msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"
+msgstr "{origin} má stále prednosť pred kdx.local.yml; nová hodnota platí, až keď ho odstránite"
+
+#: cli/language.py
+msgid "{path} already exists"
+msgstr "{path} už existuje"
+
+#: cli/language.py
+msgid "{path} cannot be read as JSON: {reason}"
+msgstr "{path} sa nedá prečítať ako JSON: {reason}"
+
+#: cli/language.py
+msgid "{path} cannot be read, so it was left alone: {reason}"
+msgstr "{path} sa nedá prečítať, preto som ho nechal bez zmeny: {reason}"
+
+#: cli/users_repair.py
+msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
+msgstr "{path} sa zmenil, kým ste sa rozhodovali; nič sa nezapísalo: spustite 'kdx users repair' znova"
+
+#: cli/language.py
+msgid "{path} could not be written: {reason}"
+msgstr "{path} sa nepodarilo zapísať: {reason}"
+
+#: cli/conventions.py
+msgid "{path} created"
+msgstr "{path} bol vytvorený"
+
+#: cli/language.py
+msgid "{path} does not exist; run kdx locale extract"
+msgstr "{path} neexistuje; spustite kdx locale extract"
+
+#: cli/language.py
+msgid "{path} is not a directory"
+msgstr "{path} nie je adresár"
+
+#: cli/language.py
+msgid "{path} is out of date; run kdx locale extract"
+msgstr "{path} je zastaraný; spustite kdx locale extract"
+
+#: cli/language.py
+msgid "{path} is up to date"
+msgstr "{path} je aktuálny"
+
+#: cli/language.py
+msgid "{path} must hold a JSON object"
+msgstr "{path} musí obsahovať objekt JSON"
+
+#: modules/wiki/module.py
+msgid "{path} not found"
+msgstr "{path} sa nenašiel"
+
+#: cli/users_repair.py
+msgid "{path} now holds the readable records (count: {count}); the original is kept as {backup}"
+msgstr "{path} teraz obsahuje čitateľné záznamy (počet: {count}); originál je uložený ako {backup}"
+
+#: cli/users_repair.py
+msgid "{path} reads whole: nothing to repair"
+msgstr "{path} sa dá prečítať celý: nie je čo opraviť"
+
+#: cli/brief.py
+msgid "{path} written"
+msgstr "{path} zapísané"
+
+#: cli/commands.py
+msgid "{path}: declared but not found"
+msgstr "{path}: deklarovaný, ale nenájdený"
+
+#: cli/commands.py
+msgid "{path}: declared {declared}..., read {actual}..."
+msgstr "{path}: deklarované {declared}..., načítané {actual}..."
+
+#: cli/users_repair.py
+msgid "{path}: records kept: {count}"
+msgstr "{path}: ponechané záznamy, počet: {count}"
+
+#: modules/web_console/tier_commands.py
+msgid "{path}: stale; run without --check to write it"
+msgstr "{path}: zastarané; spustite bez --check, aby sa zapísalo"
+
+#: cli/users_repair.py
+msgid "{path}: unreadable records: {count}"
+msgstr "{path}: nečitateľné záznamy, počet: {count}"
+
+#: modules/web_console/tier_commands.py
+msgid "{path}: up to date"
+msgstr "{path}: aktuálne"
+
+#: cli/service.py
+msgid "{program} could not run: {exc}"
+msgstr "{program} sa nepodarilo spustiť: {exc}"
+
+#: cli/reset.py
+msgid "{root} does not exist; nothing to clear there"
+msgstr "{root} neexistuje; nie je tam čo čistiť"
+
+#: cli/service.py
+msgid "{shown} failed: {value}"
+msgstr "{shown} zlyhalo: {value}"
+
+#: modules/wiki/module.py
+msgid "{slug} is not a page name: lower-case letters, digits, '-', '_', up to two folders"
+msgstr "{slug} nie je názov stránky: malé písmená, číslice, '-', '_', najviac dva priečinky"
+
+#: cli/language.py
+msgid "{value} is not a language code; use a form such as sk or sk_SK, or 'auto'"
+msgstr "{value} nie je kód jazyka; použite tvar ako sk alebo sk_SK, prípadne 'auto'"
+
+#: cli/language.py
+msgid "{value} is not a language to translate into"
+msgstr "{value} nie je jazyk, do ktorého sa dá prekladať"
+
+#: cli/users.py
+msgid "{verb}; this token is shown only now - hand it over privately"
+msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
+
+#~ msgid "Address the other device reaches this machine by [127.0.0.1]."
+#~ msgstr "Adresa, na ktorej druhé zariadenie dosiahne tento stroj [127.0.0.1]."
+
+#~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
+#~ msgstr "Aplikačná úroveň (react, vue) číta uložené voľby GUI (názvy, skryté panely, poradie, poslednú kartu) a zapisuje zapamätané hodnoty formulárov a pripnuté predvoľby. Premenovanie, skrývanie, poradie a vlastné skratkové tlačidlá sa upravujú vo vstavanej konzole ('kdx ui', Prispôsobiť) alebo cez 'kdx ui prefs patch'; aplikácia ich potom zobrazí."
+
+#~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
+#~ msgstr "Skontroluje kontrast témy alebo súboru témy (--level AAA pre hranicu 7:1)."
+
+#~ msgid "Choose the active theme ('system' follows the operating system)."
+#~ msgstr "Vyberie aktívnu tému ('system' sleduje operačný systém)."
+
+#~ msgid "Comma list to show again (or 'all')."
+#~ msgstr "Zoznam panelov oddelený čiarkou, ktoré sa majú znova zobraziť (alebo 'all')."
+
+#~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
+#~ msgstr "úroveň GUI: none | static | react [none]; pozri 'kdx ui guide'"
+
+#~ msgid "Issue a new token for a user; the old one stops working."
+#~ msgstr "Vydá používateľovi nový token; starý prestane platiť."
+
+#~ msgid "List the available themes and where each comes from."
+#~ msgstr "Vypíše dostupné témy a odkiaľ každá pochádza."
+
+#~ msgid "Open the classic console (commands, logs, config)."
+#~ msgstr "Otvorí klasickú konzolu (príkazy, logy, konfigurácia)."
+
+#~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
+#~ msgstr "Otvorí jednookienkový shell (ikonový pruh, bočný zoznam, panely) namiesto klasickej konzoly."
+
+#~ msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
+#~ msgstr "Zobrazí tokeny témy (predvolene aktívnej) alebo jej CSS cez --css."
+
+#~ msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
+#~ msgstr "Heslo ku konzole, ktoré formulár konzoly posiela v tele požiadavky. V termináli použite namiesto toho 'kdx users add NAME --password-stdin': nikdy ho sem nepíšte."
+
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
+#~ msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon alebo --split"
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+#~ msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon, --split alebo --tabs"
+
+#~ msgid "open this URL; it carries the session token:"
+#~ msgstr "otvor túto adresu; obsahuje token relácie:"
+
+#~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
+#~ msgstr "package manager úrovne react: npm | bun | pnpm [npm]"
+
+#~ msgid "port of --host [core.ipc.port]"
+#~ msgstr "port pre --host [core.ipc.port]"

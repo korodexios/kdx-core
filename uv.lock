@@ -395,7 +395,7 @@ wheels = [
 ]
 
 [[package]]
-name = "korodexios-core"
+name = "kdx-core"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
