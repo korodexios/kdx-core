@@ -22,6 +22,7 @@ from .http_errors import FaultAnswer, PlainErrors
 from .http_files import (
     IpcFile,
     copy_file,
+    kept_nowhere,
     mount_headers,
     plan_file,
     with_security_headers,
@@ -633,6 +634,7 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
             self.send_header("Content-Type", content_type)
             if code != 304 and not any(str(key).lower() == "content-length" for key, _ in headers):
                 self.send_header("Content-Length", str(len(raw)))
+            headers = kept_nowhere(headers, content_type)
             renewal = with_renewal(headers, getattr(self, "_renewal", ()))
             for key, value in with_security_headers(renewal, self.server):
                 self.send_header(str(key), str(value))

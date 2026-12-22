@@ -187,7 +187,7 @@
 
   async function api(path, options) {
     const { ok, status, payload } = await call(path, options);
-    if (!ok) throw new Error(payload.error || `HTTP ${status}`);
+    if (!ok) throw Object.assign(new Error(payload.error || `HTTP ${status}`), { status });
     return payload;
   }
 
@@ -412,7 +412,11 @@
   // ---- theme ------------------------------------------------------------------
 
   function applyTokens(tokens) {
-    Object.entries(tokens || {}).forEach(([name, value]) => document.documentElement.style.setProperty(`--kdx-${name}`, value));
+    const root = document.documentElement;
+    Object.entries(tokens || {}).forEach(([name, value]) => root.style.setProperty(`--kdx-${name}`, value));
+    // the browser's own parts (scroll bars, date pickers) follow the theme, not the system
+    const page = (tokens || {}).bg || "";
+    if (/^#[0-9a-f]{6}$/i.test(page)) root.style.colorScheme = contrast(page, "#000000") < 4.6 ? "dark" : "light";
   }
 
   async function loadTheme() {
@@ -516,8 +520,8 @@
     });
     expand.append(icon("ribbon"));
     nav.onkeydown = ribbonKeys;
-    nav.replaceChildren(...all.filter((a) => a.position === "top").map(make), el("span", { class: "spacer" }),
-      ...all.filter((a) => a.position === "bottom").map(make), expand);
+    keepFocus(nav, () => nav.replaceChildren(...all.filter((a) => a.position === "top").map(make), el("span", { class: "spacer" }),
+      ...all.filter((a) => a.position === "bottom").map(make), expand));
   }
 
   // up and down (left and right too) walk the areas strip; Enter or Space opens the area
@@ -541,7 +545,7 @@
       throw error;
     }
   }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshCounts().catch(() => {}); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshCounts().catch(ended); });
 
   // a live event of a panel in an area that has counts asks them again, once for a burst of events
   const hasCounts = (area) => Boolean(area && area.entry && (area.entry.counts || (area.entry.panels || []).some((panel) => panel.counts)));
@@ -619,7 +623,7 @@
       });
     }
     const keep = document.activeElement && document.activeElement.classList.contains("side-filter");
-    body.replaceChildren(...(parts.length ? parts : [el("div", { class: "side-note", text: "This area declares nothing to list." })]));
+    keepFocus(body, () => body.replaceChildren(...(parts.length ? parts : [el("div", { class: "side-note", text: "This area declares nothing to list." })])));
     if (keep) { const box = body.querySelector(".side-filter"); if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }
   }
 
@@ -805,8 +809,10 @@
 
   function readRoute() {
     if (!location.hash.startsWith("#/")) return null;
-    const [area, panel] = location.hash.slice(2).split("/").map((part) => decodeURIComponent(part || ""));
-    return { area, panel };
+    try {
+      const [area, panel] = location.hash.slice(2).split("/").map((part) => decodeURIComponent(part || ""));
+      return { area, panel };
+    } catch (error) { return null; } // a cut or mistyped address: open the start page
   }
 
   function followRoute() {
@@ -825,7 +831,7 @@
     const shown = shownTabs();
     const current = state.focus === "b" && splitMode() !== "off" ? state.activeB : state.active;
     $("tabbar").hidden = !tabsOn();
-    $("tabs").replaceChildren(...shown.map((tab) => {
+    const strip = shown.map((tab) => {
       const selected = tab.key === current;
       const button = el("button", { type: "button", role: "tab", class: "tab", id: `tab-${tab.key}`, "aria-selected": String(selected),
         "aria-controls": state.focus === "b" && splitMode() !== "off" ? "surface-b" : "surface", tabindex: selected ? "0" : "-1",
@@ -837,7 +843,8 @@
       const close = el("button", { type: "button", class: "tab-close", title: "Close", "aria-label": tf("Close {title}", { title: tab.title }), text: "×",
         onclick: () => closeTab(tab.key) });
       return el("span", { class: `tab-item${selected ? " current" : ""}`, role: "presentation" }, [button, close]);
-    }));
+    });
+    keepFocus($("tabs"), () => $("tabs").replaceChildren(...strip));
     const node = document.getElementById(`tab-${current}`);
     if (node && tabsOn()) node.parentElement.scrollIntoView({ block: "nearest", inline: "nearest" });
     $("tabbar").classList.toggle("overflow", $("tabs").scrollWidth > $("tabs").clientWidth + 1);
@@ -877,8 +884,8 @@
   function renderPanes() {
     clearTimers(state.timers);
     clearTimers(state.timersB);
-    drawPane("a", state.active, state.timers);
-    if (splitMode() !== "off") drawPane("b", state.activeB, state.timersB);
+    keepFocus($("surface"), () => drawPane("a", state.active, state.timers));
+    if (splitMode() !== "off") keepFocus($("surface-b"), () => drawPane("b", state.activeB, state.timersB));
     $("surface").classList.toggle("focused", state.focus === "a");
     $("surface-b").classList.toggle("focused", state.focus === "b");
   }
@@ -1068,6 +1075,41 @@
 
   // ---- panel renderers -----------------------------------------------------------------
 
+  const SLOW_MS = 400;
+  const KEEPS_INPUT = new Set(["form", "actions", "settings"]);
+
+  // a redraw makes new controls: the one in the same place takes the focus the old one had
+  const CAN_FOCUS = "a[href], button, input, select, textarea, summary, [tabindex]";
+  function keepFocus(root, redraw) {
+    const held = document.activeElement;
+    if (!held || held === root || !root.contains(held)) return redraw();
+    const row = held.closest("[data-row-key]");
+    const inRow = row && root.contains(row);
+    const spots = (scope) => [scope, ...scope.querySelectorAll(CAN_FOCUS)];
+    const at = spots(inRow ? row : root).indexOf(held);
+    const back = () => {
+      if (held.isConnected || (document.activeElement && document.activeElement !== document.body)) return;
+      const scope = inRow ? [...root.querySelectorAll("[data-row-key]")].find((item) => item.dataset.rowKey === row.dataset.rowKey) : root;
+      const same = held.id && document.getElementById(held.id);
+      const next = [same, ...(scope && at >= 0 ? spots(scope).slice(at) : [])].find((node) => node && !node.disabled && node !== root);
+      if (next) next.focus({ preventScroll: true });
+    };
+    const done = redraw();
+    back();
+    if (done && done.then) done.then(back, back);
+    return done;
+  }
+
+  // a table drawn again changes its rows only: a form in use, a running job and a result stay
+  function tableParts(content) {
+    const kept = content.tableParts;
+    if (kept && kept.top.parentNode === content) return kept;
+    const parts = { top: el("div", { class: "table-top" }), detail: el("div", { class: "detail" }), runs: el("div", { class: "runs" }) };
+    content.replaceChildren(parts.top, parts.detail, parts.runs);
+    content.tableParts = parts;
+    return parts;
+  }
+
   function panelCard(panel, area, timers) {
     const content = el("div", { class: "content" });
     const card = el("section", { class: "card" }, [el("h3", { text: panel.title || panel.id })]);
@@ -1075,11 +1117,13 @@
     card.append(content);
     // the same screen from a terminal, when the module says which command it is
     if (panel.terminal) card.append(el("p", { class: "muted terminal-line" }, [el("span", { text: "Same in a terminal:" }), el("code", { plain: panel.terminal })]));
+    const slow = setTimeout(() => { if (!content.firstChild) content.append(el("p", { class: "muted", text: "Loading…" })); }, SLOW_MS);
     const draw = async () => {
-      try { await fill(content, panel, area); } catch (error) {
+      if (KEEPS_INPUT.has(panel.type) && content.querySelector("form, .row")) return; // nothing to read again, much to lose
+      try { await keepFocus(content, () => fill(content, panel, area)); } catch (error) {
         if (error instanceof AuthError) { showGate(error.message); return; }
-        content.replaceChildren(problem(error, draw));
-      }
+        (content.tableParts ? content.tableParts.top : content).replaceChildren(problem(error, draw));
+      } finally { clearTimeout(slow); }
     };
     draw();
     if (panel.refresh > 0) timers.push(setInterval(draw, panel.refresh * 1000));
@@ -1293,11 +1337,10 @@
       const row = list.find((item) => K.rows.rowKey(columns, item) === state.inspected.key);
       if (row) renderInspector(Object.entries(row), inspect(row)); else renderInspector([]);
     };
-    if (!list.length) { content.replaceChildren(el("p", { class: "muted", text: "Nothing to show." })); followInspector(); return; }
+    const { top, detail, runs } = tableParts(content);
+    if (!list.length) { top.replaceChildren(el("p", { class: "muted", text: "Nothing to show." })); followInspector(); return; }
     const actions = panel.actions || [];
     const extra = actions.length || panel.detail ? 1 : 0;
-    const runs = el("div", { class: "runs" });
-    const detail = el("div", { class: "detail" });
     const reload = () => fill(content, panel, area).catch(() => {});
     // a form opened from a row: what the row knows is filled in and folded away, the rest is asked
     const openRowForm = (action, row) => {
@@ -1349,7 +1392,7 @@
       return tr;
     });
     const tools = view ? [el("div", { class: "table-tools" }, [K.rows.viewMenu(area, panel, view, () => renderTable(content, panel, rows, area))])] : [];
-    content.replaceChildren(...tools, el("div", { class: "scroll-x" }, [el("table", { class: "rows" }, [el("thead", {}, [head]), el("tbody", { class: view && view.highlight ? "tinted" : "" }, body)])]), detail, runs);
+    keepFocus(top, () => top.replaceChildren(...tools, el("div", { class: "scroll-x" }, [el("table", { class: "rows" }, [el("thead", {}, [head]), el("tbody", { class: view && view.highlight ? "tinted" : "" }, body)])])));
     followInspector();
   }
 
@@ -1373,7 +1416,7 @@
     if (button.dataset.armed === "1") { button.dataset.armed = ""; button.textContent = button.dataset.label; return true; }
     button.dataset.label = button.dataset.label || button.textContent;
     button.dataset.armed = "1";
-    button.textContent = label;
+    button.textContent = t(label);
     clearTimeout(button.armTimer);
     button.armTimer = setTimeout(() => { button.dataset.armed = ""; button.textContent = button.dataset.label; }, CONFIRM_MS);
     return false;
@@ -1425,7 +1468,7 @@
       catch (error) { finishCard(card, card.output.textContent, `lost track of ${id}: ${error.message}`, true); return; }
       if (job.state === "running" || job.state === "cancelling") {
         card.output.textContent = job.output || "running…";
-        card.meta.textContent = `${id} · ${job.state} ${job.seconds}s${job.user ? ` · by ${job.user}` : ""}`;
+        card.meta.textContent = `${id} · ${t(job.state)} ${job.seconds}s${job.user ? ` · by ${job.user}` : ""}`;
         const mine = !state.me || state.me.role === "admin" || state.me.name === job.user;
         card.cancel.hidden = !mine || job.state === "cancelling";
         if (!card.cancel.onclick) {
@@ -1438,7 +1481,7 @@
         continue;
       }
       const text = job.error ? `${job.output || ""}${job.error}` : (job.output || "(no output)");
-      finishCard(card, text, `${id} · ${job.state} · exit ${job.exit_code ?? "-"} · ${job.seconds}s`, job.state !== "done");
+      finishCard(card, text, `${id} · ${t(job.state)} · exit ${job.exit_code ?? "-"} · ${job.seconds}s`, job.state !== "done");
       return;
     }
   }
@@ -1464,6 +1507,15 @@
     input.focus();
   }
 
+  // the second click of a double click is not a second order
+  const TWICE_MS = 700;
+  function twice(host, what) {
+    const last = host.lastOrder || {};
+    if (last.what === what && Date.now() - last.at < TWICE_MS) return true;
+    host.lastOrder = { what, at: Date.now() };
+    return false;
+  }
+
   async function runCommand(host, path, values, secrets) {
     const command = commandEntry(path);
     if (!command || !command.remote || !can(command.role)) {
@@ -1471,6 +1523,7 @@
       return;
     }
     const argv = argvFrom(command, values || {});
+    if (twice(host, JSON.stringify([path, argv]))) return;
     const card = runCard(["kdx", ...path.split(" "), ...argv].map(shellQuote).join(" "), host);
     try {
       const { status, payload } = await call("/api/v1/rpc", { method: "POST", body: { command: path, args: Object.assign({ argv }, secrets || {}), background: true } });
@@ -1611,7 +1664,7 @@
     showPreview();
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (!allowed) return;
+      if (!allowed || Date.now() - (form.sentAt || 0) < TWICE_MS) return; // a double click
       const missing = firstMissing();
       if (missing) {
         if (fold && fold.contains(missing.entry.input)) fold.open = true;
@@ -1620,6 +1673,7 @@
         return;
       }
       if ((command.danger || (rowPlan && options.confirm)) && !armed(run, t("Click again to run"))) return; // a row action's confirm/danger survives the form
+      form.sentAt = Date.now();
       const values = collect();
       if (!rowPlan) savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
       runCommand(runs, panel.command, values, secrets()).then(() => { if (rowPlan && options.after) options.after(); });
@@ -1747,7 +1801,7 @@
   }
 
   Object.assign(K, {
-    state, el, t, tf, tm, api, call, toast, fmt, icon, ICONS, can, armed, go, pairList, valueNode, dig, fillRow, nodeId, cellNode, renderTable, renderInspector,
+    state, el, t, tf, tm, api, call, toast, keepFocus, fmt, icon, ICONS, can, armed, go, pairList, valueNode, dig, fillRow, nodeId, cellNode, renderTable, renderInspector,
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
@@ -1764,7 +1818,20 @@
     if (asleep) { $("palette").hidden = true; $("shortcuts").hidden = true; }
   }
 
-  function showGate(message) {
+  // Another person may sign in here next, so nothing of this session stays in the page: it loads
+  // anew and then gives the reason. Signing out always does; an ended session only when the page
+  // is not just loaded, because a route that refuses for a reason of its own must not loop.
+  const RELOAD_PAUSE_MS = 10000;
+  function startOver(message, chosen) {
+    if (!chosen && Date.now() - KdxToken.note().at < RELOAD_PAUSE_MS) return false;
+    if (!KdxToken.note({ at: Date.now(), message })) return false;
+    location.reload();
+    return true;
+  }
+
+  function showGate(message, chosen) {
+    if (state.manifest && startOver(message || "", chosen)) return;
+    ["surface", "surface-b", "bottom-body", "inspector-body"].forEach((id) => $(id).replaceChildren());
     forgetMedia();
     $("token-gate").hidden = false;
     behindGate(true);
@@ -1776,6 +1843,9 @@
     K.onStatus.forEach((hook) => hook());
     K.signIn.show(message, words); // what the page offers: shell-signin.js
   }
+
+  // the session is over (signed out elsewhere, the user removed): say it now, not at the next click
+  function ended(error) { if (error instanceof AuthError) showGate(error.message); }
 
   async function refreshStatus() {
     try {
@@ -1790,9 +1860,10 @@
       K.onStatus.forEach((hook) => hook());
     } catch (error) {
       if (error instanceof AuthError) throw error;
+      if (error.status === 403 && startOver("")) return; // the console closed for this person: the page says so
       $("state-pill").textContent = t("offline");
       $("state-pill").className = "pill error";
-      $("banner-text").textContent = tf("The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs.", { seconds: BADGE_MS / 1000 });
+      $("banner-text").textContent = tf("The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs.", { seconds: COUNTS_MS / 1000 });
       $("banner").hidden = false;
       state.status = null;
       K.onStatus.forEach((hook) => hook());
@@ -1840,7 +1911,7 @@
     await refreshStatus();
     try { await refreshCounts(); } catch (error) { /* a bubble never blocks the shell */ }
     // signing in again (after a sign-out, or with a link) boots once more: one timer is enough
-    if (!state.ticking) state.ticking = setInterval(() => { refreshStatus().catch(() => {}); refreshCounts().catch(() => {}); }, COUNTS_MS);
+    if (!state.ticking) state.ticking = setInterval(() => { refreshStatus().catch(ended); refreshCounts().catch(ended); }, COUNTS_MS);
   }
 
   // ---- command palette and shortcut sheet --------------------------------------------------
@@ -1886,19 +1957,25 @@
     if (chosen) chosen.scrollIntoView({ block: "nearest" });
   }
 
+  // while a dialog is open the page behind it is asleep, so Tab stays in the dialog
+  function dialog(id, open) {
+    $(id).hidden = !open;
+    [...document.body.children].forEach((node) => { if (node.id !== id && node.id !== "toast") node.inert = open; });
+  }
+
   function openPalette() {
     if (!state.manifest) return;
     palette.returnTo = document.activeElement;
     palette.items = paletteItems();
     palette.index = 0;
     $("palette-input").value = "";
-    $("palette").hidden = false;
+    dialog("palette", true);
     renderPalette();
     $("palette-input").focus();
   }
 
   function closePalette() {
-    $("palette").hidden = true;
+    dialog("palette", false);
     if (palette.returnTo && palette.returnTo.focus) palette.returnTo.focus();
   }
 
@@ -1911,12 +1988,12 @@
   function openShortcuts() {
     palette.returnTo = document.activeElement;
     $("shortcuts-list").replaceChildren(...SHORTCUTS.flatMap(([keys, what]) => [el("dt", {}, [el("kbd", { text: keys })]), el("dd", { text: what })]));
-    $("shortcuts").hidden = false;
+    dialog("shortcuts", true);
     $("shortcuts-close").focus();
   }
 
   function closeShortcuts() {
-    $("shortcuts").hidden = true;
+    dialog("shortcuts", false);
     if (palette.returnTo && palette.returnTo.focus) palette.returnTo.focus();
   }
 
@@ -1971,7 +2048,7 @@
     });
   });
   $("token-forget").addEventListener("click", () => {
-    KdxToken.forget().then(() => { state.token = ""; showGate(t("Token forgotten.")); });
+    KdxToken.forget().then(() => { state.token = ""; showGate(t("Token forgotten."), true); });
   });
   $("btn-collapse").append(icon("collapse", 16));
   $("btn-collapse").addEventListener("click", () => {
@@ -2010,12 +2087,16 @@
   document.addEventListener("keydown", shortcuts);
   window.addEventListener("hashchange", () => { followRoute(); });
   // signed in by the sign-in page or by a link opened in this tab (token-store.js): no reload
-  window.addEventListener("kdx-signed-in", () => { state.token = readToken(); boot(true); });
+  window.addEventListener("kdx-signed-in", () => {
+    if (state.manifest && (readToken() || KdxToken.policy.cookie)) { location.reload(); return; } // somebody was signed in: start with a clean page
+    state.token = readToken();
+    boot(true);
+  });
   window.addEventListener("resize", () => { if (state.prefs) applyLayout(); });
   renderInspector([]);
   KdxToken.ready.then(async () => {
     state.token = readToken();
     fillKeep();
-    if (state.token || await KdxToken.probe()) boot(); else showGate("");
+    if (state.token || await KdxToken.probe()) boot(); else showGate(KdxToken.note().message);
   });
 })();

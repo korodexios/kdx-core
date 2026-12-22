@@ -102,7 +102,7 @@ kdx service install              # start the daemon at logon (Task Scheduler / s
 Pin the chassis the way a consumer project does, entirely with uv:
 
 ```bash
-uv tool install kdx-core   # a global kdx on PATH, no project involved
+uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.17.0"   # a global kdx on PATH
 uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0"
 uv lock                          # and 'uv add' for this project's own pinned dependencies
 ```
@@ -171,8 +171,9 @@ tests/       # pytest; no network, no sleeps longer than one lifecycle tick
 ## Control plane
 
 `kdx run` binds `127.0.0.1:18123` by default and writes `var/chassis.ipc` (mode `0600`)
-with `pid`, `port`, `host`, and `token`. Six endpoints answer: `GET /health`,
+with `pid`, `port`, `host`, and `token`. Eight endpoints answer: `GET /health`,
 `GET /api/v1/schema` (the machine-readable contract), `GET /api/v1/status`,
+`GET /api/v1/whoami`, `GET /api/v1/jobs`,
 `POST /api/v1/shutdown`, `POST /api/v1/reload`, and `POST /api/v1/rpc`; authenticated reads
 require the token (`X-Kdx-Token`, compared in constant time) unless `core.ipc.auth: false`,
 which opens reads only - reload and RPC always need the token. A request from a foreign

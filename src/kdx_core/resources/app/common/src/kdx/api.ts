@@ -87,8 +87,12 @@ export const savePrefs = async (changes: Record<string, unknown>): Promise<Prefs
 export const catalog = async (): Promise<CommandSpec[]> =>
   (await api<{ commands?: CommandSpec[] }>("/api/v1/ui/catalog")).commands ?? [];
 
-export const messages = async (locale = ""): Promise<Record<string, string>> =>
-  (await api<{ messages?: Record<string, string> }>(withLocale("/api/v1/ui/i18n", locale))).messages ?? {};
+/** The daemon's words in *locale* (empty: it decides); the page says its language to a reader. */
+export const messages = async (locale = ""): Promise<Record<string, string>> => {
+  const answer = await api<{ locale?: string; messages?: Record<string, string> }>(withLocale("/api/v1/ui/i18n", locale));
+  document.documentElement.lang = answer.locale || "en";
+  return answer.messages ?? {};
+};
 
 /** The languages the daemon has catalogues for (codes like "en", "sk"). */
 export const locales = async (): Promise<string[]> =>

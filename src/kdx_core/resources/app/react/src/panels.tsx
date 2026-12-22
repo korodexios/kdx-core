@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ComponentType, FormEvent } from "react";
 
-import { api, argvFrom, dig, mediaKind, mediaPath, mediaSource, onTopics, runCommand, serveEmbed } from "./kdx";
-import type { ButtonSpec, ColumnSpec, PanelType, Scalar } from "./kdx";
+import { api, argvFrom, dig, formatted, isSecret, mediaKind, mediaPath, mediaSource, onTopics, runCommand, serveEmbed, splitSecrets } from "./kdx";
+import type { ButtonSpec, CellKind, ColumnSpec, PanelType, Scalar } from "./kdx";
 import { BUILTIN } from "./builtin";
 import type { FrameProps } from "./builtin";
 import { overrideFor } from "./overrides";
@@ -36,12 +36,13 @@ function useSource(source: string, path: string, refresh: number, refreshOn: rea
   return state;
 }
 
-const show = (value: unknown): string =>
-  value === null || value === undefined
+const show = (value: unknown, kind?: CellKind): string =>
+  formatted(value, kind) ??
+  (value === null || value === undefined
     ? "-"
     : typeof value === "object"
       ? JSON.stringify(value)
-      : String(value);
+      : String(value));
 
 // A media cell: plays or shows a file of a static mount of this daemon (src/kdx/media.ts).
 function Media({ value }: { value: unknown }) {
@@ -87,7 +88,7 @@ function Cell({ column, value }: { column: ColumnSpec; value: unknown }) {
   if (column.kind === "media") return <Media value={value} />;
   if (column.kind === "code") return <pre className="block">{show(value)}</pre>;
   // a chip is a state word: shown in the page's language, the data stays English
-  return <>{column.kind === "chip" ? t(show(value)) : show(value)}</>;
+  return <>{column.kind === "chip" ? t(show(value)) : show(value, column.kind)}</>;
 }
 
 function TablePanel({ panel }: PanelProps) {
@@ -124,7 +125,7 @@ function TablePanel({ panel }: PanelProps) {
         ) : (
           <tr>
             <td colSpan={columns.length} className="muted">
-              {t("Nothing to show.")}
+              {data === undefined ? t("Loading…") : t("Nothing to show.")}
             </td>
           </tr>
         )}
@@ -179,13 +180,24 @@ function FormFields({ module, panel }: PanelProps) {
     ...(prefs.values[key] ?? {}),
   });
   const [output, setOutput] = useState("");
+  const [busy, setBusy] = useState(false);
   if (!command) return <p className="muted">{panel.command}</p>;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    await save({ values: { [key]: values } });
-    const result = await runCommand(command.path, argvFrom(command, values), setOutput);
+    if (busy) return; // the second click of a double click runs nothing
+    setBusy(true);
+    const { open, secret } = splitSecrets(command, values, panel.fields);
+    // remembering the values is a comfort: when that fails the command still runs
+    await save({ values: { [key]: open } }).catch(() => undefined);
+    const result = await runCommand(command.path, argvFrom(command, open), setOutput, secret);
     setOutput(result.output);
+    setValues(open); // a secret leaves the page once it is sent
+    setBusy(false);
+  };
+  const keepDefaults = () => {
+    const { open } = splitSecrets(command, values, panel.fields);
+    save({ defaults: { [key]: open } }).catch((reason: Error) => setOutput(reason.message));
   };
 
   return (
@@ -208,7 +220,8 @@ function FormFields({ module, panel }: PanelProps) {
               </select>
             ) : (
               <input
-                type={arg.kind === "int" || arg.kind === "float" ? "number" : "text"}
+                autoComplete={isSecret(arg, panel.fields) ? "new-password" : undefined}
+                type={isSecret(arg, panel.fields) ? "password" : arg.kind === "int" || arg.kind === "float" ? "number" : "text"}
                 value={String(current ?? "")}
                 placeholder={arg.default != null ? `default: ${String(arg.default)}` : ""}
                 onChange={(e) => set(e.target.value)}
@@ -219,10 +232,10 @@ function FormFields({ module, panel }: PanelProps) {
         );
       })}
       <div className="row">
-        <button type="submit" className="primary">
+        <button type="submit" className="primary" disabled={busy}>
           {t("Run")}
         </button>
-        <button type="button" onClick={() => void save({ defaults: { [key]: values } })}>
+        <button type="button" onClick={keepDefaults}>
           {t("Save as default")}
         </button>
         <button
@@ -241,6 +254,7 @@ function ActionButton({ button }: { button: ButtonSpec }) {
   const t = useT();
   const { commands } = useApp();
   const [armed, setArmed] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [output, setOutput] = useState("");
   const command = commands.find((item) => item.path === button.command);
   const click = async () => {
@@ -250,16 +264,18 @@ function ActionButton({ button }: { button: ButtonSpec }) {
       return;
     }
     setArmed(false);
-    if (!command) return;
+    if (!command || busy) return;
+    setBusy(true);
     const result = await runCommand(command.path, argvFrom(command, button.args), setOutput);
     setOutput(result.output);
+    setBusy(false);
   };
   return (
     <div>
       <button
         type="button"
         className={button.danger ? "danger" : ""}
-        disabled={!command}
+        disabled={!command || busy}
         onClick={() => void click()}
       >
         {armed ? t("Click again to run") : button.label}

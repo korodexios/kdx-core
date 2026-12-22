@@ -6,7 +6,7 @@ verified by `make check`. You need Python 3.11+ and `uv` (or `pip`).
 ## 0. Install the chassis (30 seconds)
 
 ```bash
-uv tool install kdx-core        # or: pip install kdx-core
+uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.17.0"
 kdx --version
 ```
 

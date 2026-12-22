@@ -54,6 +54,8 @@ export interface PanelSpec {
   text?: string;
   command?: string;
   args?: Record<string, Scalar>;
+  /** form: how a field is asked for; kind "password" makes it a secret. */
+  fields?: Record<string, { kind?: string; label?: string }>;
   buttons?: ButtonSpec[];
   /** embed: a path of a static mount on this daemon, and the frame height in pixels, or "fill" for the whole screen. */
   src?: string;
@@ -141,6 +143,8 @@ export interface CliArgSpec {
   default: unknown;
   required: boolean;
   help: string;
+  /** A password or a key: masked, sent in the request body, never saved or shown. */
+  secret?: boolean;
 }
 
 export interface CommandSpec {

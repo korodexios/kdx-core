@@ -369,6 +369,7 @@ class Chassis:
             log.warning(f"{TAG_NOTE} more unknown configuration keys: {extra}")
 
         signals = SignalCoordinator(log.child("signals"))
+        signals.serves_sighup = config.get_bool("core.reload.sighup", True)
         if options.install_signals:
             signals.install()
 

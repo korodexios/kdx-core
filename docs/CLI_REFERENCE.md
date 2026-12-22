@@ -17,11 +17,11 @@ kdx <command> [subcommand] [flags]
 | --- | --- | --- |
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
-| uv tool | `uv tool install kdx-core` | a global `kdx` on PATH, no project involved |
+| uv tool | `uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.17.0"` | a global `kdx` on PATH, no project involved |
 | git pin, the consumer path | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0"` | the documented pin before an index publish; needs network |
 | git bootstrap, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.17.0"` | what `kdx init --chassis-source git` writes into the seed |
-| pipx, or venv + pip | `pipx install kdx-core`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
-| from an index | `uv pip install kdx-core`, or `pip install kdx-core` | once published; a consumer pins it with `uv lock` |
+| pipx, or venv + pip | `pipx install "git+https://github.com/korodexios/kdx-core.git@v0.17.0"`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
+| from an index | `uv pip install kdx-core`, or `pip install kdx-core` | **not published yet**: until it is, this finds nothing (or somebody else's package); then a consumer pins it with `uv lock` |
 
 A consumer project pins the chassis with uv: `uv lock` records the resolved git pin in
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
@@ -65,7 +65,7 @@ manifests it needs. The sdist carries `docs/`, `README.md`, `AGENTS.md`, `llms.t
 | `--cli-width COLUMNS` | terminal table width for the CLI | `100` |
 | `--confirmations` / `--no-confirmations` | ask before destructive module actions | on |
 | `--no-autodiscover` | disable module auto-discovery for this run | autodiscover on |
-| `--enable-module NAME` / `--disable-module NAME` | force one module on or off (repeatable) | - |
+| `--enable-module NAME` / `--disable-module NAME` | `--enable-module` loads only the modules named, `--disable-module` leaves the named ones out (both repeatable) | - |
 | `--name NAME` | chassis display name (banner, doctor) | `kdx` |
 | `--locale LOCALE` | language of help and messages (`core.locale`); command and flag names stay English | `en` |
 | `--no-color` | disable coloured output | colour on a TTY |
@@ -494,7 +494,7 @@ kdx status --target http://HOST:18123 --token my-static-lan-key
 | Web apps on other origins (CORS) | `core.ipc.cors_origins` (default `[]` = off) | `KDX_CORE__IPC__CORS_ORIGINS` | - |
 | Console token memory | `core.ipc.ui_token_store` (`always` default, `ttl`, `tab`, `none`) | `KDX_CORE__IPC__UI_TOKEN_STORE` | `kdx config set` |
 | Console token lifetime | `core.ipc.ui_token_ttl` (`""` = no expiry, or `45m`, `12h`, `7d`) | `KDX_CORE__IPC__UI_TOKEN_TTL` | `kdx config set` |
-| Console session cookie | `core.ipc.ui_token_cookie` (default `false`) | `KDX_CORE__IPC__UI_TOKEN_COOKIE` | `kdx config set` |
+| Console session cookie | `core.ipc.ui_token_cookie` (default `true`) | `KDX_CORE__IPC__UI_TOKEN_COOKIE` | `kdx config set` |
 | Reverse proxies believed for `X-Forwarded-*` (IP addresses or CIDRs) | `core.ipc.trusted_proxies` (default `[]`) | `KDX_CORE__IPC__TRUSTED_PROXIES` | - |
 | Ways to sign in to the console (`password`, `link`, `token`; header tokens always work) | `core.ui.sign_in` (default `["password", "link", "token"]`) | `KDX_CORE__UI__SIGN_IN` | `kdx config set` |
 | Technical fields an admin chose to show to everyone in the console (entries `area/panel:field`, at most 200, each at most 160 characters) | `core.ui.show_fields` (default `[]`) | `KDX_CORE__UI__SHOW_FIELDS` | `kdx config set` |
@@ -1113,3 +1113,239 @@ See [TRANSLATING.md](TRANSLATING.md).
 - Diagnostics go to stderr, UI output to stdout: redirect stderr away and stdout stays
   parseable.
 - `--home PATH` makes any command runnable from anywhere; it beats `KDX_HOME`.
+
+## Every command and its flags
+
+The global options above work with each of them. `kdx COMMAND --help` explains every flag.
+
+<!-- commands:begin -->
+| Command | Its own arguments and flags |
+| --- | --- |
+| `kdx version` | - |
+| `kdx doctor` | `--json` |
+| `kdx logs` | `-n` / `--lines`, `-f` / `--follow`, `--clear`, `--rotate`, `--raw`, `--timeout` |
+| `kdx init` | `NAME`, `--path`, `--author`, `--ecosystem`, `--ui`, `--container`, `--pm`, `--minimal`, `--force`, `--chassis-source`, `--admin`, `--password-stdin` |
+| `kdx status` | `--json`, `--target`, `--host`, `--port`, `--token` |
+| `kdx reload` | `--json`, `--target`, `--token` |
+| `kdx rpc` | `COMMAND`, `--args`, `--json`, `--background`, `-f` / `--follow`, `--target`, `--token` |
+| `kdx modules list` | `--json` |
+| `kdx modules create` | `NAME`, `--path`, `--title`, `--force`, `--json` |
+| `kdx modules show` | `NAME`, `--json` |
+| `kdx module new` | `NAME`, `--description` / `--title`, `--path`, `--force`, `--json` |
+| `kdx config show` | `--key`, `--json`, `--reveal` |
+| `kdx config file` | - |
+| `kdx config check` | `--json` |
+| `kdx config set` | `KEY`, `VALUE`, `--stdin`, `--module`, `--json` |
+| `kdx config unset` | `KEY`, `--module`, `--json` |
+| `kdx config schema` | `--module`, `--group`, `--json` |
+| `kdx run` | `--once`, `--duration`, `--host`, `--port` |
+| `kdx contracts check` | `--json` |
+| `kdx wizard` | - |
+| `kdx tls init` | `--host`, `--force` |
+| `kdx users list` | `--json` |
+| `kdx users add` | `NAME`, `--role`, `--only`, `--password`, `--password-stdin`, `--json` |
+| `kdx users passwd` | `NAME`, `--password-stdin` |
+| `kdx users remove` | `NAME` |
+| `kdx users rotate` | `NAME`, `--grace`, `--now`, `--json` |
+| `kdx users enable` | `NAME` |
+| `kdx users role` | `NAME`, `ROLE` |
+| `kdx users repair` | - |
+| `kdx secrets list` | `--json` |
+| `kdx secrets seal` | - |
+| `kdx secrets unseal` | - |
+| `kdx secrets reset` | `--confirm` |
+| `kdx audit` | `-n` / `--lines`, `--user`, `--action`, `--json` |
+| `kdx jobs list` | `--json`, `--target`, `--token` |
+| `kdx jobs show` | `JOB`, `-f` / `--follow`, `--json`, `--target`, `--token` |
+| `kdx jobs cancel` | `JOB`, `--json`, `--target`, `--token` |
+| `kdx events` | `PATTERN`, `--all`, `-n` / `--count`, `--json`, `--target`, `--token` |
+| `kdx stop` | `--target`, `--token` |
+| `kdx whoami` | `--json`, `--target`, `--token` |
+| `kdx api schema` | `--json`, `--target`, `--token` |
+| `kdx publish` | `NAME`, `--payload`, `--json`, `--target`, `--token` |
+| `kdx daemon logs` | `-n` / `--lines`, `--json`, `--target`, `--token` |
+| `kdx daemon audit` | `-n` / `--lines`, `--json`, `--target`, `--token` |
+| `kdx daemon config show` | `PREFIX`, `--json`, `--target`, `--token` |
+| `kdx daemon config set` | `KEY`, `VALUE`, `--json`, `--target`, `--token` |
+| `kdx daemon config unset` | `KEY`, `--json`, `--target`, `--token` |
+| `kdx service install` | `--service`, `--print`, `--system`, `--after`, `--before`, `--wants`, `--timeout-stop`, `--kill-mode` |
+| `kdx service uninstall` | `--service`, `--system` |
+| `kdx service status` | `--service`, `--system` |
+| `kdx locale show` | `--json` |
+| `kdx locale list` | `--json` |
+| `kdx locale set` | `LOCALE` |
+| `kdx locale extract` | `--domain`, `--source`, `--check` |
+| `kdx locale tidy` | `--domain` |
+| `kdx locale add` | `LOCALE`, `--domain` |
+| `kdx locale todo` | `LOCALE`, `--domain`, `--limit`, `--json` |
+| `kdx locale apply` | `LOCALE`, `FILE`, `--domain`, `--dry-run` |
+| `kdx locale check` | `--domain`, `--language`, `--json` |
+| `kdx playbook` | `--write`, `--check` |
+| `kdx agents sync` | `--check`, `--force`, `--only`, `--json` |
+| `kdx conventions` | `--write`, `--check` |
+| `kdx docs check` | `--json` |
+| `kdx docs update` | `--json` |
+| `kdx brief` | `--check`, `--file`, `--json`, `--goal`, `--users`, `--features`, `--non-goals`, `--done`, `--constraints`, `--risks` |
+| `kdx proposal new` | `TITLE`, `--json` |
+| `kdx proposal list` | `--json` |
+| `kdx proposal show` | `NNN`, `--json` |
+| `kdx proposal export` | `NNN`, `--with-project`, `--output` |
+| `kdx proposal send` | `NNN`, `--repo`, `--with-project`, `--open`, `--again`, `--confirm` |
+| `kdx reset` | `--apply`, `--json` |
+| `kdx txn list` | `--json` |
+| `kdx txn show` | `ID`, `--json` |
+| `kdx txn recover` | `--json` |
+| `kdx txn undo` | `ID`, `--json` |
+| `kdx limiter list` | `--json` |
+| `kdx limiter cooldown` | `NAME`, `--hours`, `--minutes`, `--reason`, `--json` |
+| `kdx limiter clear` | `NAME`, `--json` |
+| `kdx db list` | `--json` |
+| `kdx db show` | `NAME`, `--json` |
+| `kdx db query` | `NAME`, `SQL`, `--limit`, `--json` |
+| `kdx db backup` | `NAME`, `--to`, `--json` |
+| `kdx container doctor` | `--json` |
+| `kdx container fix` | - |
+| `kdx container env` | `--write`, `--json` |
+| `kdx system info` | `--json` |
+| `kdx system diagnostics` | `--section` |
+| `kdx system disk` | `PATH`, `--json` |
+| `kdx queue list` | `--state`, `-n` / `--limit`, `--json` |
+| `kdx queue show` | `ID`, `--json` |
+| `kdx queue submit` | `KIND`, `--payload`, `--max-attempts`, `--delay`, `--json` |
+| `kdx queue cancel` | `ID`, `--json` |
+| `kdx queue retry` | `ID`, `--json` |
+| `kdx queue purge` | `--days`, `--json` |
+| `kdx heartbeat status` | `--json` |
+| `kdx backup plan` | `--source`, `--dest`, `--include`, `--exclude`, `--max-size`, `--dry-run`, `--json` |
+| `kdx backup run` | `--source`, `--dest`, `--include`, `--exclude`, `--max-size`, `--dry-run`, `--json`, `--force` |
+| `kdx backup retention` | `--json` |
+| `kdx backup configure` | - |
+| `kdx backup key` | - |
+| `kdx backup restore` | `COPY`, `TARGET`, `--key`, `--phrase` |
+| `kdx ui manifest` | `--json` |
+| `kdx ui doctor` | `--json` |
+| `kdx ui test` | `--headed`, `--install`, `--pm`, `--path`, `--json` |
+| `kdx ui guide` | `--json` |
+| `kdx ui add` | `TIER`, `--pm`, `--dry-run`, `--path`, `--json` |
+| `kdx ui types` | `--out`, `--check`, `--from`, `--target`, `--token` |
+| `kdx ui link` | `--user`, `--host`, `--page` |
+| `kdx ui setup-code` | - |
+| `kdx ui users add` | `NAME`, `--role` |
+| `kdx ui users passwd` | `NAME` |
+| `kdx ui users role` | `NAME`, `ROLE` |
+| `kdx ui users remove` | `NAME` |
+| `kdx ui prefs show` | `--json`, `--user` |
+| `kdx ui prefs patch` | `JSON`, `--json`, `--user` |
+| `kdx ui prefs reset` | `SECTION`, `--json`, `--user` |
+| `kdx ui layout show` | `--json`, `--user` |
+| `kdx ui layout set` | `--panel`, `--highlight`, `--sort`, `--side`, `--bottom`, `--inspector`, `--hide`, `--show`, `--dock`, `--undock`, `--ribbon`, `--split`, `--tabs`, `--json`, `--user` |
+| `kdx ui layout reset` | `--json`, `--user` |
+| `kdx ui look` | `--accent`, `--density`, `--font-size`, `--start`, `--state-color`, `--bubbles`, `--bubble-style`, `--states-reset`, `--technical`, `--json`, `--user` |
+| `kdx ui menu` | `--order`, `--hide`, `--show`, `--rename`, `--favorite`, `--unfavorite`, `--json`, `--user` |
+| `kdx ui theme list` | `--json`, `--user` |
+| `kdx ui theme show` | `NAME`, `--css`, `--json`, `--user` |
+| `kdx ui theme set` | `NAME`, `--json`, `--user` |
+| `kdx ui theme check` | `NAME_OR_FILE`, `--page`, `--level`, `--json` |
+| `kdx metrics` | `--json`, `--prometheus`, `--filter` |
+| `kdx mcp serve` | `--role`, `--in-process` |
+| `kdx mcp tools` | `--role`, `--json` |
+| `kdx mcp config` | `--client`, `--write` |
+| `kdx webhooks list` | `--json` |
+| `kdx webhooks test` | `--event`, `--json` |
+| `kdx wiki init` | `--json` |
+| `kdx wiki new` | `SLUG`, `--title`, `--type`, `--tags`, `--sources`, `--summary`, `--body`, `--internal`, `--lang`, `--json` |
+| `kdx wiki ingest` | `FILE`, `--title`, `--slug`, `--tags`, `--internal`, `--json` |
+| `kdx wiki log` | `OP`, `TEXT`, `-n` / `--lines`, `--internal`, `--json` |
+| `kdx wiki list` | `--scope`, `--lang`, `--type`, `--json` |
+| `kdx wiki show` | `SLUG`, `--scope`, `--lang`, `--json` |
+| `kdx wiki search` | `WORD`, `--scope`, `--json` |
+| `kdx wiki index` | `--json` |
+| `kdx wiki check` | `--record`, `--json` |
+| `kdx wiki export` | `DIR`, `--namespace`, `--prefix`, `--format`, `--dry-run`, `--internal`, `--json` |
+| `kdx module-reload` | `NAME`, `--cascade`, `--json` |
+<!-- commands:end -->
+
+## Every core setting
+
+A module's own settings are under `modules.<name>`; `kdx config schema` lists them. Set any of
+these with `kdx config set KEY VALUE`, in `kdx.yml` or as `KDX_CORE__...`.
+
+<!-- settings:begin -->
+| Key | Default |
+| --- | --- |
+| `core.async.enabled` | `false` |
+| `core.async.shutdown_timeout` | `2.0` |
+| `core.cli.color` | `true` |
+| `core.cli.confirmations` | `true` |
+| `core.cli.interactive` | `true` |
+| `core.cli.width` | `100` |
+| `core.config.sentinels` | `[]` |
+| `core.distribution` | `"kdx-core"` |
+| `core.env.aliases` | `{}` |
+| `core.env.prefix` | `"KDX"` |
+| `core.home` | `null` |
+| `core.instance.lock` | `true` |
+| `core.ipc.allow_anonymous_shutdown` | `false` |
+| `core.ipc.allowed_hosts` | `[]` |
+| `core.ipc.auth` | `true` |
+| `core.ipc.cors_origins` | `[]` |
+| `core.ipc.enabled` | `true` |
+| `core.ipc.host` | `"127.0.0.1"` |
+| `core.ipc.port` | `18123` |
+| `core.ipc.routes` | `true` |
+| `core.ipc.rpc` | `true` |
+| `core.ipc.static` | `true` |
+| `core.ipc.timeout` | `2.0` |
+| `core.ipc.tls` | `false` |
+| `core.ipc.tls_ca` | `""` |
+| `core.ipc.tls_cert` | `""` |
+| `core.ipc.tls_key` | `""` |
+| `core.ipc.token` | `""` |
+| `core.ipc.trusted_proxies` | `[]` |
+| `core.ipc.ui_token_cookie` | `true` |
+| `core.ipc.ui_token_store` | `"always"` |
+| `core.ipc.ui_token_ttl` | `""` |
+| `core.lifecycle.stop_timeout` | `5.0` |
+| `core.lifecycle.tick_interval` | `1.0` |
+| `core.locale` | `"en"` |
+| `core.log.backup_count` | `5` |
+| `core.log.color` | `true` |
+| `core.log.dir` | `"var/log"` |
+| `core.log.file` | `"kdx.log"` |
+| `core.log.file_enabled` | `true` |
+| `core.log.json` | `false` |
+| `core.log.level` | `"INFO"` |
+| `core.log.max_bytes` | `1048576` |
+| `core.log.utc` | `false` |
+| `core.logs.poll_interval` | `0.5` |
+| `core.modules.autodiscover` | `true` |
+| `core.modules.disabled` | `[]` |
+| `core.modules.enabled` | `[]` |
+| `core.modules.extra_paths` | `[]` |
+| `core.modules.foreign_roots` | `[]` |
+| `core.modules.strict_discovery` | `false` |
+| `core.name` | `"kdx"` |
+| `core.paths.data_dir` | `"var/lib"` |
+| `core.paths.durable_dir` | `"data"` |
+| `core.paths.state_dir` | `"var"` |
+| `core.project.contract_dir` | `"contracts"` |
+| `core.project.name` | `null` |
+| `core.project.version` | `null` |
+| `core.proposals.dir` | `""` |
+| `core.reload.sighup` | `true` |
+| `core.reset.disposable` | `[]` |
+| `core.reset.durable` | `[]` |
+| `core.reset.keep` | `[".gitkeep"]` |
+| `core.scheduler.enabled` | `true` |
+| `core.scheduler.threaded` | `false` |
+| `core.security.level` | `"standard"` |
+| `core.supervision.enabled` | `true` |
+| `core.ui.console_role` | `"viewer"` |
+| `core.ui.home` | `""` |
+| `core.ui.host` | `""` |
+| `core.ui.port` | `0` |
+| `core.ui.public_url` | `""` |
+| `core.ui.setup_code` | `true` |
+| `core.ui.show_fields` | `[]` |
+| `core.ui.sign_in` | `["password", "link", "token"]` |
+<!-- settings:end -->

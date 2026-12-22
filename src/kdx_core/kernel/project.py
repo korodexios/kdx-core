@@ -7,6 +7,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any, Final
 
+from ..config.defaults import CORE_DEFAULTS
 from ..constants import PACKAGE_NAME
 from ..version import __version__
 
@@ -62,13 +63,16 @@ def project_identity(config: Any, home: Path | None = None) -> ProjectIdentity:
 
     A project states itself with 'core.project.name', 'core.project.version', and
     'core.project.contract_dir'. Each one falls back to something the chassis already
-    knows: the app name in 'core.name', the version of its own distribution - the
+    knows: the app name in 'core.name' (the chassis' own default counts as none, and the
+    home folder names the project), the version of its own distribution - the
     chassis reads its own number from the chassis, never from stale metadata - and a
     'contracts/' directory under the chassis home. A project therefore reports one
     identity - the same triple in 'kdx doctor', in 'kdx status --json', and in a module's
     context - without the chassis learning any project's own layout.
     """
-    name = _text(config, PROJECT_NAME_KEY) or _text(config, "core.name")
+    app = _text(config, "core.name")
+    # the chassis' own default names no project: without a name of its own the folder names it
+    name = _text(config, PROJECT_NAME_KEY) or ("" if app == CORE_DEFAULTS["core.name"] else app)
     root = home if home is not None else Path.cwd()
     if not name:
         name = root.name or "project"

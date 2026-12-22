@@ -1,7 +1,7 @@
-import { ref, watchEffect } from "vue";
+import { computed, ref, watchEffect } from "vue";
 
-import { api, dig, onTopics } from "./kdx";
-import type { PanelSpec } from "./kdx";
+import { api, dig, formatted, onTopics } from "./kdx";
+import type { CellKind, PanelSpec } from "./kdx";
 
 // Load a panel's source once, again every 'refresh' seconds, and again whenever a bus event
 // named in 'refresh_on' arrives (one shared event stream for all panels).
@@ -32,12 +32,15 @@ export function useSource(panel: () => PanelSpec) {
       unsubscribe();
     });
   });
-  return { data, error };
+  // nothing has arrived yet: an empty table is not the same as no answer
+  const loading = computed(() => data.value === undefined && !error.value);
+  return { data, error, loading };
 }
 
-export const show = (value: unknown): string =>
-  value === null || value === undefined
+export const show = (value: unknown, kind?: CellKind): string =>
+  formatted(value, kind) ??
+  (value === null || value === undefined
     ? "-"
     : typeof value === "object"
       ? JSON.stringify(value)
-      : String(value);
+      : String(value));

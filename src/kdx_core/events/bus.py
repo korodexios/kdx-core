@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import fnmatch
 import re
 import threading
 import time
@@ -281,6 +280,3 @@ def matches(pattern: str, name: str) -> bool:
 def pattern_help() -> str:
     """Return the one-line pattern cheat sheet shown in the CLI."""
     return "patterns: 'a.b' exact, 'a.*' one segment, 'a.**' any depth, '*' everything"
-
-
-_ = fnmatch  # kept for readability of the import block

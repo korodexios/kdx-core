@@ -51,6 +51,8 @@ Headless first. `kdx ui doctor --json` says whether this machine has a browser a
 
 ## Known limits (also in `kdx ui guide`)
 
+- A table's row actions (`actions` of a panel) are drawn only by the built-in shell; the app shows
+  the rows. Use an `actions` or `form` panel, or `overridePanel()`, where the app needs them.
 - The app and the built-in shell share one set of preferences: Settings here changes the theme,
   accent colour, density, text size, language, names beside the icons, the areas' names, order
   and visibility and where the app opens (the same as `kdx ui look`, `kdx ui menu`,

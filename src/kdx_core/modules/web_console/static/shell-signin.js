@@ -289,7 +289,7 @@
     if ($("token-gate").hidden) K.toast(words, true); else draw(words);
   });
 
-  $("gate-closed-out").addEventListener("click", () => KdxToken.forget().catch(() => {}).then(() => { K.state.token = ""; K.showGate(t("Signed out.")); }));
+  $("gate-closed-out").addEventListener("click", () => KdxToken.forget().catch(() => {}).then(() => { K.state.token = ""; K.showGate(t("Signed out."), true); }));
 
   K.signIn = { show, closed, changePassword, say };
 });

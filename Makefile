@@ -24,7 +24,7 @@ help:
 	@echo "without uv on PATH: create .venv first (python3 -m venv .venv && pip install -e '.[dev]')"
 
 install:
-	$(UV) venv
+	$(UV) venv --allow-existing
 	$(UV) pip install -e ".[dev]"
 
 sync:
@@ -42,8 +42,8 @@ coverage:
 	$(PY) -m pytest -q --cov=kdx_core --cov-report=term-missing --cov-fail-under=$(COVERAGE_FLOOR)
 
 lint:
-	$(RUN)ruff check src tests
-	$(RUN)ruff format --check src tests
+	$(RUN)ruff check src tests scripts
+	$(RUN)ruff format --check src tests scripts
 
 typecheck:
 	$(RUN)mypy
@@ -51,8 +51,8 @@ typecheck:
 	$(RUN)mypy --platform darwin
 
 fmt:
-	$(RUN)ruff check --fix src tests
-	$(RUN)ruff format src tests
+	$(RUN)ruff check --fix src tests scripts
+	$(RUN)ruff format src tests scripts
 
 check: lint typecheck coverage
 

@@ -7,7 +7,7 @@ file keeps one place to look; nothing here opens a socket.
 from __future__ import annotations
 
 import mimetypes
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -244,3 +244,12 @@ def copy_file(plan: FilePlan, write: Callable[[bytes], object]) -> None:
                 return  # the file shrank under us; the client sees a short body
             write(chunk)
             remaining -= len(chunk)
+
+
+def kept_nowhere(
+    headers: Sequence[tuple[str, str]], content_type: str
+) -> Sequence[tuple[str, str]]:
+    """Return *headers* with no-store for data: 'back' after a sign-out must not show it again."""
+    if "json" not in content_type or any(key.lower() == "cache-control" for key, _ in headers):
+        return headers
+    return (*headers, ("Cache-Control", "no-store"))

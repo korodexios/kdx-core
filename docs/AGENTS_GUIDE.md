@@ -395,8 +395,8 @@ What the blueprint proves:
 - `self.logger.info(msg, **fields)` - `debug`, `info`, `warning`, `error`,
   `exception` follow the same shape. Fields are structured kwargs, never f-stringed
   into the message.
-- Levels and files: `core.log.level` (console), `core.log.file_level`,
-  `core.log.file_enabled`, `core.log.dir`, `core.log.filename`,
+- Levels and files: `core.log.level` (console and file),
+  `core.log.file_enabled`, `core.log.dir`, `core.log.file`,
   `core.log.max_bytes`, `core.log.backup_count`, `core.log.json`.
 - Records go to **stderr**; the CLI owns stdout. `--log-json` emits machine-readable
   lines for shipping.

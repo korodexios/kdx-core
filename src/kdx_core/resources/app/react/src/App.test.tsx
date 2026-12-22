@@ -107,7 +107,7 @@ test("below the console's role the app asks for no console data and says so", as
 test("on a port without the console a person who is not signed in gets the sign-in form", async () => {
   answers["/api/v1/whoami"] = { name: null, role: null, console: false, home: "/app/" };
   render(<App />);
-  await screen.findByLabelText("password");
+  await screen.findByLabelText("Password");
   answers["/api/v1/whoami"] = { name: "owner", role: "admin" };
 });
 
@@ -117,7 +117,7 @@ test("a refused session shows the sign-in form instead of an error", async () =>
     vi.fn(async () => new Response(JSON.stringify({ error: "token rejected" }), { status: 401 })),
   );
   render(<App />);
-  expect(await screen.findByLabelText("token")).toBeInTheDocument();
+  expect(await screen.findByLabelText("Token")).toBeInTheDocument();
 });
 
 // A fetch that answers the sign-in routes and refuses the rest; every body it received is kept.
@@ -144,8 +144,8 @@ const offer = { methods: ["password", "link", "token"], setup_needed: false, set
 test("the sign-in form takes a name and a password and shows the server's text on a refusal", async () => {
   const sent = lockedDaemon(offer, 401);
   const { container } = render(<App />);
-  fireEvent.change(await screen.findByLabelText("name"), { target: { value: "ann" } });
-  fireEvent.change(screen.getByLabelText("password"), { target: { value: "<b>pw</b>-secret" } });
+  fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "ann" } });
+  fireEvent.change(screen.getByLabelText("Password"), { target: { value: "<b>pw</b>-secret" } });
   fireEvent.submit(container.querySelector("form.password") as HTMLFormElement);
   const alert = await screen.findByRole("alert");
   const login = sent.find((item) => item.url.endsWith("/ui/password-login"));
@@ -158,11 +158,11 @@ test("the sign-in form takes a name and a password and shows the server's text o
 test("with no account yet the first-account form asks for the code only when told to", async () => {
   const sent = lockedDaemon({ ...offer, setup_needed: true, setup_needs_code: true });
   const { container } = render(<App />);
-  fireEvent.change(await screen.findByLabelText("setup code"), { target: { value: "123456" } });
+  fireEvent.change(await screen.findByLabelText("Setup code"), { target: { value: "123456" } });
   expect(container.querySelector("form.password")).toBeNull();
-  fireEvent.change(screen.getByLabelText("name"), { target: { value: "ann" } });
-  fireEvent.change(screen.getByLabelText("password"), { target: { value: "long-enough-pw" } });
-  fireEvent.change(screen.getByLabelText("password again"), { target: { value: "long-enough-pw" } });
+  fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "ann" } });
+  fireEvent.change(screen.getByLabelText("Password"), { target: { value: "long-enough-pw" } });
+  fireEvent.change(screen.getByLabelText("Password again"), { target: { value: "long-enough-pw" } });
   fireEvent.submit(container.querySelector("form.setup") as HTMLFormElement);
   await waitFor(() => expect(sent.some((item) => item.url.endsWith("/ui/setup"))).toBe(true));
   const setup = sent.find((item) => item.url.endsWith("/ui/setup"));

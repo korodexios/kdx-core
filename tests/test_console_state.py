@@ -1,0 +1,86 @@
+"""What a browser would trip over in the console and the project apps, read from their sources.
+
+scripts/console_state_check.py checks the same in a real browser.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from kdx_core.kernel.http_files import PAGE_POLICY
+from kdx_core.modules.web_console.module import STATIC_DIR
+
+from .test_console_token import TOKEN, TOKEN_HEADER, build, call
+from .test_form_words import LOCALES, _pairs
+
+APP_ROOT = Path(__file__).resolve().parents[1] / "src" / "kdx_core" / "resources" / "app"
+COMMENT_OR_TEXT = re.compile(
+    r"""/\*.*?\*/|(?<![:"'`\\])//[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'""", re.S
+)
+
+
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def test_every_constant_the_console_uses_exists() -> None:
+    """A renamed constant is an error only when its line runs: here, when the daemon is gone."""
+    missing = {}
+    for path in sorted(STATIC_DIR.glob("*.js")):
+        code = COMMENT_OR_TEXT.sub('""', _read(path))
+        used = set(re.findall(r"(?<![.\w$])([A-Z][A-Z0-9]*_[A-Z0-9_]+)\b(?!\s*:)", code))
+        known = set(re.findall(r"\b(?:const|let|var)\s+([A-Z][A-Z0-9_]+)\b", code))
+        for group in re.findall(r"\b(?:const|let)\s*\{([^}]*)\}\s*=", code):
+            known.update(re.findall(r"\w+", group))
+        if used - known:
+            missing[path.name] = sorted(used - known)
+    assert not missing
+
+
+def test_the_page_allows_what_the_daemon_s_own_policy_allows() -> None:
+    page = _read(STATIC_DIR / "shell.html")
+    for source in ("img-src", "media-src"):
+        wanted = re.search(rf"{source} [^;]+", PAGE_POLICY)
+        assert wanted is not None and wanted.group(0) in page, source
+
+
+def test_an_answer_with_data_is_kept_in_no_cache(project_root: Path) -> None:
+    chassis = build(project_root)
+    try:
+        for path in ("/api/v1/status", "/api/v1/ui/prefs"):
+            status, _, answer = call(chassis, "GET", path, {TOKEN_HEADER: TOKEN})
+            assert status == 200
+            assert answer.headers.get_all("Cache-Control") == ["no-store"], path
+    finally:
+        chassis.shutdown()
+
+
+def test_signing_out_starts_the_page_anew() -> None:
+    shell = _read(STATIC_DIR / "shell.js")
+    start_over = shell[shell.index("function startOver(") :].split("\n  }\n", 1)[0]
+    assert "location.reload()" in start_over
+    for name in ("shell-frame.js", "shell-signin.js"):
+        assert 'K.showGate(t("Signed out."), true)' in _read(STATIC_DIR / name)
+    for tier in ("vue/src/App.vue", "react/src/App.tsx"):
+        assert re.search(
+            r"signOut\(\)\.finally\(\(\) => window\.location\.reload\(\)\)", _read(APP_ROOT / tier)
+        ), tier
+
+
+def test_the_app_forms_mask_a_secret_and_never_save_it() -> None:
+    for tier in ("vue/src/panels/FormPanel.vue", "react/src/panels.tsx"):
+        text = _read(APP_ROOT / tier)
+        assert "isSecret(arg, panel.fields)" in text, tier
+        saved = re.findall(r"save\(\{ (?:values|defaults): \{ \[[\w.]+\]: (\w+)", text)
+        assert saved == ["open", "open"], (tier, saved)
+
+
+def test_the_words_of_the_app_tiers_are_in_the_catalogue() -> None:
+    known = _pairs(_read(LOCALES / "kdx-web.pot"))
+    for tier in ("vue", "react"):
+        for path in (APP_ROOT / tier / "src").rglob("*.*"):
+            if path.suffix not in {".vue", ".tsx", ".ts"} or ".test." in path.name:
+                continue
+            for word in re.findall(r'\bt\((?:"([^"]+)"|\'([^\']+)\')\)', _read(path)):
+                assert "".join(word) in known, (path.name, word)

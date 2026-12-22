@@ -101,13 +101,13 @@
     technical.checked = look.technical === "shown";
     technical.addEventListener("change", () => saveLook({ technical: technical.checked ? "shown" : null }, content));
     const language = select("look-language", K.languages(), document.documentElement.lang || "en", K.setLocale);
-    content.replaceChildren(
+    K.keepFocus(content, () => content.replaceChildren(
       row("Theme", "look-theme", theme), row("Accent colour", "look-accent", accent), ...(contrastNote ? [contrastNote] : []), row("Density", "look-density", density),
       row("Text size", "look-size", size), row("Language", "look-language", language),
       row("Always show technical details", "look-technical", technical),
       el("p", { class: "muted", text: "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/." }),
       terminal("kdx ui theme set NAME · kdx ui look --accent #5b3fd1 --density compact --font-size large --technical always · kdx locale set sk"),
-      ...stateRows(content));
+      ...stateRows(content)));
   }
 
   // ---- Menu ---------------------------------------------------------------------------------
@@ -169,8 +169,8 @@
           K.icon(area.icon, 18),
           nameInput(`menu-n-${area.id}`, area.title, own.label, save("label")),
           el("label", { class: "inline" }, [visibleBox(`menu-v-${area.id}`, !own.hidden, locked, save("hidden")), el("span", { text: "Shown" })]),
-          el("button", { type: "button", class: "plain", text: "Up", "aria-label": tf("Move {name} up", { name: area.title }), disabled: visibleIndex <= 0, onclick: () => move(shown, visibleIndex, -1, content) }),
-          el("button", { type: "button", class: "plain", text: "Down", "aria-label": tf("Move {name} down", { name: area.title }), disabled: visibleIndex < 0 || visibleIndex >= shown.length - 1, onclick: () => move(shown, visibleIndex, 1, content) }),
+          el("button", { type: "button", id: `menu-up-${area.id}`, class: "plain", text: "Up", "aria-label": tf("Move {name} up", { name: area.title }), disabled: visibleIndex <= 0, onclick: () => move(shown, visibleIndex, -1, content) }),
+          el("button", { type: "button", id: `menu-down-${area.id}`, class: "plain", text: "Down", "aria-label": tf("Move {name} down", { name: area.title }), disabled: visibleIndex < 0 || visibleIndex >= shown.length - 1, onclick: () => move(shown, visibleIndex, 1, content) }),
         ]),
         ...(panels.length ? [el("details", {}, [el("summary", { plain: tf("Screens ({count})", { count: panels.length }) }), el("div", { class: "menu-panels" }, panels)])] : []),
       ]);
@@ -189,12 +189,12 @@
       catch (error) { fail(error); return; }
       saveMenu({}, content);
     } });
-    content.replaceChildren(
+    K.keepFocus(content, () => content.replaceChildren(
       row("Open on", "menu-start", start),
       el("div", { class: "setting" }, [el("label", { for: "menu-labels", text: "Names beside the icons" }), labels]),
       el("p", { class: "muted", text: "Rename, hide or move an area; open it to rename or hide its screens. An empty name brings back the original." }),
       el("div", { class: "menu-areas" }, areaRows(content)), reset,
-      terminal("kdx ui menu --order home,commands --rename commands=Run --hide activity/audit · kdx ui look --start last"));
+      terminal("kdx ui menu --order home,commands --rename commands=Run --hide activity/audit · kdx ui look --start last")));
   }
 
   // ---- Home: favourites and own buttons -----------------------------------------------------
@@ -207,14 +207,14 @@
         el("span", { class: "grow", plain: describe(item) }),
         el("button", { type: "button", class: "plain", text: "Remove", onclick: () => remove(index) })])))
       : el("p", { class: "muted", text: emptyText }));
-    content.replaceChildren(
+    K.keepFocus(content, () => content.replaceChildren(
       el("h2", { text: "Favourites" }),
       listOf(favourites, (id) => id, (index) => { K.saveLayout({ favorites: favourites.filter((_, at) => at !== index) }); setTimeout(() => renderHomeItems(content), 0); },
         "Nothing pinned yet. The star beside a screen's title pins it to Home."),
       el("h2", { text: "Your buttons" }),
       listOf(buttons, (own) => `${own.label} - kdx ${own.command}`, (index) => K.savePrefs({ buttons: buttons.filter((_, at) => at !== index) }).then(() => renderHomeItems(content)).catch(fail),
         "No buttons yet. A command form can add itself to Home as a button, with the values you typed."),
-      terminal("kdx ui menu --favorite system/daemon --unfavorite system/daemon · kdx ui prefs show"));
+      terminal("kdx ui menu --favorite system/daemon --unfavorite system/daemon · kdx ui prefs show")));
   }
 
   // ---- Layout -------------------------------------------------------------------------------
@@ -246,9 +246,9 @@
       K.applyLayout();
       renderLayout(content);
     } });
-    content.replaceChildren(el("div", { class: "row" }, panes), ...sizes, reset,
+    K.keepFocus(content, () => content.replaceChildren(el("div", { class: "row" }, panes), ...sizes, reset,
       el("p", { class: "muted", text: "Drag a splitter, or focus it and use the arrow keys." }),
-      terminal("kdx ui layout show | set --hide inspector --side 300 | reset"));
+      terminal("kdx ui layout show | set --hide inspector --side 300 | reset")));
   }
 
   // ---- Account: change your own password (shown for stored users; the owner token has none) ----

@@ -244,7 +244,8 @@ def test_a_media_column_is_kept_and_the_shell_draws_it_safely() -> None:
     assert "watchTopics(panel.refresh_on, draw, card, area)" in shell
     assert "setTimeout(streamLive, 0)" in shell  # start once the card is in the page
     assert "const response = await openLive();" in shell  # stale token -> cookie, as call()
-    assert "function showGate(message) {\n    forgetMedia();" in shell
+    gate = shell[shell.index("function showGate(") :].split("\n  }\n", 1)[0]
+    assert "forgetMedia();" in gate
     assert "state.token ? { [TOKEN_HEADER]: state.token } : {}" in shell  # never an empty header
     assert "KdxToken.drop();" in shell
 

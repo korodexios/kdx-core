@@ -10,6 +10,7 @@ import {
   loadTheme,
   manifest as loadManifest,
   readRoute,
+  signOut,
   startArea,
   status as loadStatus,
   upTime,
@@ -106,6 +107,9 @@ function signedIn() {
   void load();
 }
 
+// a fresh page: nothing the last person saw stays in it
+const leave = () => signOut().finally(() => window.location.reload());
+
 const areas = computed<Area[]>(() => visibleAreas(declaredAreas(manifest.value?.modules ?? [], t), store.prefs));
 const area = computed(() => areas.value.find((item) => item.id === where.area) ?? areas.value[0]);
 const panel = computed(() => area.value?.panels.find((item) => item.id === where.panel) ?? area.value?.panels[0]);
@@ -160,6 +164,7 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
       <span v-if="status || offline" class="pill" :class="{ error: offline }" data-testid="state">
         {{ offline ? t("offline") : t(status?.app.state ?? "") }}
       </span>
+      <button v-if="me?.name" type="button" data-testid="sign-out" @click="leave">{{ t("Sign out") }}</button>
     </header>
     <p v-if="offline" class="error" role="alert">
       {{ t("The daemon does not answer. The page tries again every 15 seconds; in a terminal, kdx status tells whether it runs.") }}

@@ -10,6 +10,7 @@ import {
   loadTheme,
   manifest as loadManifest,
   readRoute,
+  signOut,
   SignInError,
   createFirstAccount,
   signIn,
@@ -110,11 +111,11 @@ function SignIn({ onDone }: { onDone: () => void }) {
       {setup ? (
         <form className="setup" onSubmit={createAccount}>
           <p className="muted">{t("Create the first account. It is the admin: it can add other people later.")}</p>
-          <input type="text" aria-label="name" placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
-          <input type="password" aria-label="password" placeholder={t("Password")} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-          <input type="password" aria-label="password again" placeholder={t("Password again")} autoComplete="new-password" value={again} onChange={(event) => setAgain(event.target.value)} />
+          <input type="text" aria-label={t("Your name")} placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
+          <input type="password" aria-label={t("Password")} placeholder={t("Password")} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <input type="password" aria-label={t("Password again")} placeholder={t("Password again")} autoComplete="new-password" value={again} onChange={(event) => setAgain(event.target.value)} />
           {info?.setup_needs_code && (
-            <input type="text" inputMode="numeric" aria-label="setup code" placeholder={t("Setup code")} autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} />
+            <input type="text" inputMode="numeric" aria-label={t("Setup code")} placeholder={t("Setup code")} autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} />
           )}
           <button type="submit" className="primary" disabled={busy}>
             {t("Create the account")}
@@ -123,8 +124,8 @@ function SignIn({ onDone }: { onDone: () => void }) {
       ) : (
         passwordOn && (
           <form className="password" onSubmit={logIn}>
-            <input type="text" aria-label="name" placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
-            <input type="password" aria-label="password" placeholder={t("Password")} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            <input type="text" aria-label={t("Your name")} placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
+            <input type="password" aria-label={t("Password")} placeholder={t("Password")} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
             <label>
               <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} /> {t("Remember me")}
             </label>
@@ -145,7 +146,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
         {methods.includes("token") && (
           <form className="token" onSubmit={withToken}>
             <p className="muted">{t("Paste the token from 'kdx ui --no-browser' or var/chassis.ipc.")}</p>
-            <input type="password" aria-label="token" placeholder={t("Token")} autoComplete="off" value={token} onChange={(event) => setToken(event.target.value)} />
+            <input type="password" aria-label={t("Token")} placeholder={t("Token")} autoComplete="off" value={token} onChange={(event) => setToken(event.target.value)} />
             <button type="submit" disabled={busy}>
               {t("Sign in")}
             </button>
@@ -257,6 +258,9 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
     return () => window.removeEventListener("hashchange", onHash);
   });
 
+  // a fresh page: nothing the last person saw stays in it
+  const leave = () => void signOut().finally(() => window.location.reload());
+
   if (locked) return <SignIn onDone={onSignedIn} />;
 
   // up and down walk the areas strip
@@ -281,6 +285,11 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
           <span className={`pill${offline ? " error" : ""}`} data-testid="state">
             {offline ? t("offline") : t(status?.app.state ?? "")}
           </span>
+        ) : null}
+        {me?.name ? (
+          <button type="button" data-testid="sign-out" onClick={leave}>
+            {t("Sign out")}
+          </button>
         ) : null}
       </header>
       {offline ? (

@@ -23,7 +23,7 @@ make lint         # ruff check src tests
 make typecheck    # mypy, strict, over kdx_core
 make test         # pytest -q
 make coverage     # pytest -q with the coverage floor (91%) enforced
-make demo         # scripted end-to-end tour of the CLI
+make demo         # one start and stop of the chassis (kdx run --once)
 kdx doctor        # environment, config provenance, modules, control plane
 kdx status        # live daemon report over the IPC endpoint
 kdx logs -n 50    # the rotating log file, no POSIX tail required

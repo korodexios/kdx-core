@@ -151,7 +151,7 @@
   // forget the remembered token (or the session cookie) and show the sign-in page
   function signOut() {
     closePopover(false);
-    KdxToken.forget().catch(() => {}).then(() => { state.token = ""; K.showGate(t("Signed out.")); });
+    KdxToken.forget().catch(() => {}).then(() => { state.token = ""; K.showGate(t("Signed out."), true); });
   }
 
   $("state-pill").addEventListener("click", () => openPopover("conn", drawConn));

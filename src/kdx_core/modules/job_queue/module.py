@@ -20,6 +20,7 @@ from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.metrics import Sample
 from ...kernel.queue import STATES, JobQueue, QueueTask
 from ...kernel.scheduler import ScheduledTask
+from .store_check import store_checks
 
 DEFAULT_WORKERS = 1
 DEFAULT_POLL = 1.0
@@ -49,6 +50,10 @@ class JobQueueModule(Module):
         self._backoff = DEFAULT_BACKOFF
         self._ran = 0
         self._ran_guard = threading.Lock()  # workers finish on their own threads
+
+    def diagnostics(self) -> tuple[Any, ...]:
+        """Report a queue file that cannot be read."""
+        return store_checks(self.context, self.name)
 
     def config_schema(self) -> ConfigSchema:
         """Declare the keys this module reads."""

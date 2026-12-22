@@ -156,10 +156,22 @@
     });
   });
 
+  // why the sign-in page shows, across one reload of this tab: note({at, message}) keeps it and
+  // says whether it could, note() gives it - the message once, the time for as long as the tab lives
+  const NOTE = "kdx-gate-note";
+  function note(next) {
+    try {
+      if (next) { session().setItem(NOTE, JSON.stringify(next)); return true; }
+      const { at = 0, message = "" } = JSON.parse(session().getItem(NOTE)) || {};
+      if (message) session().setItem(NOTE, JSON.stringify({ at }));
+      return { at, message };
+    } catch (e) { return next ? false : { at: 0, message: "" }; } // private mode
+  }
+
   // drop: forget the kept token in this browser only (a stale one after a 401); the session
   // cookie, if any, is left alone
   window.KdxToken = {
-    ready, read, remember, forget, probe, options, defaultChoice, linkResult, drop: clearStored,
+    ready, read, remember, forget, probe, options, defaultChoice, linkResult, note, drop: clearStored,
     get policy() { return state.policy; },
   };
 })();

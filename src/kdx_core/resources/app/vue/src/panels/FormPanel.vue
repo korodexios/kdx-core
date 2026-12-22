@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 
-import { argvFrom, runCommand } from "../kdx";
+import { argvFrom, isSecret, runCommand, splitSecrets } from "../kdx";
 import type { PanelSpec, Scalar } from "../kdx";
 import { save, store, t } from "../state";
 
@@ -22,11 +22,27 @@ watch(
   { immediate: true },
 );
 
+const busy = ref(false);
+
 async function submit() {
+  if (!command.value || busy.value) return; // the second click of a double click runs nothing
+  busy.value = true;
+  const { open, secret } = splitSecrets(command.value, values.value, props.panel.fields);
+  try {
+    // remembering the values is a comfort: when that fails the command still runs
+    await save({ values: { [key.value]: open } }).catch(() => undefined);
+    const result = await runCommand(command.value.path, argvFrom(command.value, open), (text) => (output.value = text), secret);
+    output.value = result.output;
+    values.value = open; // a secret leaves the page once it is sent
+  } finally {
+    busy.value = false;
+  }
+}
+
+function keepDefaults() {
   if (!command.value) return;
-  await save({ values: { [key.value]: values.value } });
-  const result = await runCommand(command.value.path, argvFrom(command.value, values.value), (text) => (output.value = text));
-  output.value = result.output;
+  const { open } = splitSecrets(command.value, values.value, props.panel.fields);
+  save({ defaults: { [key.value]: open } }).catch((reason: Error) => (output.value = reason.message));
 }
 </script>
 
@@ -43,14 +59,15 @@ async function submit() {
       <input
         v-else
         v-model="values[arg.dest]"
-        :type="arg.kind === 'int' || arg.kind === 'float' ? 'number' : 'text'"
+        :autocomplete="isSecret(arg, panel.fields) ? 'new-password' : undefined"
+        :type="isSecret(arg, panel.fields) ? 'password' : arg.kind === 'int' || arg.kind === 'float' ? 'number' : 'text'"
         :placeholder="arg.default != null ? `default: ${String(arg.default)}` : ''"
       />
       <small class="muted">{{ arg.help }}</small>
     </label>
     <div class="row">
-      <button type="submit" class="primary">{{ t("Run") }}</button>
-      <button type="button" @click="save({ defaults: { [key]: values } })">{{ t("Save as default") }}</button>
+      <button type="submit" class="primary" :disabled="busy">{{ t("Run") }}</button>
+      <button type="button" @click="keepDefaults">{{ t("Save as default") }}</button>
       <button type="button" @click="values = defaults()">{{ t("Restore defaults") }}</button>
     </div>
     <pre v-if="output" class="terminal">{{ output }}</pre>

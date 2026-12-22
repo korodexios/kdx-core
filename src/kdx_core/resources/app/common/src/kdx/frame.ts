@@ -87,8 +87,12 @@ export function startArea(areas: Area[], prefs: Prefs, hash: string): { area: st
 
 export function readRoute(hash: string): { area: string; panel: string } | null {
   if (!hash.startsWith("#/")) return null;
-  const [area = "", panel = ""] = hash.slice(2).split("/").map((part) => decodeURIComponent(part));
-  return area ? { area, panel } : null;
+  try {
+    const [area = "", panel = ""] = hash.slice(2).split("/").map((part) => decodeURIComponent(part));
+    return area ? { area, panel } : null;
+  } catch {
+    return null; // a cut or mistyped address opens the start page
+  }
 }
 
 export const routeOf = (area: string, panel: string): string =>

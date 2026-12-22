@@ -80,15 +80,15 @@ const withToken = () => attempt(async () => { await signIn(token.value); token.v
     </p>
     <form v-if="setup" class="setup" @submit.prevent="createAccount">
       <p class="muted">{{ t("Create the first account. It is the admin: it can add other people later.") }}</p>
-      <input v-model="name" type="text" aria-label="name" :placeholder="t('Your name')" autocomplete="username" />
-      <input v-model="password" type="password" aria-label="password" :placeholder="t('Password')" autocomplete="new-password" />
-      <input v-model="again" type="password" aria-label="password again" :placeholder="t('Password again')" autocomplete="new-password" />
-      <input v-if="info?.setup_needs_code" v-model="code" type="text" inputmode="numeric" aria-label="setup code" :placeholder="t('Setup code')" autocomplete="off" />
+      <input v-model="name" type="text" :aria-label="t('Your name')" :placeholder="t('Your name')" autocomplete="username" />
+      <input v-model="password" type="password" :aria-label="t('Password')" :placeholder="t('Password')" autocomplete="new-password" />
+      <input v-model="again" type="password" :aria-label="t('Password again')" :placeholder="t('Password again')" autocomplete="new-password" />
+      <input v-if="info?.setup_needs_code" v-model="code" type="text" inputmode="numeric" :aria-label="t('Setup code')" :placeholder="t('Setup code')" autocomplete="off" />
       <button type="submit" class="primary" :disabled="busy">{{ t("Create the account") }}</button>
     </form>
     <form v-else-if="passwordOn" class="password" @submit.prevent="logIn">
-      <input v-model="name" type="text" aria-label="name" :placeholder="t('Your name')" autocomplete="username" />
-      <input v-model="password" type="password" aria-label="password" :placeholder="t('Password')" autocomplete="current-password" />
+      <input v-model="name" type="text" :aria-label="t('Your name')" :placeholder="t('Your name')" autocomplete="username" />
+      <input v-model="password" type="password" :aria-label="t('Password')" :placeholder="t('Password')" autocomplete="current-password" />
       <label><input v-model="remember" type="checkbox" /> {{ t("Remember me") }}</label>
       <button type="submit" class="primary" :disabled="busy">{{ t("Sign in") }}</button>
     </form>
@@ -98,7 +98,7 @@ const withToken = () => attempt(async () => { await signIn(token.value); token.v
       <p v-if="methods.includes('link')" class="muted">{{ t("A one-time link") }}: <code>kdx ui link</code></p>
       <form v-if="methods.includes('token')" class="token" @submit.prevent="withToken">
         <p class="muted">{{ t("Paste the token from 'kdx ui --no-browser' or var/chassis.ipc.") }}</p>
-        <input v-model="token" type="password" aria-label="token" :placeholder="t('Token')" autocomplete="off" />
+        <input v-model="token" type="password" :aria-label="t('Token')" :placeholder="t('Token')" autocomplete="off" />
         <button type="submit" :disabled="busy">{{ t("Sign in") }}</button>
       </form>
     </details>

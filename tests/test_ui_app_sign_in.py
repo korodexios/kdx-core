@@ -12,7 +12,9 @@ from .test_ipc import base_args
 
 APP_ROOT = Path(__file__).resolve().parents[1] / "src" / "kdx_core" / "resources" / "app"
 KDX = APP_ROOT / "common" / "src" / "kdx"
-SIGN_IN_FIELD = r'<input\b[^>]*aria-label="(?:name|password|password again|token)"[^>]*>'
+SIGN_IN_FIELD = (
+    r"<input\b[^>]*aria-label=[^>]*(?:Your name|Password|Password again|Token)[^>]*[^>]*>"
+)
 
 
 def _read(path: Path) -> str:

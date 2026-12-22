@@ -3,6 +3,7 @@ export * from "./api";
 export * from "./argv";
 export * from "./auth";
 export * from "./events";
+export * from "./format";
 export * from "./frame";
 export * from "./media";
 export * from "./run";

@@ -78,6 +78,9 @@ class SignalCoordinator:
         self._requested_names = tuple(signals)
         self._requested_reload_names = tuple(reload_signals) if reload_enabled else ()
         self._reload_enabled = bool(reload_enabled)
+        # 'core.reload.sighup: false' clears it: the signal is still taken, and ignored. Left to
+        # the system it would end the process, which is not what "off" means.
+        self.serves_sighup = True
         self._previous: dict[int, object] = {}
         self._installed: tuple[int, ...] = ()
         self._installed_reload: tuple[int, ...] = ()
@@ -176,7 +179,8 @@ class SignalCoordinator:
 
     def _build_reload_handler(self, signum: int) -> Callable[[int, FrameType | None], None]:
         def _handler(number: int, _frame: FrameType | None) -> None:
-            self._from_handler(self.record_reload, int(number) or signum)
+            if self.serves_sighup:
+                self._from_handler(self.record_reload, int(number) or signum)
 
         return _handler
 

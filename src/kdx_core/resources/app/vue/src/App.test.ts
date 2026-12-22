@@ -115,7 +115,7 @@ test("on a port without the console a person who is not signed in gets the sign-
   answers["/api/v1/whoami"] = { name: null, role: null, console: false, home: "/app/" };
   const wrapper = mount(App);
   for (let i = 0; i < 4; i += 1) await flushPromises();
-  expect(wrapper.find('input[aria-label="password"]').exists()).toBe(true);
+  expect(wrapper.find('input[aria-label="Password"]').exists()).toBe(true);
   answers["/api/v1/whoami"] = { name: "owner", role: "admin" };
 });
 
@@ -126,7 +126,7 @@ test("a refused session shows the sign-in form instead of an error", async () =>
   );
   const wrapper = mount(App);
   await flushPromises();
-  expect(wrapper.find('input[aria-label="token"]').exists()).toBe(true);
+  expect(wrapper.find('input[aria-label="Token"]').exists()).toBe(true);
 });
 
 // A fetch that answers the sign-in routes and refuses the rest; every body it received is kept.
@@ -154,8 +154,8 @@ test("the sign-in form takes a name and a password and shows the server's text o
   const sent = lockedDaemon(offer, 401);
   const wrapper = mount(App);
   for (let i = 0; i < 3; i += 1) await flushPromises();
-  await wrapper.get('input[aria-label="name"]').setValue("ann");
-  await wrapper.get('input[aria-label="password"]').setValue("<b>pw</b>-secret");
+  await wrapper.get('input[aria-label="Your name"]').setValue("ann");
+  await wrapper.get('input[aria-label="Password"]').setValue("<b>pw</b>-secret");
   await wrapper.get("form.password").trigger("submit");
   await flushPromises();
   const login = sent.find((item) => item.url.endsWith("/ui/password-login"));
@@ -170,10 +170,10 @@ test("with no account yet the first-account form asks for the code only when tol
   const wrapper = mount(App);
   for (let i = 0; i < 3; i += 1) await flushPromises();
   expect(wrapper.find("form.password").exists()).toBe(false);
-  await wrapper.get('input[aria-label="name"]').setValue("ann");
-  await wrapper.get('input[aria-label="password"]').setValue("long-enough-pw");
-  await wrapper.get('input[aria-label="password again"]').setValue("long-enough-pw");
-  await wrapper.get('input[aria-label="setup code"]').setValue("123456");
+  await wrapper.get('input[aria-label="Your name"]').setValue("ann");
+  await wrapper.get('input[aria-label="Password"]').setValue("long-enough-pw");
+  await wrapper.get('input[aria-label="Password again"]').setValue("long-enough-pw");
+  await wrapper.get('input[aria-label="Setup code"]').setValue("123456");
   await wrapper.get("form.setup").trigger("submit");
   await flushPromises();
   const setup = sent.find((item) => item.url.endsWith("/ui/setup"));
