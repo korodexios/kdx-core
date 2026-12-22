@@ -118,3 +118,4 @@ def test_a_finished_command_is_read_out() -> None:
 def test_a_hint_in_a_field_of_an_app_is_readable() -> None:
     css = _read(APP_ROOT / "common/src/styles.css")
     assert "::placeholder { color: var(--kdx-muted); opacity: 1; }" in css
+    assert "button, input, select { font: inherit; color: inherit; max-width: 100%; }" in css
