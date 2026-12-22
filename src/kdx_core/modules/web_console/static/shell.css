@@ -238,7 +238,7 @@ tbody.tinted tr.state-done > td:first-child { box-shadow: inset 3px 0 0 var(--st
 button.primary, form button[type="submit"] {
   height: 30px; padding: 0 14px; border-radius: 6px; border: 0; background: var(--kdx-accent); color: var(--kdx-on-accent); font-weight: 600;
 }
-button.plain, button:not([class]), button[class=""], button[class="danger"] { height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--kdx-line); background: transparent; }
+button.plain, button.open-area, button:not([class]), button[class=""], button[class="danger"] { height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--kdx-line); background: transparent; }
 .table-top { display: contents; }
 .setting { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
 .setting label { min-width: 160px; color: var(--kdx-muted); }
@@ -342,7 +342,7 @@ button.plain, button:not([class]), button[class=""], button[class="danger"] { he
   .tree-node, .tree-section-head { height: 44px; }
   .tab, .tab-close { height: 40px; }
   .tabbar { height: 42px; }
-  button.plain, button:not([class]), button[class=""], button[class="danger"], button.primary, form button[type="submit"], select, input[type="text"], input[type="number"], input[type="search"], input[type="password"] { min-height: 40px; }
+  button.plain, button.open-area, button:not([class]), button[class=""], button[class="danger"], button.primary, form button[type="submit"], select, input[type="text"], input[type="number"], input[type="search"], input[type="password"] { min-height: 40px; }
   .palette-button { width: 40px; height: 40px; justify-content: center; padding: 0; }
   .statusbar { display: none; }
   .toast { bottom: 12px; right: 8px; left: 8px; }

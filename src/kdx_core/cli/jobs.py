@@ -11,6 +11,7 @@ import re
 import time
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, cast
+from urllib.parse import quote
 
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..events.bus import matches
@@ -223,7 +224,7 @@ def follow_job(
     """Print a job's output as it grows; return its exit code when it ends, 130/143 on a stop."""
     shown = 0
     while (stopped := stop_code(signals)) is None:
-        reply = _call(discovery, f"{JOBS_PATH}?id={job_id}")
+        reply = _call(discovery, f"{JOBS_PATH}?id={quote(job_id, safe='')}")
         if reply is None:
             return int(ExitCode.ERROR)
         code, job = reply
@@ -258,7 +259,7 @@ def _show(request: CliRequest) -> int:
     job_id = str(request.option("job_id"))
     if request.flag("follow") and not request.flag("as_json"):
         return follow_job(discovery, job_id, signals=_signals(request))
-    reply = _call(discovery, f"{JOBS_PATH}?id={job_id}")
+    reply = _call(discovery, f"{JOBS_PATH}?id={quote(job_id, safe='')}")
     if reply is None:
         return int(ExitCode.ERROR)
     code, job = reply

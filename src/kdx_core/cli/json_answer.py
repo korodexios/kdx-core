@@ -7,6 +7,7 @@ often only a sentence - still leaves one, so a script parses stdout in every cas
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK
 
@@ -33,6 +34,11 @@ class JsonAnswer:
         self._said.append(message.strip())
         return False
 
+    def overhears(self, message: str) -> None:
+        """Remember what a command wrote to stderr itself: the answer names the reason."""
+        if self.on and message.startswith(_TAGS):
+            self._said.append(message.strip())
+
     def failed(self, message: str) -> None:
         """Remember an error that went to stderr by itself."""
         self._said.insert(0, f"{TAG_ERROR} {message}")
@@ -44,9 +50,15 @@ class JsonAnswer:
         if not owed:
             return None
         errors = [line for line in self._said if line.startswith(TAG_ERROR)]
-        text = _untagged((errors or self._said or [""])[0])
+        text = _untagged((errors or self._said or [""])[0]) or ("see stderr" if code else "")
         key = "error" if code else "note"
         return json.dumps({"ok": code == 0, key: text}, indent=2, sort_keys=True)
+
+
+def asks_json(tokens: Sequence[str]) -> bool:
+    """Return True when *tokens* hold --json; after '--' it is data for the command."""
+    own = list(tokens)
+    return "--json" in (own[: own.index("--")] if "--" in own else own)
 
 
 def _untagged(line: str) -> str:

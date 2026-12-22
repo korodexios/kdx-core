@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..constants import TAG_ERROR, TAG_NOTE, ExitCode
 from ..kernel.cli_contract import CliRequest
+from ..kernel.contract import ModuleState
 from .render import dump_json, print_key_values, tr, write_line, write_status
 from .scaffold import (
     ScaffoldError,
@@ -105,9 +106,18 @@ def _default_module_root(chassis: Chassis) -> Path:
 
 
 def _commands_beside(chassis: Chassis, name: str) -> set[str]:
-    """Return every top-level command except those of module *name* (it may be replaced)."""
-    others = (item for item in chassis.registry.ordered() if item.spec.name != name)
-    return {*chassis.reserved_cli, *(cmd.name for item in others for cmd in item.commands)}
+    """Return every top-level command except those of module *name* (it may be replaced).
+
+    A module that is switched off is not asked for its commands: the two a scaffold would have
+    given it count as taken, so that switching it on again stops nothing.
+    """
+    others = [item for item in chassis.registry.ordered() if item.spec.name != name]
+    found = {*chassis.reserved_cli, *(cmd.name for item in others for cmd in item.commands)}
+    asleep = {str(item) for item in chassis.config.get_list("core.modules.disabled", []) or []}
+    asleep |= {item.spec.name for item in others if item.state is ModuleState.DISABLED}
+    for other in asleep - {name}:
+        found |= {other.split("_")[0], other.replace("_", "-")}
+    return found
 
 
 __all__ = ["create_module"]

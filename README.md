@@ -15,7 +15,7 @@ clients that talk to the same core and never reimplement it.
   starts with the command `kdx`
 - **Python:** 3.11+ (developed on 3.13), `uv`-first, `venv` + `pip` compatible
 - **Bootstrap:** uv (Astral) owns the environment - `uv venv`, `uv sync --extra dev`,
-  `uv run kdx ...`, `uv tool install kdx-core`, `uv lock` for a consumer's own pins
+  `uv run kdx ...`, `uv tool install` from the git tag, `uv lock` for a consumer's own pins
 - **Dependencies:** `pyyaml` (config files), `rich` (the wizard layer)
 - **Release:** `v0.17.0`, core API frozen at `v2`
 
@@ -269,7 +269,7 @@ The chassis expects an AI agent to install and set it up, so every decision is a
 (`--json`) and nothing system-wide changes without an explicit answer. In this order:
 
 ```bash
-./install.sh                      # or: uv tool install kdx-core   (asks before it installs anything)
+./install.sh                      # asks before it installs anything
 kdx doctor --json                 # environment, configuration provenance, modules
 kdx playbook                      # the working guide for the agent (also docs/AGENTS_GUIDE.md, llms.txt)
 kdx ui doctor --json              # what can run here: Node/Bun, browsers, display, container engines

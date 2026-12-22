@@ -14,7 +14,11 @@ RAW_NAME_PATTERN = re.compile(r"^[A-Za-z](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$")
 RESERVED_NAMES = frozenset(
     {"build", "dist", "docs", "kdx", "kdx_core", "kdx_ext", "src", "tests", "tools"}
     | {*keyword.kwlist, *keyword.softkwlist, *sys.stdlib_module_names}  # never importable
-    | {"cryptography", "pytest", "rich", "ruff", "yaml"}  # what the project itself installs
+    | {"ast_serialize", "cffi", "colorama", "coverage", "cryptography", "hatchling", "iniconfig"}
+    | {"librt", "markdown_it", "markdown_it_py", "mdurl", "mypy", "mypy_extensions", "packaging"}
+    | {"pathspec", "pluggy", "pycparser", "pygments", "pytest", "pytest_cov", "pyyaml", "rich"}
+    | {"ruff", "tomli", "tomlkit", "trove_classifiers", "types_pyyaml", "typing_extensions"}
+    | {"yaml"}  # with the two lines above: what a project installs, tests/test_project_names.py
 )
 
 

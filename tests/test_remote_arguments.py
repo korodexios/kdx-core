@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from kdx_core.kernel.chassis import Chassis
+from kdx_core.kernel.cli_contract import CliArgument, CliCommand
 from kdx_core.kernel.users import UserStore
 
 from .test_console_role import port_of, rpc
@@ -41,6 +42,27 @@ def test_a_wiki_page_stays_in_its_wiki(chassis: Chassis, project_root: Path, lan
     )
     assert (status, code) == (200, 2) and "language code" in text
     assert sorted(project_root.parent.rglob("*.md")) == before
+
+
+def test_a_required_secret_may_come_in_the_body(chassis: Chassis) -> None:
+    """A page keeps a secret out of the tokens: they and the body together are the call."""
+    command = CliCommand(
+        name="connect",
+        help="Connect.",
+        args=(
+            CliArgument(("name",)),
+            CliArgument(("--password",), dest="password", required=True),
+            CliArgument(("--level",), dest="level", type="int", required=True),
+        ),
+        handler=lambda _request: 0,
+    )
+    tokens = {"argv": ["pear", "--level", "3"]}
+    made = chassis._rpc_namespace(command, {**tokens, "password": "tree"})
+    assert (made.name, made.password, made.level) == ("pear", "tree", 3)
+    made = chassis._rpc_namespace(command, {"name": "pear", "password": "tree", "level": 3})
+    assert (made.name, made.password, made.level) == ("pear", "tree", 3)
+    with pytest.raises(LookupError):
+        chassis._rpc_namespace(command, tokens)
 
 
 def test_a_wiki_page_in_a_language_still_works(chassis: Chassis, project_root: Path) -> None:

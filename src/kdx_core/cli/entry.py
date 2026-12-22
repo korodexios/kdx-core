@@ -7,6 +7,7 @@ import os
 import sys
 import traceback
 from collections.abc import Sequence
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,7 @@ from ..logging.quiet import quiet_one_shot
 from ..paths import AppPaths
 from ..version import format_version
 from .commands import core_commands, wizard_command
-from .json_answer import ANSWER
+from .json_answer import ANSWER, asks_json
 from .reader import console_command
 from .remote import remote_commands
 from .render import set_translator, tr, translated_help, write_line
@@ -486,11 +487,10 @@ def _render_unexpected(exc: BaseException, *, verbose: bool) -> None:
 
 def _system_exit_code(request: SystemExit) -> int:
     code = request.code
-    if code is None:
+    if not code:
+        ANSWER.begin(False)  # --help is the answer
         return int(ExitCode.SUCCESS)
-    if isinstance(code, int):
-        return code
-    return int(ExitCode.USAGE_ERROR)
+    return code if isinstance(code, int) else int(ExitCode.USAGE_ERROR)
 
 
 def _launch_wizard(context: Any, surface: Any) -> int:
@@ -543,10 +543,10 @@ def _remote_client(pre_args: argparse.Namespace) -> tuple[AppPaths, LayeredConfi
 
 def _delegate_remote(pre_args: argparse.Namespace, tokens: Sequence[str]) -> int:
     """Forward the command to a live daemon over its control plane; boot nothing."""
+    say = partial(write_line, stream=sys.stderr)
     command, argv_rest = _remote_command_path(tokens)
     if not command:
-        print(f"{TAG_ERROR} --remote needs a command to delegate", file=sys.stderr)
-        print(f"{TAG_NOTE} kdx --remote heartbeat status", file=sys.stderr)
+        say(f"{TAG_ERROR} --remote needs a command to delegate, as in: kdx --remote queue list")
         return int(ExitCode.USAGE_ERROR)
     paths, config = _remote_client(pre_args)
     discovery_path = Path(paths.state_dir) / DISCOVERY_NAME
@@ -556,15 +556,15 @@ def _delegate_remote(pre_args: argparse.Namespace, tokens: Sequence[str]) -> int
     if discovery is not None and token and not discovery.token:
         discovery.token = token
     if discovery is None or not discovery.is_process_alive():
-        print(f"{TAG_NOTE} no chassis daemon answering; run 'kdx run' first", file=sys.stderr)
-        print(f"{TAG_NOTE} looked for {discovery_path}", file=sys.stderr)
+        say(f"{TAG_NOTE} no chassis daemon answering; run 'kdx run' first")
+        say(f"{TAG_NOTE} looked for {discovery_path}")
         return int(ExitCode.ERROR)
     args: dict[str, Any] = {"argv": argv_rest} if argv_rest else {}
     try:
         code, payload = discovery.call(command, args, timeout=timeout)
     except OSError as exc:
-        print(f"{TAG_ERROR} no control plane answering at {discovery.base_url()}", file=sys.stderr)
-        print(f"{TAG_NOTE} {exc}", file=sys.stderr)
+        say(f"{TAG_ERROR} no control plane answering at {discovery.base_url()}")
+        say(f"{TAG_NOTE} {exc}")
         return int(ExitCode.ERROR)
     return render_remote_reply(code, payload, command, argv_rest)
 
@@ -605,11 +605,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         write_line(format_version())
         return int(ExitCode.SUCCESS)
 
-    if getattr(pre_args, "remote", False):
-        return _delegate_remote(pre_args, [str(item) for item in extra_args])
-
+    ANSWER.begin(asks_json(argv))  # a broken configuration is an answer, too
     chassis: Chassis | None = None
     try:
+        if getattr(pre_args, "remote", False):
+            return _delegate_remote(pre_args, [str(item) for item in extra_args])
         chassis = Chassis.create(_options(pre_args))
         context = chassis.context
         context.registry, context.chassis = chassis.registry, chassis
@@ -644,8 +644,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"already owned by {row['owner']}"
                     for row in collisions
                 ),
-                hint="Rename the module command. The reserved verbs are listed in the "
-                "kdx-core "
+                hint="Rename the module command. The reserved verbs are listed in the kdx-core "
                 "guide (its docs/AGENTS_GUIDE.md section 7, or llms.txt), not in this project's "
                 "own guide; 'kdx --help' shows them and 'kdx doctor' lists every collision.",
             )

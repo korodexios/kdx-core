@@ -31,7 +31,7 @@
 * { box-sizing: border-box; }
 html, body, #app, #root { height: 100%; }
 body { margin: 0; background: var(--kdx-bg); color: var(--kdx-text); overflow: hidden; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; max-width: 100%; }
 ::placeholder { color: var(--kdx-muted); opacity: 1; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--kdx-accent); outline-offset: -2px; }

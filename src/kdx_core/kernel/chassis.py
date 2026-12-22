@@ -40,7 +40,7 @@ from ..version import CORE_API_VERSION, __version__, format_version
 from .async_runtime import AsyncRuntime
 from .audit import AUDIT_FILE_NAME, AuditLog, mask_argv
 from .browser_features import requested
-from .cli_contract import CliCommand, CliRequest, CliSurface, add_command_arguments, rpc_parse_error
+from .cli_contract import CliCommand, CliRequest, CliSurface, rpc_parse_error
 from .cli_numbers import whole_number
 from .console_access import command_refusal, may_know_job, reads_console
 from .context import CoreContext
@@ -81,6 +81,7 @@ from .process import ProcessSupervisor
 from .project import ProjectIdentity, project_identity
 from .registry import ModuleRegistry
 from .reload import ipc_lists, reload_guarded, serve_reload_request, switch_config
+from .rpc_arguments import fill_parser
 from .rpc_output import capture_output, captured_text, run_handler
 from .scheduler import TaskScheduler
 from .shutdown import Budget
@@ -1104,16 +1105,15 @@ class Chassis:
     ) -> Any:
         """Turn delegated args into the namespace the handler expects.
 
-        A client may send declared options directly (a mapping such as '{"lines": 5}') or the
-        raw tokens it received after a double dash ({"argv": ["-n", "5"]}); the second form is
-        parsed against the command's own declarative arguments, as the operator would see them.
+        A client may send declared options directly ('{"lines": 5}'), the raw tokens it got after
+        a double dash ({"argv": ["-n", "5"]}, parsed as the command's own arguments), or both.
         """
         payload = dict(args or {})
         argv = payload.pop("argv", None)
         tokens = [str(item) for item in argv] if isinstance(argv, list) else []
         tokens.extend(str(item) for item in trailing)
         parser = _RpcArgumentParser(prog=target.name, allow_abbrev=False, add_help=False)
-        add_command_arguments(parser, target.args)
+        fill_parser(parser, target.args, payload)
         try:
             namespace = parser.parse_args(tokens)
         except _RpcArgumentError as exc:  # a mistyped '--pass VALUE' is not echoed

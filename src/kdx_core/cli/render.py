@@ -128,6 +128,8 @@ def write_line(message: str = "", *, stream: Any = None, raw: bool = False) -> N
     if stream is None and ANSWER.on and not capture_active():
         raw = ANSWER.takes(message, raw=raw)
         stream = None if raw else sys.stderr
+    elif stream is sys.stderr:
+        ANSWER.overhears(message)
     target = sys.stdout if stream is None else stream
     shown = message if raw or target is not sys.stdout else _tr_message(message)
     print(_ascii_tags(printable(shown), target), file=target)

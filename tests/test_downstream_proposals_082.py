@@ -146,14 +146,14 @@ def daemon(tmp_path: Path) -> Iterator[list[str]]:
         chassis.shutdown()
 
 
-def test_remote_json_is_json_and_errors_go_to_stderr(
+def test_remote_json_is_json_and_an_error_is_json_too(
     daemon: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert main([*daemon, "--remote", "heartbeat", "status", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["name"] == "heartbeat"
     assert main([*daemon, "--remote", "heartbeat", "nosuch", "--json"]) == 1
     shown = capsys.readouterr()
-    assert shown.out == "" and "nosuch" in shown.err
+    assert "nosuch" in json.loads(shown.out)["error"] and "nosuch" in shown.err
     assert main([*daemon, "--remote", "heartbeat", "status"]) == 0
     assert "exit code" in capsys.readouterr().out
 

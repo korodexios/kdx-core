@@ -101,22 +101,24 @@ answers and exit codes tell the truth now where they did not.
   `kdx_core.config.secret_names` and `kdx_core.config.url_secrets`; `from kdx_core import
   is_secret_key` stays.
 
+- A cooldown of a limiter lasts at most 3650 days, the grace of a rotated token 365.
+
 ### For existing projects
 
 1. Run `kdx doctor`. If it reports `secrets-in-git`, add these lines to `.gitignore`:
    `data/*.key`, `data/users.*`, `data/audit.jsonl*`, `data/jobs/`, `data/limiters/`, `data/db/`,
    `data/ui/`, `data/txn/`. If the files were ever committed:
-   `git rm --cached data/session.key data/owner.key data/users.json`, delete the two `.key` files,
-   restart the daemon (everybody signs in again) and give each user a new token
-   (`kdx users rotate NAME --now`) and password (`kdx users passwd NAME`). The old commits still hold the keys; they are worthless
-   then.
+   `git rm --cached --ignore-unmatch data/session.key data/owner.key data/users.json
+   data/users.seen.json` (one line) and commit, delete the two `.key` files, restart the daemon
+   (everybody signs in again) and give each user a new token (`kdx users rotate NAME --now`) and
+   password (`kdx users passwd NAME`). The old commits still hold the keys; they are worthless then.
 2. Scripts: `kdx backup run` ends with `1` when a file could not be copied, `kdx doctor --json` with
-   `1` when it found an error, and refusals with `--json` are JSON on stdout. An option must be
+   `1` when it found an error, and refusals with `--json` are JSON on stdout, over `--remote` too. An option must be
    written in full.
 3. A module that is `failed` after the update: `kdx doctor` names the dependency to add or remove.
 4. Proposals from a project without `core.project.name` or `core.name` lie in
-   `<user data>/kdx/proposals/kdx/`; new ones go to `<user data>/kdx/proposals/<folder>/`. Move yours,
-   or set `core.project.name`.
+   `<user data>/kdx/proposals/kdx/` (`.../korodexios/` when the project came from 0.16.0); new ones go
+   to `<user data>/kdx/proposals/<folder>/`. Move yours, or set `core.project.name`.
 5. A page made by `kdx init --ui vue|react` is the project's own code: take over `web/src/kdx/`,
    `FormPanel`, `ActionButton`, `TablePanel` and the sign-in page (`panels.tsx`, `App.tsx`) from a
    freshly seeded project, or a secret field stays visible there.

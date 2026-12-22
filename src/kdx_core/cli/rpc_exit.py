@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..constants import TAG_ERROR, TAG_OK, ExitCode
+from .json_answer import asks_json
 from .render import dump_json, print_key_values, write_line, write_status
 
 
@@ -77,11 +78,9 @@ def render_remote_reply(
 
     With ``--json`` in *argv* that is the command's own output and nothing else.
 
-    A script parses that stdout, so the footer is dropped and an error goes to stderr. A
-    ``--json`` after ``--`` is data for the command and does not count.
+    A script parses that stdout, so the footer is dropped and an error goes to stderr.
     """
-    own = list(argv)
-    if "--json" not in (own[: own.index("--")] if "--" in own else own):
+    if not asks_json(argv):
         render_rpc_reply(payload, command, as_json=False)
         return rpc_exit_code(status, payload)
     result = payload.get("result")
@@ -93,5 +92,5 @@ def render_remote_reply(
         dump_json(result)
     if not payload.get("ok"):
         error = str(payload.get("error") or "the daemon rejected the call")
-        print(f"{TAG_ERROR} {error}", file=sys.stderr)
+        write_line(f"{TAG_ERROR} {error}", stream=sys.stderr)
     return rpc_exit_code(status, payload)

@@ -28,9 +28,12 @@ def interruptible() -> Iterator[None]:
 
 
 def ask_hidden(prompt: str) -> str:
-    """Ask for a password or another secret without echo."""
+    """Ask for a password or another secret without echo; Ctrl+D ends the command like Ctrl+C."""
     with interruptible():
-        return getpass.getpass(prompt)
+        try:
+            return getpass.getpass(prompt)
+        except EOFError:
+            raise KeyboardInterrupt from None
 
 
 def ask_line(prompt: str) -> str:

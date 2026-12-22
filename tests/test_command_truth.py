@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -15,10 +16,11 @@ from typing import Any
 
 import pytest
 
-from kdx_core.cli import reader
+from kdx_core.cli import entry, jobs, reader
 from kdx_core.cli.entry import main
 from kdx_core.cli.init_project import ProjectError, project_from_inputs, validate_project_name
 from kdx_core.cli.locale_write import may_write, save
+from kdx_core.cli.project_name import RESERVED_NAMES
 from kdx_core.cli.scaffold import ScaffoldError, Surroundings, module_command, scaffold_module
 from kdx_core.cli.wizard import RootWizard
 from kdx_core.config.layered import coerce_float
@@ -131,11 +133,52 @@ def test_a_failure_with_json_is_json(project_root: Path, capsys: Out) -> None:
         ["modules", "show", "nosuch", "--json"],
         ["jobs", "list", "--json"],
         ["limiter", "clear", "a/b", "--json"],
+        ["proposal", "show", "zzz", "--json"],
+        ["--remote", "heartbeat", "status", "--json"],
+        ["--config", "nosuch.yml", "status", "--json"],
     ):
         code = main([*base_args(project_root), *argv])
         captured = capsys.readouterr()
         answer = json.loads(captured.out)
         assert code != 0 and answer["ok"] is False and answer["error"], argv
+
+
+def test_a_broken_configuration_with_json_is_json(project_root: Path, capsys: Out) -> None:
+    (project_root / "kdx.yml").write_text("core: [\n", encoding="utf-8")
+    assert main([*base_args(project_root), "status", "--json"]) == 3
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["ok"] is False and "kdx.yml" in answer["error"]
+    assert main([*base_args(project_root), "--remote", "status", "--json"]) == 3
+    assert "kdx.yml" in json.loads(capsys.readouterr().out)["error"]
+
+
+def test_help_with_json_stays_help(project_root: Path, capsys: Out) -> None:
+    assert main([*base_args(project_root), "status", "--json", "--help"]) == 0
+    assert capsys.readouterr().out.startswith("usage:")
+
+
+def test_ctrl_d_at_a_password_ends_the_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    def ends(_prompt: str) -> str:
+        raise EOFError
+
+    monkeypatch.setattr(prompts.getpass, "getpass", ends)
+    with pytest.raises(KeyboardInterrupt):
+        prompts.ask_hidden("Password: ")
+
+
+def test_an_odd_job_id_is_quoted(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[str] = []
+
+    def call(_discovery: Any, route: str, **_more: Any) -> Any:
+        asked.append(route)
+        return None
+
+    monkeypatch.setattr(jobs, "_call", call)
+    monkeypatch.setattr(jobs, "connect", lambda _request: object())
+    options: dict[str, Any] = {"job_id": "../x y&a=b"}
+    request: Any = SimpleNamespace(option=options.get, flag=lambda _name: False)
+    jobs._show(request)
+    assert asked == [f"{jobs.JOBS_PATH}?id=..%2Fx%20y%26a%3Db"]
 
 
 def test_reload_without_a_daemon_answers_json_and_stays_0(project_root: Path, capsys: Out) -> None:
@@ -151,8 +194,6 @@ def test_a_module_may_print_its_json_with_plain_write_line(project_root: Path, c
 def test_events_print_one_json_object_per_line(
     monkeypatch: pytest.MonkeyPatch, capsys: Out
 ) -> None:
-    from kdx_core.cli import jobs
-
     feed = [{"name": "a.b", "payload": {"x": 1}}, {"name": "a.c", "payload": {}}]
     daemon = SimpleNamespace(events=lambda _path: iter(feed), base_url=lambda: "http://x")
     monkeypatch.setattr(jobs, "connect", lambda _request: daemon)
@@ -238,7 +279,11 @@ def test_a_modules_option_is_not_the_global_modules_dir(
     monkeypatch.chdir(project_root)
     _module(project_root / "backup_engine", "planted")
     assert main([*base_args(project_root), "config", "schema", "--module", "backup_engine"]) == 0
-    assert "plugin" not in capsys.readouterr().err
+    assert "planted" not in "".join(capsys.readouterr())
+    before = entry.build_bootstrap_parser().parse_known_args(["config", "--module", "x"])[0]
+    assert not getattr(before, "modules_dir", None), (
+        "read as --modules-dir: code in the folder ./x would run"
+    )
 
 
 # -- access that is lost ------------------------------------------------------------------
@@ -272,6 +317,42 @@ def test_reload_and_rpc_reach_a_target(project_root: Path, monkeypatch: pytest.M
 
 
 # -- names -----------------------------------------------------------------------------------
+
+
+def test_no_project_is_called_like_a_package_it_installs() -> None:
+    lock = tomllib.loads((Path(__file__).parents[1] / "uv.lock").read_text(encoding="utf-8"))
+    needed = {str(item["name"]).replace("-", "_") for item in lock["package"]}
+    assert needed <= RESERVED_NAMES, needed - RESERVED_NAMES
+
+
+def test_a_module_is_not_called_like_a_word_of_python(tmp_path: Path) -> None:
+    with pytest.raises(ScaffoldError, match="word of Python"):
+        scaffold_module(tmp_path, "class")
+
+
+@pytest.mark.parametrize("length", [28, 32, 33, 40])
+def test_a_long_name_or_title_seeds_lines_that_fit(tmp_path: Path, length: int) -> None:
+    ruff = shutil.which("ruff", path=str(Path(sys.executable).parent)) or shutil.which("ruff")
+    if ruff is None:
+        pytest.skip("ruff is not installed")
+    name = ("ab_" * 20)[: length - 1] + "c"
+    for number, title in enumerate(["", "word " * (length // 2) + "end", "word " * 50 + "end"]):
+        scaffold_module(tmp_path / str(number), name, title=title)
+    width = ["--isolated", "--line-length", "100", str(tmp_path)]
+    for args in (["check", "--select", "E,F,I"], ["format", "--check"]):
+        done = subprocess.run([ruff, *args, *width], capture_output=True, text=True, check=False)
+        assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_the_command_of_a_switched_off_module_stays_its_own(project_root: Path) -> None:
+    folder = project_root / "modules"
+    (project_root / "kdx.yml").write_text(
+        "core: {modules: {extra_paths: [modules], disabled: [order_items]}}\n", encoding="utf-8"
+    )
+    scaffold_module(folder, "order_items")
+    args = [*base_args(project_root), "module", "new", "order_zeta", "--path", str(folder)]
+    assert main(args) == 0
+    assert 'name="order-zeta"' in (folder / "order_zeta" / "module.py").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("name", ["class", "import", "json", "stat", "rich", "a-", "x" * 80])

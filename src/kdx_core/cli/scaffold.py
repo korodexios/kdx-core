@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import keyword
 import re
 from collections.abc import Collection
 from dataclasses import dataclass, field
@@ -10,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ..version import __version__
+from .seeded_lines import LINE_LENGTH, described, docstring, wired
 
 MODULE_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 PACKAGE_MODULES_DIR = "kdx_core/modules"
@@ -58,8 +60,6 @@ RESERVED_VERBS = frozenset(
 
 MAX_NAME = 40
 """Longest module or project name: the files a name is written into keep their line length."""
-LINE_LENGTH = 100
-"""The line length of a seeded project's ruff configuration."""
 
 
 def builtin_module_names() -> frozenset[str]:
@@ -111,6 +111,8 @@ def validate_module_name(name: str) -> str:
         )
     if len(cleaned) > MAX_NAME:
         raise ScaffoldError(f"a module name has at most {MAX_NAME} characters")
+    if keyword.iskeyword(cleaned):
+        raise ScaffoldError(f"{cleaned!r} is a word of Python itself; nothing could import it")
     if not MODULE_NAME_PATTERN.match(cleaned):
         raise ScaffoldError(
             f"{cleaned!r} is not a valid module name",
@@ -237,7 +239,7 @@ def _manifest(name: str, description: str) -> str:
 def _package_source(name: str, class_name: str, description: str) -> str:
     exported = f"{class_name}Module"
     return (
-        f'"""{name}: {description}"""\n\n'
+        f"{docstring('', f'{name}: {description}', name)}\n"
         f"from .module import MODULE, {exported}\n\n"
         f'__all__ = ["MODULE", "{exported}"]\n'
         f'\n\n__version__ = "0.1.0"\n'
@@ -246,7 +248,7 @@ def _package_source(name: str, class_name: str, description: str) -> str:
 
 def _module_source(name: str, class_name: str, description: str, command: str) -> str:
     return (
-        f'"""{name} module: {description}"""\n\n'
+        f"{docstring('', f'{name} module: {description}', name)}\n"
         "from __future__ import annotations\n\n"
         "from typing import Any\n\n"
         "from kdx_core.cli.render import dump_json, write_status\n"
@@ -254,9 +256,9 @@ def _module_source(name: str, class_name: str, description: str, command: str) -
         "from kdx_core.kernel.cli_contract import CliArgument, CliCommand\n"
         "from kdx_core.kernel.contract import Module\n\n\n"
         f"class {class_name}Module(Module):\n"
-        f'    """{description}"""\n\n'
+        f"{docstring('    ', description, name)}\n"
         f'    name = "{name}"\n'
-        f"    description = {json.dumps(description, ensure_ascii=False)}\n"
+        f"{described(description)}"
         '    version = "0.1.0"\n\n'
         "    reports = 0\n\n"
         "    def init(self, context: Any) -> None:\n"
@@ -283,7 +285,7 @@ def _module_source(name: str, class_name: str, description: str, command: str) -
         "                subcommands=(\n"
         "                    CliCommand(\n"
         '                        name="ping",\n'
-        f'                        help="Confirm {name} is wired into the chassis.",\n'
+        f'                        help="Confirm {name} {wired(name)}.",\n'
         "                        args=(\n"
         "                            CliArgument(\n"
         '                                ("--json",),\n'
