@@ -85,7 +85,7 @@ def test_a_failed_discovery_write_leaves_no_listening_port(
     def refuse(*_args: object, **_kwargs: object) -> None:
         raise PermissionError(13, "denied")
 
-    monkeypatch.setattr("kdx_core.kernel.ipc.atomic_write_text", refuse)
+    monkeypatch.setattr("kdx_core.kernel.discovery_file.atomic_write_text", refuse)
     server = IpcServer(
         status_fn=dict,
         shutdown_fn=lambda: None,
