@@ -187,7 +187,7 @@ class Database:
                 enable_wal(connection)
             yield connection
         except sqlite3.DatabaseError as exc:
-            if (exc.sqlite_errorcode & 0xFF) not in _UNREADABLE:
+            if (getattr(exc, "sqlite_errorcode", 0) & 0xFF) not in _UNREADABLE:
                 raise  # a constraint, a locked file, refused SQL: the caller's to handle
             raise DatabaseError(
                 f"{self._path} is damaged or no SQLite database: {exc}",

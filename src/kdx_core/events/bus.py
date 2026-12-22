@@ -10,6 +10,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..exceptions import part_failures
+
 EventHandler = Callable[["Event"], None]
 
 _SEGMENT = "\x00seg\x00"
@@ -168,7 +170,7 @@ class EventBus:
                 try:
                     subscription.handler(event)
                     delivered += 1
-                except (Exception, SystemExit) as exc:
+                except part_failures() as exc:
                     self._bump("errors")
                     if self._logger is not None:
                         self._logger.warning(

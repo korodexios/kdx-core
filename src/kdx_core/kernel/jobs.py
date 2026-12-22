@@ -27,6 +27,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Final
 
+from ..exceptions import part_failures
 from .rpc_output import captured_text
 from .users import Caller
 
@@ -195,7 +196,7 @@ class JobRegistry:
         # The state flips last, so a reader that sees 'done' also sees the finish time.
         try:
             result = call()
-        except (Exception, SystemExit) as exc:
+        except part_failures() as exc:
             job.error = f"{type(exc).__name__}: {exc}"
             job.finished_at = time.time()
             job.state = "cancelled" if job.cancel.is_set() else "failed"

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from ..constants import MANIFEST_NAME, MODULE_PACKAGE
-from ..exceptions import ModuleContractError, ModuleDiscoveryError
+from ..exceptions import ModuleContractError, ModuleDiscoveryError, part_failures
 from ..paths import AppPaths
 from ..version import __version__
 from .contract import ModuleSpec, check_contract
@@ -437,7 +437,7 @@ class ModuleDiscovery:
                 return load_module(module_name, entry_file, package_dir)
             except ModuleDiscoveryError:
                 raise
-            except (Exception, SystemExit) as exc:  # a script's sys.exit() is no way to load
+            except part_failures() as exc:  # a script's sys.exit() is no way to load
                 raise ModuleDiscoveryError(
                     f"import of {module_name} failed: {type(exc).__name__}: {exc}",
                     module_name=name,
@@ -479,7 +479,7 @@ class ModuleDiscovery:
         if inspect.isclass(resolved):
             try:
                 return resolved()
-            except (Exception, SystemExit) as exc:
+            except part_failures() as exc:
                 raise ModuleDiscoveryError(
                     f"class {resolved.__name__} cannot be constructed: {exc}",
                     module_name=name,
@@ -489,7 +489,7 @@ class ModuleDiscovery:
         if callable(resolved) and not _looks_like_module(resolved):
             try:
                 return resolved()
-            except (Exception, SystemExit) as exc:
+            except part_failures() as exc:
                 raise ModuleDiscoveryError(
                     f"factory failed: {type(exc).__name__}: {exc}",
                     module_name=name,

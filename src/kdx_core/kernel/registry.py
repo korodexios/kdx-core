@@ -15,7 +15,7 @@ from ..config.secret_names import declare_secret_keys
 from ..config.unloaded import declare_loaded_modules
 from ..constants import DEFAULT_STOP_TIMEOUT
 from ..events.bus import EventBus
-from ..exceptions import ModuleContractError
+from ..exceptions import ModuleContractError, part_failures
 from .cli_contract import CliCommand, CliSurface
 from .console_access import console_owns
 from .context import CoreContext
@@ -531,7 +531,7 @@ class ModuleRegistry:
             sink: list[CliCommand] = []
             try:
                 record.module.register_cli(_RecordingSurface(surface, sink))
-            except (Exception, SystemExit) as exc:
+            except part_failures() as exc:
                 self._logger.error(
                     f"module {record.spec.name} contributed no commands: "
                     f"{type(exc).__name__}: {exc}"

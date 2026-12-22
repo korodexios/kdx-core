@@ -14,7 +14,7 @@ import threading
 import time
 from typing import TYPE_CHECKING, Any, TypedDict
 
-from ..exceptions import ConfigurationError, KdxError
+from ..exceptions import ConfigurationError, KdxError, part_failures
 from ..security.level import policy_for
 from .client_origin import clean_public_url, clean_trusted_proxies
 from .console_access import console_role
@@ -144,7 +144,7 @@ def check_modules(chassis: Chassis, config: LayeredConfig) -> None:
     for name, hook in _hooks(chassis, "check_config_reload"):
         try:
             answer = hook(config.child(f"modules.{name}"))
-        except (Exception, SystemExit) as exc:
+        except part_failures() as exc:
             answer = f"{type(exc).__name__}: {exc}"
         if answer:
             refusals.append(f"{name}: {answer}")
@@ -161,11 +161,11 @@ def notify_modules(chassis: Chassis, new: LayeredConfig, old: LayeredConfig) -> 
     for name, hook in _hooks(chassis, "on_config_reload"):
         try:
             hook(new.child(f"modules.{name}"))
-        except (Exception, SystemExit) as exc:
+        except part_failures() as exc:
             for back_name, back in reversed([*done, (name, hook)]):
                 try:
                     back(old.child(f"modules.{back_name}"))
-                except (Exception, SystemExit) as again:  # keep restoring the others
+                except part_failures() as again:  # keep restoring the others
                     chassis.logger.error(
                         f"module {back_name} did not take the old view back: "
                         f"{type(again).__name__}: {again}",

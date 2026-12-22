@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from .. import jsonio
+from ..exceptions import part_failures
 from .caller_check import throttled
 from .client_origin import client_address
 from .console_access import EVERY_DOOR, through_door
@@ -369,15 +370,14 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
         )
         try:
             result = route.handler(request)
-        except (Exception, SystemExit) as exc:
+        except part_failures() as exc:
             ipc.count_error()
             if ipc.logger is not None:
                 ipc.logger.error(
                     f"route {route.path} failed: {type(exc).__name__}: {exc}",
                     module=route.module,
                 )
-            # An anonymous caller (an 'auth=False' route) learns that it failed, not why:
-            # exception text can carry paths, hosts, and query fragments.
+            # An anonymous caller learns that it failed, not why: the text can name paths and hosts.
             detail = (
                 f"{type(exc).__name__}: {exc}"
                 if caller is not None

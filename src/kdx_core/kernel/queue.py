@@ -24,11 +24,12 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, Final
 
+from ..exceptions import part_failures
 from ..owner_only import private_database
 from .database import enable_wal
 from .instance_lock import pid_alive
 from .proc_start import started_after
-from .queue_task import MAX_TEXT, PermanentJobError, QueueTask, payload_text, result_text, task_of
+from .queue_task import PermanentJobError, QueueTask, error_text, payload_text, result_text, task_of
 
 __all__ = ["ACTIVE_STATES", "FINAL_STATES", "STATES", "JobQueue", "PermanentJobError", "QueueTask"]
 
@@ -251,7 +252,7 @@ class JobQueue:
                     wait = min(MAX_BACKOFF, backoff * 2 ** min(32, max(0, current.attempts - 1)))
                     db.execute(
                         _REQUEUE if retry else _FAILED,
-                        (now + wait if retry else now, error[:MAX_TEXT], task_id),
+                        (now + wait if retry else now, error_text(error), task_id),
                     )
                 db.execute("COMMIT")
             except BaseException:
@@ -372,9 +373,8 @@ class JobQueue:
     def execute(self, task: QueueTask, *, backoff: float = DEFAULT_BACKOFF) -> QueueTask:
         """Run a claimed *task* with its handler and settle it: done, requeued, or failed.
 
-        How it ended is known before it is written down: a full disk or a locked file at that
-        moment raises, and :meth:`settle_pending` writes the same ending later, so finished
-        work is not done a second time.
+        How it ended is known before it is written down: when a full disk stops that,
+        :meth:`settle_pending` writes the same ending later, and finished work is not done twice.
         """
         settle = self._ended(task, backoff)
         try:
@@ -390,7 +390,7 @@ class JobQueue:
             return lambda: self.fail(task.id, f"no handler for {task.kind!r}", permanent=True)
         try:
             result = handler(task)
-        except (Exception, SystemExit) as exc:  # sys.exit() in a handler ends the task, no more
+        except part_failures() as exc:  # sys.exit() in a handler ends the task, no more
             error, permanent = f"{type(exc).__name__}: {exc}", isinstance(exc, PermanentJobError)
             return lambda: self.fail(task.id, error, permanent=permanent, backoff=backoff)
         return lambda: self._done(task.id, result)

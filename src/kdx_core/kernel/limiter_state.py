@@ -27,7 +27,11 @@ def sound(state: Any) -> Any:
         value = kept.get(key)
         if value is None or isinstance(value, bool):
             continue
-        if not isinstance(value, int | float) or not math.isfinite(value):
+        try:
+            fine = isinstance(value, int | float) and math.isfinite(value)
+        except OverflowError:  # an integer of hundreds of digits
+            fine = False
+        if not fine:
             del kept[key]
     return kept
 

@@ -85,10 +85,11 @@ class AsyncRuntime:
         if loop is None:
             return
         limit = self._shutdown_timeout if timeout is None else max(0.0, float(timeout))
+        deadline = time.monotonic() + limit  # one for the tasks and the thread together
         if thread is not None and thread.is_alive() and loop.is_running():
             try:
                 drained = asyncio.run_coroutine_threadsafe(self._drain(), loop)
-                drained.result(timeout=limit + 0.5)
+                drained.result(timeout=limit)
             except Exception as exc:  # a stuck task must not hang the shutdown
                 self._last_error = f"{type(exc).__name__}: {exc}"
                 if self._logger is not None:
@@ -99,7 +100,7 @@ class AsyncRuntime:
                     )
             loop.call_soon_threadsafe(loop.stop)
         if thread is not None and thread.is_alive():
-            thread.join(timeout=max(0.05, limit))
+            thread.join(timeout=max(0.05, deadline - time.monotonic()))
         stuck = thread is not None and thread.is_alive()
         if not loop.is_closed() and not stuck:  # closing a loop that still runs raises
             loop.close()

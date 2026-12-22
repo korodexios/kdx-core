@@ -34,7 +34,7 @@ from .. import jsonio
 from ..fsio import atomic_write_bytes, atomic_write_text
 from ..paths import id_path
 from .locks import NamedLockRegistry
-from .txn_files import file_hash, put_back, sha256_bytes, shape_of
+from .txn_files import RecoveryOutcome, file_hash, put_back, sha256_bytes, shape_of
 
 SCHEMA: Final[int] = 1
 LOCK_NAME: Final[str] = "txn"
@@ -110,18 +110,6 @@ class Receipt:
         }
 
 
-@dataclass(frozen=True, slots=True)
-class RecoveryOutcome:
-    """What :meth:`TransactionManager.recover` did with one unfinished transaction."""
-
-    txn_id: str
-    action: str
-    detail: str = ""
-
-    def as_dict(self) -> dict[str, str]:
-        return {"id": self.txn_id, "action": self.action, "detail": self.detail}
-
-
 class TransactionManager:
     """Run, recover, and undo file transactions under *root*, journalled in *journal_dir*."""
 
@@ -193,7 +181,10 @@ class TransactionManager:
                         self._set_phase(journal, "finalized")
                         outcomes.append(RecoveryOutcome(txn_id, "finalized"))
                     else:
-                        ended = "undone" if journal["phase"] == "undoing" else "rolled_back"
+                        ended = "rolled_back"
+                        if journal["phase"] == "undoing":  # somebody may have worked on since
+                            self._refuse_moved(journal)
+                            ended = "undone"
                         self._compensate(journal)
                         self._set_phase(journal, ended)
                         outcomes.append(RecoveryOutcome(txn_id, ended))
@@ -214,14 +205,18 @@ class TransactionManager:
                 raise self._error("already-undone", id=txn_id)
             if journal["phase"] not in ("finalized", "undoing"):
                 raise self._error("not-undoable", id=txn_id, phase=journal["phase"])
-            fine = ("before", "after") if journal["phase"] == "undoing" else ("after",)
-            for op in journal["ops"]:
-                if file_hash(self._target(str(op["path"]))) not in [op[side] for side in fine]:
-                    raise self._error("result-changed", id=txn_id, path=op["path"])
+            self._refuse_moved(journal)
             self._set_phase(journal, "undoing")
             self._compensate(journal)
             self._set_phase(journal, "undone")
             return self._receipt(journal)
+
+    def _refuse_moved(self, journal: dict[str, Any]) -> None:
+        """Raise ``result-changed`` when a file is not as the transaction or its undo left it."""
+        fine = ("before", "after") if journal["phase"] == "undoing" else ("after",)
+        for op in journal["ops"]:
+            if file_hash(self._target(str(op["path"]))) not in [op[side] for side in fine]:
+                raise self._error("result-changed", id=journal["id"], path=op["path"])
 
     def receipt(self, txn_id: str) -> Receipt:
         """Return the receipt of *txn_id*; raise ``txn-unknown`` when there is none."""

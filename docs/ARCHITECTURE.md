@@ -380,8 +380,9 @@ is imported is a module that does not load.
 
 **One bad part does not stop the rest.** An exception in a route becomes one log line and a `500`
 that says nothing about the reason; a request with `Transfer-Encoding` answers `411`, because its
-body is not read; a handler, subscriber or task that calls `sys.exit()` ends itself only; a client
-that takes nothing for 30 seconds loses its WebSocket.
+body is not read; a handler, subscriber or task that calls `sys.exit()` or lets an asyncio
+cancellation out ends itself only; a client that takes nothing for 30 seconds loses its WebSocket
+(over TLS when its user is removed or the daemon stops).
 
 ## 9. Public API and versioning
 

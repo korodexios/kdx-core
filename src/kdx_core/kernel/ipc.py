@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import contextlib
 import hmac
-import json
 import os
 import threading
 import time
@@ -22,11 +21,11 @@ from pathlib import Path
 from typing import Any
 
 from ..constants import IPC_SCHEMA_VERSION
-from ..fsio import atomic_write_text
 from ..version import CORE_API_VERSION
 from .audit import AuditLog, rpc_answer
 from .caller_check import identify as identify_caller
 from .console_access import OPEN_ROLE, reads_console, stream_slots
+from .discovery_file import Announcement
 from .http_files import (
     CONTENT_OCTET_STREAM,
     IpcFile,
@@ -196,9 +195,9 @@ class IpcServer:
         self.logger = logger
         self._servers: list[_ControlServer] = []  # one for each port (ipc_doors.py)
         self._discovery: IpcDiscovery | None = None
+        self._announcement = Announcement(self._options.discovery_path)
         self._requests = self._errors = self._streams = 0
-        self._counter_lock = threading.Lock()
-        self._started_at = 0.0
+        self._counter_lock, self._started_at = threading.Lock(), 0.0
         self._bound_host = self._options.host
         self._lan_accessible = not is_loopback_host(self._options.host)
         self._routes: dict[str, IpcRoute] = {}
@@ -748,34 +747,17 @@ class IpcServer:
         return payload
 
     def _write_discovery(self) -> None:
-        """Publish the discovery file so a reader never finds it half written.
-
-        The payload lands in a sibling and is renamed into place in one step: truncating it
-        in place showed 'kdx status' an empty file, which it reads as no daemon. When the file
-        cannot be written the server is stopped, so no port listens that nobody can find.
-        """
-        target = self._options.discovery_path
-        if target is None or self._discovery is None:
+        """Publish where this daemon listens; when that fails no port stays open unfound."""
+        if self._discovery is None:
             return
-        target.parent.mkdir(parents=True, exist_ok=True)
-        payload = json.dumps(self._discovery.as_dict(), sort_keys=True) + "\n"
-        # Owner-only before the rename, so the token is never readable at the final path
-        # by anyone else - on Windows, too, where a 0600 mode means nothing.
         try:
-            atomic_write_text(target, payload, private=True, fsync=False)
+            self._announcement.write(self._discovery)
         except OSError:
             self.stop()
             raise
 
     def _remove_discovery(self) -> None:
-        target = self._options.discovery_path
-        if target is None:
-            return
-        written = IpcDiscovery.load(target)
-        if written is not None and written.pid != os.getpid():
-            return  # another daemon's announcement: 'kdx stop' must still find that one
-        with contextlib.suppress(OSError):
-            target.unlink()
+        self._announcement.withdraw()
 
 
 __all__ = [

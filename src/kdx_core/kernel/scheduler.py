@@ -22,7 +22,7 @@ from collections.abc import Callable
 from typing import Any, Final
 
 from .calendar import CalendarSpec, parse_days, parse_spec, parse_time
-from .scheduler_clock import WallWatch
+from .scheduler_clock import WallWatch, moved_slot
 from .scheduler_task import MAX_ERROR_LENGTH, ScheduledTask, task_name, truncate_error
 
 __all__ = [
@@ -245,10 +245,10 @@ class TaskScheduler:
         with self._guard:
             if not (moved := self._watch.jumped()):
                 return
-            now = float(self._clock())
+            now, wall = float(self._clock()), float(self._wall())
             for task in self._tasks.values():
                 if task.calendar is not None:
-                    task.next_due -= moved
+                    task.next_due = moved_slot(task.calendar, task.next_due, moved, now, wall)
                 elif task.constraint is not None:
                     due = max(task.next_due, now)
                     task.next_due = self._constrain(task_constraint=task.constraint, due=due)

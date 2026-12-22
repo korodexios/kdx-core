@@ -6,6 +6,7 @@ import json
 import os
 import random
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -20,6 +21,7 @@ from kdx_core.kernel import ipc, txn, txn_files
 from kdx_core.kernel.async_runtime import AsyncRuntime
 from kdx_core.kernel.audit import AuditLog
 from kdx_core.kernel.calendar import parse_spec
+from kdx_core.kernel.discovery_file import Announcement
 from kdx_core.kernel.process_group import end_group, group_flags
 from kdx_core.kernel.scheduler import TaskScheduler
 from kdx_core.kernel.signals import SignalCoordinator
@@ -58,6 +60,36 @@ def test_a_slot_follows_the_wall_clock(jump: float) -> None:
     else:
         assert (slot.hour, slot.minute) == (3, 0)
     assert len(ran) == len({datetime.fromtimestamp(at).date() for at in ran})
+
+
+@pytest.mark.parametrize("days", [3, 365])
+def test_a_clock_set_back_silences_nothing(days: int) -> None:
+    scheduler, now = scheduler_at(NIGHT)
+    ran: list[float] = []
+    scheduler.schedule_at("03:00", lambda: ran.append(now["mono"]))
+    now["wall"] -= days * 24 * HOUR
+    start = now["mono"]
+    for _ in range(24 * 60 // 5 * 2):
+        scheduler.run_due()
+        now["wall"] += 300
+        now["mono"] += 300
+    assert len(ran) == 2 and ran[0] - start <= 24 * HOUR
+
+
+def test_a_small_step_back_repeats_no_slot() -> None:
+    scheduler, now = scheduler_at(NIGHT)
+    ran: list[float] = []
+    scheduler.schedule_at("03:00", lambda: ran.append(now["wall"]))
+    while not ran:
+        scheduler.run_due()
+        now["wall"] += 60
+        now["mono"] += 60
+    now["wall"] -= 600
+    for _ in range(60):
+        scheduler.run_due()
+        now["wall"] += 60
+        now["mono"] += 60
+    assert len(ran) == 1
 
 
 def test_the_rarest_rule_has_a_next_day() -> None:
@@ -164,6 +196,27 @@ def test_an_undo_that_stopped_half_way_is_finished(
     assert {(root / name).read_text() for name in "ab"} == {"old"}
 
 
+def test_recovery_leaves_a_file_edited_since_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "a").write_text("old")
+    manager = TransactionManager(root, tmp_path / "journal")
+    receipt = manager.run([TxnOp.write("a", "new")])
+
+    def full(*_args: Any) -> None:
+        raise OSError(28, "No space left on device")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(txn, "put_back", full)
+        with pytest.raises(OSError):
+            manager.undo(receipt.txn_id)
+    (root / "a").write_text("by hand")
+    assert [item.action for item in manager.recover()] == ["failed"]
+    assert (root / "a").read_text() == "by hand"
+
+
 def test_a_torn_audit_record_does_not_take_the_next_one_along(tmp_path: Path) -> None:
     path = tmp_path / "audit.jsonl"
     path.write_text('{"action": "whole"}\n{"action": "to', encoding="utf-8")
@@ -184,6 +237,22 @@ def test_a_stop_leaves_another_daemon_s_announcement_alone(project_root: Path) -
     atomic_write_text(path, json.dumps(other))
     chassis.shutdown()
     assert path.is_file()
+
+
+def test_a_second_daemon_gives_the_announcement_back(tmp_path: Path) -> None:
+    path = tmp_path / ipc.DISCOVERY_NAME
+    with socket.create_server(("127.0.0.1", 0)) as first:
+        port = first.getsockname()[1]
+        first_one = ipc.IpcDiscovery(os.getppid(), "127.0.0.1", port, "t", 1.0, path)
+        path.write_text(json.dumps(first_one.as_dict()), encoding="utf-8")
+        second = Announcement(path)
+        second.write(ipc.IpcDiscovery(os.getpid(), "127.0.0.1", 9, "u", 2.0, path))
+        assert ipc.IpcDiscovery.load(path).pid == os.getpid()  # type: ignore[union-attr]
+        second.withdraw()
+        assert ipc.IpcDiscovery.load(path).pid == os.getppid()  # type: ignore[union-attr]
+        second.write(ipc.IpcDiscovery(os.getpid(), "127.0.0.1", 9, "u", 2.0, path))
+    second.withdraw()  # the first one is gone by now
+    assert not path.exists()
 
 
 def test_a_damaged_vault_is_said_at_start(

@@ -54,12 +54,12 @@ answers and exit codes tell the truth now where they did not.
 - A finished queue task whose ending could not be written stayed `running` and ran again at each
   start. The ending is written later. `NaN`, huge numbers and wrong types in a task answer `400`.
 - One bad part no longer takes the rest along: a webhook target that does not speak HTTP or has an impossible port, a module or
-  handler that calls `sys.exit()`, a client that stops reading, an idle connection during a stop, a
+  handler that calls `sys.exit()` or is cancelled by asyncio, a client that stops reading, an idle connection during a stop, a
   damaged side file, a deeply nested configuration file.
 - A calendar rule whose next day is far away (`fri 13`) no longer runs on every tick, and a slot keeps
-  its hour after a suspend or a corrected clock.
-- A second SIGHUP during a reload is served. `core.reload.sighup: false` works. A second daemon no
-  longer removes the first one's `var/chassis.ipc`. `kdx doctor` reports a damaged queue file.
+  its hour after a suspend or a corrected clock; one that was jumped over runs at once.
+- A second SIGHUP during a reload is served. `core.reload.sighup: false` works. Of two daemons on
+  one project the one that stops leaves the other its `var/chassis.ipc`. `kdx doctor` reports a damaged queue file.
 
 ### Fixed: commands
 
@@ -93,6 +93,8 @@ answers and exit codes tell the truth now where they did not.
 
 ### Changed
 
+- At a stop the control plane gets half of `core.lifecycle.stop_timeout`, so that the modules have the
+  other half: a request that needs longer than 2.5 seconds then is cut (raise the setting to wait).
 - A module whose `depends_on` names an unknown or failed module, or a cycle, is not started.
 - Dependencies start at versions without known advisories: `cryptography>=50`, `pytest>=9.0.3`.
 - `is_secret_key` and `mask_url_credentials` moved from `kdx_core.config.layered` to

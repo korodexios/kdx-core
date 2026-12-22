@@ -91,6 +91,11 @@ def payload_text(value: Any) -> str:
     return json.dumps(value, default=str, allow_nan=False)
 
 
+def error_text(error: object) -> str:
+    """Return *error* as text the database takes: a file name need not be UTF-8."""
+    return str(error).encode("utf-8", "backslashreplace").decode("utf-8")[:MAX_TEXT]
+
+
 def result_text(value: Any) -> str:
     """Return a handler's result as JSON, whatever it returned: the work is done by now."""
     try:

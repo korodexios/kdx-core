@@ -149,11 +149,15 @@ class Session:
         return self.live.caller
 
     def revoked(self) -> bool:
-        """Re-check the caller; close the socket with 1008 when the user is gone."""
+        """Re-check the caller; close the socket with 1008 when the user is gone.
+
+        An event asks this on the thread that published it, once for every socket: a client
+        that stopped reading must not hold it.
+        """
         try:
             self.live.check()
         except Revoked:
-            self.socket.close(1008, "the user was removed or their token changed")
+            self.socket.close(1008, "the user was removed or their token changed", wait=0.01)
             return True
         return False
 

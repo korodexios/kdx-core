@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
 import socket
 import sqlite3
@@ -22,7 +24,7 @@ from kdx_core.kernel.jobs import JobRegistry
 from kdx_core.kernel.locks import NamedLockRegistry
 from kdx_core.kernel.queue import JobQueue
 from kdx_core.kernel.reload import reload_guarded, serve_reload_request
-from kdx_core.kernel.websocket import WebSocket
+from kdx_core.kernel.websocket import WebSocket, WebSocketClosed, limit_sends
 
 from .test_console_role import fetch, until
 from .test_console_token import build
@@ -146,6 +148,38 @@ def test_sys_exit_in_a_command_is_its_exit_code(project_root: Path) -> None:
         chassis.shutdown()
 
 
+def cancelled(*_args: Any) -> Any:
+    raise asyncio.CancelledError
+
+
+def test_an_asyncio_cancellation_ends_its_own_part_only(tmp_path: Path) -> None:
+    queue = JobQueue(tmp_path / "q.sqlite3")
+    queue.handle("odd", cancelled)
+    queue.submit("odd", {}, max_attempts=1)
+    ended = queue.run_one()
+    assert ended is not None and ended.state == "failed" and "CancelledError" in str(ended.error)
+    jobs = JobRegistry()
+    job = jobs.submit("odd", lambda _job: cancelled)
+    assert until(lambda: job.state == "failed")
+    bus = EventBus()
+    heard: list[str] = []
+    bus.subscribe("x", cancelled)
+    bus.subscribe("x", lambda event: heard.append(event.name))
+    bus.publish("x")
+    assert heard == ["x"]
+
+
+def test_an_error_about_a_file_name_that_is_no_text_is_stored(tmp_path: Path) -> None:
+    def fails(_task: Any) -> None:
+        raise ValueError("no such file \udcff.txt")
+
+    queue = JobQueue(tmp_path / "q.sqlite3")
+    queue.handle("odd", fails)
+    queue.submit("odd", {}, max_attempts=1)
+    ended = queue.run_one()
+    assert ended is not None and ended.state == "failed" and "udcff.txt" in str(ended.error)
+
+
 def test_sys_exit_in_a_job_frees_its_slot() -> None:
     registry = JobRegistry()
     job = registry.submit("x", lambda job: lambda: sys.exit(1))
@@ -225,6 +259,28 @@ def test_closing_never_waits_for_a_client_that_does_not_read() -> None:
     theirs.close()
 
 
+def test_a_client_over_the_send_limit_is_cut_off() -> None:
+    ours, theirs = socket.socketpair()
+    ours.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
+    limit_sends(ours, 1)
+    link = WebSocket(ours.makefile("rb"), ours.makefile("wb"), ours)
+    ended = threading.Event()
+
+    def read() -> None:
+        with contextlib.suppress(WebSocketClosed):
+            link.receive()
+        ended.set()
+
+    threading.Thread(target=read, daemon=True).start()
+    with pytest.raises(WebSocketClosed):
+        link.send_bytes(b"x" * 8_000_000)
+    assert ended.wait(5), "the reader still waits for a client that was given up"
+    theirs.settimeout(5)
+    while theirs.recv(65536):
+        pass  # ... and the client sees the end
+    theirs.close()
+
+
 def _swallow(link: WebSocket, data: bytes) -> None:
     try:
         link.send_bytes(data)
@@ -233,7 +289,7 @@ def _swallow(link: WebSocket, data: bytes) -> None:
 
 
 def test_an_idle_connection_does_not_eat_the_stop_budget(project_root: Path) -> None:
-    chassis = build(project_root)
+    chassis = build(project_root, **{"core.lifecycle.stop_timeout": 8.0})
     idle = [socket.create_connection(("127.0.0.1", port_of(chassis))) for _ in range(3)]
     time.sleep(0.2)
     started = time.monotonic()

@@ -191,6 +191,7 @@ class WebSocket:
         *wait* seconds: the caller may be the tick loop, a request or the shutdown.
         """
         if self._closed.is_set():
+            self._cut()
             return
         self._closed.set()
         self.close_code = int(code)
@@ -204,6 +205,10 @@ class WebSocket:
                     self._writer.flush()
             finally:
                 self._write_lock.release()
+        self._cut()
+
+    def _cut(self) -> None:
+        """End the connection itself: the reader wakes, and the client sees that it is over."""
         if self._connection is not None:
             with contextlib.suppress(OSError):
                 self._connection.shutdown(socket.SHUT_RDWR)
@@ -215,6 +220,7 @@ class WebSocket:
             self._write_frame(opcode, payload)
         except (OSError, ValueError) as exc:
             self._closed.set()
+            self._cut()  # half a frame may be out: nothing after it would make sense
             raise WebSocketClosed(CLOSE_GOING_AWAY, str(exc)) from exc
 
     def _write_frame(self, opcode: int, payload: bytes) -> None:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import sqlite3
 import threading
 from pathlib import Path
 
@@ -11,6 +13,8 @@ import yaml
 from kdx_core import yamlio
 from kdx_core.cli.entry import main
 from kdx_core.config.url_secrets import mask_url_credentials
+from kdx_core.kernel.database import Database
+from kdx_core.kernel.limiter_state import read_limiter_states
 from kdx_core.paths import AppPaths
 from kdx_core.security.sealing import editing
 
@@ -34,6 +38,35 @@ def test_locale_set_waits_for_another_change(project_root: Path) -> None:
     assert codes == [0]
     saved = yaml.safe_load(local.read_text(encoding="utf-8"))
     assert saved == {"core": {"cli": {"width": 123}, "locale": "sk"}}
+
+
+@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="root opens all")
+def test_a_lock_of_another_account_is_named(
+    project_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert kdx(project_root, "config", "set", "core.cli.width", "90") == 0
+    lock = project_root / "var" / "locks" / "config-edit.lock"
+    lock.chmod(0)
+    try:
+        assert kdx(project_root, "config", "set", "core.cli.width", "91") != 0
+    finally:
+        lock.chmod(0o600)
+    said = "".join(capsys.readouterr())
+    assert "config-edit.lock cannot be opened" in said and "unexpected" not in said
+
+
+def test_a_huge_number_in_a_limiter_file_is_dropped(tmp_path: Path) -> None:
+    (tmp_path / "api.json").write_text('{"used": ' + "9" * 400 + ', "calls": 2}', encoding="utf-8")
+    assert read_limiter_states(tmp_path)[0]["calls"] == 2
+
+
+def test_wrong_sql_from_a_module_stays_an_sqlite_error(tmp_path: Path) -> None:
+    db = Database(tmp_path / "a.sqlite3")
+    db.migrate([(1, "CREATE TABLE t (id)")])
+    with pytest.raises(sqlite3.Error):
+        db.query("SELECT ?")
+    with pytest.raises(sqlite3.IntegrityError), db.transaction():
+        raise sqlite3.IntegrityError("the module's own")
 
 
 def test_a_date_that_does_not_exist_is_a_configuration_error(

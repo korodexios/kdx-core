@@ -7,10 +7,23 @@ import hashlib
 import os
 import stat
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from ..fsio import atomic_write_bytes
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryOutcome:
+    """What :meth:`TransactionManager.recover` did with one unfinished transaction."""
+
+    txn_id: str
+    action: str
+    detail: str = ""
+
+    def as_dict(self) -> dict[str, str]:
+        return {"id": self.txn_id, "action": self.action, "detail": self.detail}
 
 
 def sha256_bytes(data: bytes) -> str:

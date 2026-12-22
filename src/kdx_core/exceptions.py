@@ -2,9 +2,21 @@
 
 from __future__ import annotations
 
+import sys
 from typing import ClassVar
 
 from .constants import TAG_ERROR, ExitCode
+
+
+def part_failures() -> tuple[type[BaseException], ...]:
+    """Return what ends one part (a handler, a module, a job) and never the program around it.
+
+    Besides ordinary errors: ``sys.exit()``, and the ``CancelledError`` that ``asyncio.run()``
+    lets out, which is no ``Exception``. ``except part_failures()`` asks only when something was
+    raised, so asyncio is never imported for it. Ctrl+C still ends the program.
+    """
+    cancelled = getattr(sys.modules.get("asyncio"), "CancelledError", None)
+    return (Exception, SystemExit) if cancelled is None else (Exception, SystemExit, cancelled)
 
 
 class KdxError(Exception):

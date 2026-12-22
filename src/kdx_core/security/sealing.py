@@ -56,6 +56,11 @@ def editing(paths: Any) -> Iterator[None]:
         lock = paths.lock("config-edit", timeout=EDIT_SECONDS, metadata={"job": "config edit"})
     except LockTimeoutError as exc:
         raise ConfigEditError("the settings are being changed by another process") from exc
+    except OSError as exc:
+        raise ConfigEditError(
+            f"{exc.filename or 'the lock of the settings'} cannot be opened: {exc.strerror or exc}",
+            hint="give it back to the account that runs the project (was a command run with sudo?)",
+        ) from exc
     with lock:
         yield
 
