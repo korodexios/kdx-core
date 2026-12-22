@@ -56,8 +56,22 @@ def test_names_are_safe_for_every_manager(chassis) -> None:
         ("kdx_shop", "kdx-shop"),
         ("kdxray", "kdx-kdxray"),
     ):
-        named = SimpleNamespace(project=SimpleNamespace(name=project))
+        named = SimpleNamespace(project=SimpleNamespace(name=project), paths=chassis.paths)
         assert service_name(named, None) == name  # type: ignore[arg-type]
+
+
+def test_two_projects_without_a_name_get_two_services(chassis, tmp_path: Path) -> None:
+    names = {
+        service_name(
+            SimpleNamespace(  # type: ignore[arg-type]
+                project=SimpleNamespace(name="kdx"),
+                paths=SimpleNamespace(root=tmp_path / folder),
+            ),
+            None,
+        )
+        for folder in ("shop", "Wiki Two")
+    }
+    assert names == {"kdx-shop", "kdx-wiki-two"}
 
 
 def test_windows_task_is_valid_xml_running_pythonw(chassis, tmp_path: Path) -> None:

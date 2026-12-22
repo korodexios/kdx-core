@@ -20,7 +20,7 @@ every project on it has to follow the steps below when it moves to this version.
 | `KorodexiosError`, `KorodexiosLogger` | `KdxError`, `KdxLogger` |
 | `korodexios.yml`, `.yaml`, `.json`, `korodexios.local.*`, `.korodexios-root` | `kdx.yml`, `.yaml`, `.json`, `kdx.local.*`, `.kdx-root` |
 | environment `KORODEXIOS_*` | `KDX_*` |
-| service `korodexios-<project>` | `kdx-<project>` (a project already called `kdx-...` keeps its name) |
+| service `korodexios-<project>`, or `korodexios` for a project without a name | `kdx-<project>` (a project already called `kdx-...` keeps its name); without a name the folder's, so two projects never share one |
 | Windows task folder `\\Korodexios`, macOS label `dev.korodexios.<name>` | `\\kdx`, `local.kdx.<name>` |
 | translation domains `korodexios`, `korodexios-web` | `kdx`, `kdx-web` |
 | proposals in `<user data>/korodexios/proposals/` | `<user data>/kdx/proposals/` |
@@ -32,7 +32,9 @@ every project on it has to follow the steps below when it moves to this version.
 1. Before the update, while the old version is still installed, remove the service by its present
    name: `kdx service uninstall --name NAME`. Otherwise two services run one project.
 2. Uninstall the old distribution first, then install the new one:
-   `uv pip uninstall korodexios-core`, then `kdx-core` in `pyproject.toml` and `uv sync`. In the
+   `uv pip uninstall korodexios-core`, then in `pyproject.toml`
+   `kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0` and `uv sync` (the tags up
+   to `v0.16.0` hold the old name). In the
    other order the uninstall takes the new `kdx` command with it.
 3. In your code, tests, `pyproject.toml`, CI and Dockerfile replace `korodexios_core` with
    `kdx_core`, `korodexios-core` with `kdx-core`, `KorodexiosError` with `KdxError` and

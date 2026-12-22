@@ -112,9 +112,9 @@ def service_command() -> CliCommand:
 
 def service_name(chassis: Chassis, override: str | None) -> str:
     """Return a service name safe for every service manager: [a-z0-9-], 1-64 chars."""
-    project = chassis.project.name if chassis.project else "core"
-    default = project if re.match(r"(?i)kdx(?![a-z0-9])", project) else f"kdx-{project}"
-    raw = override or default
+    name = chassis.project.name if chassis.project else ""
+    project = chassis.paths.root.name if name in ("", "kdx") else name  # unnamed: its folder
+    raw = override or (project if re.match(r"(?i)kdx(?![a-z0-9])", project) else f"kdx-{project}")
     clean = re.sub(r"[^a-z0-9-]+", "-", str(raw).lower()).strip("-")[:64]
     return clean or "kdx-core"
 
