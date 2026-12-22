@@ -20,6 +20,7 @@ import pytest
 from kdx_core import jsonio, yamlio
 from kdx_core.events.bus import EventBus
 from kdx_core.exceptions import ConfigFileError
+from kdx_core.kernel import websocket
 from kdx_core.kernel.async_runtime import AsyncRuntime
 from kdx_core.kernel.chassis import Chassis
 from kdx_core.kernel.cli_contract import CliCommand
@@ -304,11 +305,35 @@ def test_yaml_and_json_report_deep_nesting_as_bad_input(tmp_path: Path) -> None:
 # -- clients -----------------------------------------------------------------------------
 
 
+@pytest.fixture(params=["shutdown", "close"])
+def ending(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """End a socket as Linux and macOS need it, and as Windows does."""
+    if request.param == "shutdown" and os.name == "nt":
+        pytest.skip("there a shut down socket wakes nobody")
+    monkeypatch.setattr(websocket, "SHUTDOWN_WAKES", request.param == "shutdown")
+
+
+@pytest.mark.usefixtures("ending")
+def test_a_close_wakes_the_reader_of_a_silent_client() -> None:
+    ours, theirs = socket.socketpair()
+    link = WebSocket(ours.makefile("rb"), ours.makefile("wb"), ours)
+    reader = threading.Thread(target=lambda: _quietly(link.receive), daemon=True)
+    reader.start()
+    time.sleep(0.2)
+    link.close(1008, "gone")
+    reader.join(timeout=5)
+    assert not reader.is_alive()
+    theirs.settimeout(5)
+    assert b"gone" in theirs.recv(200)
+    theirs.close()
+
+
+@pytest.mark.usefixtures("ending")
 def test_closing_never_waits_for_a_client_that_does_not_read() -> None:
     ours, theirs = socket.socketpair()
     ours.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
     link = WebSocket(ours.makefile("rb"), ours.makefile("wb"), ours)
-    stuck = threading.Thread(target=lambda: _swallow(link), daemon=True)
+    stuck = threading.Thread(target=lambda: _quietly(lambda: flood(link)), daemon=True)
     stuck.start()
     time.sleep(0.2)
     assert stuck.is_alive(), "the writer holds the lock"
@@ -320,6 +345,7 @@ def test_closing_never_waits_for_a_client_that_does_not_read() -> None:
     theirs.close()
 
 
+@pytest.mark.usefixtures("ending")
 def test_a_client_over_the_send_limit_is_cut_off() -> None:
     ours, theirs = socket.socketpair()
     ours.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
@@ -337,8 +363,9 @@ def test_a_client_over_the_send_limit_is_cut_off() -> None:
         flood(link)
     assert ended.wait(5), "the reader still waits for a client that was given up"
     theirs.settimeout(5)
-    while theirs.recv(65536):
-        pass  # ... and the client sees the end
+    with contextlib.suppress(ConnectionError):  # ... and the client sees the end
+        while theirs.recv(65536):
+            pass
     theirs.close()
 
 
@@ -348,11 +375,9 @@ def flood(link: WebSocket) -> None:
         link.send_bytes(b"x" * 1_000_000)
 
 
-def _swallow(link: WebSocket) -> None:
-    try:
-        flood(link)
-    except Exception:
-        return
+def _quietly(call: Any) -> None:
+    with contextlib.suppress(Exception):
+        call()
 
 
 def test_an_idle_connection_does_not_eat_the_stop_budget(project_root: Path) -> None:

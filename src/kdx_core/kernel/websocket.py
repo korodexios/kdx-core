@@ -61,6 +61,10 @@ TOKEN_PROTOCOL_PREFIX: Final[str] = "kdx.token."
 
 CLOSE_WAIT: Final[float] = 0.5
 """Seconds a close waits for the client to take the close frame."""
+SHUTDOWN_WAKES = os.name != "nt"
+"""On Windows a shut down socket leaves a thread that waits in it asleep; closing it does not."""
+RELEASE_AFTER: Final[float] = 2.0
+"""Seconds the client has there to answer the close before the socket goes."""
 SEND_TIMEOUT: Final[float] = 30.0
 """Seconds one message may wait for a client that does not read, as for an HTTP answer."""
 
@@ -196,7 +200,8 @@ class WebSocket:
         self._closed.set()
         self.close_code = int(code)
         body = struct.pack("!H", int(code)) + str(reason).encode("utf-8")[:120]
-        if self._write_lock.acquire(timeout=max(0.0, wait)):
+        free = self._write_lock.acquire(timeout=max(0.0, wait))
+        if free:
             try:
                 with contextlib.suppress(OSError, ValueError):
                     if self._connection is not None:
@@ -205,13 +210,32 @@ class WebSocket:
                     self._writer.flush()
             finally:
                 self._write_lock.release()
-        self._cut()
+        self._cut(now=not free)
 
-    def _cut(self) -> None:
-        """End the connection itself: the reader wakes, and the client sees that it is over."""
-        if self._connection is not None:
-            with contextlib.suppress(OSError):
-                self._connection.shutdown(socket.SHUT_RDWR)
+    def _cut(self, *, now: bool = False) -> None:
+        """End the connection itself: the reader wakes, and the client sees that it is over.
+
+        *now* says that a frame is stuck; otherwise the client gets a moment to answer the close.
+        """
+        if self._connection is None:
+            return
+        with contextlib.suppress(OSError):
+            self._connection.shutdown(socket.SHUT_RDWR)
+        if SHUTDOWN_WAKES:
+            return
+        if now:
+            self._release()
+            return
+        later = threading.Timer(RELEASE_AFTER, self._release)
+        later.daemon = True
+        later.start()
+
+    def _release(self) -> None:
+        """Close the system's socket under a thread that waits in it."""
+        with contextlib.suppress(OSError):
+            handle = self._connection.detach() if self._connection is not None else -1
+            if handle >= 0:  # -1: the handler closed it already
+                socket.close(handle)
 
     def _send(self, opcode: int, payload: bytes) -> None:
         if self._closed.is_set():
@@ -220,7 +244,7 @@ class WebSocket:
             self._write_frame(opcode, payload)
         except (OSError, ValueError) as exc:
             self._closed.set()
-            self._cut()  # half a frame may be out: nothing after it would make sense
+            self._cut(now=True)  # half a frame may be out: nothing after it would make sense
             raise WebSocketClosed(CLOSE_GOING_AWAY, str(exc)) from exc
 
     def _write_frame(self, opcode: int, payload: bytes) -> None:

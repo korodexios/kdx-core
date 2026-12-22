@@ -63,8 +63,8 @@ a few answers and exit codes tell the truth now where they did not.
   start. The ending is written later. `NaN`, huge numbers and wrong types in a task answer `400`.
 - One bad part no longer takes the rest along: a webhook target that does not speak HTTP or has an
   impossible port, a module or handler that calls `sys.exit()` or is cancelled by asyncio, a client
-  that stops reading, an idle connection during a stop, a damaged side file, a deeply nested
-  configuration file.
+  that stops reading (on Windows its thread stayed), an idle connection during a stop, a damaged
+  side file, a deeply nested configuration file.
 - A calendar rule whose next day is far away (`fri 13`) no longer runs on every tick, and a slot
   keeps its hour after a suspend or a corrected clock; one that was jumped over runs at once.
 - A second SIGHUP during a reload is served. `core.reload.sighup: false` works. Of two daemons on
