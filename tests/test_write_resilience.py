@@ -69,7 +69,8 @@ def test_another_permission_error_is_not_retried(
     calls = {"count": 0}
 
     def denied(source: str, target: str) -> None:
-        calls["count"] += 1
+        # os.replace is the whole process's: a thread of an earlier test may write as well
+        calls["count"] += Path(target).parent == tmp_path
         raise PermissionError(13, "read-only")
 
     monkeypatch.setattr(fsio.os, "replace", denied)

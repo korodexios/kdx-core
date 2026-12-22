@@ -130,6 +130,8 @@ def test_metrics_endpoint_serves_prometheus_and_json(project_root: Path) -> None
     chassis.initialize()
     chassis.start(ipc=True)
     try:
+        module = chassis.registry.get("metrics").module  # type: ignore[union-attr]
+        before = module.health()["scrapes"]  # one module per process: other tests scraped it too
         chassis.context.metrics.counter("demo_events_total", "Demo.").inc(3)
         base = chassis.ipc.discovery.base_url()  # type: ignore[union-attr]
         token = chassis.ipc.discovery_token  # type: ignore[union-attr]
@@ -149,8 +151,7 @@ def test_metrics_endpoint_serves_prometheus_and_json(project_root: Path) -> None
         code, _kind, body = get(base, METRICS_PATH + "?format=json", token)
         assert json.loads(body)["values"]["demo_events_total"] == 3
         assert get(base, METRICS_PATH, None)[0] == 401
-        module = chassis.registry.get("metrics").module  # type: ignore[union-attr]
-        assert module.health()["scrapes"] == 2
+        assert module.health()["scrapes"] == before + 2
     finally:
         chassis.shutdown()
 
