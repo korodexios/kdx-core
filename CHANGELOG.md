@@ -5,9 +5,11 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
-The whole core was reviewed: access, data and secrets, running, commands, the console and the project
-pages, and quality. This version fixes what the review found. Read "For existing projects": a few
-answers and exit codes tell the truth now where they did not.
+## [0.18.0] - 2026-12-22
+
+The whole core was reviewed: access, data and secrets, running, commands, the console and the
+project pages, and quality. This version fixes what the review found. Read "For existing projects":
+a few answers and exit codes tell the truth now where they did not.
 
 ### Security
 
@@ -16,8 +18,8 @@ answers and exit codes tell the truth now where they did not.
   ignore them, and `kdx doctor` reports `secrets-in-git` in an old one. See below what to do.
 - What a rotated-out token opened (a console session, a WebSocket, an event feed) ends with its
   grace. A new password ends open sockets and feeds too. A one-time sign-in code dies with the
-  credentials it was made with, and with the admin who made it for somebody else. A new account does not inherit the jobs and preferences of a removed
-  one of the same name.
+  credentials it was made with, and with the admin who made it for somebody else. A new account does
+  not inherit the jobs and preferences of a removed one of the same name.
 - `kdx wiki new --lang` and `kdx wiki show --lang` take a language, not a path: an operator could
   write new `.md` files outside the project.
 - Behind a proxy of `core.ipc.trusted_proxies` wrong tokens slow down the visitor who sent them, not
@@ -26,18 +28,20 @@ answers and exit codes tell the truth now where they did not.
   one. The page loads anew now; an open page of an ended session asks to sign in by itself.
 - The Vue and React pages showed a command's secret arguments in clear text and saved them in the
   preferences. They are masked, sent in the request body only and never saved.
-- A syntax error in a configuration file no longer quotes the line, which could hold a secret, in the
-  log. More names count as secrets (`secrets`, `pwd`, `jwt`, `smtp_pass` ...), and more of a URL is
-  masked.
+- A syntax error in a configuration file no longer quotes the line, which could hold a secret, in
+  the log. More names count as secrets (`secrets`, `pwd`, `jwt`, `smtp_pass` ...), and more of a URL
+  is masked.
 - Child processes no longer get the daemon's secrets under a project's own `KDX_` prefix or aliases
   either. Control codes in the audit log are spelled out. Unsealed secrets are written to an
   owner-only file. `kdx config set KEY --stdin` takes a secret without showing it to other users.
+- A very long command of a signed-in viewer, though refused, could keep the daemon busy for minutes
+  while it was masked for the audit log.
 - JSON answers carry `Cache-Control: no-store`.
 
 ### Fixed: backups
 
-- A SQLite database that was written to during a backup could be corrupt in the copy. It is copied as
-  one consistent moment now, the queue too.
+- A SQLite database that was written to during a backup could be corrupt in the copy. It is copied
+  as one consistent moment now, the queue too.
 - A backup with failed files said `[✓]` and ended with `0`, and retention could then delete the last
   good copy. It ends with `1`, replaces and removes no finished copy, and the newest finished one
   always stays; where none finished, the newest and the fullest unfinished ones do.
@@ -45,22 +49,25 @@ answers and exit codes tell the truth now where they did not.
   and the TLS key went into the copy.
 - `kdx reset --apply` leaves the folder of the backups alone. A named pipe no longer hangs an
   encrypted backup. Encrypted copies keep the mode and the time of a file. A project's own `*.age`
-  file can be restored. Two first backups at once agree on one key, and a `.backup.pub`
-  that is missing or belongs to another key is made from the key.
+  file can be restored. Two first backups at once agree on one key, and a `.backup.pub` that is
+  missing or belongs to another key is made from the key.
 
 ### Fixed: running
 
-- Settings and secrets changed at the same moment by two processes are both kept; a vault whose key is
-  missing refuses new secrets instead of losing the old ones, and the daemon says so when it starts.
+- Settings and secrets changed at the same moment by two processes are both kept; a vault whose key
+  is missing refuses new secrets instead of losing the old ones, and the daemon says so when it
+  starts.
 - A finished queue task whose ending could not be written stayed `running` and ran again at each
   start. The ending is written later. `NaN`, huge numbers and wrong types in a task answer `400`.
-- One bad part no longer takes the rest along: a webhook target that does not speak HTTP or has an impossible port, a module or
-  handler that calls `sys.exit()` or is cancelled by asyncio, a client that stops reading, an idle connection during a stop, a
-  damaged side file, a deeply nested configuration file.
-- A calendar rule whose next day is far away (`fri 13`) no longer runs on every tick, and a slot keeps
-  its hour after a suspend or a corrected clock; one that was jumped over runs at once.
+- One bad part no longer takes the rest along: a webhook target that does not speak HTTP or has an
+  impossible port, a module or handler that calls `sys.exit()` or is cancelled by asyncio, a client
+  that stops reading, an idle connection during a stop, a damaged side file, a deeply nested
+  configuration file.
+- A calendar rule whose next day is far away (`fri 13`) no longer runs on every tick, and a slot
+  keeps its hour after a suspend or a corrected clock; one that was jumped over runs at once.
 - A second SIGHUP during a reload is served. `core.reload.sighup: false` works. Of two daemons on
-  one project the one that stops leaves the other its `var/chassis.ipc`. `kdx doctor` reports a damaged queue file.
+  one project the one that stops leaves the other its `var/chassis.ipc`. `kdx doctor` reports a
+  damaged queue file.
 
 ### Fixed: commands
 
@@ -73,13 +80,13 @@ answers and exit codes tell the truth now where they did not.
   `add`, `apply` and `tidy` never write into the installed core.
 - `install.sh` piped into a shell installs the released core, never a project in the current folder,
   and its dry run no longer says "Installed.".
-- Removing or demoting the last admin gives a warning. A project without a name of its own goes by its
-  folder's (every one was `kdx`, with one shared folder of proposals).
+- Removing or demoting the last admin gives a warning. A project without a name of its own goes by
+  its folder's (every one was `kdx`, with one shared folder of proposals).
 
 ### Fixed: the console and the project pages
 
-- A table that refreshes keeps a half-filled row form, a running job and a result. The keyboard focus
-  stays where it was, and inside an open dialog. A double click runs a command once.
+- A table that refreshes keeps a half-filled row form, a running job and a result. The keyboard
+  focus stays where it was, and inside an open dialog. A double click runs a command once.
 - A stopped daemon is said again (the banner failed with a script error), pictures and sound load on
   a page signed in with a token, a mistyped address opens the start page, colours follow the theme.
 - The Vue and React pages say why a command was refused, say "Loading…", show times and sizes in
@@ -94,32 +101,36 @@ answers and exit codes tell the truth now where they did not.
 
 ### Changed
 
-- At a stop the control plane gets half of `core.lifecycle.stop_timeout`, so that the modules have the
-  other half: a request that needs longer than 2.5 seconds then is cut (raise the setting to wait).
+- At a stop the control plane gets half of `core.lifecycle.stop_timeout`, so that the modules have
+  the other half: a request that needs longer than 2.5 seconds then is cut (raise the setting to
+  wait).
 - A module whose `depends_on` names an unknown or failed module, or a cycle, is not started.
 - Dependencies start at versions without known advisories: `cryptography>=50`, `pytest>=9.0.3`.
 - `is_secret_key` and `mask_url_credentials` moved from `kdx_core.config.layered` to
   `kdx_core.config.secret_names` and `kdx_core.config.url_secrets`; `from kdx_core import
   is_secret_key` stays.
-
 - A cooldown of a limiter lasts at most 3650 days, the grace of a rotated token 365.
 
 ### For existing projects
 
-1. Run `kdx doctor`. If it reports `secrets-in-git`, add these lines to `.gitignore`:
-   `data/*.key`, `data/users.*`, `data/audit.jsonl*`, `data/jobs/`, `data/limiters/`, `data/db/`,
-   `data/ui/`, `data/txn/`. If the files were ever committed:
-   `git rm --cached --ignore-unmatch data/session.key data/owner.key data/users.json
-   data/users.seen.json` (one line) and commit, delete the two `.key` files, restart the daemon
-   (everybody signs in again) and give each user a new token (`kdx users rotate NAME --now`) and
-   password (`kdx users passwd NAME`). The old commits still hold the keys; they are worthless then.
+1. Run `kdx doctor`. If it reports `secrets-in-git`, add these lines to `.gitignore`: `data/*.key`,
+   `data/users.*`, `data/audit.jsonl*`, `data/jobs/`, `data/limiters/`, `data/db/`, `data/ui/`,
+   `data/txn/`. If the files were ever committed, take them out and commit:
+
+   ```sh
+   git rm --cached --ignore-unmatch data/session.key data/owner.key data/users.json data/users.seen.json
+   ```
+
+   Then delete the two `.key` files, restart the daemon (everybody signs in again) and give each
+   user a new token (`kdx users rotate NAME --now`) and a new password (`kdx users passwd NAME`).
+   The old commits still hold the keys; they are worthless then.
 2. Scripts: `kdx backup run` ends with `1` when a file could not be copied, `kdx doctor --json` with
-   `1` when it found an error, and refusals with `--json` are JSON on stdout, over `--remote` too. An option must be
-   written in full.
+   `1` when it found an error, and refusals with `--json` are JSON on stdout, over `--remote` too.
+   An option must be written in full.
 3. A module that is `failed` after the update: `kdx doctor` names the dependency to add or remove.
 4. Proposals from a project without `core.project.name` or `core.name` lie in
-   `<user data>/kdx/proposals/kdx/` (`.../korodexios/` when the project came from 0.16.0); new ones go
-   to `<user data>/kdx/proposals/<folder>/`. Move yours, or set `core.project.name`.
+   `<user data>/kdx/proposals/kdx/` (`.../korodexios/` when it came from 0.16.0); new ones go to
+   `<user data>/kdx/proposals/<folder>/`. Move yours, or set `core.project.name`.
 5. A page made by `kdx init --ui vue|react` is the project's own code: take over `web/src/kdx/`,
    `FormPanel`, `ActionButton`, `TablePanel` and the sign-in page (`panels.tsx`, `App.tsx`) from a
    freshly seeded project, or a secret field stays visible there.

@@ -17,7 +17,7 @@ clients that talk to the same core and never reimplement it.
 - **Bootstrap:** uv (Astral) owns the environment - `uv venv`, `uv sync --extra dev`,
   `uv run kdx ...`, `uv tool install` from the git tag, `uv lock` for a consumer's own pins
 - **Dependencies:** `pyyaml` (config files), `rich` (the wizard layer)
-- **Release:** `v0.17.0`, core API frozen at `v2`
+- **Release:** `v0.18.0`, core API frozen at `v2`
 
 **Install in one go:** `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) - a guided,
 coloured installer in English or Slovak (`--dry-run` shows the steps without running them).
@@ -102,8 +102,8 @@ kdx service install              # start the daemon at logon (Task Scheduler / s
 Pin the chassis the way a consumer project does, entirely with uv:
 
 ```bash
-uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.17.0"   # a global kdx on PATH
-uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.17.0"
+uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.18.0"   # a global kdx on PATH
+uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.18.0"
 uv lock                          # and 'uv add' for this project's own pinned dependencies
 ```
 
