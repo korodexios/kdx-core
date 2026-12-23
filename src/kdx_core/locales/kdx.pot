@@ -28,6 +28,10 @@ msgstr ""
 msgid "'kdx docs update' shows the difference and asks first"
 msgstr ""
 
+#: modules/web_console/front.py
+msgid "'kdx ui' opens the project's own page: {path}"
+msgstr ""
+
 #: cli/commands.py
 msgid "(did you mean {hint}?)"
 msgstr ""
@@ -125,7 +129,7 @@ msgid "A dotted key."
 msgstr ""
 
 #: modules/web_console/themes.py
-msgid "A page's file or folder: list its colours outside a :root fallback."
+msgid "A page's file or folder: list its colours, corners and fonts outside a :root fallback."
 msgstr ""
 
 #: kernel/ui_tiers.py
@@ -325,7 +329,7 @@ msgid "Chassis root directory."
 msgstr ""
 
 #: modules/web_console/themes.py
-msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours, corners and fonts a page writes by hand (--page)."
 msgstr ""
 
 #: cli/language.py
@@ -1672,6 +1676,10 @@ msgstr ""
 msgid "Scaffold a new project from the chassis template."
 msgstr ""
 
+#: modules/web_console/view_commands.py
+msgid "Second menu: hidden while it holds one item (auto), or always there."
+msgstr ""
+
 #: cli/systemd_unit.py
 msgid "Seconds systemd waits for a clean stop [30]."
 msgstr ""
@@ -2400,10 +2408,6 @@ msgstr ""
 msgid "browser"
 msgstr ""
 
-#: cli/users.py
-msgid "browser:  open http://HOST:18123/ui/ and paste the token"
-msgstr ""
-
 #: modules/web_console/tier_commands.py
 msgid "browsers"
 msgstr ""
@@ -2478,6 +2482,10 @@ msgstr ""
 
 #: renderer
 msgid "color"
+msgstr ""
+
+#: modules/web_console/themes.py
+msgid "colour"
 msgstr ""
 
 #: cli/db.py
@@ -2566,6 +2574,10 @@ msgstr ""
 
 #: modules/web_console/first_account.py
 msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
+msgstr ""
+
+#: modules/web_console/themes.py
+msgid "corner"
 msgstr ""
 
 #: renderer
@@ -2737,7 +2749,7 @@ msgid "every catalogue is complete"
 msgstr ""
 
 #: modules/web_console/themes.py
-msgid "every colour of this page follows the theme"
+msgid "every colour, corner and font of this page follows the theme"
 msgstr ""
 
 #: modules/web_console/themes.py
@@ -2792,6 +2804,10 @@ msgstr ""
 msgid "first account: open {url} — code {code}"
 msgstr ""
 
+#: modules/web_console/front.py
+msgid "first account: {command}"
+msgstr ""
+
 #: kernel/proxy_advice.py
 msgid "fix: {command} (the proxy's own address when it runs on another machine)"
 msgstr ""
@@ -2802,6 +2818,10 @@ msgstr ""
 
 #: cli/jobs.py
 msgid "following events at {base_url} (Ctrl+C to stop)"
+msgstr ""
+
+#: modules/web_console/themes.py
+msgid "font"
 msgstr ""
 
 #: modules/web_console/tier_commands.py
@@ -3356,10 +3376,6 @@ msgstr ""
 msgid "nothing found for {query}"
 msgstr ""
 
-#: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
-msgstr ""
-
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
 msgstr ""
@@ -3433,7 +3449,7 @@ msgid "open {url} and paste the text of {path}"
 msgstr ""
 
 #: modules/web_console/module.py
-msgid "opened the web console in your browser"
+msgid "opened the page in your browser"
 msgstr ""
 
 #: cli/users_list.py
@@ -3724,6 +3740,10 @@ msgstr ""
 msgid "say what happened: kdx wiki log update \"what changed\""
 msgstr ""
 
+#: modules/web_console/front.py
+msgid "say which page of yours opens instead: {command}"
+msgstr ""
+
 #: cli/commands.py
 msgid "scheduled tasks"
 msgstr ""
@@ -3928,6 +3948,10 @@ msgstr ""
 msgid "terminal: kdx status --target http://HOST:18123 --token TOKEN"
 msgstr ""
 
+#: modules/web_console/themes.py
+msgid "text size"
+msgstr ""
+
 #: cli/proposal.py
 msgid "the GitHub CLI (gh) is not installed; nothing was sent"
 msgstr ""
@@ -3942,6 +3966,10 @@ msgstr ""
 
 #: modules/web_console/users_screen.py
 msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
+msgstr ""
+
+#: modules/web_console/front.py
+msgid "the console is off ({key}: false)"
 msgstr ""
 
 #: modules/web_console/module.py
@@ -4586,6 +4614,10 @@ msgstr ""
 
 #: modules/web_console/themes.py
 msgid "{n} pair(s) below {level}"
+msgstr ""
+
+#: modules/web_console/themes.py
+msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
 msgstr ""
 
 #: cli/language.py

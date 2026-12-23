@@ -30,6 +30,10 @@ msgstr "'kdx docs update' les réécrit à partir du noyau installé"
 msgid "'kdx docs update' shows the difference and asks first"
 msgstr "'kdx docs update' montre la différence et demande d'abord"
 
+#: modules/web_console/front.py
+msgid "'kdx ui' opens the project's own page: {path}"
+msgstr "'kdx ui' ouvre la page du projet : {path}"
+
 #: cli/commands.py
 msgid "(did you mean {hint}?)"
 msgstr "(vouliez-vous dire {hint} ?)"
@@ -127,8 +131,8 @@ msgid "A dotted key."
 msgstr "Une clé pointée."
 
 #: modules/web_console/themes.py
-msgid "A page's file or folder: list its colours outside a :root fallback."
-msgstr "Fichier ou dossier d'une page : liste ses couleurs hors d'une valeur de repli :root."
+msgid "A page's file or folder: list its colours, corners and fonts outside a :root fallback."
+msgstr "Fichier ou dossier d'une page : liste ses couleurs, coins et polices hors des valeurs de repli dans :root."
 
 #: kernel/ui_tiers.py
 msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
@@ -327,8 +331,8 @@ msgid "Chassis root directory."
 msgstr "Répertoire racine du châssis."
 
 #: modules/web_console/themes.py
-msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
-msgstr "Vérifie le contraste d'un thème ou d'un fichier de thème (--level AAA pour le seuil 7:1), ou liste les couleurs qu'une page écrit à la main (--page)."
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours, corners and fonts a page writes by hand (--page)."
+msgstr "Vérifie le contraste d'un thème ou d'un fichier de thème (--level AAA pour le seuil 7:1), ou liste les couleurs, coins et polices qu'une page écrit à la main (--page)."
 
 #: cli/language.py
 msgid "Check the file and report; write nothing."
@@ -1674,6 +1678,10 @@ msgstr "Crée un nouveau paquet de module (demande un nom s'il est omis)."
 msgid "Scaffold a new project from the chassis template."
 msgstr "Crée un nouveau projet à partir du modèle du châssis."
 
+#: modules/web_console/view_commands.py
+msgid "Second menu: hidden while it holds one item (auto), or always there."
+msgstr "Second menu : masqué tant qu'il n'a qu'un élément (auto), ou toujours visible (always)."
+
 #: cli/systemd_unit.py
 msgid "Seconds systemd waits for a clean stop [30]."
 msgstr "Secondes pendant lesquelles systemd attend un arrêt propre [30]."
@@ -2402,10 +2410,6 @@ msgstr "cassé"
 msgid "browser"
 msgstr "navigateur"
 
-#: cli/users.py
-msgid "browser:  open http://HOST:18123/ui/ and paste the token"
-msgstr "navigateur :  ouvrez http://HOST:18123/ui/ et collez le jeton"
-
 #: modules/web_console/tier_commands.py
 msgid "browsers"
 msgstr "navigateurs"
@@ -2480,6 +2484,10 @@ msgstr "cli-collision : commandes du module masquées par un autre propriétaire
 
 #: renderer
 msgid "color"
+msgstr "couleur"
+
+#: modules/web_console/themes.py
+msgid "colour"
 msgstr "couleur"
 
 #: cli/db.py
@@ -2569,6 +2577,10 @@ msgstr "core.ui.public_url est défini mais core.ipc.trusted_proxies est vide : 
 #: modules/web_console/first_account.py
 msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
 msgstr "core.ui.setup_code est désactivé : la première personne qui ouvre la page devient administrateur"
+
+#: modules/web_console/themes.py
+msgid "corner"
+msgstr "coin"
 
 #: renderer
 msgid "count"
@@ -2739,8 +2751,8 @@ msgid "every catalogue is complete"
 msgstr "chaque catalogue est complet"
 
 #: modules/web_console/themes.py
-msgid "every colour of this page follows the theme"
-msgstr "toutes les couleurs de cette page suivent le thème"
+msgid "every colour, corner and font of this page follows the theme"
+msgstr "toutes les couleurs, tous les coins et toutes les polices de cette page suivent le thème"
 
 #: modules/web_console/themes.py
 msgid "every pair meets {level}"
@@ -2794,6 +2806,10 @@ msgstr "premier compte : ouvrez {url}"
 msgid "first account: open {url} — code {code}"
 msgstr "premier compte : ouvrez {url} — code {code}"
 
+#: modules/web_console/front.py
+msgid "first account: {command}"
+msgstr "premier compte : {command}"
+
 #: kernel/proxy_advice.py
 msgid "fix: {command} (the proxy's own address when it runs on another machine)"
 msgstr "correction : {command} (l'adresse du proxy lui-même s'il tourne sur une autre machine)"
@@ -2805,6 +2821,10 @@ msgstr "suivez-la : kdx jobs show {job_id} --follow"
 #: cli/jobs.py
 msgid "following events at {base_url} (Ctrl+C to stop)"
 msgstr "suivi des événements sur {base_url} (Ctrl+C pour arrêter)"
+
+#: modules/web_console/themes.py
+msgid "font"
+msgstr "police"
 
 #: modules/web_console/tier_commands.py
 msgid "for browser tests: {setting}={value}"
@@ -3358,10 +3378,6 @@ msgstr "rien n'a encore été copié : c'était un plan"
 msgid "nothing found for {query}"
 msgstr "rien trouvé pour {query}"
 
-#: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
-msgstr "rien à changer : indiquez --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock ou --undock"
-
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
 msgstr "rien à corriger : un moteur rootless dispose des id nécessaires"
@@ -3435,8 +3451,8 @@ msgid "open {url} and paste the text of {path}"
 msgstr "ouvrez {url} et collez le texte de {path}"
 
 #: modules/web_console/module.py
-msgid "opened the web console in your browser"
-msgstr "console web ouverte dans le navigateur"
+msgid "opened the page in your browser"
+msgstr "page ouverte dans le navigateur"
 
 #: cli/users_list.py
 msgid "opens"
@@ -3726,6 +3742,10 @@ msgstr "enregistré ; un redémarrage est nécessaire"
 msgid "say what happened: kdx wiki log update \"what changed\""
 msgstr "dites ce qui s'est passé : kdx wiki log update \"ce qui a changé\""
 
+#: modules/web_console/front.py
+msgid "say which page of yours opens instead: {command}"
+msgstr "indiquez laquelle de vos pages s'ouvre à la place : {command}"
+
 #: cli/commands.py
 msgid "scheduled tasks"
 msgstr "tâches planifiées"
@@ -3930,6 +3950,10 @@ msgstr "tâche {id} remise en file"
 msgid "terminal: kdx status --target http://HOST:18123 --token TOKEN"
 msgstr "terminal : kdx status --target http://HOST:18123 --token TOKEN"
 
+#: modules/web_console/themes.py
+msgid "text size"
+msgstr "taille du texte"
+
 #: cli/proposal.py
 msgid "the GitHub CLI (gh) is not installed; nothing was sent"
 msgstr "la CLI GitHub (gh) n'est pas installée ; rien n'a été envoyé"
@@ -3945,6 +3969,10 @@ msgstr "le châssis lit ces fichiers et n'en réécrit aucun"
 #: modules/web_console/users_screen.py
 msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
 msgstr "ce mot de passe est envoyé par le formulaire de la console ; dans un terminal, utilisez 'kdx users add NAME --password' ou 'kdx users passwd NAME' (scripts : --password-stdin)"
+
+#: modules/web_console/front.py
+msgid "the console is off ({key}: false)"
+msgstr "la console est désactivée ({key}: false)"
 
 #: modules/web_console/module.py
 msgid "the control plane is disabled (core.ipc.enabled: false)"
@@ -4590,6 +4618,10 @@ msgstr "{note} la couleur d'accent est peu visible sur : {themes} (3:1 requis)."
 msgid "{n} pair(s) below {level}"
 msgstr "{n} paire(s) sous {level}"
 
+#: modules/web_console/themes.py
+msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
+msgstr "les valeurs écrites à la main restent identiques dans chaque thème ({n}) ; utilisez var(--kdx-...)"
+
 #: cli/language.py
 msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"
 msgstr "{origin} l'emporte toujours sur kdx.local.yml ; la nouvelle valeur s'appliquera une fois retiré"
@@ -4706,11 +4738,17 @@ msgstr "{value} n'est pas une langue vers laquelle traduire"
 msgid "{verb}; this token is shown only now - hand it over privately"
 msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 
+#~ msgid "A page's file or folder: list its colours outside a :root fallback."
+#~ msgstr "Fichier ou dossier d'une page : liste ses couleurs hors d'une valeur de repli :root."
+
 #~ msgid "Address the other device reaches this machine by [127.0.0.1]."
 #~ msgstr "Adresse par laquelle l'autre appareil joint cette machine [127.0.0.1]."
 
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Un niveau application (react, vue) lit les choix enregistrés de l'interface (libellés, panneaux masqués, ordre, dernier onglet) et écrit les valeurs de formulaires mémorisées et les valeurs par défaut épinglées. Renommer, masquer, réordonner et les boutons de raccourci se modifient dans la console intégrée ('kdx ui', Personnaliser) ou avec 'kdx ui prefs patch' ; l'application les affiche ensuite."
+
+#~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
+#~ msgstr "Vérifie le contraste d'un thème ou d'un fichier de thème (--level AAA pour le seuil 7:1), ou liste les couleurs qu'une page écrit à la main (--page)."
 
 #~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
 #~ msgstr "Vérifie le contraste d'un thème ou d'un fichier de thème (--level AAA pour le seuil 7:1)."
@@ -4751,8 +4789,14 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 #~ msgid "The recovery phrase 'kdx backup key' showed."
 #~ msgstr "La phrase de récupération affichée par 'kdx backup key'."
 
+#~ msgid "browser:  open http://HOST:18123/ui/ and paste the token"
+#~ msgstr "navigateur :  ouvrez http://HOST:18123/ui/ et collez le jeton"
+
 #~ msgid "changed"
 #~ msgstr "modifié"
+
+#~ msgid "every colour of this page follows the theme"
+#~ msgstr "toutes les couleurs de cette page suivent le thème"
 
 #~ msgid "keys changed"
 #~ msgstr "clés modifiées"
@@ -4769,8 +4813,14 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
 #~ msgstr "rien à changer : indiquez --side, --bottom, --inspector, --hide, --show, --ribbon, --split ou --tabs"
 
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+#~ msgstr "rien à changer : indiquez --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock ou --undock"
+
 #~ msgid "open this URL; it carries the session token:"
 #~ msgstr "ouvrez cette URL ; elle contient le jeton de session :"
+
+#~ msgid "opened the web console in your browser"
+#~ msgstr "console web ouverte dans le navigateur"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "gestionnaire de paquets du niveau react : npm | bun | pnpm [npm]"

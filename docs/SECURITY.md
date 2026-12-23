@@ -210,6 +210,12 @@ kdx config set core.ui.home /app/           # / leads to the application
   must not be `console=True`.
 - An eighth of the 64 open feeds is kept for admins, so other people's cannot lock them out.
 
+### Without the console
+
+`core.ui.console: false` takes the page `/ui/` away (`404`). It is a choice of appearance, not a lock:
+the routes the console reads are the same ones `kdx status`, `kdx stop` and `kdx reload` use, so they keep
+answering to the roles above. To keep people from them set `core.ui.console_role`.
+
 ### A port of its own
 
 `core.ui.port: 18200` (and `core.ui.host`, default `core.ipc.host`) serves the console there. The

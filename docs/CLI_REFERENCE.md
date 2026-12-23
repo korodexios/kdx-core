@@ -18,10 +18,10 @@ kdx <command> [subcommand] [flags]
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
 | uv tool | `uv tool install kdx-core` | a global `kdx` on PATH, no project involved; the package is `kdx-core`, only the command is `kdx` |
-| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.20.1,<0.21` |
+| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.21.0,<0.22` |
 | pipx, or venv + pip | `pipx install kdx-core`; `python3 -m venv .venv && .venv/bin/pip install kdx-core` | the fallback when uv is absent - and it fails on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
-| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.20.1"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
-| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.20.1"` | the same over ssh |
+| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.21.0"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
+| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.21.0"` | the same over ssh |
 
 A consumer project pins the chassis with uv: `uv lock` records the resolved version in
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
@@ -382,9 +382,9 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 `docs/AGENTS_GUIDE.md`, `docs/ARCHITECTURE.md`, `.agents/skills/`, a first module, and
 smoke tests. It passes `make check` on arrival.
 
-The chassis dependency comes from PyPI (`kdx-core>=0.20.1,<0.21`): from the version that wrote the
+The chassis dependency comes from PyPI (`kdx-core>=0.21.0,<0.22`): from the version that wrote the
 seed up to the next one that may break it. `--chassis-source git` pins the release tag instead
-(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.20.1`), which needs `git` at
+(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.21.0`), which needs `git` at
 install time; an unknown choice is refused with a hint. The seed prints its next step:
 `uv sync --extra dev && uv run <name> run`, with `pip install -e '.[dev]' && <name> run` as the
 fallback without uv.
@@ -504,6 +504,9 @@ kdx status --target http://HOST:18123 --token my-static-lan-key
 | Public address of the console (`""` or an http(s) URL) | `core.ui.public_url` (default `""`) | `KDX_CORE__UI__PUBLIC_URL` | - |
 | Least role that may read the console (`viewer`, `contributor`, `operator`, `admin`) | `core.ui.console_role` (default `viewer`) | `KDX_CORE__UI__CONSOLE_ROLE` | `kdx config set` |
 | Page `/` leads to, a path of this daemon such as `/app/` | `core.ui.home` (default `""`: none) | `KDX_CORE__UI__HOME` | `kdx config set` |
+| The console page `/ui/`; `false`: `404`, and `kdx ui` opens `core.ui.home` (themes, sign-in, routes and commands stay) | `core.ui.console` (default `true`) | `KDX_CORE__UI__CONSOLE` | `kdx config set` |
+| How many menus a page has: `two`, `one`, `tabs` (areas in a row) or `none` | `core.ui.frame` (default `two`) | `KDX_CORE__UI__FRAME` | `kdx config set` |
+| The second menu: `auto` hides it while it holds one item, `always` keeps it | `core.ui.side_list` (default `auto`) | `KDX_CORE__UI__SIDE_LIST` | `kdx config set` |
 | A port of its own for the console (`0`: the main port) | `core.ui.port` (default `0`) | `KDX_CORE__UI__PORT` | `kdx config set` |
 | Bind address of that port (`""`: `core.ipc.host`) | `core.ui.host` (default `""`) | `KDX_CORE__UI__HOST` | `kdx config set` |
 | Theme of everyone who chose none, on dark and on light systems | `modules.web_console.theme` (default `graphite`), `modules.web_console.theme_light` (default `light`) | `KDX_MODULES__WEB_CONSOLE__THEME`, `..._THEME_LIGHT` | `kdx config set` |
@@ -939,6 +942,7 @@ kdx ui prefs patch '{"settings":{"theme":"dark"}}' [--user NAME]
 kdx ui prefs reset [SECTION ...] [--user NAME]   # no section: all but pinned defaults
 kdx ui layout show [--user NAME] [--json]        # pane sizes, hidden panes, ribbon mode
 kdx ui layout set [--side PX] [--bottom PX] [--inspector PX] [--hide PANES] [--show PANES] [--split off|vertical|horizontal] [--tabs on|off]
+                  [--side-list auto|always]  # auto: the second menu hides while it holds one item
                   [--ribbon icons|labels] [--dock AREA/PANEL] [--undock AREA/PANEL] [--user NAME]
                   # PANES: ribbon,side,bottom,inspector,all; --show keeps an empty bottom panel or
                   # inspector on screen; --dock pins a screen (e.g. activity/logs) to the bottom panel
@@ -958,7 +962,7 @@ kdx ui look [--accent COLOUR] [--density comfortable|compact] [--font-size small
             # 'none' shows no bubbles; --states-reset forgets colours, bubbles and style at once.
 kdx ui theme list|show [NAME] [--css]|set NAME [--user NAME]   # built in + themes/ + per user
 kdx ui theme check NAME_OR_FILE [--level AA|AAA] [--json]       # contrast, exit 1 when below
-kdx ui theme check --page PATH [--json]                         # colours a page writes by hand
+kdx ui theme check --page PATH [--json]                         # colours, corners, text sizes, fonts written by hand
 ```
 
 Choosing a GUI for a project is a decision for the person or the AI agent, so the chassis
@@ -1257,7 +1261,7 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx ui prefs patch` | `JSON`, `--json`, `--user` |
 | `kdx ui prefs reset` | `SECTION`, `--json`, `--user` |
 | `kdx ui layout show` | `--json`, `--user` |
-| `kdx ui layout set` | `--panel`, `--highlight`, `--sort`, `--side`, `--bottom`, `--inspector`, `--hide`, `--show`, `--dock`, `--undock`, `--ribbon`, `--split`, `--tabs`, `--json`, `--user` |
+| `kdx ui layout set` | `--side-list`, `--panel`, `--highlight`, `--sort`, `--side`, `--bottom`, `--inspector`, `--hide`, `--show`, `--dock`, `--undock`, `--ribbon`, `--split`, `--tabs`, `--json`, `--user` |
 | `kdx ui layout reset` | `--json`, `--user` |
 | `kdx ui look` | `--accent`, `--density`, `--font-size`, `--start`, `--state-color`, `--bubbles`, `--bubble-style`, `--states-reset`, `--technical`, `--json`, `--user` |
 | `kdx ui menu` | `--order`, `--hide`, `--show`, `--rename`, `--favorite`, `--unfavorite`, `--json`, `--user` |
@@ -1359,12 +1363,15 @@ these with `kdx config set KEY VALUE`, in `kdx.yml` or as `KDX_CORE__...`.
 | `core.scheduler.threaded` | `false` |
 | `core.security.level` | `"standard"` |
 | `core.supervision.enabled` | `true` |
+| `core.ui.console` | `true` |
 | `core.ui.console_role` | `"viewer"` |
+| `core.ui.frame` | `"two"` |
 | `core.ui.home` | `""` |
 | `core.ui.host` | `""` |
 | `core.ui.port` | `0` |
 | `core.ui.public_url` | `""` |
 | `core.ui.setup_code` | `true` |
 | `core.ui.show_fields` | `[]` |
+| `core.ui.side_list` | `"auto"` |
 | `core.ui.sign_in` | `["password", "link", "token"]` |
 <!-- settings:end -->

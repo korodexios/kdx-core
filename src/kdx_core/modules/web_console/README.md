@@ -23,6 +23,7 @@ of its own. Built-in; discovered from `kdx_core/modules/web_console/`.
     reads it with `fetch`, so the token travels in a header, never in a URL. The terminal
     follows the core route `GET /api/v1/events` instead (`kdx events`).
   - `GET /api/v1/ui/theme` - the active theme with its tokens and CSS, and the themes on offer.
+  - `GET /api/v1/ui/theme.css` and `GET /api/v1/ui/ui.css` - the tokens and ready parts for any page.
   - `GET /api/v1/ui/i18n` - the shell's texts in the caller's language (domain `kdx-web`).
 - Module panels: `GET /api/v1/ui/manifest?locale=` returns the GUI every loaded module
   declares in its `[ui]` table (or `Module.ui_spec()`), validated by
@@ -42,7 +43,8 @@ of its own. Built-in; discovered from `kdx_core/modules/web_console/`.
   `kdx ui doctor|test|guide`, `kdx ui prefs show|patch|reset`, `kdx ui layout show|set|reset`
   and `kdx ui theme list|show|set|check`. `/ui/` is the one-window shell (ribbon, side
   list, panels, split panes); the classic console is `/ui/console.html` and `modules.web_console.frontend`
-  (`shell` | `console`) picks which one `/ui/` serves. `--shell` and `--console` open either by name. With a live daemon it opens the page; with
+  (`shell` | `console`) picks which one `/ui/` serves; `core.ui.console: false` serves neither.
+  `core.ui.frame` says how many menus the shell has (`static/shell-menus.js`). `--shell` and `--console` open either by name. With a live daemon it opens the page; with
   none it boots the chassis in the foreground and opens the console once the control plane
   is up. No token goes into the address: the daemon issues a one-time code (60 s, one use,
   kept in memory only) and the browser opens `/ui/#login=<code>`; the page trades it for the

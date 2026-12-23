@@ -224,6 +224,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 87 | `v0.19.0`: a switch for single MCP tools (`modules.mcp.tools_off`), and `kdx service` with a wrong name changes nothing and names the right one | **delivered** |
 | 88 | `v0.20.0`: `kdx-core` is on PyPI: install commands, the installers and `kdx init` take it from there; the publishing step is pinned to a commit and the package is checked and installed before a release | **delivered** |
 | 89 | `v0.20.1`: `kdx service` leaves the service of another project alone, the console and `kdx locale` know the project's own message domain, the MCP address follows TLS and the bound host, `kdx docs` covers the agent guide, sign-in hints lead to the right folder | **delivered** |
+| 90 | `v0.21.0`: the data, the look and the console can each be used alone (`core.ui.console`, `ui.css`, theme tokens for the font, corners, buttons and shadow); a project picks how many menus its pages have (`core.ui.frame`), and the second one hides while it would hold one item | **delivered** |
 
 ## Next
 

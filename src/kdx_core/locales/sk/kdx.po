@@ -30,6 +30,10 @@ msgstr "'kdx docs update' ich prepíše z nainštalovaného jadra"
 msgid "'kdx docs update' shows the difference and asks first"
 msgstr "'kdx docs update' ukáže rozdiel a najprv sa opýta"
 
+#: modules/web_console/front.py
+msgid "'kdx ui' opens the project's own page: {path}"
+msgstr "'kdx ui' otvára vlastnú stránku projektu: {path}"
+
 #: cli/commands.py
 msgid "(did you mean {hint}?)"
 msgstr "(mysleli ste {hint}?)"
@@ -127,8 +131,8 @@ msgid "A dotted key."
 msgstr "Kľúč s bodkami."
 
 #: modules/web_console/themes.py
-msgid "A page's file or folder: list its colours outside a :root fallback."
-msgstr "Súbor alebo priečinok stránky: vypíše farby mimo zálohy v :root."
+msgid "A page's file or folder: list its colours, corners and fonts outside a :root fallback."
+msgstr "Súbor alebo priečinok stránky: vypíše jej farby, rohy a písma mimo náhradných hodnôt v :root."
 
 #: kernel/ui_tiers.py
 msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
@@ -327,8 +331,8 @@ msgid "Chassis root directory."
 msgstr "Koreňový adresár jadra."
 
 #: modules/web_console/themes.py
-msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
-msgstr "Skontroluje kontrast témy alebo súboru témy (--level AAA pre hranicu 7:1), alebo vypíše farby, ktoré má stránka napísané ručne (--page)."
+msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours, corners and fonts a page writes by hand (--page)."
+msgstr "Skontroluje kontrast témy alebo súboru témy (--level AAA pre hranicu 7:1), alebo vypíše farby, rohy a písma, ktoré má stránka napísané ručne (--page)."
 
 #: cli/language.py
 msgid "Check the file and report; write nothing."
@@ -1674,6 +1678,10 @@ msgstr "Vytvorí kostru nového modulu (bez názvu sa ho opýta)."
 msgid "Scaffold a new project from the chassis template."
 msgstr "Vytvorí kostru nového projektu zo šablóny šasi."
 
+#: modules/web_console/view_commands.py
+msgid "Second menu: hidden while it holds one item (auto), or always there."
+msgstr "Druhé menu: skryté, kým má jednu položku (auto), alebo vždy viditeľné (always)."
+
 #: cli/systemd_unit.py
 msgid "Seconds systemd waits for a clean stop [30]."
 msgstr "Sekundy, ktoré systemd čaká na čisté zastavenie [30]."
@@ -2402,10 +2410,6 @@ msgstr "pokazené"
 msgid "browser"
 msgstr "prehliadač"
 
-#: cli/users.py
-msgid "browser:  open http://HOST:18123/ui/ and paste the token"
-msgstr "prehliadač: otvorte http://HOST:18123/ui/ a vložte token"
-
 #: modules/web_console/tier_commands.py
 msgid "browsers"
 msgstr "prehliadače"
@@ -2480,6 +2484,10 @@ msgstr "cli-collision: príkazy modulu zatienil iný vlastník:"
 
 #: renderer
 msgid "color"
+msgstr "farba"
+
+#: modules/web_console/themes.py
+msgid "colour"
 msgstr "farba"
 
 #: cli/db.py
@@ -2569,6 +2577,10 @@ msgstr "core.ui.public_url je nastavené, ale core.ipc.trusted_proxies je prázd
 #: modules/web_console/first_account.py
 msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
 msgstr "core.ui.setup_code je vypnuté: kto otvorí stránku ako prvý, stane sa administrátorom"
+
+#: modules/web_console/themes.py
+msgid "corner"
+msgstr "roh"
 
 #: renderer
 msgid "count"
@@ -2739,8 +2751,8 @@ msgid "every catalogue is complete"
 msgstr "každý katalóg je úplný"
 
 #: modules/web_console/themes.py
-msgid "every colour of this page follows the theme"
-msgstr "každá farba tejto stránky sa riadi témou"
+msgid "every colour, corner and font of this page follows the theme"
+msgstr "každá farba, roh aj písmo tejto stránky sa riadi témou"
 
 #: modules/web_console/themes.py
 msgid "every pair meets {level}"
@@ -2794,6 +2806,10 @@ msgstr "prvý účet: otvorte {url}"
 msgid "first account: open {url} — code {code}"
 msgstr "prvý účet: otvorte {url} — kód {code}"
 
+#: modules/web_console/front.py
+msgid "first account: {command}"
+msgstr "prvý účet: {command}"
+
 #: kernel/proxy_advice.py
 msgid "fix: {command} (the proxy's own address when it runs on another machine)"
 msgstr "oprava: {command} (adresa samotnej proxy, ak beží na inom počítači)"
@@ -2805,6 +2821,10 @@ msgstr "sledujte ju: kdx jobs show {job_id} --follow"
 #: cli/jobs.py
 msgid "following events at {base_url} (Ctrl+C to stop)"
 msgstr "sledujem udalosti na {base_url} (zastavíte Ctrl+C)"
+
+#: modules/web_console/themes.py
+msgid "font"
+msgstr "písmo"
 
 #: modules/web_console/tier_commands.py
 msgid "for browser tests: {setting}={value}"
@@ -3358,10 +3378,6 @@ msgstr "zatiaľ sa nič neskopírovalo: išlo o plán"
 msgid "nothing found for {query}"
 msgstr "pre {query} sa nič nenašlo"
 
-#: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
-msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock alebo --undock"
-
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
 msgstr "niet čo opravovať: rootless nástroj má id, ktoré potrebuje"
@@ -3435,8 +3451,8 @@ msgid "open {url} and paste the text of {path}"
 msgstr "otvorte {url} a vložte text zo {path}"
 
 #: modules/web_console/module.py
-msgid "opened the web console in your browser"
-msgstr "webová konzola sa otvorila v prehliadači"
+msgid "opened the page in your browser"
+msgstr "stránka sa otvorila v prehliadači"
 
 #: cli/users_list.py
 msgid "opens"
@@ -3726,6 +3742,10 @@ msgstr "uložené; na prejavenie treba reštart"
 msgid "say what happened: kdx wiki log update \"what changed\""
 msgstr "povedzte, čo sa stalo: kdx wiki log update \"čo sa zmenilo\""
 
+#: modules/web_console/front.py
+msgid "say which page of yours opens instead: {command}"
+msgstr "určte, ktorá vaša stránka sa má otvoriť namiesto nej: {command}"
+
 #: cli/commands.py
 msgid "scheduled tasks"
 msgstr "naplánované úlohy"
@@ -3930,6 +3950,10 @@ msgstr "úloha {id} znova zaradená do frontu"
 msgid "terminal: kdx status --target http://HOST:18123 --token TOKEN"
 msgstr "terminál: kdx status --target http://HOST:18123 --token TOKEN"
 
+#: modules/web_console/themes.py
+msgid "text size"
+msgstr "veľkosť textu"
+
 #: cli/proposal.py
 msgid "the GitHub CLI (gh) is not installed; nothing was sent"
 msgstr "GitHub CLI (gh) nie je nainštalované; nič sa neodoslalo"
@@ -3945,6 +3969,10 @@ msgstr "šasi tieto súbory iba číta a žiadny neprepisuje"
 #: modules/web_console/users_screen.py
 msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
 msgstr "toto heslo posiela formulár konzoly; v termináli použite 'kdx users add NAME --password' alebo 'kdx users passwd NAME' (skripty: --password-stdin)"
+
+#: modules/web_console/front.py
+msgid "the console is off ({key}: false)"
+msgstr "konzola je vypnutá ({key}: false)"
 
 #: modules/web_console/module.py
 msgid "the control plane is disabled (core.ipc.enabled: false)"
@@ -4590,6 +4618,10 @@ msgstr "{note} akcentová farba je zle viditeľná na: {themes} (treba aspoň 3:
 msgid "{n} pair(s) below {level}"
 msgstr "{n} dvojíc(e) pod {level}"
 
+#: modules/web_console/themes.py
+msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
+msgstr "ručne napísané hodnoty ostanú rovnaké v každej téme ({n}); použite var(--kdx-...)"
+
 #: cli/language.py
 msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"
 msgstr "{origin} má stále prednosť pred kdx.local.yml; nová hodnota platí, až keď ho odstránite"
@@ -4706,11 +4738,17 @@ msgstr "{value} nie je jazyk, do ktorého sa dá prekladať"
 msgid "{verb}; this token is shown only now - hand it over privately"
 msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 
+#~ msgid "A page's file or folder: list its colours outside a :root fallback."
+#~ msgstr "Súbor alebo priečinok stránky: vypíše farby mimo zálohy v :root."
+
 #~ msgid "Address the other device reaches this machine by [127.0.0.1]."
 #~ msgstr "Adresa, na ktorej druhé zariadenie dosiahne tento stroj [127.0.0.1]."
 
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Aplikačná úroveň (react, vue) číta uložené voľby GUI (názvy, skryté panely, poradie, poslednú kartu) a zapisuje zapamätané hodnoty formulárov a pripnuté predvoľby. Premenovanie, skrývanie, poradie a vlastné skratkové tlačidlá sa upravujú vo vstavanej konzole ('kdx ui', Prispôsobiť) alebo cez 'kdx ui prefs patch'; aplikácia ich potom zobrazí."
+
+#~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
+#~ msgstr "Skontroluje kontrast témy alebo súboru témy (--level AAA pre hranicu 7:1), alebo vypíše farby, ktoré má stránka napísané ručne (--page)."
 
 #~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar)."
 #~ msgstr "Skontroluje kontrast témy alebo súboru témy (--level AAA pre hranicu 7:1)."
@@ -4751,8 +4789,14 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 #~ msgid "The recovery phrase 'kdx backup key' showed."
 #~ msgstr "Obnovovacia fráza, ktorú ukázal 'kdx backup key'."
 
+#~ msgid "browser:  open http://HOST:18123/ui/ and paste the token"
+#~ msgstr "prehliadač: otvorte http://HOST:18123/ui/ a vložte token"
+
 #~ msgid "changed"
 #~ msgstr "zmenené"
+
+#~ msgid "every colour of this page follows the theme"
+#~ msgstr "každá farba tejto stránky sa riadi témou"
 
 #~ msgid "keys changed"
 #~ msgstr "zmenené kľúče"
@@ -4769,8 +4813,14 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
 #~ msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon, --split alebo --tabs"
 
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+#~ msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock alebo --undock"
+
 #~ msgid "open this URL; it carries the session token:"
 #~ msgstr "otvor túto adresu; obsahuje token relácie:"
+
+#~ msgid "opened the web console in your browser"
+#~ msgstr "webová konzola sa otvorila v prehliadači"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "package manager úrovne react: npm | bun | pnpm [npm]"

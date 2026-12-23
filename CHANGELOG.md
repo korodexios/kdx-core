@@ -5,6 +5,47 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-23
+
+The data, the look and the console can each be used alone, and a project picks how many menus its
+pages have.
+
+### Added
+
+- `core.ui.frame`: `two` menus (default), `one` with the items as chips above the content, `tabs` with
+  the areas in a row, or `none` for a wall display. The console and the `react` and `vue` templates
+  follow it, without a restart.
+- The second menu hides by itself while it would hold one item and returns with the second one.
+  `core.ui.side_list: always` keeps it for the project, `kdx ui layout set --side-list always` (or the
+  View menu, or Settings) for one person.
+- `core.ui.console: false` turns the console page off. Themes, sign-in, preferences, routes and
+  commands stay; `kdx ui` and the sign-in links open `core.ui.home`. The templates and the seeded page
+  accept a one-time sign-in link themselves.
+- Theme tokens `font`, `font-size`, `btn-radius`, `btn-weight`, `btn-border` and `shadow` beside
+  `radius`. The console and the templates take every corner, text size and shadow from the theme.
+- `GET /api/v1/ui/ui.css`: ready buttons, chips, cards, lists and fields for any page, without a script.
+- `bare = true` on an `embed` panel with `height = "fill"`: no title bar above a page that names itself.
+- `kdx ui theme check --page` also lists corners, text sizes and fonts written by hand.
+- `kdx doctor` warns (`console-frame`) about a `core.ui.frame` or `core.ui.side_list` it does not know.
+
+### Changed
+
+- On a phone the areas are a row above the content instead of a strip of icons on the left, and every
+  button in the top bar is at least 40 px high.
+- An open console asks for the manifest once a minute, so a module loaded meanwhile shows its screens.
+
+### For existing projects
+
+- Raise the cap: `kdx-core>=0.21.0,<0.22`.
+- An area with one screen has no second menu any more. To keep it: `kdx config set core.ui.side_list
+  always`.
+- A project made with `--ui react` or `--ui vue` has its own copy of the template. It works as before;
+  to get the frames and the sign-in link, take `web/src/kdx/`, `web/src/App.*` and `web/src/styles.css`
+  from a fresh `kdx init`.
+- `kdx ui theme check --page --json` has a new list, `shapes`, beside `colors`.
+- Python code that imported console internals: `STATIC_DIR` moved from `web_console.module` to
+  `web_console.front`; `console_url`, `reachable_urls` and `reachable_for` take the page's `path`.
+
 ## [0.20.1] - 2026-12-23
 
 Fixes found while five projects moved to the current core.

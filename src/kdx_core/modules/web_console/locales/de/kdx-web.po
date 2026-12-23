@@ -2180,3 +2180,23 @@ msgstr "nur Anwendung"
 #: users_screen.py
 msgid "application and console"
 msgstr "Anwendung und Konsole"
+
+#: static/shell.html
+msgid "Screens of this area"
+msgstr "Bildschirme dieses Bereichs"
+
+#: static/shell.html
+msgid "Search and settings"
+msgstr "Suche und Einstellungen"
+
+#: static/shell-frame.js
+msgid "This screen"
+msgstr "Dieser Bildschirm"
+
+#: static/shell-settings.js
+msgid "Always show it"
+msgstr "Immer anzeigen"
+
+#: static/shell-settings.js
+msgid "Hide it while it holds one item"
+msgstr "Ausblenden, solange sie einen Eintrag hat"

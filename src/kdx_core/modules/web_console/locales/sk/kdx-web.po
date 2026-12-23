@@ -2180,3 +2180,23 @@ msgstr "len aplikácia"
 #: users_screen.py
 msgid "application and console"
 msgstr "aplikácia a konzola"
+
+#: static/shell.html
+msgid "Screens of this area"
+msgstr "Obrazovky tejto oblasti"
+
+#: static/shell.html
+msgid "Search and settings"
+msgstr "Hľadanie a nastavenia"
+
+#: static/shell-frame.js
+msgid "This screen"
+msgstr "Táto obrazovka"
+
+#: static/shell-settings.js
+msgid "Always show it"
+msgstr "Vždy zobraziť"
+
+#: static/shell-settings.js
+msgid "Hide it while it holds one item"
+msgstr "Skryť, kým má jednu položku"

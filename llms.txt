@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `kdx-core` |
 | Import root | `kdx_core` |
 | Console script | `kdx` |
-| Version | `0.20.1` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.21.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface, cryptography for sealed secrets and backups) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` |
 | Env prefix | `KDX_` |
@@ -597,7 +597,7 @@ and a button, so its own module shows on Home from the first run.
 | `form` | `command`, `args`, `fields` | a form built from the command's declared `CliArgument`s |
 | `actions` | `buttons = [{ id, label, command, args, confirm, danger }]` | buttons that run commands |
 | `settings` | `module = "name"` or `group = "core.log"` | a typed form of the declared config keys (see 8.2) |
-| `embed` | `src = "/player/"`, `height` (120-2000, default 360, or `"fill"`) | a page of a static mount of yours, in a sandboxed same-origin iframe (see below) |
+| `embed` | `src = "/player/"`, `height` (120-2000, default 360, or `"fill"`), `bare = true` with `"fill"`: no title bar | a page of a static mount of yours, in a sandboxed same-origin iframe (see below) |
 
 An `embed` panel needs a mount registered with `context.register_static_dir(prefix, dir,
 embeddable=True)`; without it the browser refuses to frame the page. A mount that holds files
@@ -854,8 +854,8 @@ the route answers `{"<state>": <int>}`),
 declare `[[ui.sections]]` (`id`, `title`, `tree` route, `empty` text: one collapsible tree each
 in the side list), and mark a panel `dock = "bottom"` or `locked = true`. A tree route answers
 `{"nodes": [...]}` built with `kernel/ui_tree.py` (`id`, `label`, `meta`, `state`,
-`has_children`, `opens`); a node with `has_children` is asked again with `?parent=<id>`. A long list ends with a marker node `{"id": "more.100", "label": "Load more (40)", "more": true, "next": "100"}`; the shell shows it as a button and asks the same route again with `?after=<next>`, appending the answer (`page_nodes(items, after=..., size=...)` builds a page and its marker; a page still holds at most 500 nodes). Below 700 px the shell is a phone layout: a bottom bar of areas (System and Settings included), the side list as a page of its own with a back button, theme and language under Settings, targets of at least 40 px. The
-person's window shape lives in prefs `layout` (`sizes`, `hidden`, `ribbon`, `split`, `tabs` - off unless set to `on`, `open`, `area`;
+`has_children`, `opens`); a node with `has_children` is asked again with `?parent=<id>`. A long list ends with a marker node `{"id": "more.100", "label": "Load more (40)", "more": true, "next": "100"}`; the shell shows it as a button and asks the same route again with `?after=<next>`, appending the answer (`page_nodes(items, after=..., size=...)` builds a page and its marker; a page still holds at most 500 nodes). Below 700 px the shell is a phone layout: the areas are one row above the content (System and Settings included), the side list slides over the screen and has a back button, theme and language are under Settings, targets are at least 40 px high. The
+person's window shape lives in prefs `layout` (`sizes`, `hidden`, `ribbon`, `split`, `tabs` - off unless set to `on`, `side_list`, `open`, `area`;
 `kdx ui layout show|set|reset`). Colours are one token set: `GET /api/v1/ui/theme` returns the
 active theme's tokens and a `:root` rule with `--kdx-*` variables plus the older aliases
 (`--fg`, `--muted`, `--acc` ...); a theme is a `.css` or `.json` file in `<root>/themes/` or
@@ -869,6 +869,35 @@ from the `kdx-web` catalogue, in the person's chosen language, else a `core.loca
 someone set, else the browser's language (`docs/TRANSLATING.md`). The core names no project: a project adapts the shell
 through its own `[ui]`, themes and layout.
 
+**How many menus.** `core.ui.frame` is the project's choice, for the console and for the `react` and
+`vue` tiers alike (the manifest carries it as `frame`; `menusOf()` in `web/src/kdx/frame.ts` holds
+the rules). It applies without a restart:
+
+| `core.ui.frame` | Areas | Items of the area | Good for |
+| --- | --- | --- | --- |
+| `two` (default) | a menu on the left | a second menu beside it | many areas with many screens |
+| `one` | a menu on the left | chips above the content | a few screens in each area |
+| `tabs` | a row above the content | chips under it | few areas, wide tables |
+| `none` | - | - | one screen over the whole window, a wall display; the button in the corner opens the search, which leads everywhere |
+
+- The second menu hides by itself while it would hold one item and returns with the second one, also
+  when a module brings it while the page is open. `core.ui.side_list: always` keeps it for the
+  project; a person decides for themselves in the View menu, in Settings or with
+  `kdx ui layout set --side-list always|auto`.
+- In `one` and `tabs` an area with trees (`[[ui.sections]]`) or more than ten screens keeps the list.
+- On a phone every frame has the row of areas above the content, `none` too.
+- `bare = true` on an `embed` panel with `height = "fill"` drops the title bar above a page that names
+  itself; its buttons move to the View menu.
+
+**Three layers, each usable alone.** 1. The data: routes, commands, events, sign-in. 2. The look:
+`theme.css` and `ui.css`, plain stylesheets for any page. 3. The console, the window drawn from the
+manifest. `core.ui.console: false` turns off the third: `/ui/` answers `404`, `kdx ui` and the sign-in
+links open the page of `core.ui.home`, and themes, sign-in, preferences, routes and commands stay as
+they are. The templates of `kdx init --ui` sign people in by themselves; a page of yours trades the
+code of a `#login=<code>` address with `POST /api/v1/ui/login`. The first account comes from
+`kdx users add NAME --role admin --password`. It is a switch for the page, not a lock: who may read the
+status, the logs and the configuration is `core.ui.console_role`.
+
 **Themes for your own page.** A page follows the theme with one line in its `<head>`, no script,
 colours before the first paint, also before anybody signed in:
 
@@ -876,8 +905,8 @@ colours before the first paint, also before anybody signed in:
 <link rel="stylesheet" href="/api/v1/ui/theme.css">
 ```
 
-`GET /api/v1/ui/theme.css` is the signed-in person's theme, else the project's. It holds colours
-only and is never kept by a shared cache. Built in are `graphite`, `light`, `contrast`, `amber` and
+`GET /api/v1/ui/theme.css` is the signed-in person's theme, else the project's. It holds the
+tokens only and is never kept by a shared cache. Built in are `graphite`, `light`, `contrast`, `amber` and
 `amber-light` (neutral grey that does not tint pictures, amber accent).
 
 - The project's own pair: `modules.web_console.theme` (dark systems, default `graphite`) and
@@ -885,10 +914,17 @@ only and is never kept by a shared cache. Built in are `graphite`, `light`, `con
 - Tokens: `bg`, `panel`, `sel`, `text`, `muted`, `line`, `accent`, `on-accent`, `ok`, `waiting`,
   `warning`, `error`, `running`. Optional in a theme file, always present in the stylesheet:
   `raise` (a surface above a panel), `love` (a favourite), `veil` (behind a dialog, may be
-  see-through) and `radius` (a length up to `48px` or `3rem`).
+  see-through), `radius` (a length up to `48px` or `3rem`), `font`, `font-size`, `btn-radius`,
+  `btn-weight`, `btn-border` and `shadow`. The console, the templates and `ui.css` take every corner,
+  text size and shadow from these, so one theme file changes the whole look.
+- `<link rel="stylesheet" href="/api/v1/ui/ui.css">` after it brings ready parts for any page, no script:
+  `kdx-page`, `kdx-btn` (`-main`, `-danger`), `kdx-chip` (`-ok`, `-waiting`, `-warning`, `-error`,
+  `-running`), `kdx-card`, `kdx-raised`, `kdx-list` with `kdx-row`, `kdx-bar` with `kdx-grow`,
+  `kdx-field`, `kdx-muted`.
 - Write `var(--kdx-accent, #a78bfa)`, with a fallback, never a colour of your own. A page with its
   own names maps them once: `--accent: var(--kdx-accent, #f2a950)`.
-- `kdx ui theme check --page web/src` lists the colours a page still writes by hand. It is a note,
+- `kdx ui theme check --page web/src` lists the colours, corners, text sizes and fonts a page still
+  writes by hand. It is a note,
   not an error: a chart or a print sheet may need its own.
 
 ## 9. Configuration Precedence and Discovery
