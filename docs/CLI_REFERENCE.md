@@ -453,11 +453,32 @@ kdx backup plan | run | retention | configure   # dry-run, execute, ask what ret
 kdx mcp serve | tools | config            # MCP server for AI agents (see below)
 kdx webhooks list | test                  # outbound webhook targets (see below)
 kdx metrics [--json | --prometheus]       # measurements (see below)
+kdx updates check | show [--json]         # is there a newer version of this application?
 kdx wiki init | new | ingest | log | index | check | export   # the project wiki (see below)
 ```
 
 Each is registered by its module through `register_cli`, so argparse and the wizard
 both know about them.
+
+**A newer version of the application.** `updates` is off until a source is set in `kdx.yml`:
+
+```yaml
+core: {project: {version: "1.3.2"}}      # what runs here; without it (or core.distribution) nothing is compared
+modules:
+  updates:
+    source: owner/name                   # a GitHub repository: the tag of its latest release;
+                                         # or an address that answers {"version": "1.4.0", "notes": URL}
+    every: 1d                            # default; at least 1h; off: only with 'kdx updates check'
+    command: update                      # the application's own command that updates it (optional)
+```
+
+A newer version is noted by `kdx doctor`, shown in an area **Updates** of the console with a card on
+Home, a waiting bubble and, with `command`, an **Update now** button (second click), and announced once
+as the event `updates.available` (a webhook target can listen to it). The core never downloads or
+replaces anything. The request says nothing about the installation and follows no redirect; without an
+answer nothing is reported and the next hour tries again. A private repository needs a token that may
+read it: `kdx config set modules.updates.token --stdin`; it goes to `api.github.com` alone. A changed
+source or pace needs a restart.
 
 `backup_engine` reads three clock knobs, each opt-in and each reported by `kdx doctor`:
 `modules.backup_engine.schedule_interval` copies on the chassis clock (task `auto_sweep`),
@@ -1313,6 +1334,8 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx wiki check` | `--record`, `--json` |
 | `kdx wiki export` | `DIR`, `--namespace`, `--prefix`, `--format`, `--dry-run`, `--internal`, `--json` |
 | `kdx module-reload` | `NAME`, `--cascade`, `--json` |
+| `kdx updates check` | `--json` |
+| `kdx updates show` | `--json` |
 <!-- commands:end -->
 
 ## Every core setting

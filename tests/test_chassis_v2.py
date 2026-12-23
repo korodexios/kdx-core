@@ -479,6 +479,7 @@ def test_commands_exist_without_a_cli_surface(project_root: Path) -> None:
             "webhooks",
             "wiki",
             "module-reload",
+            "updates",
         ]
         result = chassis.dispatch_rpc("heartbeat status")
         assert result["exit_code"] == 0

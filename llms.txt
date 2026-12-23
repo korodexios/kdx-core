@@ -431,7 +431,7 @@ self.bus.unsubscribe(sub)
 `init`, `status`, `reload`, `rpc`, `modules`, `module`, `config`, `run`, `contracts`, `wizard`,
 `tls`, `users`, `audit`, `jobs`, `events`, `stop`, `service`, `locale`, `playbook`,
 `conventions`, `brief`, `proposal`, `reset`, `txn`, `limiter`, `agents`. The built-in modules
-own `system`, `queue`, `heartbeat`, `backup`, `ui`, `metrics`, `mcp`, `webhooks`, `wiki`. A module that claims any of them (or a name
+own `system`, `queue`, `heartbeat`, `backup`, `ui`, `metrics`, `mcp`, `updates`, `webhooks`, `wiki`. A module that claims any of them (or a name
 another module already claimed) is a **collision**: every `kdx` command except `kdx doctor`
 fails at once, naming both owners, and `kdx doctor` lists them under `cli-collision` (the report
 key is `cli.collisions`). Pick another name; the full current list is `kdx --help`.

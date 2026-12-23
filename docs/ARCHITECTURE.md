@@ -138,6 +138,7 @@ cannot order.
 | `GET /metrics` | Prometheus text format (`?format=json` for JSON) - module `metrics` |
 | `POST /api/v1/mcp` | Model Context Protocol (Streamable HTTP) for AI agents - module `mcp` |
 | `GET /api/v1/ws` | WebSocket: subscribe to events, run commands, publish - module `realtime` |
+| `GET /api/v1/updates` | the installed and the newest version of the application - module `updates` |
 | `POST /api/v1/webhooks/inbound` | an automation publishes `inbound.<event>` - module `webhooks` |
 | `GET/POST /api/v1/<module>` | whatever the modules declare through `ipc_routes()` |
 | `GET/HEAD /<prefix>/<file>` | static files a module mounts with `static_dirs()` |

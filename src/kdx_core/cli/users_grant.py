@@ -20,7 +20,7 @@ def grant_commands(
         metavar="RIGHT",
         nargs="+",
         choices=RIGHTS,
-        help=f"What to read: {', '.join(RIGHTS)}.",
+        help="What to read: status, logs, metrics or config.",
     )
     return (
         CliCommand(
