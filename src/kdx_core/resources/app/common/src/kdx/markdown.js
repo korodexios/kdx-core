@@ -306,7 +306,8 @@
     }
   }
 
-  function draw(text) {
+  // *title* stands above the text already: a first heading that repeats it is left out
+  function draw(text, title = "") {
     const whole = String(text === null || text === undefined ? "" : text).replace(/\r\n?/g, "\n").replace(/\t/g, "    ");
     const made = document.createDocumentFragment();
     blocks(made, whole.slice(0, LONGEST).split("\n"), 1);
@@ -315,6 +316,8 @@
       rest.textContent = whole.slice(LONGEST);
       made.append(rest);
     }
+    const first = made.firstElementChild;
+    if (title && first && /^H\d$/.test(first.tagName) && first.textContent.trim() === title.trim()) first.remove();
     return made;
   }
 

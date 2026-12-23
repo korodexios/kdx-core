@@ -34,6 +34,8 @@
 .reader-warning b { color: var(--kdx-warning); }
 .reader .rd-btn.reader-back { display: none; }
 
+.reader mark { border-radius: 3px; background: color-mix(in srgb, var(--kdx-accent) 28%, transparent); color: inherit; }
+
 /* a state is a word; the colour only repeats it */
 .reader-state { font-size: .86em; }
 .reader-state.state-ok { color: var(--kdx-ok); }

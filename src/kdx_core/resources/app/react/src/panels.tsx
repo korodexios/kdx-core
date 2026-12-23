@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 
-import { api, argvFrom, dig, onTopics, runCommand, serveEmbed } from "./kdx";
+import { api, argvFrom, askedIn, dig, lastQuestion, onTopics, runCommand, serveEmbed } from "./kdx";
 import type { ButtonSpec, OverviewData, PanelType, RunData } from "./kdx";
 import { BUILTIN } from "./builtin";
 import type { FrameProps } from "./builtin";
@@ -159,6 +159,20 @@ function ReaderPanel(props: PanelProps) {
   return <Reader {...props} data={data} error={error} reload={() => setRound((n) => n + 1)} Form={FormPanel} />;
 }
 
+// the reader whose list answers a question (kernel/ui_search.py)
+function SearchPanel(props: PanelProps) {
+  const { module, panel } = props;
+  const here = `${module}/${panel.id}`;
+  const [round, setRound] = useState(0);
+  const [question, setQuestion] = useState(() => lastQuestion.get(here) ?? "");
+  const { data, error } = useSource(askedIn(panel.source ?? "", question), panel.path ?? "", panel.refresh, panel.refresh_on, round);
+  const ask = (next: string) => {
+    lastQuestion.set(here, next);
+    setQuestion(next);
+  };
+  return <Reader {...props} data={data} error={error} reload={() => setRound((n) => n + 1)} question={question} ask={ask} Form={FormPanel} />;
+}
+
 // Every panel type has a drawing: a type added to the contract fails the type check here.
 const GENERIC: Record<PanelType, ComponentType<PanelProps>> = {
   table: TablePanel,
@@ -173,6 +187,7 @@ const GENERIC: Record<PanelType, ComponentType<PanelProps>> = {
   run: RunPanel,
   reader: ReaderPanel,
   pages: ReaderPanel,
+  search: SearchPanel,
 };
 
 // The app's own screens (Home, Settings) beside the generic drawing of every panel type.

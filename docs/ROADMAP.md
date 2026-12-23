@@ -227,6 +227,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 90 | `v0.21.0`: the data, the look and the console can each be used alone (`core.ui.console`, `ui.css`, theme tokens for the font, corners, buttons and shadow); a project picks how many menus its pages have (`core.ui.frame`), and the second one hides while it would hold one item | **delivered** |
 | 91 | `v0.21.1`: a changed setting keeps the comments of `kdx.local.yml`; the control plane comes back after a full disk; a deadline for request bodies; `kdx service uninstall` of nothing changes nothing | **delivered** |
 | 92 | `v0.22.0`: Home says first what needs a person; the `overview` screen; a project puts a screen of its own first on Home (`core.ui.console_home`); `kdx guide` prints the core's contract and command reference from the installed package; the `reader` and `run` screens, tables that sort and draw small charts, settings that list what changed; the templates draw what the console draws; `kdx ui pair`, the `updates` module, one right to read (`kdx users grant`), sealed secrets that move; counted sentences in every language | **delivered** |
+| 93 | `v0.23.0`: the `pages` screen (pages under pages, the path, previous and next) and the `search` screen (one field, the matching passage), both declared by a module and drawn by the console and the templates | **delivered** |
 
 ## Next
 

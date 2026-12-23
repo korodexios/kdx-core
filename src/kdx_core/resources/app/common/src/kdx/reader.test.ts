@@ -38,9 +38,9 @@ test("one answer is the main one, a dangerous one stands apart, `when` leaves so
 });
 
 test("the text comes as a word or with its kind and a warning", () => {
-  expect(textOf(panel, "# Hi")).toEqual({ text: "# Hi", kind: "markdown", warning: "" });
-  expect(textOf(panel, { text: "Hi", kind: "text", warning: "Old." })).toEqual({ text: "Hi", kind: "text", warning: "Old." });
-  expect(textOf(panel, { text: null, kind: "html" })).toEqual({ text: "", kind: "text", warning: "" });
+  expect(textOf(panel, "# Hi")).toEqual({ text: "# Hi", kind: "markdown", warning: "", title: "" });
+  expect(textOf(panel, { text: "Hi", kind: "text", warning: "Old.", title: "" })).toEqual({ text: "Hi", kind: "text", warning: "Old.", title: "" });
+  expect(textOf(panel, { text: null, kind: "html" })).toEqual({ text: "", kind: "text", warning: "", title: "" });
 });
 
 test("the open item is part of the address", () => {

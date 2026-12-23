@@ -5,6 +5,26 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-23
+
+Two more screens a project only declares: pages in a structure, and a search.
+
+### Added
+
+- The panel type `pages`: a handbook or a wiki as pages under pages. The list folds, the path stands above the
+  text, previous and next below it. `kdx_core.kernel.ui_pages` builds and checks the answer of its route.
+- The panel type `search`: one field, results while a person writes, with the matching passage and the words
+  marked. `kdx_core.kernel.ui_search.find_in` looks in the texts of a module; case and accents do not matter.
+- Both are in the console and in the `react` and `vue` templates, on a phone as two screens with a way back.
+- `document(text, title=...)` names a text opened by its address; `kdxMarkdown.draw(text, title)` and `markdown(text,
+  title)` of `client.js` leave out a first heading that repeats the title.
+- `scripts/pages_check.py` and `scripts/search_check.py` go through both screens in a browser.
+
+### Fixed
+
+- A text of a `reader` that begins with its own title showed it twice.
+- `scripts/cli-walkthrough.sh` counted the examples of `kdx users grant` and `revoke` as failures.
+
 ## [0.22.0] - 2026-12-23
 
 Screens a project only declares: Home that says what needs a person, an overview, a reader, a running job.

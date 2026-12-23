@@ -14,6 +14,7 @@ export * from "./pages";
 export * from "./reader";
 export * from "./rowactions";
 export * from "./run";
+export * from "./search";
 export * from "./statelook";
 export * from "./states";
 export * from "./technical";

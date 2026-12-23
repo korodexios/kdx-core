@@ -2325,3 +2325,18 @@ msgstr "Ďalšia alebo predošlá položka tam, kde sa čítajú texty"
 
 msgid "no answer, trying again"
 msgstr "žiadna odpoveď, skúšam znova"
+
+msgid "Pages under {title}"
+msgstr "Stránky pod: {title}"
+
+msgid "Where this page is"
+msgstr "Kde je táto stránka"
+
+msgid "Before and after this page"
+msgstr "Pred touto stránkou a za ňou"
+
+msgid "Previous"
+msgstr "Predchádzajúca"
+
+msgid "What do you look for?"
+msgstr "Čo hľadáte?"

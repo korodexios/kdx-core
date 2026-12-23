@@ -102,8 +102,13 @@ def items_payload(items: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     return {DEFAULT_PATH: rows}
 
 
-def document(text: str, *, kind: str = "markdown", warning: str = "") -> dict[str, Any]:
-    """Return the text of one item; *warning* stands above it, before a person decides."""
+def document(
+    text: str, *, kind: str = "markdown", warning: str = "", title: str = ""
+) -> dict[str, Any]:
+    """Return the text of one item; *warning* stands above it, before a person decides.
+
+    *title* names an item that is opened by its address and is not in the list (``search``).
+    """
     if kind not in KINDS:
         raise ReaderError(f"kind {kind!r} is not one of {', '.join(KINDS)}")
     if len(text) > MAX_TEXT:
@@ -111,6 +116,8 @@ def document(text: str, *, kind: str = "markdown", warning: str = "") -> dict[st
     found: dict[str, Any] = {"text": text, "kind": kind}
     if warning:
         found["warning"] = _line(warning, "the warning")
+    if title:
+        found["title"] = _line(title, "the title")
     return found
 
 

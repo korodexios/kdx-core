@@ -26,6 +26,7 @@ import shutil
 import signal
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +48,8 @@ requires_core = ">=0.1"
 title = "Desk"
 icon = "document"
 order = 10
-
+"""
+PANEL = """
 [[ui.panels]]
 id = "handbook"
 type = "pages"
@@ -104,6 +106,7 @@ class Desk(Module):
 MODULE = Desk()
 '''
 SEEN = "(title) => document.querySelector('.reader-page h2')?.textContent === title"
+Parts = tuple[Callable[["Handbook"], None], ...]
 SCREENS = (("desk", 1440, 900, "dark"), ("phone", 390, 780, "light"))
 
 
@@ -177,7 +180,8 @@ def going(screen: Handbook) -> None:
     screen.expect(screen.rows() == ["Skleník"], f"the filter looks everywhere {screen.rows()}")
 
 
-def look(report: Report, browser: Any, url: str, base: str, home: Path, out: Path) -> None:
+def look(report: Report, browser: Any, where: tuple[str, str, Path, Path], parts: Parts) -> None:
+    url, base, home, out = where
     for mode, width, height, scheme in SCREENS:
         context = browser.new_context(
             viewport={"width": width, "height": height}, color_scheme=scheme
@@ -189,15 +193,16 @@ def look(report: Report, browser: Any, url: str, base: str, home: Path, out: Pat
         page.wait_for_function("() => document.getElementById('token-gate').hidden")
         name = "app" if base != url else "console"
         screen = Handbook(report, page, base, f"{name} {mode} {scheme}", out)
-        structure(screen)
-        going(screen)
+        for part in parts:
+            part(screen)
         report.expect(not errors, f"{screen.where}: no error in the page {errors[:2]}")
         context.close()
 
 
-def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
-    parser.add_argument("--out", type=Path, default=Path("pages-check-out"))
+def check(argv: list[str], doc: str, name: str, panel: str, module: str, parts: Parts) -> int:
+    """Start a project with *module* and go through *parts* on every screen."""
+    parser = argparse.ArgumentParser(description=doc.split("\n", 1)[0])
+    parser.add_argument("--out", type=Path, default=Path(f"{name}-check-out"))
     parser.add_argument("--app", type=Path, help="a built page (its dist folder) to check as well")
     parser.add_argument("--chromium", default=os.environ.get("KDX_CHROMIUM", "/usr/bin/chromium"))
     args = parser.parse_args(argv)
@@ -205,14 +210,14 @@ def main(argv: list[str]) -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
     report = Report()
-    home = Path(tempfile.mkdtemp(prefix="kdx-pages-check-"))
+    home = Path(tempfile.mkdtemp(prefix=f"kdx-{name}-check-"))
     folder = home / "extra/desk"
     folder.mkdir(parents=True)
     if args.app:
         shutil.copytree(args.app, folder / "dist")
     (folder / "__init__.py").write_text("")
-    (folder / "module.py").write_text(MODULE, encoding="utf-8")
-    (folder / "kdx_module.toml").write_text(TOML, encoding="utf-8")
+    (folder / "module.py").write_text(module, encoding="utf-8")
+    (folder / "kdx_module.toml").write_text(TOML + panel, encoding="utf-8")
     daemon, url = run_daemon(home)
     try:
         if not wait_for(url, 90):
@@ -224,7 +229,7 @@ def main(argv: list[str]) -> int:
                 executable_path=args.chromium, args=["--no-sandbox"]
             )
             base = url.replace("/ui/", "/app/") if args.app else url
-            look(report, browser, url, base, home, args.out)
+            look(report, browser, (url, base, home, args.out), parts)
             browser.close()
     finally:
         os.killpg(daemon.pid, signal.SIGTERM)
@@ -233,6 +238,10 @@ def main(argv: list[str]) -> int:
     problems = len(report.problems)
     print(f"[{'✓' if not problems else '✗'}] {problems} problem(s); screenshots in {args.out}")
     return 1 if problems else 0
+
+
+def main(argv: list[str]) -> int:
+    return check(argv, __doc__ or "", "pages", PANEL, MODULE, (structure, going))
 
 
 if __name__ == "__main__":

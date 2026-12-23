@@ -116,6 +116,7 @@ refusal_of() {
     "kdx jobs show job-3"*|"kdx jobs cancel job-3"*) echo "job-3 is an invented id" ;;
     "kdx queue show 7"*|"kdx queue cancel 7"*|"kdx queue retry 7"*) echo "task 7 is an invented id" ;;
     "kdx rpc --follow backup run -- --source D:/photos"*) echo "D:/photos is an invented folder" ;;
+    "kdx users grant watch "*|"kdx users revoke watch "*) echo "'watch' is an invented account" ;;
     "kdx config set"*" --stdin") echo "the value comes from a pipe; here there is none" ;;
   esac
 }

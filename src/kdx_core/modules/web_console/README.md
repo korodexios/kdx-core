@@ -31,7 +31,8 @@ of its own. Built-in; discovered from `kdx_core/modules/web_console/`.
   declares in its `[ui]` table (or `Module.ui_spec()`), validated by
   `kernel/ui_manifest.py`; `static/modules.js` draws one tab per module (table, keyvalue,
   log, text, form, actions panels) with no per-module code; `static/shell-reader.js` draws the
-  `reader` type (a list beside the whole text, `kernel/ui_reader.py`). Bad panels are dropped and
+  `reader` type (a list beside the whole text, `kernel/ui_reader.py`), with `static/shell-pages.js`
+  for `pages` (`kernel/ui_pages.py`) and `static/shell-search.js` for `search` (`kernel/ui_search.py`). Bad panels are dropped and
   listed under `issues`.
 - Preferences: `GET|PUT|PATCH|DELETE /api/v1/ui/prefs` keeps the caller's own choices
   (rename/hide/reorder, own shortcut buttons, remembered and pinned form values, last tab) in

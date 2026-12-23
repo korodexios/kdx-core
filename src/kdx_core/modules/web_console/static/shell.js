@@ -928,7 +928,7 @@
     // a bare page names itself: its title is only read out, its buttons are in the View menu
     surface.append(tab.panel.bare ? el("h1", { class: "sr-only", ...name })
       : el("div", { class: "title-row" }, [el("h1", name), el("span", { class: "pins" }, screenButtons(tab))])); // the card carries the help
-    surface.classList.toggle("filled", ["reader", "pages"].includes(tab.panel.type) || (tab.panel.type === "embed" && tab.panel.height === "fill")); // the page is the screen
+    surface.classList.toggle("filled", ["reader", "pages", "search"].includes(tab.panel.type) || (tab.panel.type === "embed" && tab.panel.height === "fill")); // the page is the screen
     const card = panelCard(tab.panel, area, timers);
     card.classList.add("solo"); // the title above names it; the card keeps only its help and body
     surface.append(card);

@@ -66,7 +66,7 @@ def declare(raw: Mapping[str, Any], panel: dict[str, Any], build: Any, ident: st
     return True
 
 
-TYPES = {"reader": ui_reader.declare, "pages": declare}
-"""Both screens made of a list and a text."""
+TYPES = {**dict.fromkeys(("reader", "search"), ui_reader.declare), "pages": declare}
+"""The screens made of a list and a text; ``search`` is described in :mod:`.ui_search`."""
 
 __all__ = ["ReaderError", "document", "page", "pages_payload"]

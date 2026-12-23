@@ -44,8 +44,10 @@
   const stateNode = (state) => el("span", { class: `reader-state state-${state}` }, [K.rows.stateWord(state)]);
   const timeOf = (reader, row) => { const at = column(reader, row, "at"); return word(at) ? K.fmtTime(at) : ""; };
   const inPages = (reader) => reader.panel.type === "pages"; // pages under pages (shell-pages.js)
+  const isSearch = (reader) => reader.panel.type === "search"; // its list answers a question (shell-search.js)
   const isNarrow = (reader) => reader.root.clientWidth <= NARROW;
-  const find = (reader, key) => reader.rows.find((row) => keyOf(reader, row) === key);
+  // a search opens a page by its address before anything was asked
+  const find = (reader, key) => reader.rows.find((row) => keyOf(reader, row) === key) || (isSearch(reader) && key ? { [reader.panel.item.key]: key } : undefined);
 
   function skeleton(content, panel, area) {
     const filter = el("input", { type: "search", placeholder: t("Filter the list"), "aria-label": t("Filter the list") });
@@ -64,7 +66,8 @@
       el("div", { class: "reader-side" }, [problem, top, list]), el("div", { class: "reader-main" }, [scroll, bar])]);
     const reader = { panel, area, content, root: el("div", { class: "reader" }, [body]), body, filter, count, top, list, problem, page, scroll, answers, form, runs, output, bar,
       rows: [], key: "", limit: PAGE, text: "", offers: "", at: 0, busy: false, asking: false, turn: 0 };
-    filter.addEventListener("input", () => { reader.limit = PAGE; drawList(reader); });
+    if (isSearch(reader)) K.search.field(reader, () => { reader.limit = PAGE; askAgain(reader); });
+    else filter.addEventListener("input", () => { reader.limit = PAGE; drawList(reader); });
     content.replaceChildren(reader.root);
     content.reader = reader;
     shown.add(reader);
@@ -75,7 +78,7 @@
 
   function filtered(reader) {
     const wanted = flat(reader.filter.value.trim());
-    if (!wanted) return reader.rows;
+    if (!wanted || isSearch(reader)) return reader.rows;
     return reader.rows.filter((row) => flat(["title", "note", "by", "state"].map((name) => word(column(reader, row, name))).join("\n")).includes(wanted));
   }
 
@@ -85,7 +88,7 @@
     const about = [word(column(reader, row, "by")), timeOf(reader, row)].filter(Boolean).join(" · ");
     const note = word(column(reader, row, "note"));
     const button = el("button", { type: "button", class: "reader-row", "aria-current": key === reader.key ? "true" : null, onclick: () => open(reader, key, { push: true, focus: true }) }, [
-      el("b", { plain: titleOf(reader, row) }), about ? el("small", { plain: about }) : null, note ? el("small", { class: "reader-note", plain: note }) : null,
+      el("b", {}, seen(reader, titleOf(reader, row))), about ? el("small", { plain: about }) : null, note ? el("small", { class: "reader-note" }, seen(reader, note)) : null,
       state ? stateNode(state) : null].filter(Boolean));
     if (!inPages(reader) || reader.filter.value.trim()) return el("li", { "data-row-key": key }, [button]);
     const line = el("li", { "data-row-key": key, class: "reader-page-row" }, [K.pages.branchNode(reader, key, titleOf(reader, row), () => drawList(reader)), button]);
@@ -93,13 +96,15 @@
     return line;
   }
 
+  const seen = (reader, text) => (isSearch(reader) ? K.search.marked(text, K.search.questionOf(reader)) : [text]);
+
   function drawList(reader) {
     const filtering = Boolean(reader.filter.value.trim());
     const rows = inPages(reader) && !filtering ? K.pages.visible(reader, (row) => keyOf(reader, row)) : filtered(reader);
     const at = rows.findIndex((row) => keyOf(reader, row) === reader.key);
     if (at >= reader.limit) reader.limit = at + PAGE;
-    reader.top.hidden = !filtering && reader.rows.length < FILTER_FROM;
-    reader.count.textContent = filtering ? tf("{shown} of {count}", { shown: rows.length, count: reader.rows.length }) : "";
+    reader.top.hidden = !isSearch(reader) && !filtering && reader.rows.length < FILTER_FROM;
+    reader.count.textContent = filtering && !isSearch(reader) ? tf("{shown} of {count}", { shown: rows.length, count: reader.rows.length }) : "";
     const nodes = rows.slice(0, reader.limit).map((row) => rowNode(reader, row));
     if (rows.length > reader.limit) nodes.push(el("li", {}, [el("button", { type: "button", class: "reader-row", text: "Show more", onclick: () => { reader.limit += PAGE; drawList(reader); } })]));
     if (!rows.length) nodes.push(el("li", {}, [el("p", { class: "reader-empty", plain: filtering ? t("Nothing in the list matches.") : (reader.panel.empty || t("Nothing to show.")) })]));
@@ -139,11 +144,11 @@
     if (row && isNarrow(reader)) row.querySelector(".reader-row").focus();
   }
 
-  function head(reader, row) {
+  function head(reader, row, named) {
     const state = stateOf(reader, row);
     const about = [word(column(reader, row, "by")), timeOf(reader, row)].filter(Boolean).join(" · ");
     const path = inPages(reader) ? K.pages.pathNode(reader, keyOf(reader, row), (item) => titleOf(reader, item), (key) => open(reader, key, { push: true, focus: true })) : null;
-    return [backButton(reader), ...(path ? [path] : []), el("h2", { tabindex: "-1", plain: titleOf(reader, row) }),
+    return [backButton(reader), ...(path ? [path] : []), el("h2", { tabindex: "-1", plain: named || titleOf(reader, row) }),
       el("p", { class: "reader-about" }, [about ? el("span", { plain: about }) : null, state ? stateNode(state) : null].filter(Boolean))];
   }
 
@@ -151,13 +156,13 @@
   async function readText(reader, row) {
     const found = dig(await api(K.fillRow(reader.panel.detail.source, row, true)), reader.panel.detail.path);
     const answer = found !== null && typeof found === "object" ? found : { text: found };
-    return { text: word(answer.text), kind: answer.kind || reader.panel.detail.kind, warning: word(answer.warning) };
+    return { text: word(answer.text), kind: answer.kind || reader.panel.detail.kind, warning: word(answer.warning), title: word(answer.title) };
   }
 
-  function textNodes(answer) {
+  function textNodes(answer, title) {
     const body = el("div", { class: answer.kind === "markdown" ? "md" : "md md-plain" });
     if (!answer.text.trim()) body.append(el("p", { class: "muted", text: "Nothing to show." }));
-    else body.append(answer.kind === "markdown" ? window.kdxMarkdown.draw(answer.text) : answer.text);
+    else body.append(answer.kind === "markdown" ? window.kdxMarkdown.draw(answer.text, title) : answer.text);
     return [answer.warning ? el("p", { class: "reader-warning" }, [el("b", { plain: `${t("Warning")}. ` }), el("span", { plain: answer.warning })]) : null, body].filter(Boolean);
   }
 
@@ -176,22 +181,23 @@
     if (!row) return;
     if (fresh) { reader.text = ""; reader.page.replaceChildren(...head(reader, row), el("p", { class: "muted", text: "Loading…" })); reader.scroll.scrollTop = 0; }
     let nodes;
-    let seen;
+    let answer;
+    let read;
     try {
-      const answer = await readText(reader, row);
-      seen = JSON.stringify([row, answer, around(reader, row)]);
-      if (seen === reader.text) return;
-      nodes = [...textNodes(answer), ...steps(reader, row)];
+      answer = await readText(reader, row);
+      read = JSON.stringify([row, answer, around(reader, row)]);
+      if (read === reader.text) return;
+      nodes = [...textNodes(answer, answer.title || titleOf(reader, row)), ...steps(reader, row)];
     } catch (error) {
       if (error instanceof K.AuthError) { K.showGate(error.message); return; }
       if (!fresh && reader.text) return; // the text on screen is still right; the next refresh tries again
       nodes = [K.problem(error, () => show(reader, true))];
     }
     if (turn !== reader.turn) return; // another item was opened meanwhile
-    reader.text = seen || "";
+    reader.text = read || "";
     const focused = document.activeElement && document.activeElement.parentNode === reader.page && document.activeElement.tagName === "H2";
     const scrolled = reader.scroll.scrollTop;
-    reader.page.replaceChildren(...head(reader, row), ...nodes);
+    reader.page.replaceChildren(...head(reader, row, answer && answer.title), ...nodes);
     reader.scroll.scrollTop = scrolled;
     if (focused) reader.page.querySelector("h2").focus({ preventScroll: true });
   }
@@ -315,11 +321,22 @@
   // ---- reading again, the address, the keys -------------------------------------------------
 
   async function readList(reader) {
-    const found = dig(await api(reader.panel.source), reader.panel.path);
+    const found = dig(await api(isSearch(reader) ? K.search.sourceOf(reader) : reader.panel.source), reader.panel.path);
     reader.rows = (Array.isArray(found) ? found : []).filter((row) => row !== null && typeof row === "object" && keyOf(reader, row));
     if (inPages(reader)) K.pages.settle(reader, (row) => keyOf(reader, row), (row) => word(dig(row, reader.panel.item.parent)));
     reader.problem.replaceChildren();
     drawList(reader);
+  }
+
+  // the person wrote another question: only the last one draws, and the open page stays
+  async function askAgain(reader) {
+    const question = K.search.questionOf(reader);
+    try { await readList(reader); } catch (error) {
+      if (error instanceof K.AuthError) { K.showGate(error.message); return; }
+      reader.problem.replaceChildren(K.problem(error, () => askAgain(reader)));
+      return;
+    }
+    if (question !== K.search.questionOf(reader)) await askAgain(reader);
   }
 
   async function renderReader(content, panel, area) {
@@ -343,7 +360,7 @@
     const before = last.get(`${reader.area.id}/${reader.panel.id}`);
     const first = reader.rows[0] && keyOf(reader, reader.rows[0]);
     if (wanted) open(reader, wanted);
-    else if (!isNarrow(reader) && first) open(reader, find(reader, before) ? before : first);
+    else if (!isNarrow(reader) && first && !isSearch(reader)) open(reader, find(reader, before) ? before : first);
     else if (!reader.key) note(reader, reader.rows.length ? t("Pick something in the list.") : "");
     if (!wanted && isNarrow(reader)) reader.body.dataset.view = "list";
   }
@@ -368,6 +385,6 @@
   });
 
   // shell.js asks: this screen is on the page and follows the address by itself
-  K.followsAddress = (panel) => ["reader", "pages"].includes(panel.type) && alive().some((reader) => reader.panel === panel && inAddress(reader));
-  K.renderers = Object.assign(K.renderers || {}, { reader: renderReader, pages: renderReader });
+  K.followsAddress = (panel) => ["reader", "pages", "search"].includes(panel.type) && alive().some((reader) => reader.panel === panel && inAddress(reader));
+  K.renderers = Object.assign(K.renderers || {}, { reader: renderReader, pages: renderReader, search: renderReader });
 });

@@ -116,4 +116,4 @@ export async function run(command, args = [], { secrets = {}, onOutput = () => {
 }
 
 /** Markdown as DOM nodes: never HTML of the text, nothing loaded from outside, only http(s) links. */
-export const markdown = (text) => globalThis.kdxMarkdown.draw(text);
+export const markdown = (text, title = "") => globalThis.kdxMarkdown.draw(text, title);

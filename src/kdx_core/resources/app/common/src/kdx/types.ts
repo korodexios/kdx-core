@@ -14,7 +14,8 @@ export type PanelType =
   | "overview"
   | "run"
   | "reader"
-  | "pages";
+  | "pages"
+  | "search";
 export type CellKind = "text" | "chip" | "bytes" | "duration" | "time" | "link" | "code" | "media" | "bar" | "dots" | "markdown";
 export type Scalar = string | number | boolean;
 

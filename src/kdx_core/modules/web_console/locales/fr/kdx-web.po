@@ -2325,3 +2325,18 @@ msgstr "Élément suivant ou précédent là où on lit des textes"
 
 msgid "no answer, trying again"
 msgstr "pas de réponse, nouvel essai"
+
+msgid "Pages under {title}"
+msgstr "Pages sous {title}"
+
+msgid "Where this page is"
+msgstr "Où se trouve cette page"
+
+msgid "Before and after this page"
+msgstr "Avant et après cette page"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "What do you look for?"
+msgstr "Que cherchez-vous ?"

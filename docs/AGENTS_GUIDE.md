@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `kdx-core` |
 | Import root | `kdx_core` |
 | Console script | `kdx` |
-| Version | `0.22.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.23.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface, cryptography for sealed secrets and backups) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` |
 | Env prefix | `KDX_` |
@@ -552,6 +552,7 @@ order = 40                   # lower comes first; ties by module name
 [[ui.panels]]
 id = "tasks"                 # ^[a-z][a-z0-9_-]*$, unique inside the module
 type = "table"              # table | keyvalue | log | text | form | actions | settings | embed | reader
+                            # | pages | search | overview | run
 title = "Latest tasks"
 source = "/api/v1/queue"    # a control-plane route under /api/v1/ (GET)
 path = "tasks"              # dotted key into the JSON answer
@@ -605,6 +606,8 @@ and a button, so its own module shows on Home from the first run.
 | `settings` | `module = "name"` or `group = "core.log"` | a typed form of the declared config keys (see 8.2) |
 | `embed` | `src = "/player/"`, `height` (120-2000, default 360, or `"fill"`), `bare = true` with `"fill"`: no title bar | a page of a static mount of yours, in a sandboxed same-origin iframe (see below) |
 | `reader` | `source`, `path` (default `items`), `item`, `detail`, `empty`, `actions` | a list beside the whole text of the chosen item, its answers in a bar that stays in sight (see below) |
+| `pages` | as `reader`; `item.parent` (default `parent`) | a reader whose list is pages under pages, with the path above the text and previous and next below it |
+| `search` | as `reader`; the route is asked with `?q=` | one field, results with the matching passage, the chosen one beside them |
 
 An `overview` route answers what `kernel/ui_overview.py` builds; a wrong part raises `OverviewError`
 with its name. Bars of one kind share one scale, so 24 GB is twice as long as 12, and every state
@@ -798,6 +801,57 @@ def note(self, request):             # GET /api/v1/desk/note?id=
 - Markdown is drawn from DOM nodes: HTML in the text stays text, no picture is loaded, only `http(s)`
   links work.
 
+**Pages in a structure (`pages`).** A handbook, a wiki, the documents of a project: a reader whose items
+name the page they are under. The list folds like a tree, the path stands above the text, previous and
+next below it in reading order. Everything said about the `reader` holds, `actions` may be left out:
+
+```toml
+[[ui.panels]]
+id = "handbook"
+type = "pages"
+source = "/api/v1/shop/pages"
+detail = { source = "/api/v1/shop/page?id={id}" }
+```
+
+```python
+from kdx_core.kernel.ui_pages import document, page, pages_payload
+
+def pages(self, request):            # GET /api/v1/shop/pages, in reading order
+    return pages_payload([
+        page("pumps", "Pumps"),
+        page("seal", "Change the seal", parent="pumps"),
+    ])
+```
+
+`pages_payload` refuses a parent that is not there and a page under itself. Another column than
+`parent` is named by `item = { parent = "above" }`. Up to 60 pages start unfolded, more start folded.
+This is not the tree of `[[ui.sections]]`: that one belongs to the side list and is read branch by branch.
+
+**One field and results (`search`).** A reader whose list answers a question. The route is asked with
+`?q=` while a person writes, the words are marked in the results, and a result opens beside them:
+
+```toml
+[[ui.panels]]
+id = "find"
+type = "search"
+source = "/api/v1/shop/find"                        # asked with ?q=<what the person wrote>
+detail = { source = "/api/v1/shop/page?id={id}" }
+empty = "Write what you look for"                   # before a question
+```
+
+```python
+from kdx_core.kernel.ui_search import find_in
+
+def find(self, request):             # GET /api/v1/shop/find?q=
+    return find_in(str(request.argument("q") or ""), self.texts())   # {"id", "title", "text"}
+```
+
+- `find_in` wants every word, ignores case and accents, puts matches in the title first and answers the
+  passage around the match, at most 50 results. It reads every text on every question: with thousands of long
+  ones answer from an index of your own, with `items_payload` and the passage in `note`.
+- A link to a result works before anything was asked. `document(text, title="Pumps")` gives it its name.
+- In all three a first Markdown heading that repeats the title is not shown twice.
+
 **A page of your own without a build.** `/api/v1/ui/client.js` is an ES module with what such a page
 needs from the daemon; inside an `embed` panel it does the handshake by itself:
 
@@ -809,7 +863,7 @@ const said = await run("desk decide", ["n1", "yes"]);        // { ok, output }, 
 document.querySelector("main").replaceChildren(markdown("# Hello"));   // DOM nodes, never HTML
 ```
 
-`/api/v1/ui/markdown.js` is the Markdown part alone, a plain script that sets `kdxMarkdown.draw(text)`.
+`/api/v1/ui/markdown.js` is the Markdown part alone, a plain script that sets `kdxMarkdown.draw(text, title)`.
 
 **The selected node.** A panel `source` (and a `detail` source, form `args` or button `args`) may hold `{node}`: the shell fills it with the id of the tree node chosen in the side list (URL-encoded in a route, empty until one is chosen) and draws the panel again when the choice changes, so `source = "/api/v1/kb/list?under={node}"` filters a table by the folder that was clicked. It is the only placeholder a panel `source` may hold.
 

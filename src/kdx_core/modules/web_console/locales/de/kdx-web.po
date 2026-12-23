@@ -2325,3 +2325,18 @@ msgstr "Nächster oder voriger Eintrag, wo Texte gelesen werden"
 
 msgid "no answer, trying again"
 msgstr "keine Antwort, neuer Versuch"
+
+msgid "Pages under {title}"
+msgstr "Seiten unter {title}"
+
+msgid "Where this page is"
+msgstr "Wo diese Seite steht"
+
+msgid "Before and after this page"
+msgstr "Vor und nach dieser Seite"
+
+msgid "Previous"
+msgstr "Zurück"
+
+msgid "What do you look for?"
+msgstr "Wonach suchen Sie?"

@@ -43,6 +43,7 @@ SHELL_SCRIPTS = (
     "shell-address.js",
     "shell-frame.js",
     "shell-pages.js",
+    "shell-search.js",
     "shell-reader.js",
 )
 

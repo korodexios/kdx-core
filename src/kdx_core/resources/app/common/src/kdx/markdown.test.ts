@@ -24,6 +24,12 @@ test.each([
   expect(html(text)).toBe(wanted);
 });
 
+test("a first heading that repeats the title is left out", () => {
+  const box = document.createElement("div");
+  box.append(drawMarkdown("# Pumps\n\nThree.\n\n# Pumps", "Pumps"));
+  expect(box.innerHTML).toBe("<p>Three.</p><h3>Pumps</h3>");
+});
+
 test("a table keeps an escaped bar and scrolls by itself", () => {
   expect(html("| a | b |\n|---|:-:|\n| 1 \\| 2 | **3** |")).toBe(
     '<div class="md-wide" tabindex="0"><table><thead><tr><th>a</th><th>b</th></tr></thead>' +

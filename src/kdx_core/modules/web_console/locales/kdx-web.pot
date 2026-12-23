@@ -2325,3 +2325,18 @@ msgstr ""
 
 msgid "no answer, trying again"
 msgstr ""
+
+msgid "Pages under {title}"
+msgstr ""
+
+msgid "Where this page is"
+msgstr ""
+
+msgid "Before and after this page"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "What do you look for?"
+msgstr ""

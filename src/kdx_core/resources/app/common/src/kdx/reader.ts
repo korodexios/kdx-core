@@ -11,9 +11,9 @@ export type Row = Record<string, unknown>;
 
 const STATES: readonly State[] = ["error", "waiting", "warning", "running", "ok", "done"];
 
-/** The whole text as DOM nodes: never HTML, nothing loaded from outside, only http(s) links. */
-export const drawMarkdown = (text: string): DocumentFragment =>
-  (globalThis as unknown as { kdxMarkdown: { draw(text: string): DocumentFragment } }).kdxMarkdown.draw(text);
+/** The whole text as DOM nodes, without a first heading that repeats *title*: never HTML, nothing loaded from outside, only http(s) links. */
+export const drawMarkdown = (text: string, title = ""): DocumentFragment =>
+  (globalThis as unknown as { kdxMarkdown: { draw(text: string, title: string): DocumentFragment } }).kdxMarkdown.draw(text, title);
 
 const word = (value: unknown): string => (value === null || value === undefined ? "" : String(value));
 
@@ -64,6 +64,7 @@ export interface ReaderText {
   text: string;
   kind: "markdown" | "text";
   warning: string;
+  title: string; // of an item opened by its address
 }
 
 /** The answer of the detail route: the text itself, or { text, kind, warning }. */
@@ -71,7 +72,7 @@ export function textOf(panel: PanelSpec, payload: unknown): ReaderText {
   const found = dig(payload, panel.detail?.path ?? "");
   const answer = (found !== null && typeof found === "object" ? found : { text: found }) as Partial<ReaderText>;
   const kind = answer.kind ?? panel.detail?.kind;
-  return { text: word(answer.text), kind: kind === "markdown" ? kind : "text", warning: word(answer.warning) };
+  return { text: word(answer.text), kind: kind === "markdown" ? kind : "text", warning: word(answer.warning), title: word(answer.title) };
 }
 
 // ---- the address of an item: #/<area>/<panel>/<item> ------------------------------------------

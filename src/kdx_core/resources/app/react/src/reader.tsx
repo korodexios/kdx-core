@@ -2,8 +2,8 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 
 import {
-  answersFor, api, argsFrom, argvFrom, drawMarkdown, field, filledFrom, filtered, firstOpen, formatted, itemInAddress, keyOf, openedByStep,
-  outline, pathTo, runCommand, shownPages, STATE_WORDS, stateOf, textOf, writeItem,
+  answersFor, api, argsFrom, argvFrom, drawMarkdown, field, filledFrom, filtered, firstOpen, formatted, itemInAddress, keyOf, marked, openedByStep,
+  outline, pathTo, PAUSE, runCommand, shownPages, STATE_WORDS, stateOf, textOf, writeItem,
 } from "./kdx";
 import type { PanelSpec, ReaderAction, ReaderText, Row } from "./kdx";
 import type { PanelProps } from "./overrides";
@@ -19,24 +19,32 @@ interface ReaderProps extends PanelProps {
   error?: string;
   /** Read the source again. */
   reload: () => void;
+  /** A search: the question its list answers, and how to ask another. */
+  question?: string;
+  ask?: (question: string) => void;
   Form: ComponentType<PanelProps>;
 }
 
-function Text({ found }: { found: ReaderText }) {
+function Text({ found, title }: { found: ReaderText; title: string }) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.replaceChildren(found.kind === "markdown" ? drawMarkdown(found.text) : found.text), [found]);
+  useEffect(() => box.current?.replaceChildren(found.kind === "markdown" ? drawMarkdown(found.text, title) : found.text), [found, title]);
   return <div ref={box} className={found.kind === "markdown" ? "md" : "md md-plain"} />;
 }
 
+const Marked = ({ text, question }: { text: string; question: string }) =>
+  marked(text, question).map((piece, n) => (piece.hit ? <mark key={n}>{piece.text}</mark> : piece.text));
+
 // A list beside the whole text (kernel/ui_reader.py): the open item is part of the address, the
 // answers stay in the bar under the text, and what happened is said there in words. A "pages" panel
-// (kernel/ui_pages.py) is the same with its list as pages under pages.
-export function Reader({ module, panel, data, error, reload, Form }: ReaderProps) {
+// (kernel/ui_pages.py) is the same with its list as pages under pages; the list
+// of a "search" (kernel/ui_search.py) answers the question in its field.
+export function Reader({ module, panel, data, error, reload, question = "", ask: askFor, Form }: ReaderProps) {
   const t = useT();
   const { commands } = useApp();
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const [filter, setFilter] = useState("");
+  const search = Boolean(askFor);
+  const [filter, setFilter] = useState(question);
   const [limit, setLimit] = useState(PAGE);
   const [key, setKey] = useState(() => itemInAddress(module, panel.id));
   const [view, setView] = useState<"list" | "item">(key ? "item" : "list");
@@ -54,10 +62,11 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
   const rows = pages?.map((item) => item.row) ?? given;
   const structure = filter.trim() ? undefined : pages; // what is filtered is a plain list
   const openBranches = branches ?? new Set(firstOpen(pages ?? []));
-  const matching = structure ? shownPages(structure, openBranches).map((item) => item.row) : filtered(panel, rows, filter);
+  const matching = search ? rows : structure ? shownPages(structure, openBranches).map((item) => item.row) : filtered(panel, rows, filter);
   const path = pathTo(pages ?? [], key);
   const at = rows.findIndex((item) => keyOf(panel, item) === key);
-  const row = at >= 0 ? rows[at] : undefined;
+  // a search opens a page by its address before anything was asked
+  const row = at >= 0 ? rows[at] : search && key ? { [panel.item?.key ?? "id"]: key } : undefined;
   if (at >= 0) place.current = at;
   const next = rows[Math.min(place.current, rows.length - 1)];
   const answers = row ? answersFor(panel, row) : { others: [], danger: [] };
@@ -114,9 +123,15 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
     setBranches(now);
   };
 
+  useEffect(() => {
+    if (!askFor || filter.trim() === question) return;
+    const waiting = window.setTimeout(() => askFor(filter.trim()), PAUSE);
+    return () => window.clearTimeout(waiting);
+  }, [filter, question]);
+
   // with room for both the first item is open at once
   useEffect(() => {
-    if (!key && rows.length && !narrow()) open(keyOf(panel, rows[0]));
+    if (!key && rows.length && !narrow() && !search) open(keyOf(panel, rows[0]));
   }, [data]);
 
   useEffect(() => {
@@ -186,17 +201,18 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
       </button>
     ) : <span />;
 
+  const title = text?.title || (row && words(row, "title")) || key;
   const loading = data === undefined && !error;
   return (
     <div ref={root} className="reader">
       <div className="reader-body" data-view={view}>
         <div className="reader-side">
           {error ? <p className="error reader-empty" role="alert">{error}</p> : null}
-          {filter || rows.length >= FILTER_FROM ? (
+          {search || filter || rows.length >= FILTER_FROM ? (
             <div className="reader-find">
-              <input type="search" placeholder={t("Filter the list")} aria-label={t("Filter the list")} value={filter}
+              <input type="search" placeholder={t(search ? "What do you look for?" : "Filter the list")} aria-label={t(search ? "What do you look for?" : "Filter the list")} value={filter}
                 onChange={(event) => setFilter(event.target.value)} />
-              {filter ? <small role="status">{matching.length} / {rows.length}</small> : null}
+              {filter && !search ? <small role="status">{matching.length} / {rows.length}</small> : null}
             </div>
           ) : null}
           <ul className="reader-list">
@@ -211,9 +227,9 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
                       onClick={() => turnBranch(own)}>{unfolded ? "▾" : "▸"}</button>
                   ) : page ? <span className="reader-branch" /> : null}
                   <button type="button" className="reader-row" aria-current={own === key ? "true" : undefined} onClick={() => open(own, true, true)}>
-                    <b>{words(item, "title") || own}</b>
+                    <b><Marked text={words(item, "title") || own} question={question} /></b>
                     {about(item) ? <small>{about(item)}</small> : null}
-                    {words(item, "note") ? <small className="reader-note">{words(item, "note")}</small> : null}
+                    {words(item, "note") ? <small className="reader-note"><Marked text={words(item, "note")} question={question} /></small> : null}
                     {state(item)}
                   </button>
                 </li>
@@ -243,7 +259,7 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
                       ))}
                     </nav>
                   ) : null}
-                  <h2 ref={heading} tabIndex={-1}>{words(row, "title") || key}</h2>
+                  <h2 ref={heading} tabIndex={-1}>{title}</h2>
                   <p className="reader-about">{about(row) ? <span>{about(row)}</span> : null}{state(row)}</p>
                   {problem ? (
                     <p className="error" role="alert">
@@ -253,7 +269,7 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
                     <>
                       {text.warning ? <p className="reader-warning"><b>{t("Warning")}.</b> {text.warning}</p> : null}
                       {text.text.trim() ? null : <p className="muted">{t("Nothing to show.")}</p>}
-                      <Text found={text} />
+                      <Text found={text} title={title} />
                       {pages && rows.length > 1 ? (
                         <nav className="reader-steps" aria-label={t("Before and after this page")}>
                           {step(rows[at - 1], `‹ ${t("Previous")}`, "rd-before")}

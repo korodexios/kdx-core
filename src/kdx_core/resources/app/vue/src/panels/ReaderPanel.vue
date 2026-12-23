@@ -2,8 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import {
-  answersFor, api, argsFrom, argvFrom, drawMarkdown, field, filledFrom, filtered, firstOpen, itemInAddress, keyOf, openedByStep,
-  outline, pathTo, runCommand, shownPages, STATE_WORDS, stateOf, textOf, writeItem,
+  answersFor, api, argsFrom, argvFrom, askedIn, drawMarkdown, field, filledFrom, filtered, firstOpen, itemInAddress, keyOf, lastQuestion,
+  marked, openedByStep, outline, pathTo, PAUSE, runCommand, shownPages, STATE_WORDS, stateOf, textOf, writeItem,
 } from "../kdx";
 import type { PanelSpec, ReaderAction, ReaderText, Row } from "../kdx";
 import { show, useSource } from "../source";
@@ -12,17 +12,21 @@ import FormPanel from "./FormPanel.vue";
 
 // A list beside the whole text (kernel/ui_reader.py): the open item is part of the address, the
 // answers stay in the bar under the text, and what happened is said there in words. A "pages" panel
-// (kernel/ui_pages.py) is the same with its list as pages under pages.
+// (kernel/ui_pages.py) is the same with its list as pages under pages; the list
+// of a "search" (kernel/ui_search.py) answers the question in its field.
 const props = defineProps<{ module: string; panel: PanelSpec }>();
 const ROOM = 700; // the same breakpoint as reader.css
 const PAGE = 200;
 const FILTER_FROM = 6;
 
-const { data, error, loading, reload } = useSource(() => props.panel);
+const search = props.panel.type === "search";
+const here = `${props.module}/${props.panel.id}`;
+const question = ref((search && lastQuestion.get(here)) || "");
+const { data, error, loading, reload } = useSource(() => (search ? { ...props.panel, source: askedIn(props.panel.source ?? "", question.value) } : props.panel));
 const root = ref<HTMLElement>();
 const heading = ref<HTMLElement>();
 const page = ref<HTMLElement>();
-const filter = ref("");
+const filter = ref(question.value);
 const limit = ref(PAGE);
 const key = ref(itemInAddress(props.module, props.panel.id));
 const view = ref<"list" | "item">(key.value ? "item" : "list");
@@ -38,7 +42,7 @@ const pages = computed(() => (props.panel.type === "pages" ? outline(props.panel
 const rows = computed(() => pages.value?.map((item) => item.row) ?? given.value);
 const branches = ref<Set<string> | null>(null); // null until the first pages arrive
 const matching = computed(() =>
-  pages.value && !filter.value.trim() ? shownPages(pages.value, branches.value ?? new Set()).map((item) => item.row) : filtered(props.panel, rows.value, filter.value),
+  search ? rows.value : pages.value && !filter.value.trim() ? shownPages(pages.value, branches.value ?? new Set()).map((item) => item.row) : filtered(props.panel, rows.value, filter.value),
 );
 const pageOf = (item: Row) => (filter.value.trim() ? undefined : pages.value?.find((found) => found.row === item));
 const path = computed(() => pathTo(pages.value ?? [], key.value));
@@ -52,7 +56,9 @@ function turnBranch(name: string) {
   branches.value = now;
 }
 const reveal = () => { branches.value = new Set([...(branches.value ?? firstOpen(pages.value ?? [])), ...path.value.map((item) => item.key)]); };
-const row = computed(() => rows.value.find((item) => keyOf(props.panel, item) === key.value));
+// a search opens a page by its address before anything was asked
+const row = computed(() => rows.value.find((item) => keyOf(props.panel, item) === key.value) ?? (search && key.value ? { [props.panel.item?.key ?? "id"]: key.value } : undefined));
+const titleNow = computed(() => text.value?.title || (row.value && words(row.value, "title")) || key.value);
 const answers = computed(() => (row.value ? answersFor(props.panel, row.value) : { others: [], danger: [] }));
 const next = computed(() => rows.value[Math.min(place.value, rows.value.length - 1)]);
 const commandOf = (action: ReaderAction) => store.commands.find((item) => item.path === action.command);
@@ -66,6 +72,16 @@ const stateName = (item: Row) => {
   return name && t(STATE_WORDS[name]);
 };
 const narrow = () => (root.value?.clientWidth ?? ROOM + 1) <= ROOM;
+
+let waiting = 0;
+function askSoon() {
+  if (!search) return;
+  window.clearTimeout(waiting);
+  waiting = window.setTimeout(() => {
+    question.value = filter.value.trim();
+    lastQuestion.set(here, question.value);
+  }, PAUSE);
+}
 
 let turn = 0;
 async function read() {
@@ -114,11 +130,11 @@ watch(rows, (now) => {
   const at = now.findIndex((item) => keyOf(props.panel, item) === key.value);
   if (at >= 0) place.value = at;
   if (key.value) void read();
-  else if (now.length && !narrow()) open(keyOf(props.panel, now[0]));
+  else if (now.length && !narrow() && !search) open(keyOf(props.panel, now[0]));
 });
 watch(text, (found) => {
   if (!found) return;
-  void nextTick(() => page.value?.replaceChildren(found.kind === "markdown" ? drawMarkdown(found.text) : found.text));
+  void nextTick(() => page.value?.replaceChildren(found.kind === "markdown" ? drawMarkdown(found.text, titleNow.value) : found.text));
 });
 
 async function answer(action: ReaderAction) {
@@ -171,18 +187,18 @@ onBeforeUnmount(() => {
     <div class="reader-body" :data-view="view">
       <div class="reader-side">
         <p v-if="error" class="error reader-empty" role="alert">{{ error }}</p>
-        <div v-if="filter || rows.length >= FILTER_FROM" class="reader-find">
-          <input v-model="filter" type="search" :placeholder="t('Filter the list')" :aria-label="t('Filter the list')" />
-          <small v-if="filter" role="status">{{ matching.length }} / {{ rows.length }}</small>
+        <div v-if="search || filter || rows.length >= FILTER_FROM" class="reader-find">
+          <input v-model="filter" type="search" :placeholder="t(search ? 'What do you look for?' : 'Filter the list')" :aria-label="t(search ? 'What do you look for?' : 'Filter the list')" @input="askSoon" />
+          <small v-if="filter && !search" role="status">{{ matching.length }} / {{ rows.length }}</small>
         </div>
         <ul class="reader-list">
           <li v-for="item in matching.slice(0, limit)" :key="keyOf(panel, item)" :class="{ 'reader-page-row': pageOf(item) }" :style="{ paddingLeft: pageOf(item) && `${Math.min(6, pageOf(item)!.depth) * 16}px` }">
             <button v-if="pageOf(item)?.branch" type="button" class="reader-branch" :aria-expanded="branches?.has(keyOf(panel, item)) ?? false" :aria-label="t('Pages under {title}').replace('{title}', words(item, 'title'))" @click="turnBranch(keyOf(panel, item))">{{ branches?.has(keyOf(panel, item)) ? "▾" : "▸" }}</button>
             <span v-else-if="pageOf(item)" class="reader-branch" />
             <button type="button" class="reader-row" :aria-current="keyOf(panel, item) === key ? 'true' : undefined" @click="open(keyOf(panel, item), true, true)">
-              <b>{{ words(item, "title") || keyOf(panel, item) }}</b>
+              <b><component :is="piece.hit ? 'mark' : 'span'" v-for="(piece, n) in marked(words(item, 'title') || keyOf(panel, item), search ? question : '')" :key="n">{{ piece.text }}</component></b>
               <small v-if="about(item)">{{ about(item) }}</small>
-              <small v-if="words(item, 'note')" class="reader-note">{{ words(item, "note") }}</small>
+              <small v-if="words(item, 'note')" class="reader-note"><component :is="piece.hit ? 'mark' : 'span'" v-for="(piece, n) in marked(words(item, 'note'), search ? question : '')" :key="n">{{ piece.text }}</component></small>
               <span v-if="stateOf(panel, item)" :class="`reader-state state-${stateOf(panel, item)}`">● {{ stateName(item) }}</span>
             </button>
           </li>
@@ -200,7 +216,7 @@ onBeforeUnmount(() => {
               <nav v-if="path.length" class="reader-path" :aria-label="t('Where this page is')">
                 <template v-for="item in path" :key="item.key"><button type="button" class="reader-link" @click="open(item.key, true, true)">{{ words(item.row, "title") }}</button><span aria-hidden="true">/</span></template>
               </nav>
-              <h2 ref="heading" tabindex="-1">{{ words(row, "title") || key }}</h2>
+              <h2 ref="heading" tabindex="-1">{{ titleNow }}</h2>
               <p class="reader-about">
                 <span v-if="about(row)">{{ about(row) }}</span>
                 <span v-if="stateOf(panel, row)" :class="`reader-state state-${stateOf(panel, row)}`">● {{ stateName(row) }}</span>
