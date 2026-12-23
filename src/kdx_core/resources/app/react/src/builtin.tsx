@@ -5,6 +5,7 @@ import { HOME, SETTINGS, applyLook, contrast, loadTheme, locales, moveArea, upTi
 import type { Area, Status } from "./kdx";
 import { HomeNow } from "./overview";
 import { useApp, useT } from "./state";
+import { StateLook } from "./statelook";
 
 // The app's own screens: Home (what needs the person, their pinned screens) and Settings
 // (Appearance, Menu). They read and write the same /api/v1/ui/prefs as the built-in shell and
@@ -146,6 +147,7 @@ function AppearancePanel() {
       </div>
       {problem ? <p className="error">{problem}</p> : null}
       <p className="muted">{t("Same in a terminal:")} <code>kdx ui theme set NAME · kdx ui look --accent #5b3fd1 --density compact · kdx locale set sk</code></p>
+      <StateLook />
     </>
   );
 }

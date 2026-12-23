@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from "vue";
 import { applyLook, contrast, loadTheme, locales } from "../kdx";
 import type { Area, PanelSpec, Status } from "../kdx";
 import { save, store, t } from "../state";
+import StateLook from "./StateLook.vue";
 
 // Theme, accent colour, density, text size, language and ribbon labels: the same preferences
 // the built-in shell and 'kdx ui look' / 'kdx ui theme set' / 'kdx locale set' change.
@@ -85,4 +86,5 @@ const weak = computed(() => {
   </div>
   <p v-if="problem" class="error">{{ problem }}</p>
   <p class="muted">{{ t("Same in a terminal:") }} <code>kdx ui theme set NAME · kdx ui look --accent #5b3fd1 --density compact · kdx locale set sk</code></p>
+  <StateLook />
 </template>
