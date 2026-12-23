@@ -262,9 +262,11 @@
       K.applyLayout();
       renderLayout(content);
     } });
-    K.keepFocus(content, () => content.replaceChildren(el("div", { class: "row" }, panes), ...sizes, reset,
+    const list = select("side-list", [["auto", t("Hide it while it holds one item")], ["always", t("Always show it")]],
+      K.menus.kept() ? "always" : "auto", (value) => { K.saveLayout({ side_list: value }); K.applyLayout(); });
+    K.keepFocus(content, () => content.replaceChildren(el("div", { class: "row" }, panes), row("Side list", "side-list", list), ...sizes, reset,
       el("p", { class: "muted", text: "Drag a splitter, or focus it and use the arrow keys." }),
-      terminal("kdx ui layout show | set --hide inspector --side 300 | reset")));
+      terminal("kdx ui layout show | set --hide inspector --side-list always | reset")));
   }
 
   // ---- Account: change your own password (shown for stored users; the owner token has none) ----

@@ -73,7 +73,9 @@
     const tabs = el("input", { type: "checkbox", id: "view-tabs" });
     tabs.checked = K.tabsOn();
     tabs.addEventListener("change", () => K.setTabs(tabs.checked ? "on" : "off"));
+    const bare = state.tabs.find((tab) => tab.key === state.active && tab.panel.bare);
     box.replaceChildren(
+      ...(bare ? [el("fieldset", { class: "menu-group" }, [el("legend", { text: "This screen" }), ...K.screenButtons(bare)])] : []),
       el("fieldset", { class: "menu-group" }, [el("legend", { text: "Show" }), ...panes,
         el("label", { class: "inline", title: "Keep each opened screen as a tab; off: one screen at a time" }, [tabs, el("span", { text: "Tabs" })]), focus]),
       ...(K.narrow() ? [] : [select("view-split", t("Split view"), [["off", t("Off")], ["vertical", t("Side by side")], ["horizontal", t("Stacked")]],

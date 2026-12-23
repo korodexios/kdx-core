@@ -11,6 +11,8 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from ..config.ui_fields import SIDE_LISTS
+
 
 class PrefsError(ValueError):
     """The preferences sent in were not acceptable; the message says what to fix."""
@@ -22,6 +24,13 @@ RIBBON_MODES = ("icons", "labels")
 SPLIT_MODES = ("off", "vertical", "horizontal")
 TAB_MODES = ("off", "on")
 """Open screens as tabs: off (the default) shows one screen per area, picked in the side list."""
+MODES = {
+    "ribbon": RIBBON_MODES,
+    "split": SPLIT_MODES,
+    "tabs": TAB_MODES,
+    "side_list": SIDE_LISTS,
+}
+"""The layout choices that are one word of a few."""
 LAYOUT_KEYS = (
     "sizes",
     "hidden",
@@ -29,6 +38,7 @@ LAYOUT_KEYS = (
     "ribbon",
     "split",
     "tabs",
+    "side_list",
     "open",
     "area",
     "favorites",
@@ -183,7 +193,7 @@ def validate_layout(value: Any) -> dict[str, Any]:
         if not isinstance(shown, list | tuple) or any(item not in AUTO_PANES for item in shown):
             raise PrefsError(f"layout.shown must be a list of: {', '.join(AUTO_PANES)}")
         result["shown"] = [pane for pane in AUTO_PANES if pane in shown]
-    for name, modes in (("ribbon", RIBBON_MODES), ("split", SPLIT_MODES), ("tabs", TAB_MODES)):
+    for name, modes in MODES.items():
         if value.get(name) not in (None, ""):
             result[name] = _mode(value[name], f"layout.{name}", modes)
     if value.get("open") not in (None, []):

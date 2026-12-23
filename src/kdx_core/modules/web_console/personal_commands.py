@@ -20,6 +20,7 @@ from ...kernel.ui_personal import (
     AUTO_PANES,
     DENSITIES,
     FONT_SIZES,
+    MODES,
     PANE_LIMITS,
     PANES,
     RIBBON_MODES,
@@ -138,14 +139,12 @@ class Personal:
         undocked = {str(d) for d in request.option("undock") or ()}
         if request.option("dock") or undocked:
             change["docked"] = [d for d in dict.fromkeys(docked) if d not in undocked]
-        for name in ("ribbon", "split", "tabs"):
+        for name in MODES:
             if request.option(name):
                 change[name] = str(request.option(name))
         if not change:
-            write_line(
-                f"{TAG_ERROR} nothing to change: give --side, --bottom, --inspector, "
-                "--hide, --show, --ribbon, --split, --tabs, --dock or --undock"
-            )
+            choices = ", ".join(arg.flags[0] for arg in LAYOUT_ARGS)
+            write_line(f"{TAG_ERROR} nothing to change: give one of {choices}")
             return int(ExitCode.USAGE_ERROR)
         prefs = self._patch(request, {"layout": change})
         return int(ExitCode.USAGE_ERROR) if prefs is None else self._done(request, prefs["layout"])

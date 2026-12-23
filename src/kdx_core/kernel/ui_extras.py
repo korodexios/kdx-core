@@ -111,6 +111,7 @@ PANEL_KEYS = (
     "group",
     "src",
     "height",
+    "bare",
 )
 _IDENT = re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
 _PATH = re.compile(r"^[A-Za-z0-9_.\-]{0,128}$")

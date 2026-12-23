@@ -282,6 +282,7 @@
   // turned them on (layout.shown): then they stay, and an empty one says how to fill it
   const AUTO = { bottom: "no-dock", inspector: "no-inspect" };
   function paneVisible(pane) {
+    if (pane === "side") return K.menus.shape() !== ""; // the list, or the chips in its place
     if (hidden().includes(pane)) return false;
     return !AUTO[pane] || (layout().shown || []).includes(pane) || !$("app").classList.contains(AUTO[pane]);
   }
@@ -344,7 +345,7 @@
     Object.keys(LIMITS).forEach((key) => root.style.setProperty(VARS[key], `${sizeOf(key)}px`));
     const off = hidden();
     $("ribbon").hidden = off.includes("ribbon");
-    $("side").hidden = $("split-side").hidden = off.includes("side");
+    K.menus.apply();
     $("bottom").hidden = $("split-bottom").hidden = off.includes("bottom");
     $("inspector").hidden = $("split-inspector").hidden = off.includes("inspector");
     Object.keys(AUTO).forEach((pane) => $("app").classList.toggle(`keep-${pane}`, (layout().shown || []).includes(pane)));
@@ -361,7 +362,8 @@
   }
 
   function togglePane(pane) {
-    if (pane === "side" && narrow()) { $("app").classList.toggle("hide-side"); return; }
+    if (pane === "side" && narrow() && !$("side").hidden) { $("app").classList.toggle("hide-side"); return; }
+    if (pane === "side") { K.menus.toggle(); return; }
     if (pane === "inspector" && window.matchMedia("(max-width: 1099px)").matches) { $("app").classList.toggle("show-inspector"); return; }
     if (pane === "split") {
       const order = ["off", "vertical", "horizontal"];
@@ -642,6 +644,7 @@
     const keep = document.activeElement && document.activeElement.classList.contains("side-filter");
     keepFocus(body, () => body.replaceChildren(...(parts.length ? parts : [el("div", { class: "side-note", text: "This area declares nothing to list." })])));
     if (keep) { const box = body.querySelector(".side-filter"); if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }
+    K.menus.apply();
   }
 
   // a long list (every command, say) gets a filter box on top; what was typed is kept per area
@@ -914,12 +917,17 @@
     const tab = state.tabs.find((t) => t.key === key);
     if (!tab) { surface.append(el("p", { class: "empty", text: "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code." })); return; }
     const area = areas().find((a) => a.id === tab.area);
-    surface.append(el("div", { class: "title-row" }, [el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title }), el("span", { class: "pins" }, [ownPage(tab.panel), pinButton(tab), tab.area === "home" ? null : dockButton(tab)].filter(Boolean))])); // the card carries the help
+    const name = { [tab.panel.plainTitle ? "plain" : "text"]: tab.title };
+    // a bare page names itself: its title is only read out, its buttons are in the View menu
+    surface.append(tab.panel.bare ? el("h1", { class: "sr-only", ...name })
+      : el("div", { class: "title-row" }, [el("h1", name), el("span", { class: "pins" }, screenButtons(tab))])); // the card carries the help
     surface.classList.toggle("filled", tab.panel.type === "embed" && tab.panel.height === "fill"); // the page is the screen
     const card = panelCard(tab.panel, area, timers);
     card.classList.add("solo"); // the title above names it; the card keeps only its help and body
     surface.append(card);
   }
+
+  const screenButtons = (tab) => [ownPage(tab.panel), pinButton(tab), tab.area === "home" ? null : dockButton(tab)].filter(Boolean);
 
   // a framed page has an address of its own: a plain link, so it opens in a new tab without the console
   function ownPage(panel) {
@@ -1824,7 +1832,7 @@
   Object.assign(K, {
     state, el, t, tf, tm, api, call, toast, keepFocus, fmt, icon, ICONS, can, armed, go, pairList, valueNode, dig, fillRow, nodeId, cellNode, renderTable, renderInspector,
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
-    areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
+    areas, currentArea, openPanel, openPalette, screenButtons, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, changeList, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
     applyLook, contrast, renderRibbon, renderSide, $, togglePane, paneVisible, setSplit, setHidden, hidden, splitMode, PANES, languages,
     setLocale, showGate, refreshStatus, saved, selectArea, tabsOn, setTabs, closeGroup, shownTabs, onLayout: [], onStatus: [],

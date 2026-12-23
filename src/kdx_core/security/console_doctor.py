@@ -4,7 +4,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..config.ui_fields import CONSOLE_ROLE_KEY, CONSOLE_ROLES, HOME_KEY, home_problem
+from ..config.ui_fields import (
+    CONSOLE_ROLE_KEY,
+    CONSOLE_ROLES,
+    FRAME_KEY,
+    FRAMES,
+    HOME_KEY,
+    SIDE_LIST_KEY,
+    SIDE_LISTS,
+    home_problem,
+)
 from ..kernel.console_access import OPEN_ROLE, console_role
 from ..kernel.diagnostics import DiagnosticCheck, DiagnosticSeverity, diagnostic_check
 from ..kernel.ipc_hosts import is_loopback_host
@@ -43,6 +52,11 @@ def console_checks(config: Any, users: Any) -> list[DiagnosticCheck]:
         )
     if problem := home_problem(config.get(HOME_KEY, "")):
         checks.append(_warn("console-home", problem, f"kdx config set {HOME_KEY} /app/"))
+    for key, words in ((FRAME_KEY, FRAMES), (SIDE_LIST_KEY, SIDE_LISTS)):
+        if (word := config.get(key, words[0])) not in words:
+            choices = ", ".join(words)
+            message = f"{key} {word!r} is none of {choices}; pages use {words[0]!r}"
+            checks.append(_warn("console-frame", message, f"kdx config set {key} {words[0]}"))
     people = [
         user.name
         for user in (users.users() if users is not None else [])

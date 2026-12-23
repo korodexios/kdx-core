@@ -4,7 +4,7 @@
 // formatters. The built-in shell (kdx ui) reads the same preferences, so a choice made in one
 // front end shows in the other.
 import { api, dig } from "./api";
-import type { CardSpec, ModuleSpec, Overlay, PanelSpec, Prefs, State } from "./types";
+import type { CardSpec, Frame, ModuleSpec, Overlay, PanelSpec, Prefs, State } from "./types";
 
 export const HOME = "home";
 export const SETTINGS = "settings";
@@ -74,6 +74,29 @@ export function visibleAreas(declared: Area[], prefs: Prefs): Area[] {
     ...area,
     panels: overlay(area.panels, (panel) => prefs.panels[`${area.id}.${panel.id}`] ?? {}, () => false),
   }));
+}
+
+/** What the page draws beside the areas: the second menu ("list"), "chips" above the content, or "". */
+export interface Menus {
+  kind: Frame["kind"];
+  items: "list" | "chips" | "";
+}
+
+const CHIPS_AT_MOST = 10; // a longer list stays a list: chips would hide more than they show
+
+/**
+ * How many menus the page has, by the rules of the built-in shell (core.ui.frame). The second
+ * menu hides while it would hold one item; the person (layout.side_list), else the project
+ * (core.ui.side_list), may keep it. On a phone a project without menus gets the row of areas.
+ */
+export function menusOf(area: Area | undefined, layout: Partial<Prefs["layout"]>, frame: Frame | undefined, phone = false): Menus {
+  const wanted = frame?.kind ?? "two";
+  const kind = wanted === "none" && phone ? "one" : wanted;
+  if (kind === "none" || !area) return { kind, items: "" };
+  if ((layout.side_list ?? frame?.side_list) === "always") return { kind, items: "list" };
+  const count = area.panels.length;
+  if (count < 2) return { kind, items: "" };
+  return { kind, items: kind === "two" || count > CHIPS_AT_MOST ? "list" : "chips" };
 }
 
 /** Where the app opens: the deep link, else settings.start_area ("last" = where it was left). */

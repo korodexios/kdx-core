@@ -2,7 +2,8 @@
 
 The declaration is data (``src``, ``height``). ``height`` is a number of pixels, or ``"fill"``:
 the page then takes the whole main area, without a card around it, and follows the window. Beside
-its title the shell also links the page itself (*Open on its own*, in a new tab). The shell
+its title the shell also links the page itself (*Open on its own*, in a new tab). With
+``bare = true`` a filling page has no title bar; its buttons are in the View menu. The shell
 draws a sandboxed same-origin iframe and hands the session over by ``postMessage``, never in
 the URL. A mount is framable only when its module registered it with ``embeddable=True``.
 
@@ -76,6 +77,8 @@ def declare(raw: Mapping[str, Any], panel: dict[str, Any], build: Any, ident: st
     panel["src"] = src
     if height == HEIGHT_FILL:
         panel["height"] = HEIGHT_FILL
+        if raw.get("bare") is True:  # the page names itself: no title bar above it
+            panel["bare"] = True
         return True
     number = height if isinstance(height, int) and not isinstance(height, bool) else HEIGHT_DEFAULT
     panel["height"] = min(HEIGHT_MAX, max(HEIGHT_MIN, number))

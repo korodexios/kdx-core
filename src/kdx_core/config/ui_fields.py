@@ -17,6 +17,12 @@ CONSOLE_ROLES = ("viewer", "contributor", "operator", "admin")
 CONSOLE_KEY = "core.ui.console"
 CONSOLE_PAGE = "/ui/"
 HOME_KEY = "core.ui.home"
+FRAME_KEY = "core.ui.frame"
+FRAMES = ("two", "one", "tabs", "none")
+"""How many menus a page has: areas and their items, areas only, areas in a row, none."""
+SIDE_LIST_KEY = "core.ui.side_list"
+SIDE_LISTS = ("auto", "always")
+"""``auto``: the second menu hides while it would hold one item."""
 SHOW_FIELDS_KEY = "core.ui.show_fields"
 MAX_SHOW_FIELDS = 200
 MAX_SHOW_FIELD_LENGTH = 160
@@ -36,6 +42,15 @@ def home_problem(value: Any) -> str:
     if text and (climbs or not _HOME.match(text)):
         return f"{HOME_KEY}: {text[:60]!r} is not a page of this daemon such as '/app/'"
     return ""
+
+
+def frame_of(config: Any) -> dict[str, str]:
+    """Return the frame a page draws; a word that is none of the known ones reads as the default."""
+    kind, side_list = config.get(FRAME_KEY, FRAMES[0]), config.get(SIDE_LIST_KEY, SIDE_LISTS[0])
+    return {
+        "kind": kind if kind in FRAMES else FRAMES[0],
+        "side_list": side_list if side_list in SIDE_LISTS else SIDE_LISTS[0],
+    }
 
 
 def console_on(config: Any) -> bool:

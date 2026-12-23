@@ -106,6 +106,13 @@ export interface Manifest {
   locale: string;
   modules: ModuleSpec[];
   issues: { module: string; panel?: string; message: string }[];
+  /** How many menus the project wants (core.ui.frame, core.ui.side_list). */
+  frame?: Frame;
+}
+
+export interface Frame {
+  kind: "two" | "one" | "tabs" | "none";
+  side_list: "auto" | "always";
 }
 
 export interface Overlay {
@@ -129,7 +136,7 @@ export interface Prefs {
     start_area?: string;
   };
   /** The window shape the built-in shell keeps; the app reads ribbon, favorites and area. */
-  layout: { ribbon?: "icons" | "labels"; favorites?: string[]; area?: string; [key: string]: unknown };
+  layout: { ribbon?: "icons" | "labels"; side_list?: "auto" | "always"; favorites?: string[]; area?: string; [key: string]: unknown };
 }
 
 export interface CliArgSpec {

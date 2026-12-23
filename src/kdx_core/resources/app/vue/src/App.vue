@@ -9,6 +9,7 @@ import {
   headed,
   loadTheme,
   manifest as loadManifest,
+  menusOf,
   readRoute,
   signOut,
   startArea,
@@ -92,10 +93,12 @@ onMounted(() => {
   void load();
   timer = window.setInterval(refreshStatus, STATUS_MS);
   window.addEventListener("hashchange", onHash);
+  phone?.addEventListener("change", onWidth);
 });
 onBeforeUnmount(() => {
   window.clearInterval(timer);
   window.removeEventListener("hashchange", onHash);
+  phone?.removeEventListener("change", onWidth);
 });
 watch(locale, (code) => {
   void loadMessages(code);
@@ -114,7 +117,12 @@ const areas = computed<Area[]>(() => visibleAreas(declaredAreas(manifest.value?.
 const area = computed(() => areas.value.find((item) => item.id === where.area) ?? areas.value[0]);
 const panel = computed(() => area.value?.panels.find((item) => item.id === where.panel) ?? area.value?.panels[0]);
 const labels = computed(() => store.prefs.layout.ribbon !== "icons");
-const narrow = () => window.matchMedia?.("(max-width: 699px)").matches ?? false;
+const phone = window.matchMedia?.("(max-width: 699px)");
+const onPhone = ref(phone?.matches ?? false);
+const narrow = () => onPhone.value;
+const onWidth = () => (onPhone.value = phone?.matches ?? false);
+// one menu or two, a row of areas, or none: the project says it (core.ui.frame)
+const menus = computed(() => menusOf(area.value, store.prefs.layout, manifest.value?.frame, onPhone.value));
 
 // open where the person wants once both the manifest and their choices are in
 watch([manifest, () => store.ready], () => {
@@ -155,9 +163,9 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
 
 <template>
   <SignIn v-if="locked" @done="signedIn" />
-  <div v-else :key="session" class="shell">
+  <div v-else :key="session" class="shell" :data-frame="menus.kind">
     <header class="topbar">
-      <button type="button" class="narrow-only" :aria-label="t('Show the side list')" @click="sideOpen = !sideOpen">≡</button>
+      <button v-if="menus.items === 'list'" type="button" class="narrow-only" :aria-label="t('Show the side list')" @click="sideOpen = !sideOpen">≡</button>
       <button type="button" class="brand" :title="t('Go to Home')" @click="go(areas[0]?.id ?? 'home')">@TITLE@</button>
       <span class="crumbs">{{ area?.title }}<template v-if="panel && area && area.panels.length > 1"> / {{ panel.title }}</template></span>
       <span class="grow"></span>
@@ -186,7 +194,7 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
           </button>
         </template>
       </nav>
-      <aside v-if="area" class="side" :class="{ closed: !sideOpen }" :aria-label="t('Side list')">
+      <aside v-if="area && menus.items === 'list'" class="side" :class="{ closed: !sideOpen }" :aria-label="t('Side list')">
         <h2>{{ area.title }}</h2>
         <template v-for="group in headed(area.panels)" :key="group.heading">
           <h3 v-if="group.heading" class="side-heading">{{ group.heading }}</h3>
@@ -206,6 +214,20 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
         <p v-if="!area.panels.length" class="muted">{{ t("This area declares nothing to list.") }}</p>
       </aside>
       <main @click="sideOpen = false">
+        <nav v-if="area && menus.items === 'chips'" class="chips" :aria-label="t('Screens of this area')">
+          <button
+            v-for="item in area.panels"
+            :key="item.id"
+            type="button"
+            class="chip-item"
+            :data-panel="item.id"
+            :title="item.help || undefined"
+            :aria-current="item.id === panel?.id ? 'page' : undefined"
+            @click="pick(item.id)"
+          >
+            {{ item.title }}
+          </button>
+        </nav>
         <template v-if="area && panel && !(closed && area.id === 'home')">
           <h1>{{ panel.title }}</h1>
           <PanelCard :key="`${area.id}.${panel.id}`" :module="area.id" :panel="panel" :status="status" :areas="areas" solo @go="go" />

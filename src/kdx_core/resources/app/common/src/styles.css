@@ -121,12 +121,24 @@ form.card { display: grid; gap: 0.5rem; max-width: 24rem; }
 /* framed by the console (an embed panel): it already draws the name and the status bar */
 :root.framed .brand, :root.framed .statusbar { display: none; }
 
-/* a phone: the areas strip keeps its icons, the screen list sits above the screen */
+/* how many menus (core.ui.frame): chips in place of the second one, or no menu at all */
+.chips { display: flex; gap: 6px; margin: 0 0 16px; overflow-x: auto; }
+.chip-item { flex: none; border-radius: 999px; }
+.chip-item[aria-current="page"] { background: var(--kdx-sel); border-color: var(--kdx-accent); color: var(--kdx-accent); }
+.shell[data-frame="none"] :is(.topbar, .ribbon, .statusbar) { display: none; }
+/* the areas in a row above the content: the frame "tabs" */
+.shell[data-frame="tabs"] .body { flex-wrap: wrap; align-content: flex-start; }
+.shell[data-frame="tabs"] .ribbon { flex: 0 0 100%; flex-direction: row; max-width: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--kdx-line); }
+.shell[data-frame="tabs"] .ribbon-item { flex: none; }
+.shell[data-frame="tabs"] :is(.side, main) { height: calc(100% - 49px); }
+
+/* a phone: the same row in every frame, the screen list slides over the screen */
 @media (max-width: 699px) {
-  .ribbon, .ribbon.labels { width: 48px; min-width: 0; }
-  .ribbon .label { display: none; }
-  .body { flex-direction: row; }
-  .side { position: absolute; left: 48px; top: 44px; bottom: 0; width: min(280px, calc(100% - 72px)); z-index: 3; box-shadow: 8px 0 24px var(--kdx-shadow); }
+  .shell .body { flex-direction: column; flex-wrap: nowrap; position: relative; }
+  .shell .ribbon, .shell .ribbon.labels { flex: none; flex-direction: row; width: auto; min-width: 0; max-width: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--kdx-line); }
+  .shell .ribbon-item { flex: none; }
+  .shell main { height: auto; min-height: 0; }
+  .shell .side { height: auto; position: absolute; left: 0; top: 53px; bottom: 0; width: min(300px, calc(100% - 48px)); z-index: 3; box-shadow: 8px 0 24px var(--kdx-shadow); }
   .side.closed { display: none; }
   main { padding: 12px; }
   .statusbar { display: none; }

@@ -73,7 +73,9 @@ test("draws the frame: Home first, a module area with its screen, the status bar
   fireEvent.click(container.querySelector('[data-area="demo"]') as HTMLElement);
   expect(await screen.findByText("alpha")).toBeInTheDocument();
   expect(screen.getByText("beta")).toBeInTheDocument();
-  expect(container.querySelector('[data-panel="rows"]')).toHaveAttribute("aria-current", "page");
+  // one screen in the area: no second menu that would hold a single line
+  expect(container.querySelector("aside.side")).toBeNull();
+  expect(container.querySelector("main h1")).toHaveTextContent("Rows");
   expect(window.location.hash).toBe("#/demo/rows");
 });
 

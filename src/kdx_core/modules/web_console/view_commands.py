@@ -1,4 +1,4 @@
-"""``kdx ui layout set --panel AREA/PANEL --highlight on --sort waiting_first``.
+"""``kdx ui layout set --side-list always`` and ``--panel AREA/PANEL --sort waiting_first``.
 
 The terminal twin of the "View" menu above a table that declares ``status``: the same two
 choices, kept per person per panel under ``layout.views``.
@@ -8,11 +8,18 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...config.ui_fields import SIDE_LISTS
 from ...kernel.cli_contract import CliArgument, CliRequest
 from ...kernel.i18n import N_
 from ...kernel.ui_status_view import SORTS, panel_id
 
 VIEW_ARGS = (
+    CliArgument(
+        ("--side-list",),
+        dest="side_list",
+        choices=SIDE_LISTS,
+        help=N_("Second menu: hidden while it holds one item (auto), or always there."),
+    ),
     CliArgument(
         ("--panel",),
         dest="panel",

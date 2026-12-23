@@ -47,7 +47,7 @@ FILES: dict[str, int] = {
     "modules/mcp_server/module.py": 660,
     "modules/system_info/module.py": 501,
     "modules/web_console/module.py": 710,
-    "modules/web_console/personal_commands.py": 418,
+    "modules/web_console/personal_commands.py": 417,
     "modules/webhooks/module.py": 513,
     "modules/wiki/module.py": 830,
     "modules/wiki/pages.py": 537,

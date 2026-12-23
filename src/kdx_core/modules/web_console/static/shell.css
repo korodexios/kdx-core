@@ -606,3 +606,45 @@ td.cell-fit { white-space: nowrap; } /* a size, a length, a time: one line */
 /* signed in, but the console is for a higher role */
 a.gate-submit { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 #gate-closed-title:focus { outline: none; } /* focused by the page, to be read out */
+
+/* how many menus (core.ui.frame; shell-menus.js): chips in place of the second one */
+.chips { flex: none; display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; scrollbar-width: thin; background: var(--kdx-panel); border-bottom: 1px solid var(--kdx-line); }
+.chip-item { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border: 1px solid var(--kdx-line); border-radius: 999px; background: transparent; color: var(--kdx-text); white-space: nowrap; }
+.chip-item:hover { background: var(--kdx-sel); }
+.chip-item[aria-current="page"] { background: var(--kdx-sel); border-color: var(--kdx-accent); color: var(--kdx-accent); }
+.chip-item .bubbles { margin: 0 -6px 0 0; }
+
+/* the areas in a row above the content: the frame "tabs", and every frame on a phone */
+.app.areas-row .body { display: grid; grid-template: auto minmax(0, 1fr) / auto auto minmax(0, 1fr) auto auto; }
+.app.areas-row .ribbon {
+  grid-area: 1 / 1 / 2 / -1; flex-direction: row; width: auto; min-width: 0; max-width: none; padding: 4px 8px;
+  overflow-x: auto; scrollbar-width: none; border-right: 0; border-bottom: 1px solid var(--kdx-line);
+}
+.app.areas-row .ribbon::-webkit-scrollbar { display: none; }
+.app.areas-row .ribbon-item { flex: none; gap: 8px; }
+.app.areas-row .ribbon.labels .ribbon-item span.label { display: inline; }
+.app.areas-row .ribbon-item.expand { display: none; }
+.app.areas-row .bubble.on-ribbon { position: static; }
+.app.areas-row .side { grid-area: 2 / 1; }
+.app.areas-row #split-side { grid-area: 2 / 2; }
+.app.areas-row .center { grid-area: 2 / 3; }
+.app.areas-row #split-inspector { grid-area: 2 / 4; }
+.app.areas-row .inspector { grid-area: 2 / 5; }
+@media (max-width: 699px) {
+  .app.areas-row .ribbon-item, .chip-item { height: 44px; }
+  .brand, .view-button, .pill { min-height: 40px; }
+  #side-back { display: inline-flex; align-items: center; }
+  .title-row { margin-bottom: 8px; }
+  .app.areas-row .center { grid-column: 1 / -1; }
+  .app.areas-row .side { grid-area: 2 / 1 / 3 / -1; left: 0; width: min(320px, calc(100% - 48px)); }
+}
+
+/* no menu: one screen over the whole window; search in the corner leads everywhere else */
+.corner { display: none; }
+.app[data-frame="none"] .topbar, .app[data-frame="none"] .ribbon, .app[data-frame="none"] .statusbar, .app[data-frame="none"] .tabbar { display: none; }
+.app[data-frame="none"] .corner {
+  position: fixed; top: 8px; right: 8px; z-index: 6; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--rb); background: var(--kdx-panel); color: var(--kdx-text); opacity: .35;
+}
+.app[data-frame="none"] .title-row { padding-right: 48px; } /* the corner button never covers its buttons */
+.app[data-frame="none"] .corner:hover, .app[data-frame="none"] .corner:focus-visible { opacity: 1; }

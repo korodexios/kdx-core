@@ -76,7 +76,9 @@ test("draws the frame: Home first, a module area with its screen, the status bar
   await flushPromises();
   await wrapper.get('[data-area="demo"]').trigger("click");
   for (let i = 0; i < 3; i += 1) await flushPromises();
-  expect(wrapper.get('[data-panel="rows"]').attributes("aria-current")).toBe("page");
+  // one screen in the area: no second menu that would hold a single line
+  expect(wrapper.find("aside.side").exists()).toBe(false);
+  expect(wrapper.get("main h1").text()).toBe("Rows");
   expect(wrapper.text()).toContain("alpha");
   expect(wrapper.text()).toContain("beta");
   expect(window.location.hash).toBe("#/demo/rows");

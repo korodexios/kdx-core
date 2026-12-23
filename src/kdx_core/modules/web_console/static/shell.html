@@ -39,6 +39,7 @@
 
       <div class="center">
         <main class="main" aria-label="Main surface">
+          <nav id="chips" class="chips" aria-label="Screens of this area" hidden></nav>
           <div id="tabbar" class="tabbar" hidden>
             <div id="tabs" class="tabs" role="tablist" aria-label="Open screens"></div>
             <button id="tab-more" type="button" class="tab-more" aria-haspopup="true" aria-expanded="false" aria-controls="tab-menu" title="Close several tabs" aria-label="Tab menu"></button>
@@ -63,6 +64,7 @@
     </div>
 
     <footer class="statusbar" aria-label="Status"><span id="status-state"></span><span id="status-uptime"></span><span id="status-version"></span><span class="grow"></span><span id="status-save" aria-live="polite"></span><span id="status-user"></span></footer>
+    <button id="btn-corner" type="button" class="corner" title="Search and settings" aria-label="Search and settings"></button>
     <div id="view-menu" class="popover" role="group" aria-label="View" hidden></div>
     <div id="conn" class="popover" role="dialog" aria-label="Connection" hidden></div>
     <div id="tab-menu" class="popover" role="group" aria-label="Tab menu" hidden></div>
@@ -199,6 +201,7 @@
   <script src="shell-help.js"></script>
   <script src="shell-settings.js"></script>
   <script src="shell-signin.js"></script>
+  <script src="shell-menus.js"></script>
   <script src="shell-frame.js"></script>
   <script src="shell-status.js"></script>
   <script src="shell-rows.js"></script>

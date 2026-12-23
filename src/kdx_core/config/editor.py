@@ -28,7 +28,16 @@ from .keys import MODULE_SCOPE
 from .loaders import flatten_mapping, yaml_problem
 from .schema import ConfigField, ConfigKind, ConfigSchema
 from .secret_names import is_secret_key
-from .ui_fields import CONSOLE_ROLE_KEY, CONSOLE_ROLES, HOME_KEY, ui_problem
+from .ui_fields import (
+    CONSOLE_ROLE_KEY,
+    CONSOLE_ROLES,
+    FRAME_KEY,
+    FRAMES,
+    HOME_KEY,
+    SIDE_LIST_KEY,
+    SIDE_LISTS,
+    ui_problem,
+)
 
 __all__ = [
     "CORE_LIVE_KEYS",
@@ -43,7 +52,9 @@ __all__ = [
 
 LOCAL_FILE_NAME: Final[str] = "kdx.local.yml"
 
-CORE_LIVE_KEYS: Final[frozenset[str]] = frozenset({"core.log.level", CONSOLE_ROLE_KEY, HOME_KEY})
+CORE_LIVE_KEYS: Final[frozenset[str]] = frozenset(
+    {"core.log.level", CONSOLE_ROLE_KEY, HOME_KEY, FRAME_KEY, SIDE_LIST_KEY}
+)
 """Chassis keys the running daemon applies on reload; every other chassis key is read at boot."""
 
 _SKIPPED_CORE: Final[frozenset[str]] = frozenset({"core.home"})
@@ -51,6 +62,8 @@ _SKIPPED_CORE: Final[frozenset[str]] = frozenset({"core.home"})
 _CORE_CHOICES: Final[dict[str, tuple[str, ...]]] = {
     "core.log.level": ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"),
     CONSOLE_ROLE_KEY: CONSOLE_ROLES,
+    FRAME_KEY: FRAMES,
+    SIDE_LIST_KEY: SIDE_LISTS,
 }
 """Chassis keys whose value the chassis refuses at boot unless it is one of these."""
 

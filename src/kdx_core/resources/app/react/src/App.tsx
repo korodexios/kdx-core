@@ -9,6 +9,7 @@ import {
   headed,
   loadTheme,
   manifest as loadManifest,
+  menusOf,
   readRoute,
   signOut,
   SignInError,
@@ -163,7 +164,8 @@ function SignIn({ onDone }: { onDone: () => void }) {
 // person's names, order, hiding, start area and look come from /api/v1/ui/prefs, so what they
 // set in 'kdx ui' or 'kdx ui menu|look' shows here too.
 const STATUS_MS = 15000;
-const narrow = () => window.matchMedia?.("(max-width: 699px)").matches ?? false;
+const phone = window.matchMedia?.("(max-width: 699px)");
+const narrow = () => phone?.matches ?? false;
 
 function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   const t = useT();
@@ -180,7 +182,14 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   const [asked, setAsked] = useState(false);
   const [where, setWhere] = useState({ area: "", panel: "" });
   const [sideOpen, setSideOpen] = useState(false);
+  const [onPhone, setOnPhone] = useState(narrow);
   const locale = prefs.settings.locale ?? "";
+
+  useEffect(() => {
+    const onWidth = () => setOnPhone(narrow());
+    phone?.addEventListener("change", onWidth);
+    return () => phone?.removeEventListener("change", onWidth);
+  }, []);
 
   const fail = (reason: Error) => {
     if (reason instanceof ApiError && reason.status === 401) setLocked(true);
@@ -231,6 +240,9 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   const area = areas.find((item) => item.id === where.area) ?? areas[0];
   const panel = area?.panels.find((item) => item.id === where.panel) ?? area?.panels[0];
 
+  // one menu or two, a row of areas, or none: the project says it (core.ui.frame)
+  const menus = menusOf(area, prefs.layout, manifest?.frame, onPhone);
+
   const go = (areaId: string, panelId = "") => {
     const target = areas.find((item) => item.id === areaId) ?? areas[0];
     if (!target) return;
@@ -275,9 +287,11 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
 
   return (
-    <div className="shell">
+    <div className="shell" data-frame={menus.kind}>
       <header className="topbar">
-        <button type="button" className="narrow-only" aria-label={t("Show the side list")} onClick={() => setSideOpen(!sideOpen)}>≡</button>
+        {menus.items === "list" ? (
+          <button type="button" className="narrow-only" aria-label={t("Show the side list")} onClick={() => setSideOpen(!sideOpen)}>≡</button>
+        ) : null}
         <button type="button" className="brand" title={t("Go to Home")} onClick={() => go(areas[0]?.id ?? "home")}>@TITLE@</button>
         <span className="crumbs">{area?.title}{panel && area && area.panels.length > 1 ? ` / ${panel.title}` : ""}</span>
         <span className="grow" />
@@ -311,7 +325,7 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
             </Fragment>
           ))}
         </nav>
-        {area ? (
+        {area && menus.items === "list" ? (
           <aside className={`side${sideOpen ? "" : " closed"}`} aria-label={t("Side list")}>
             <h2>{area.title}</h2>
             {headed(area.panels).map((group) => (
@@ -333,6 +347,16 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
           </aside>
         ) : null}
         <main onClick={() => setSideOpen(false)}>
+          {area && menus.items === "chips" ? (
+            <nav className="chips" aria-label={t("Screens of this area")}>
+              {area.panels.map((item) => (
+                <button key={item.id} type="button" className="chip-item" data-panel={item.id} title={item.help || undefined}
+                  aria-current={item.id === panel?.id ? "page" : undefined} onClick={() => go(area.id, item.id)}>
+                  {item.title}
+                </button>
+              ))}
+            </nav>
+          ) : null}
           {closed && area?.id === "home" ? (
             <p className="muted">{t("There is nothing here for you yet.")}</p>
           ) : area && panel ? (
