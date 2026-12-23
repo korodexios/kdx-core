@@ -1,4 +1,6 @@
-"""The MCP server of a caller who may not read the console: the project's own modules, no more.
+"""The MCP server of a caller who may not read the console: the project's own modules.
+
+A right to read one thing (kernel/read_grants.py) adds its one tool.
 
 Everything the chassis knows about itself - health, logs, configuration, metrics, its modules'
 commands and the project's papers - belongs to the console (kernel/console_access.py).
@@ -7,11 +9,14 @@ commands and the project's papers - belongs to the console (kernel/console_acces
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Iterable
+from dataclasses import replace
 from typing import Any
 
 from ...exceptions import part_failures
-from ...kernel.console_access import project_commands, project_modules
-from ...kernel.mcp import McpResource, McpServer, ToolResult, command_tools
+from ...kernel.console_access import project_commands, project_modules, rights_here
+from ...kernel.mcp import McpResource, McpServer, McpTool, ToolResult, command_tools
+from ...kernel.read_grants import TOOL_OF
+from ...kernel.users import Caller
 from ...version import __version__
 from .offered import offered
 
@@ -54,3 +59,13 @@ def application_server(
         instructions=INSTRUCTIONS,
         role=role,
     )
+
+
+def with_reads(server: McpServer, caller: Caller | None, everything: McpServer) -> McpServer:
+    """Return *server* with those tools of *everything* that a right of *caller* opens."""
+    names = {TOOL_OF[right] for right in rights_here(caller)}
+
+    def tools() -> list[McpTool]:
+        return [*(tool for tool in everything.tools() if tool.name in names), *server.tools()]
+
+    return replace(server, tools=tools)

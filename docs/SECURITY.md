@@ -203,7 +203,12 @@ kdx config set core.ui.home /app/           # / leads to the application
 - A `console_role` that is no role lets only admins in, and `kdx doctor` says so.
 - With a `console_role` above `viewer`, `core.ipc.auth: false` and `modules.metrics.auth: false`
   no longer open the status and the metrics to nobody-in-particular: a scraper gets a token
-  (`kdx users add prometheus --role ROLE --only /metrics`, with at least the console's role).
+  (`kdx users add prometheus --role viewer --only /metrics`, then
+  `kdx users grant prometheus metrics`).
+- One thing alone, for a program or an agent that only watches: `kdx users grant NAME logs` (or
+  `status`, `metrics`, `config`) lets NAME read it below the console's role, over HTTP and as the MCP
+  tool. It never raises the role, a limit of paths (`--only`) still holds, secrets stay masked, and
+  the application's own port shows none of it. `kdx users revoke NAME logs` takes it back at once.
 - A route or a static mount of the project is the project's own: `console_role` hides it only when
   the module declares it `console=True`. A module named `ui` keeps its events in the console: the
   name is the chassis'. A frontend of yours under another prefix than `/ui` that people sign in on

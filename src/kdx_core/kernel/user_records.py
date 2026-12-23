@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
+from .read_grants import clean_grants
 from .token_paths import clean_paths
 from .user_names import validate_name, validate_role
 
@@ -38,6 +39,8 @@ class UserRecord:
     """The scrypt hash of the console password; empty when the user has none."""
     paths: tuple[str, ...] = ()
     """The only path prefixes this user's token opens (token_paths.py); empty: no limit."""
+    grants: tuple[str, ...] = ()
+    """What this user may read of the console beside their role (read_grants.py)."""
 
     @property
     def full_admin(self) -> bool:
@@ -56,6 +59,8 @@ class UserRecord:
             payload["old_until"] = round(self.old_until, 3)
         if self.paths:
             payload["paths"] = list(self.paths)
+        if self.grants:
+            payload["grants"] = list(self.grants)
         if not secret:
             payload["has_password"] = bool(self.password_hash)
         if secret:
@@ -93,6 +98,7 @@ def _record(item: dict[str, Any]) -> UserRecord:
         old_until=float(item.get("old_until", 0.0)),
         password_hash=str(item.get("password_scrypt", "")),
         paths=clean_paths(item.get("paths", [])),  # a damaged limit is no "no limit"
+        grants=clean_grants(item.get("grants", [])),
     )
 
 

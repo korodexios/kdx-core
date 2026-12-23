@@ -65,6 +65,9 @@ full, `detail: true` the whole `kdx doctor` report. A tool fails (`isError`) on 
 exit code, except the codes its command declares in `outcome_codes`: those come back as a
 normal result with `outcome` set to their name, and the tool's description lists them.
 
+Below `core.ui.console_role` an agent gets only the tools of the project's own modules; a right to
+read adds the matching core tool (`kdx users grant NAME logs` opens `kdx_logs`).
+
 Every agent is capped at `modules.mcp.role` (default `operator`), over stdio and over HTTP: a
 token's role counts only up to that ceiling, so an agent connected with the shared admin token
 gets no `danger` tools. Set `modules.mcp.role: admin` to open them on purpose.

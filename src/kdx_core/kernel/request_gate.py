@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 
 from ..config.ui_fields import HOME_KEY, home_problem
-from .console_access import APPLICATION_DOOR, CONSOLE_DOOR, current_door, reads_console
+from .console_access import APPLICATION_DOOR, CONSOLE_DOOR, current_door, may_read, reads_console
 from .ipc_paths import CONSOLE_ROUTES, JOBS_PATH, RELOAD_PATH, SHUTDOWN_PATH
 from .ipc_wire import normalize_route_path
 from .token_paths import opens
@@ -99,6 +99,8 @@ def refused(ipc: IpcServer, target: str, method: str, caller: Caller | None) -> 
     role = ipc.console_role
     if not _belongs_to_console(ipc, path, target, method) or reads_console(caller, role):
         return None
+    if may_read(caller, path, method):
+        return None
     if current_door() == APPLICATION_DOOR:
         missing = {"error": f"no such endpoint: {path}"}
         return Refusal(404, missing, "denied: the console has a port of its own")
@@ -108,7 +110,8 @@ def refused(ipc: IpcServer, target: str, method: str, caller: Caller | None) -> 
     body = {
         "error": f"{path} belongs to the console, which needs the {role} role; "
         f"{caller.name} is {caller.role}",
-        "hint": "an admin sets who may read it with core.ui.console_role",
+        "hint": "an admin sets who may read it with core.ui.console_role, or gives one right to "
+        "read with 'kdx users grant'",
         "console_role": role,
         "home": ipc.home,
     }

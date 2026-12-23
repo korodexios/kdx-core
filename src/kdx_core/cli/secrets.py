@@ -26,6 +26,9 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
 
 _JSON = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
+_CONFIRM = CliArgument(
+    ("--confirm",), dest="confirm", action="store_true", help="Really delete it."
+)
 
 
 def secrets_command() -> CliCommand:
@@ -61,14 +64,7 @@ def secrets_command() -> CliCommand:
                 "the secrets again afterwards.",
                 handler=_reset,
                 group="core",
-                args=(
-                    CliArgument(
-                        ("--confirm",),
-                        dest="confirm",
-                        action="store_true",
-                        help="Really delete it.",
-                    ),
-                ),
+                args=(_CONFIRM,),
             ),
         ),
     )

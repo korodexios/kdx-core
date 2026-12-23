@@ -1059,7 +1059,9 @@ recovery steps. A module gets all of it by following these rules:
    with a name and password on the console's sign-in page (`docs/SECURITY.md`).
 5. **One named token per tool, least role:** `kdx users add n8n --role operator`. A program that
    needs one module gets `--only /api/v1/NAME` as well: its token opens that path and what is
-   below it, and nothing else (no status, no rpc, no events, no MCP unless listed). Rotate with
+   below it, and nothing else (no status, no rpc, no events, no MCP unless listed). One that only
+   watches stays a `viewer` and gets one right: `kdx users grant NAME logs` (or `status`,
+   `metrics`, `config`). Rotate with
    `kdx users rotate NAME` (old token keeps working for the grace; `--now` after a leak).
    A user change refused with "holds N record(s) that cannot be read": never edit or delete
    `data/users.json` yourself; run `kdx users repair` (it shows what it keeps, asks, keeps the

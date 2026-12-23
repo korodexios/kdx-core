@@ -32,6 +32,11 @@ def opened_by(user: UserRecord, config: Any) -> str:
     return BOTH if reads_the_console(user, config) else APPLICATION
 
 
+def rights_beside(user: UserRecord, config: Any) -> list[str]:
+    """Return the rights to read that the role of *user* does not already hold."""
+    return [] if reads_the_console(user, config) else list(user.grants)
+
+
 def when(stamp: float) -> str:
     """Return *stamp* as local time, '-' for never."""
     try:
@@ -65,7 +70,7 @@ def _print(users: list[UserRecord], store: UserStore, config: Any) -> None:
         used = seen.get(user.name) or Usage()
         state = "asleep" if asleep(store, user, days) else "active"
         opens = opened_by(user, config)
-        words = opens if user.paths else tr(opens)
+        words = ", ".join([opens if user.paths else tr(opens), *rights_beside(user, config)])
         times = [when(user.created_at), when(used.at), used.address or "-"]
         rows.append([user.name, user.role, words, *times, state])
     print_table(rows, headers=("name", "role", "opens", "created", "last used", "from", "state"))

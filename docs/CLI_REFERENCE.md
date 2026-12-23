@@ -809,6 +809,8 @@ kdx users add jana --role operator     # prints Jana's token once
 kdx users add scan --role contributor --only /api/v1/inbox   # a token for one path and below
 kdx users list                         # who has access, with which role, and what it opens
 kdx users role jana viewer             # change a role
+kdx users grant watch logs             # also read the logs: status, logs, metrics or config
+kdx users revoke watch logs            # take it back
 kdx users rotate jana                  # new token; the old one works for the level's grace
 kdx users rotate jana --now            # the old token stops at once (--grace 2h: a shorter grace)
 kdx users enable jana                  # wake a token switched off for being unused
@@ -828,6 +830,18 @@ kdx audit --user jana --action rpc --json
 | `contributor` | also call module routes that declare `role="contributor"` (a drop-box); runs no command |
 | `operator` | also run module commands, in the foreground or as jobs |
 | `admin` | also commands marked `danger`, reload, stop, the audit log in the GUI |
+
+A **right to read** opens one thing of the console to somebody whose role does not reach it
+(`core.ui.console_role`): `kdx users grant NAME status|logs|metrics|config ...`. It opens these reads
+and the matching MCP tool, never raises the role, and shows in `kdx users list` and `kdx whoami --json`
+(`grants`).
+
+| Right | Opens (GET) | MCP tool |
+| --- | --- | --- |
+| `status` | `/api/v1/status` | `kdx_health` |
+| `logs` | `/api/v1/ui/logs` (`kdx logs --target`) | `kdx_logs` |
+| `metrics` | `/metrics` | `kdx_metrics` |
+| `config` | `/api/v1/ui/config`, `/api/v1/ui/config/schema` (secrets masked) | `kdx_config` |
 
 Users live in `data/users.json` (only SHA-256 hashes of tokens, owner-only file), and a
 running daemon sees a change on its next request. The shared `core.ipc.token` keeps working
@@ -1179,6 +1193,8 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx users rotate` | `NAME`, `--grace`, `--now`, `--json` |
 | `kdx users enable` | `NAME` |
 | `kdx users role` | `NAME`, `ROLE` |
+| `kdx users grant` | `NAME`, `RIGHT` |
+| `kdx users revoke` | `NAME`, `RIGHT` |
 | `kdx users repair` | - |
 | `kdx secrets list` | `--json` |
 | `kdx secrets seal` | - |
