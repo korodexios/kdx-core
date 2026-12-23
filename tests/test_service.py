@@ -127,7 +127,8 @@ def test_install_status_uninstall_flow(chassis, project_root, capsys, monkeypatc
     assert "starts at logon" in out
     plan = build_plan(chassis, "demo")
     assert plan.definition_path.is_file()
-    assert [list(command) for command in plan.install] == fake.calls
+    changes = [call for call in fake.calls if "/Query" not in call]  # Windows asks whose it is
+    assert [list(command) for command in plan.install] == changes
     assert main([*args, "status", "--service", "demo"]) == 0
     status = capsys.readouterr().out
     assert "registered                 yes" in status

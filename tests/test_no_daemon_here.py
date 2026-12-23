@@ -12,6 +12,7 @@ from kdx_core.cli.launchd_plist import launchd_plist
 from kdx_core.cli.service_others import registered_projects, typed_path
 from kdx_core.constants import ExitCode
 from kdx_core.kernel.chassis import Chassis
+from kdx_core.modules.web_console import no_daemon
 
 from .test_ipc import base_args, ipc_chassis
 from .test_service_foreign import unit
@@ -29,8 +30,9 @@ def running(project_root: Path):
 
 @pytest.mark.parametrize("command", ["setup-code", "link"])
 def test_the_error_leads_to_the_folder_where_a_daemon_runs(
-    running: Chassis, linux: Path, tmp_path: Path, capsys, command: str
+    running: Chassis, linux: Path, tmp_path: Path, capsys, monkeypatch, command: str
 ) -> None:
+    monkeypatch.setattr(no_daemon, "this_platform", lambda: "linux")
     root = Path(running.paths.root)
     (linux / "kdx-demo.service").write_text(unit(root), encoding="utf-8")
     (linux / "kdx-idle.service").write_text(unit(tmp_path / "idle"), encoding="utf-8")
