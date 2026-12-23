@@ -18,10 +18,10 @@ kdx <command> [subcommand] [flags]
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
 | uv tool | `uv tool install kdx-core` | a global `kdx` on PATH, no project involved; the package is `kdx-core`, only the command is `kdx` |
-| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.20.0,<0.21` |
+| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.20.1,<0.21` |
 | pipx, or venv + pip | `pipx install kdx-core`; `python3 -m venv .venv && .venv/bin/pip install kdx-core` | the fallback when uv is absent - and it fails on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
-| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.20.0"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
-| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.20.0"` | the same over ssh |
+| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.20.1"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
+| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.20.1"` | the same over ssh |
 
 A consumer project pins the chassis with uv: `uv lock` records the resolved version in
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
@@ -382,9 +382,9 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 `docs/AGENTS_GUIDE.md`, `docs/ARCHITECTURE.md`, `.agents/skills/`, a first module, and
 smoke tests. It passes `make check` on arrival.
 
-The chassis dependency comes from PyPI (`kdx-core>=0.20.0,<0.21`): from the version that wrote the
+The chassis dependency comes from PyPI (`kdx-core>=0.20.1,<0.21`): from the version that wrote the
 seed up to the next one that may break it. `--chassis-source git` pins the release tag instead
-(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.20.0`), which needs `git` at
+(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.20.1`), which needs `git` at
 install time; an unknown choice is refused with a hint. The seed prints its next step:
 `uv sync --extra dev && uv run <name> run`, with `pip install -e '.[dev]' && <name> run` as the
 fallback without uv.
@@ -612,9 +612,15 @@ name of the console, so `kdx service` refuses it (exit 2) and points to `--servi
 
 `uninstall` with a name that is not registered, while another service runs this project, stops and
 removes nothing: it lists that service with the command that removes it (exit 1). `status` and
-`install` name such a service too. Only definitions that run this project's daemon count, also those
+`install` name such a service too, also a systemd unit of the same name in the other scope (user or
+`--system`) that works in this folder. Only definitions that run this project's daemon count, also those
 of earlier versions; other units of yours in the same folder are left out. With nothing registered
 at all `uninstall` stays a success (exit 0).
+
+A name that belongs to the service of another project is refused by `install` and `uninstall`
+(exit 1): nothing is stopped, removed or overwritten, and the message names that project and the
+command that removes its service. A project folder that no longer exists owns nothing, so a moved
+project can still remove the service it registered at its old place.
 
 ### A system unit on Linux (`--system`)
 
@@ -1021,8 +1027,8 @@ caller only. `--locale` (global) picks the language of the manifest titles.
 | --- | --- |
 | `kdx playbook [--write FILE \| --check]` | print (or write) the playbook for AI agents; `--check` exits 1 with a diff when `AGENT_PLAYBOOK.md` differs |
 | `kdx conventions [--write FILE \| --check]` | print (or write, overwriting) the rules every project follows; `--check` exits 1 with a diff when `docs/CONVENTIONS.md` differs |
-| `kdx docs check [--json]` | compare the playbook, the conventions and the spec template of the project with the installed core; exit 1 and a diff when one differs or is missing; `--json` prints `{"documents": [{"document", "path", "state"}]}` with `state` one of `current`, `stale`, `missing`, `written` |
-| `kdx docs update [--json]` | rewrite those three documents from the installed core |
+| `kdx docs check [--json]` | compare the playbook, the conventions and the spec template of the project with the installed core; exit 1 and a diff when one differs or is missing; `--json` prints `{"documents": [{"document", "path", "state"}]}` with `state` one of `current`, `stale`, `missing`, `written`, `differs`. `docs/AGENTS_GUIDE.md` is compared too, with the project's own names filled in; one that `differs` is named without failing, because the project may have added rules of its own |
+| `kdx docs update [--json]` | rewrite those documents from the installed core; a `docs/AGENTS_GUIDE.md` that differs is shown as a diff and replaced only after a yes (with nobody to ask it stays: delete it and run the command again) |
 
 `kdx init` seeds `AGENT_PLAYBOOK.md`, `docs/CONVENTIONS.md` and `docs/specs/TEMPLATE.md`; the
 commands bring them into a project created earlier and keep them current. The seeded
@@ -1080,7 +1086,7 @@ Help text and messages follow `core.locale` (`--locale sk`, `KDX_CORE__LOCALE`, 
 | `kdx locale list` | available languages per domain |
 | `kdx locale set LOCALE` | write `core.locale` into `kdx.local.yml` |
 | `kdx locale check [--language L]` | completeness of catalogues; exit 3 if incomplete |
-| `kdx locale extract [--check]` | refresh the template from the source; translations are kept (`msgmerge` semantics), strings that left the source become obsolete `#~` entries that `check` ignores and a returning string revives |
+| `kdx locale extract [--check]` | refresh the template from the source, in a project its own one (`src/<package>/locales/<package>.pot`); translations are kept (`msgmerge` semantics), strings that left the source become obsolete `#~` entries that `check` ignores and a returning string revives |
 | `kdx locale tidy [--domain D]` | delete the obsolete entries of every language |
 | `kdx locale add L` / `todo L [--json]` / `apply L FILE` | add a language, list what is missing, merge translations |
 

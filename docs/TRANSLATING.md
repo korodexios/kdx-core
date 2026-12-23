@@ -56,7 +56,12 @@ batches (`kdx locale todo de --limit 50 --json`).
 
 ## For a module or a project
 
-A domain is a name plus a directory:
+A project of `kdx init` has its domain already: the package's name, with the catalogues in
+`src/<package>/locales/`. The chassis finds it by its template `<package>.pot`, so inside the project
+every `kdx locale` command works on it without `--domain`, and a module's `[ui]` table is translated
+once it says `i18n = "<package>"`. `kdx doctor` names an `i18n` domain nobody registered.
+
+Any other domain is a name plus a directory:
 
 ```python
 context.i18n.register("my-project", Path(__file__).parent / "locales")

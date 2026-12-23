@@ -3,7 +3,8 @@
 ``kdx init`` copies the conventions, the agent playbook and the spec template into every
 project. Those copies drift the day the core ships a newer text, and nobody notices.
 ``kdx docs check`` compares each copy with the shipped resource (exit 1 and a diff when one
-differs, which is what ``make check-docs`` runs); ``kdx docs update`` rewrites them.
+differs, which is what ``make check-docs`` runs); ``kdx docs update`` rewrites them. The agent
+guide carries the project's names and may carry its rules: see ``docs_guide.py``.
 ``kdx conventions --check`` and ``kdx playbook --check`` do the same for one document.
 """
 
@@ -41,7 +42,7 @@ class DocRow:
     key: str
     path: str
     state: str
-    """'current', 'stale', 'missing' or 'written'."""
+    """'current', 'stale', 'missing' or 'written'; 'differs' for a guide the project may own."""
     diff: str = ""
 
     def as_dict(self) -> dict[str, str]:
@@ -94,6 +95,7 @@ def _label(state: str) -> str:
     return {
         "current": tr("up to date"),
         "stale": tr("differs from the installed core"),
+        "differs": tr("differs from the core's, which may be your own edits"),
         "missing": tr("missing"),
         "written": tr("written"),
     }.get(state, state)
@@ -104,13 +106,15 @@ def _report(rows: list[DocRow], *, as_json: bool, show_diff: bool) -> None:
         dump_json({"documents": [row.as_dict() for row in rows]})
         return
     for row in rows:
-        tag = TAG_OK if row.state in ("current", "written") else TAG_ERROR
+        tag = {"current": TAG_OK, "written": TAG_OK, "differs": TAG_NOTE}.get(row.state, TAG_ERROR)
         write_line(f"{tag} {row.path}: {_label(row.state)}")
-        if show_diff and row.diff:
+        if show_diff and row.diff and row.state != "differs":
             for line in row.diff.splitlines():
                 write_line(line, raw=True)
     if any(row.state in ("stale", "missing") for row in rows):
         write_line(f"{TAG_NOTE} " + tr("'kdx docs update' rewrites them from the installed core"))
+    elif show_diff and any(row.state == "differs" for row in rows):
+        write_line(f"{TAG_NOTE} " + tr("'kdx docs update' shows the difference and asks first"))
 
 
 def check_documents(root: Path, docs: tuple[SeededDoc, ...]) -> list[DocRow]:
@@ -159,7 +163,7 @@ def docs_command() -> CliCommand:
             ),
             CliCommand(
                 name="update",
-                help="Rewrite the conventions, the playbook and the spec template from the core.",
+                help="Rewrite the seeded documents from the core; asks before replacing the guide.",
                 group="core",
                 handler=_update,
                 remote=False,
@@ -170,17 +174,59 @@ def docs_command() -> CliCommand:
 
 
 def _check(request: CliRequest) -> int:
-    rows = check_documents(_root(request), seeded_documents())
+    from .docs_guide import guide_row  # builds on this module
+
+    root = _root(request)
+    guide = guide_row(root)
+    rows = check_documents(root, seeded_documents()) + ([guide] if guide else [])
     as_json = request.flag("as_json")
     _report(rows, as_json=as_json, show_diff=not as_json)
-    drift = any(row.state != "current" for row in rows)
+    drift = any(row.state in ("stale", "missing") for row in rows)
     return int(ExitCode.ERROR if drift else ExitCode.SUCCESS)
+
+
+def _replaces(request: CliRequest, row: DocRow) -> bool:
+    """Show how the project's guide differs and ask; without a person to ask it stays."""
+    if request.flag("as_json"):
+        return False
+    from .ux import UserExperience  # rich is slow to import, so only when a person is asked
+
+    for line in row.diff.splitlines():
+        write_line(line, raw=True)
+    ux = UserExperience(request.context.config)
+    if ux.is_interactive():
+        question = tr("Replace {path} with the text of the core?", path=row.path)
+        return ux.confirm(question, default=False)
+    write_line(
+        f"{TAG_NOTE} "
+        + tr(
+            "{path} was left alone; to take the core's text, delete it and run this again",
+            path=row.path,
+        )
+    )
+    return False
+
+
+def _update_guide(request: CliRequest, root: Path) -> list[DocRow]:
+    """Write the agent guide when it is missing or a person agrees; return its row, if any."""
+    from .docs_guide import KEY, PATH, guide_row, guide_text
+
+    row = guide_row(root)
+    if row is None and (root / PATH).exists():
+        return []  # the project's own document
+    if row is not None and (row.state == "current" or not _replaces(request, row)):
+        return [row]
+    text = guide_text(root)
+    if not text:
+        return []
+    atomic_write_text(root / PATH, text)
+    return [DocRow(KEY, PATH, "written")]
 
 
 def _update(request: CliRequest) -> int:
     root = _root(request)
     try:
-        rows = update_documents(root, seeded_documents())
+        rows = update_documents(root, seeded_documents()) + _update_guide(request, root)
     except OSError as exc:
         reason = plain("{path} could not be written: {reason}", path=root, reason=exc)
         write_line(f"{TAG_ERROR} {reason}", stream=sys.stderr)

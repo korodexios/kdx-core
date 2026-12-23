@@ -524,7 +524,7 @@ def test_tools_and_config_commands(capsys, project_root: Path) -> None:
 
 
 def test_client_configs_and_merge(tmp_path: Path) -> None:
-    configs = client_configs(tmp_path, 18123)
+    configs = client_configs(tmp_path, f"http://127.0.0.1:18123{MCP_PATH}")
     assert "/api/v1/mcp" in configs["n8n"]
     target = tmp_path / "x.json"
     merge_server_entry(target, "mcpServers", "kdx", {"command": "a"})

@@ -95,6 +95,9 @@ claude mcp add kdx -- kdx --home /path/to/project mcp serve
 `kdx mcp serve` delegates each call to the running daemon when there is one, so work is
 done by one process; without a daemon (or with `--in-process`) it runs the call itself.
 
+The address is the control plane's own: `https://` with TLS (then with the certificate to trust), and
+the bound address when the daemon does not listen on loopback.
+
 The web console shows the same in the **AI agents** area (`GET /api/v1/mcp/agents`, any
 signed-in role): how an agent connects (stdio and HTTP), the most it may do (`modules.mcp.role`),
 the tools it sees with that role, and the configuration to paste for each client. Nothing

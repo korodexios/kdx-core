@@ -367,7 +367,7 @@ def test_extract_writes_template_and_updates_translations(
     monkeypatch.setattr(i18n_module, "core_locales_dir", lambda: locales)
     monkeypatch.setattr(
         "kdx_core.kernel.chassis.build_i18n",
-        lambda configured: _demo(locales, configured),
+        lambda configured, _dirs=(): _demo(locales, configured),
     )
     source = tmp_path / "src"
     source.mkdir()
@@ -397,7 +397,7 @@ def _with_demo_domain(monkeypatch, tmp_path: Path) -> Path:
     )
     monkeypatch.setattr(
         "kdx_core.kernel.chassis.build_i18n",
-        lambda configured: _demo(locales, configured),
+        lambda configured, _dirs=(): _demo(locales, configured),
     )
     return locales
 

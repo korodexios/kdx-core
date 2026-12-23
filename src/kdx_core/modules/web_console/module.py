@@ -47,7 +47,6 @@ from ...kernel.ipc import (
     IpcStaticMount,
     IpcStream,
 )
-from ...kernel.proxy_advice import proxy_checks
 from ...kernel.ui_manifest import build_manifest
 from ...kernel.ui_prefs import PrefsError, PrefsStore
 from ...kernel.ui_theme import ThemeStore
@@ -57,6 +56,7 @@ from ...logging.engine import tail_lines
 from . import technical_fields, users_screen
 from .addresses import reachable_for
 from .caller_rules import prefs_user, refuse_over_rpc
+from .console_checks import console_checks
 from .describe import describe_argument
 from .first_account import SetupCode, sign_in_commands
 from .login_cli import UI_PREFIX, announce_link, daemon_link, local_link
@@ -116,8 +116,8 @@ class WebConsoleModule(Module):
         context.i18n.register(WEB_DOMAIN, WEB_LOCALES_DIR)
 
     def diagnostics(self) -> tuple[Any, ...]:
-        """Warn in 'kdx doctor' when every visitor would share the proxy's address."""
-        return proxy_checks(self.context.config if self.context else None, self.name)
+        """Warn in 'kdx doctor' about a shared proxy address and texts nobody translates."""
+        return console_checks(self.context, self.name)
 
     def start(self) -> None:
         """Open the event feeds for business."""

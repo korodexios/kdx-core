@@ -24,6 +24,10 @@ msgstr ""
 msgid "'kdx docs update' rewrites them from the installed core"
 msgstr ""
 
+#: cli/docs_sync.py
+msgid "'kdx docs update' shows the difference and asks first"
+msgstr ""
+
 #: cli/commands.py
 msgid "(did you mean {hint}?)"
 msgstr ""
@@ -1401,7 +1405,7 @@ msgid "Purge finished tasks"
 msgstr ""
 
 #: cli/language.py
-msgid "Python source to scan [the chassis package]."
+msgid "Python source to scan [the package the catalogue lies in]."
 msgstr ""
 
 #: cli/commands.py
@@ -1516,6 +1520,10 @@ msgstr ""
 msgid "Replace existing module {name}?"
 msgstr ""
 
+#: cli/docs_sync.py
+msgid "Replace {path} with the text of the core?"
+msgstr ""
+
 #: modules/system_info/module.py
 msgid "Report disk usage for a path."
 msgstr ""
@@ -1561,7 +1569,7 @@ msgid "Retry"
 msgstr ""
 
 #: cli/docs_sync.py
-msgid "Rewrite the conventions, the playbook and the spec template from the core."
+msgid "Rewrite the seeded documents from the core; asks before replacing the guide."
 msgstr ""
 
 #: modules/web_console/personal_commands.py
@@ -2629,6 +2637,10 @@ msgid "did not restart: {names}"
 msgstr ""
 
 #: cli/docs_sync.py
+msgid "differs from the core's, which may be your own edits"
+msgstr ""
+
+#: cli/docs_sync.py
 msgid "differs from the installed core"
 msgstr ""
 
@@ -3116,6 +3128,10 @@ msgstr ""
 msgid "name a domain of this project with --domain; known: {known}"
 msgstr ""
 
+#: modules/web_console/no_daemon.py
+msgid "name the project's folder: {command}; or start a daemon there with 'kdx run'"
+msgstr ""
+
 #: modules/wiki/module.py
 msgid "name the wiki to merge into: kdx wiki export DIR"
 msgstr ""
@@ -3220,8 +3236,8 @@ msgstr ""
 msgid "no daemon is running and this command has no chassis"
 msgstr ""
 
-#: modules/web_console/first_account.py
-msgid "no daemon is running here; start one with 'kdx run'"
+#: modules/web_console/no_daemon.py
+msgid "no daemon is running in {path}"
 msgstr ""
 
 #: cli/config_edit.py
@@ -3402,6 +3418,10 @@ msgstr ""
 
 #: kernel/ui_embed.py
 msgid "one ask outstanding at a time; never retry a token the server refused"
+msgstr ""
+
+#: modules/web_console/no_daemon.py
+msgid "one runs in {path}: {command}"
 msgstr ""
 
 #: cli/first_account_prompt.py
@@ -3596,11 +3616,11 @@ msgstr ""
 msgid "record {number}"
 msgstr ""
 
-#: cli/service.py
+#: cli/service_others.py
 msgid "register it with: kdx service install"
 msgstr ""
 
-#: cli/service.py
+#: cli/service_others.py
 msgid "register it with: kdx service install --system"
 msgstr ""
 
@@ -4176,6 +4196,10 @@ msgstr ""
 msgid "title"
 msgstr ""
 
+#: cli/service_others.py
+msgid "to remove it: {command}"
+msgstr ""
+
 #: cli/first_account_prompt.py
 msgid "token"
 msgstr ""
@@ -4532,6 +4556,10 @@ msgstr ""
 msgid "{name} removed; the daemon no longer starts at logon"
 msgstr ""
 
+#: cli/service_others.py
+msgid "{name} runs the project in {path}; nothing was changed"
+msgstr ""
+
 #: cli/limiter.py
 msgid "{name} was not cooling down"
 msgstr ""
@@ -4618,6 +4646,10 @@ msgstr ""
 
 #: cli/users_repair.py
 msgid "{path} reads whole: nothing to repair"
+msgstr ""
+
+#: cli/docs_sync.py
+msgid "{path} was left alone; to take the core's text, delete it and run this again"
 msgstr ""
 
 #: cli/brief.py

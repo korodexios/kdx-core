@@ -337,10 +337,24 @@ def core_locales_dir() -> Path:
     return Path(__file__).resolve().parent.parent / "locales"
 
 
-def build_i18n(configured: str | None, extra: Iterable[tuple[str, Path]] = ()) -> I18n:
-    """Return the service with the chassis domain registered and the locale resolved."""
+def project_domains(module_dirs: Iterable[Path]) -> list[tuple[str, Path]]:
+    """Return the message domain of every package whose ``modules`` folder is in *module_dirs*.
+
+    ``kdx init`` seeds ``<package>/modules`` beside ``<package>/locales/<package>.pot``: the
+    package's name is the domain, and the template is what says that it has one.
+    """
+    found: dict[str, Path] = {}
+    for package in (Path(directory).parent for directory in module_dirs):
+        name, directory = package.name, package / "locales"
+        if name and name != CORE_DOMAIN and (directory / f"{name}.pot").is_file():
+            found.setdefault(name, directory)
+    return list(found.items())
+
+
+def build_i18n(configured: str | None, module_dirs: Iterable[Path] = ()) -> I18n:
+    """Return the service with the locale resolved, the chassis' domain and the project's."""
     service = I18n(resolve_locale(configured))
     service.register(CORE_DOMAIN, core_locales_dir())
-    for domain, directory in extra:
+    for domain, directory in project_domains(module_dirs):
         service.register(domain, directory)
     return service

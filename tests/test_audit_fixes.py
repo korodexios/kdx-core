@@ -262,7 +262,7 @@ def test_locale_extract_writes_lf_catalogues(
     (locales / "demo.pot").write_text(head, encoding="utf-8")
     (locales / "sk" / "demo.po").write_text(head, encoding="utf-8")
 
-    def with_demo(configured: str) -> I18n:
+    def with_demo(configured: str, _dirs: object = ()) -> I18n:
         service = I18n(configured)
         service.register("demo", locales)
         return service

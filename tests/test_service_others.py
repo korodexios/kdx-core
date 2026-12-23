@@ -30,7 +30,7 @@ def chassis(project_root):
 @pytest.fixture()
 def linux(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     """Act as root on Linux with both unit folders under tmp_path; return the user's one."""
-    monkeypatch.setattr(service_module, "_platform", lambda: "linux")
+    monkeypatch.setattr(service_module, "this_platform", lambda: "linux")
     monkeypatch.setattr(systemd_unit, "SYSTEM_UNIT_DIR", tmp_path / "system")
     monkeypatch.setattr(systemd_unit, "is_root", lambda: True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
@@ -204,12 +204,12 @@ def test_windows_from_install_to_a_wrong_name(
             known.add(name)
         return subprocess.CompletedProcess(list(argv), 0 if name in known else 1, "", "nope")
 
-    monkeypatch.setattr(service_module, "_platform", lambda: "windows")
+    monkeypatch.setattr(service_module, "this_platform", lambda: "windows")
     monkeypatch.setattr(service_module, "run_command", scheduler)
     monkeypatch.setattr(service_module, "_stop_daemon", lambda _chassis: pytest.fail("stopped"))
     args = [*base_args(project_root), "service"]
     assert main([*args, "install", "--service", "shop"]) == 0
-    assert [call[1] for call in calls] == ["/Create", "/Run"], "nobody else to ask about"
+    assert [call[1] for call in calls] == ["/Query", "/Create", "/Run"], "asked whose it is"
     assert "started by" not in capsys.readouterr().out
     assert main([*args, "uninstall"]) == int(ExitCode.ERROR)
     assert "kdx service uninstall --service shop" in capsys.readouterr().out

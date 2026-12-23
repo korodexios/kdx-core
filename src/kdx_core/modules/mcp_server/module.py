@@ -42,12 +42,12 @@ from ...kernel.ipc import (
     IpcResponse,
     IpcRoute,
 )
-from ...kernel.ipc_client import client_port
 from ...kernel.mcp import McpResource, McpServer, McpTool, ToolResult, command_tools
 from ...kernel.rpc_output import _RoutedStream
 from ...kernel.users import AGENT_NAME, ROLES, Caller, acting_as, current_caller
 from ...logging.engine import tail_lines
 from ...version import __version__
+from .address import MCP_PATH, reach
 from .agents_view import agents_route
 from .application import application_server, module_resources
 from .health import HEALTH_SCHEMA, health_tool, json_result
@@ -65,7 +65,6 @@ from .proposal_tool import FIELDS as PROPOSAL_FIELDS
 from .proposal_tool import SCHEMA as PROPOSAL_SCHEMA
 from .proposal_tool import draft_proposal
 
-MCP_PATH = "/api/v1/mcp"
 COMMAND_NAME = "mcp"
 DEFAULT_ROLE = "operator"
 DEFAULT_TIMEOUT = 120.0
@@ -117,7 +116,7 @@ class McpServerModule(Module):
 
     def ipc_routes(self) -> tuple[IpcRoute, ...]:
         """Serve MCP over HTTP (tools follow the caller's role) and the GUI's agents view."""
-        view = agents_route(self, CLIENTS, client_configs, MCP_PATH)
+        view = agents_route(self, CLIENTS, client_configs)
         if not self.config.get_bool("http", True):
             return (view,)
         return (
@@ -536,8 +535,7 @@ class McpServerModule(Module):
     def _config_command(self, request: CliRequest) -> int:
         context = request.context
         root = Path(context.paths.root).resolve()
-        port = client_port(context.config)
-        snippets = client_configs(root, port)
+        snippets = client_configs(root, *reach(context))
         chosen = str(request.option("client") or "all")
         if request.flag("write"):
             written: list[str] = []
@@ -606,13 +604,13 @@ def stdio_command(root: Path) -> list[str]:
     return [sys.executable, "-m", "kdx_core", "--home", str(root), "mcp", "serve"]
 
 
-def client_configs(root: Path, port: int) -> dict[str, Any]:
+def client_configs(root: Path, url: str, certificate: str = "") -> dict[str, Any]:
     """Return ready-to-paste MCP client configuration for *root*, per client."""
     command = stdio_command(root)
     stdio = {"command": command[0], "args": command[1:]}
     vscode = {"type": "stdio", **stdio}
     entry = {"mcpServers": stdio, "servers": vscode}
-    url = f"http://127.0.0.1:{port}{MCP_PATH}"
+    trust = [f"  Certificate:      trust {certificate}"] if certificate else []
     claude = json.dumps({"mcpServers": {"kdx": stdio}}, indent=2)
     return {
         "entry": entry,
@@ -628,6 +626,7 @@ def client_configs(root: Path, port: int) -> dict[str, Any]:
             [
                 "MCP Client Tool node (with 'kdx run' on the daemon host):",
                 f"  Endpoint:        {url}  (use the LAN address n8n can reach)",
+                *trust,
                 "  Server transport: HTTP Streamable",
                 "  Authentication:   Bearer Auth -> core.ipc.token or a 'kdx users add' token",
                 "Plain HTTP Request node: POST /api/v1/rpc with",

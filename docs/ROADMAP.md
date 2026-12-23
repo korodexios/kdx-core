@@ -223,6 +223,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 86 | `v0.18.0`: the whole core reviewed: sign-ins and secrets end when they should, backups of live databases are whole, `--json` and exit codes tell the truth, the console and the project pages work on a phone and by keyboard | **delivered** |
 | 87 | `v0.19.0`: a switch for single MCP tools (`modules.mcp.tools_off`), and `kdx service` with a wrong name changes nothing and names the right one | **delivered** |
 | 88 | `v0.20.0`: `kdx-core` is on PyPI: install commands, the installers and `kdx init` take it from there; the publishing step is pinned to a commit and the package is checked and installed before a release | **delivered** |
+| 89 | `v0.20.1`: `kdx service` leaves the service of another project alone, the console and `kdx locale` know the project's own message domain, the MCP address follows TLS and the bound host, `kdx docs` covers the agent guide, sign-in hints lead to the right folder | **delivered** |
 
 ## Next
 

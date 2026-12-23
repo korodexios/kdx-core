@@ -13,12 +13,13 @@ from collections.abc import Sequence
 from typing import Any
 
 from ...cli.render import print_key_values, write_line
-from ...constants import TAG_ERROR, TAG_NOTE, ExitCode
+from ...constants import TAG_NOTE, ExitCode
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ...kernel.ipc import DISCOVERY_NAME, IpcDiscovery
 from ...kernel.users import OWNER_NAME
 from .caller_rules import refuse_over_rpc
 from .login_link import CODE_SECONDS, LOGIN_CODE_PATH, login_url
+from .no_daemon import tell_no_daemon
 from .token_session import token_policy
 
 UI_PREFIX = "/ui"
@@ -71,7 +72,7 @@ def _link_command(request: CliRequest) -> int:
     refuse_over_rpc(request)
     discovery = IpcDiscovery.load(request.context.paths.state_dir / DISCOVERY_NAME)
     if discovery is None or not discovery.is_process_alive():
-        write_line(f"{TAG_ERROR} no daemon is running here; start one with 'kdx run'")
+        tell_no_daemon(request.context.paths.root, "ui link")
         return int(ExitCode.ERROR)
     from .addresses import reachable_for  # addresses builds on console_url above
 

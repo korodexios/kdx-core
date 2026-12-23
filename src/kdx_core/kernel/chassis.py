@@ -348,7 +348,7 @@ class Chassis:
                 paths.durable_dir / "limiters", logger=log.child("limiter"), bus=bus
             ),
             processes=ProcessSupervisor(logger=log.child("process"), bus=bus),
-            i18n=build_i18n(config.get_str("core.locale", "en")),
+            i18n=build_i18n(config.get_str("core.locale", "en"), paths.extra_module_dirs),
         )
         registry = ModuleRegistry(log.child("registry"), bus=bus)
         context.registry = registry

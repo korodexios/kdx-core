@@ -13,24 +13,23 @@ from pathlib import Path
 from typing import Any
 
 from ...kernel.ipc import IpcRequest, IpcRoute
-from ...kernel.ipc_client import client_port
+from .address import reach
 
 AGENTS_PATH = "/api/v1/mcp/agents"
 
 
-def _port(request: IpcRequest, fallback: int) -> int:
-    """Return the port the page used to reach the daemon (its Host header), else *fallback*."""
+def _port(request: IpcRequest) -> int:
+    """Return the port the page used to reach the daemon (its Host header), 0 when it names none."""
     headers = request.headers or {}
     host = next((str(v) for k, v in headers.items() if k.lower() == "host"), "")
     _, _, port = host.rpartition(":")
-    return int(port) if port.isdigit() else fallback
+    return int(port) if port.isdigit() else 0
 
 
 def agents_route(
     module: Any,
     clients: tuple[str, ...],
-    client_configs: Callable[[Path, int], dict[str, Any]],
-    mcp_path: str,
+    client_configs: Callable[[Path, str, str], dict[str, Any]],
 ) -> IpcRoute:
     """Return the route; *module* is the MCP module (its config, role and tool set)."""
 
@@ -45,13 +44,14 @@ def agents_route(
             {"name": tool["name"], "description": str(tool.get("description", "")).split("\n")[0]}
             for tool in listed["result"]["tools"]
         ]
-        port = _port(request, client_port(context.config))
-        snippets = client_configs(Path(context.paths.root).resolve(), port)
+        url, certificate = reach(context, _port(request))
+        snippets = client_configs(Path(context.paths.root).resolve(), url, certificate)
         http = module.config.get_bool("http", True)
         return {
             "summary": {
                 "stdio": "kdx mcp serve",
-                "http": f"http://127.0.0.1:{port}{mcp_path}" if http else "off (modules.mcp.http)",
+                "http": url if http else "off (modules.mcp.http)",
+                **({"certificate": certificate} if http and certificate else {}),
                 "role": role,
                 "tools": len(tools),
             },

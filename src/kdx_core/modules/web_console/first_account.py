@@ -36,6 +36,7 @@ from ...kernel.users import OWNER_NAME, USERS_FILE_NAME, UserStore
 from .addresses import reachable_for
 from .caller_rules import refuse_over_rpc
 from .login_cli import link_command
+from .no_daemon import tell_no_daemon
 from .sign_in_settings import sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
@@ -352,7 +353,7 @@ def _setup_code_command(request: CliRequest) -> int:
     refuse_over_rpc(request)
     discovery = IpcDiscovery.load(request.context.paths.state_dir / DISCOVERY_NAME)
     if discovery is None or not discovery.is_process_alive():
-        write_line(f"{TAG_ERROR} no daemon is running here; start one with 'kdx run'")
+        tell_no_daemon(request.context.paths.root, "ui setup-code")
         return int(ExitCode.ERROR)
     try:
         status, body = discovery.request(SETUP_CODE_PATH)

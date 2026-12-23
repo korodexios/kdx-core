@@ -31,11 +31,11 @@ from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, SHUTDOWN_PATH, IpcDiscovery
 from ..system_tools import windows_tool
+from . import service_others as known
 from . import systemd_unit as units
 from .launchd_plist import launchd_plist
 from .render import print_key_values, tr, write_line
 from .service_name import SERVICE_NAME, service_name
-from .service_others import Registered, refuse_wrong_name, services_of, state_line, tell
 from .windows_task import task_xml
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -135,7 +135,7 @@ def build_plan(
     unit: units.UnitOptions | None = None,
 ) -> ServicePlan:
     """Describe the service for *platform* (default: this host) without touching anything."""
-    system = platform or _platform()
+    system = platform or this_platform()
     root = Path(chassis.paths.root)
     python = interpreter(system)
     arguments = daemon_arguments(root)
@@ -188,7 +188,7 @@ def build_plan(
     )
 
 
-def _platform() -> str:
+def this_platform() -> str:
     if os.name == "nt":
         return "windows"
     return "macos" if sys.platform == "darwin" else "linux"
@@ -215,7 +215,7 @@ def _plan(request: CliRequest, *, changes: bool = True) -> ServicePlan | None:
         unit = units.read_unit_options(request)
     except ValueError as exc:
         return _refuse(str(exc))
-    if (unit.system or unit.customised) and _platform() != "linux":
+    if (unit.system or unit.customised) and this_platform() != "linux":
         return _refuse(tr("--system and the unit options need systemd (Linux)"))
     if unit.system and changes and not units.is_root() and not request.flag("print_only"):
         return _refuse(tr("--system changes /etc/systemd/system: run it as root"))
@@ -257,6 +257,8 @@ def _install(request: CliRequest) -> int:
         return int(ExitCode.USAGE_ERROR)
     if request.flag("print_only"):
         return _print_plan(plan)
+    if known.refuse_foreign(plan, Path(_chassis(request).paths.root), _runner(request)):
+        return int(ExitCode.ERROR)
     fresh = not plan.definition_path.exists()
     plan.definition_path.parent.mkdir(parents=True, exist_ok=True)
     plan.definition_path.write_text(plan.definition, encoding=plan.encoding)
@@ -295,7 +297,7 @@ def _register(request: CliRequest, plan: ServicePlan) -> int:
         write_line(f"{TAG_OK} the daemon starts at logon and is starting now")
         write_line(f"{TAG_NOTE} check it: kdx service status   remove it: kdx service uninstall")
     write_line(f"{TAG_NOTE} {plan.note}")
-    tell(_others(request, plan))  # two services for one project get in each other's way
+    known.tell(_others(request, plan))  # two services for one project get in each other's way
     return int(ExitCode.SUCCESS)
 
 
@@ -307,7 +309,7 @@ def _answers(request: CliRequest, plan: ServicePlan) -> bool:
         return True
 
 
-def _others(request: CliRequest, plan: ServicePlan) -> list[Registered]:
+def _others(request: CliRequest, plan: ServicePlan) -> list[known.Registered]:
     """Return the services other than *plan* that run this project."""
     chassis = _chassis(request)
     paths = chassis.paths
@@ -317,8 +319,8 @@ def _others(request: CliRequest, plan: ServicePlan) -> list[Registered]:
         return other.definition_path != plan.definition_path and _answers(request, other)
 
     root, state = Path(paths.root), Path(paths.state_dir)
-    found = services_of(root, plan.platform, Path.home(), state, answers)
-    return [one for one in found if one.definition != plan.definition_path]
+    found = known.services_of(root, plan.platform, Path.home(), state, answers)
+    return known.but_not(plan, [*found, *known.twin(plan, root)])
 
 
 def _stop_daemon(chassis: Chassis) -> bool:
@@ -337,9 +339,11 @@ def _uninstall(request: CliRequest) -> int:
     plan = _plan(request)
     if plan is None:
         return int(ExitCode.USAGE_ERROR)
+    if known.refuse_foreign(plan, Path(_chassis(request).paths.root), _runner(request)):
+        return int(ExitCode.ERROR)
     on_disk = plan.platform != "windows" and plan.definition_path.exists()
     if not on_disk and not _answers(request, plan) and (others := _others(request, plan)):
-        refuse_wrong_name(plan.name, others)
+        known.refuse_wrong_name(plan.name, others)
         return int(ExitCode.ERROR)
     if _stop_daemon(_chassis(request)):
         write_line(f"{TAG_OK} asked the running daemon to stop cleanly")
@@ -386,7 +390,7 @@ def _status(request: CliRequest) -> int:
         registered, detail = False, str(exc)
     discovery = IpcDiscovery.load(Path(chassis.paths.state_dir) / DISCOVERY_NAME)
     alive = discovery is not None and discovery.is_process_alive()
-    state = state_line(plan.platform, detail) if registered else "not registered"
+    state = known.state_line(plan.platform, detail) if registered else "not registered"
     daemon = f"answering at {discovery.base_url()}" if alive and discovery else "not running"
     print_key_values(
         [
@@ -396,10 +400,6 @@ def _status(request: CliRequest) -> int:
             ("daemon", daemon),
         ]
     )
-    if not registered and (others := _others(request, plan)):
-        tell(others)
-    elif not registered and plan.system:
-        write_line(f"{TAG_NOTE} register it with: kdx service install --system")
-    elif not registered:
-        write_line(f"{TAG_NOTE} register it with: kdx service install")
+    if not registered:
+        known.advise_registration(_others(request, plan), plan.system)
     return int(ExitCode.SUCCESS)

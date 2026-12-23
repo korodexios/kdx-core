@@ -561,12 +561,17 @@ def test_a_failed_service_install_leaves_no_unit(
 
     unit = tmp_path / "unit" / "demo.service"
     plan: Any = SimpleNamespace(
-        definition_path=unit, definition="[Unit]\n", encoding="utf-8", install=(["x"],)
+        platform="linux",
+        definition_path=unit,
+        definition="[Unit]\n",
+        encoding="utf-8",
+        install=(["x"],),
     )
     monkeypatch.setattr(service, "_plan", lambda _request: plan)
     failed = subprocess.CompletedProcess(["x"], 1, "", "no bus")
     monkeypatch.setattr(service, "_runner", lambda _request: lambda _argv: failed)
-    request: Any = SimpleNamespace(flag=lambda _name: False)
+    chassis = SimpleNamespace(paths=SimpleNamespace(root=project_root))
+    request: Any = SimpleNamespace(flag=lambda _name: False, options={"chassis": chassis})
     assert service._install(request) == 1 and not unit.exists()
     unit.write_text("the one in use", encoding="utf-8")
     assert service._install(request) == 1 and unit.exists()

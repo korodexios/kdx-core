@@ -26,6 +26,10 @@ msgstr "'kdx container fix' l'explique et l'exécute pour vous"
 msgid "'kdx docs update' rewrites them from the installed core"
 msgstr "'kdx docs update' les réécrit à partir du noyau installé"
 
+#: cli/docs_sync.py
+msgid "'kdx docs update' shows the difference and asks first"
+msgstr "'kdx docs update' montre la différence et demande d'abord"
+
 #: cli/commands.py
 msgid "(did you mean {hint}?)"
 msgstr "(vouliez-vous dire {hint} ?)"
@@ -1403,8 +1407,8 @@ msgid "Purge finished tasks"
 msgstr "Purger les tâches terminées"
 
 #: cli/language.py
-msgid "Python source to scan [the chassis package]."
-msgstr "Source Python à analyser [le paquet du châssis]."
+msgid "Python source to scan [the package the catalogue lies in]."
+msgstr "Code Python à analyser [le paquet où se trouve le catalogue]."
 
 #: cli/commands.py
 msgid "Query a running chassis over its control plane (local or remote)."
@@ -1518,6 +1522,10 @@ msgstr "Remplace un répertoire de module existant."
 msgid "Replace existing module {name}?"
 msgstr "Remplacer le module existant {name} ?"
 
+#: cli/docs_sync.py
+msgid "Replace {path} with the text of the core?"
+msgstr "Remplacer {path} par le texte du noyau ?"
+
 #: modules/system_info/module.py
 msgid "Report disk usage for a path."
 msgstr "Indique l'utilisation du disque pour un chemin."
@@ -1563,8 +1571,8 @@ msgid "Retry"
 msgstr "Réessayer"
 
 #: cli/docs_sync.py
-msgid "Rewrite the conventions, the playbook and the spec template from the core."
-msgstr "Réécrit les conventions, le playbook et le modèle de spécification depuis le noyau."
+msgid "Rewrite the seeded documents from the core; asks before replacing the guide."
+msgstr "Réécrit les documents créés à partir du noyau ; demande avant de remplacer le guide des agents."
 
 #: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
@@ -2631,6 +2639,10 @@ msgid "did not restart: {names}"
 msgstr "non redémarrés : {names}"
 
 #: cli/docs_sync.py
+msgid "differs from the core's, which may be your own edits"
+msgstr "diffère du texte du noyau, peut-être par vos propres modifications"
+
+#: cli/docs_sync.py
 msgid "differs from the installed core"
 msgstr "diffère du noyau installé"
 
@@ -3118,6 +3130,10 @@ msgstr "nom"
 msgid "name a domain of this project with --domain; known: {known}"
 msgstr "indiquez un domaine de ce projet avec --domain ; connus : {known}"
 
+#: modules/web_console/no_daemon.py
+msgid "name the project's folder: {command}; or start a daemon there with 'kdx run'"
+msgstr "indiquez le dossier du projet : {command} ; ou lancez-y un daemon avec 'kdx run'"
+
 #: modules/wiki/module.py
 msgid "name the wiki to merge into: kdx wiki export DIR"
 msgstr "indiquez le wiki cible : kdx wiki export DIR"
@@ -3222,9 +3238,9 @@ msgstr "aucun démon ne répond ; lancez-en un avec 'kdx run'"
 msgid "no daemon is running and this command has no chassis"
 msgstr "aucun démon n'est en cours et cette commande n'a pas de châssis"
 
-#: modules/web_console/first_account.py
-msgid "no daemon is running here; start one with 'kdx run'"
-msgstr "aucun démon ne tourne ici ; lancez-en un avec 'kdx run'"
+#: modules/web_console/no_daemon.py
+msgid "no daemon is running in {path}"
+msgstr "aucun daemon ne tourne dans {path}"
 
 #: cli/config_edit.py
 msgid "no daemon is running; the change applies on the next start"
@@ -3405,6 +3421,10 @@ msgstr "sur une autre machine, faites-lui confiance avec : kdx --tls-ca cert.pem
 #: kernel/ui_embed.py
 msgid "one ask outstanding at a time; never retry a token the server refused"
 msgstr "une seule demande en attente à la fois ; ne jamais réessayer un jeton refusé par le serveur"
+
+#: modules/web_console/no_daemon.py
+msgid "one runs in {path}: {command}"
+msgstr "il y en a un dans {path} : {command}"
 
 #: cli/first_account_prompt.py
 msgid "only this computer (default)"
@@ -3598,11 +3618,11 @@ msgstr "reçus"
 msgid "record {number}"
 msgstr "enregistrement {number}"
 
-#: cli/service.py
+#: cli/service_others.py
 msgid "register it with: kdx service install"
 msgstr "enregistrez-le avec : kdx service install"
 
-#: cli/service.py
+#: cli/service_others.py
 msgid "register it with: kdx service install --system"
 msgstr "enregistrez-le avec : kdx service install --system"
 
@@ -4178,6 +4198,10 @@ msgstr "durées"
 msgid "title"
 msgstr "titre"
 
+#: cli/service_others.py
+msgid "to remove it: {command}"
+msgstr "pour le retirer : {command}"
+
 #: cli/first_account_prompt.py
 msgid "token"
 msgstr "jeton"
@@ -4534,6 +4558,10 @@ msgstr "{name} supprimé ; il ne démarre plus au boot"
 msgid "{name} removed; the daemon no longer starts at logon"
 msgstr "{name} supprimé ; le démon ne démarre plus à l'ouverture de session"
 
+#: cli/service_others.py
+msgid "{name} runs the project in {path}; nothing was changed"
+msgstr "{name} lance le projet de {path} ; rien n'a été modifié"
+
 #: cli/limiter.py
 msgid "{name} was not cooling down"
 msgstr "{name} n'était pas en refroidissement"
@@ -4622,6 +4650,10 @@ msgstr "{path} contient maintenant les enregistrements lisibles (nombre : {count
 msgid "{path} reads whole: nothing to repair"
 msgstr "{path} se lit en entier : rien à réparer"
 
+#: cli/docs_sync.py
+msgid "{path} was left alone; to take the core's text, delete it and run this again"
+msgstr "{path} est resté inchangé ; pour prendre le texte du noyau, supprimez-le et relancez la commande"
+
 #: cli/brief.py
 msgid "{path} written"
 msgstr "{path} écrit"
@@ -4704,6 +4736,12 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Ouvre le shell à fenêtre unique (barre d'icônes, liste latérale, panneaux) au lieu de la console classique."
 
+#~ msgid "Python source to scan [the chassis package]."
+#~ msgstr "Source Python à analyser [le paquet du châssis]."
+
+#~ msgid "Rewrite the conventions, the playbook and the spec template from the core."
+#~ msgstr "Réécrit les conventions, le playbook et le modèle de spécification depuis le noyau."
+
 #~ msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
 #~ msgstr "Affiche les jetons d'un thème (par défaut l'actif) ou son CSS avec --css."
 
@@ -4718,6 +4756,9 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 
 #~ msgid "keys changed"
 #~ msgstr "clés modifiées"
+
+#~ msgid "no daemon is running here; start one with 'kdx run'"
+#~ msgstr "aucun démon ne tourne ici ; lancez-en un avec 'kdx run'"
 
 #~ msgid "no message domain named {name}; known: {known}"
 #~ msgstr "aucun domaine de messages nommé {name} ; connus : {known}"

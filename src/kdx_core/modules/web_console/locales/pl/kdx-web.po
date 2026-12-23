@@ -1710,8 +1710,8 @@ msgid "Setup code"
 msgstr "Kod konfiguracji"
 
 #: static/shell-signin.js
-msgid "The 6 digits the daemon shows where it runs. To see them again:"
-msgstr "6 cyfr, które demon pokazuje tam, gdzie działa. Aby zobaczyć je ponownie:"
+msgid "The 6 digits the daemon shows where it runs. To see them again, type this in the project's folder there:"
+msgstr "6 cyfr, które demon pokazuje tam, gdzie działa. Aby zobaczyć je ponownie, wpisz tam w folderze projektu:"
 
 #: static/shell-signin.js
 msgid "Create the account"

@@ -32,7 +32,7 @@ def chassis(project_root):
 def linux_root(monkeypatch, tmp_path: Path) -> Path:
     """Act as root on Linux, with /etc/systemd/system moved into tmp_path."""
     folder = tmp_path / "etc-systemd-system"
-    monkeypatch.setattr(service_module, "_platform", lambda: "linux")
+    monkeypatch.setattr(service_module, "this_platform", lambda: "linux")
     monkeypatch.setattr(systemd_unit, "SYSTEM_UNIT_DIR", folder)
     monkeypatch.setattr(systemd_unit, "is_root", lambda: True)
     return folder
@@ -122,7 +122,7 @@ def test_system_needs_root_to_change_but_not_to_look(
 
 def test_system_and_unit_options_need_linux(chassis, project_root, capsys, monkeypatch) -> None:
     monkeypatch.setattr(service_module, "run_command", FakeManager())
-    monkeypatch.setattr(service_module, "_platform", lambda: "windows")
+    monkeypatch.setattr(service_module, "this_platform", lambda: "windows")
     args = [*base_args(project_root), "service"]
     for extra in (["--system"], ["--after", "x.service"], ["--timeout-stop", "60"]):
         assert main([*args, "install", *extra]) == int(ExitCode.USAGE_ERROR)
@@ -167,7 +167,7 @@ def test_kill_mode_from_the_command_line(
 
 def test_kill_mode_needs_linux(chassis, project_root, capsys, monkeypatch) -> None:
     monkeypatch.setattr(service_module, "run_command", FakeManager())
-    monkeypatch.setattr(service_module, "_platform", lambda: "macos")
+    monkeypatch.setattr(service_module, "this_platform", lambda: "macos")
     code = main([*base_args(project_root), "service", "install", "--kill-mode", "process"])
     assert code == int(ExitCode.USAGE_ERROR)
     assert "need systemd (Linux)" in capsys.readouterr().out

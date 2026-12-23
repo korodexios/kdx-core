@@ -11,9 +11,18 @@ from pathlib import Path
 
 from ..constants import TAG_ERROR, TAG_NOTE
 from ..fsio import atomic_write_text
+from ..kernel.cli_contract import CliRequest
+from ..kernel.i18n import CORE_DOMAIN, project_domains
 from .render import tr, write_line
 
 INSTALLED = ("site-packages", "dist-packages")
+
+
+def chosen_domain(request: CliRequest) -> str:
+    """Return --domain, else the project's own domain, else the chassis'."""
+    named = str(request.option("domain", "") or "")
+    own = project_domains(request.context.paths.extra_module_dirs)
+    return named or (own[0][0] if own else CORE_DOMAIN)
 
 
 def may_write(directory: Path, domain: str, known: list[str]) -> bool:

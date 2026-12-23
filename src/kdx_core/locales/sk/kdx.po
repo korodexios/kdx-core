@@ -26,6 +26,10 @@ msgstr "'kdx container fix' to vysvetlí a spustí za vás"
 msgid "'kdx docs update' rewrites them from the installed core"
 msgstr "'kdx docs update' ich prepíše z nainštalovaného jadra"
 
+#: cli/docs_sync.py
+msgid "'kdx docs update' shows the difference and asks first"
+msgstr "'kdx docs update' ukáže rozdiel a najprv sa opýta"
+
 #: cli/commands.py
 msgid "(did you mean {hint}?)"
 msgstr "(mysleli ste {hint}?)"
@@ -1403,8 +1407,8 @@ msgid "Purge finished tasks"
 msgstr "Vyčistiť dokončené úlohy"
 
 #: cli/language.py
-msgid "Python source to scan [the chassis package]."
-msgstr "Zdrojový kód v Pythone na prehľadanie [balík šasi]."
+msgid "Python source to scan [the package the catalogue lies in]."
+msgstr "Zdrojový kód Pythonu na prehľadanie [balík, v ktorom leží katalóg]."
 
 #: cli/commands.py
 msgid "Query a running chassis over its control plane (local or remote)."
@@ -1518,6 +1522,10 @@ msgstr "Nahradí existujúci adresár modulu."
 msgid "Replace existing module {name}?"
 msgstr "Nahradiť existujúci modul {name}?"
 
+#: cli/docs_sync.py
+msgid "Replace {path} with the text of the core?"
+msgstr "Nahradiť {path} textom jadra?"
+
 #: modules/system_info/module.py
 msgid "Report disk usage for a path."
 msgstr "Ohlási využitie disku pre cestu."
@@ -1563,8 +1571,8 @@ msgid "Retry"
 msgstr "Skúsiť znova"
 
 #: cli/docs_sync.py
-msgid "Rewrite the conventions, the playbook and the spec template from the core."
-msgstr "Prepíše konvencie, playbook a šablónu špecifikácie z jadra."
+msgid "Rewrite the seeded documents from the core; asks before replacing the guide."
+msgstr "Prepíše založené dokumenty podľa jadra; pred nahradením príručky pre agentov sa opýta."
 
 #: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
@@ -2631,6 +2639,10 @@ msgid "did not restart: {names}"
 msgstr "nereštartovali sa: {names}"
 
 #: cli/docs_sync.py
+msgid "differs from the core's, which may be your own edits"
+msgstr "líši sa od textu jadra, môžu to byť vaše vlastné úpravy"
+
+#: cli/docs_sync.py
 msgid "differs from the installed core"
 msgstr "líši sa od nainštalovaného jadra"
 
@@ -3118,6 +3130,10 @@ msgstr "názov"
 msgid "name a domain of this project with --domain; known: {known}"
 msgstr "zadajte doménu tohto projektu cez --domain; známe: {known}"
 
+#: modules/web_console/no_daemon.py
+msgid "name the project's folder: {command}; or start a daemon there with 'kdx run'"
+msgstr "zadajte priečinok projektu: {command}; alebo v ňom démona spustite cez 'kdx run'"
+
 #: modules/wiki/module.py
 msgid "name the wiki to merge into: kdx wiki export DIR"
 msgstr "uveďte wiki, do ktorej sa zlučuje: kdx wiki export DIR"
@@ -3222,9 +3238,9 @@ msgstr "žiadny démon neodpovedá; spustite ho cez 'kdx run'"
 msgid "no daemon is running and this command has no chassis"
 msgstr "nebeží žiadny démon a tento príkaz nemá šasi"
 
-#: modules/web_console/first_account.py
-msgid "no daemon is running here; start one with 'kdx run'"
-msgstr "tu nebeží žiadny démon; spustite ho cez 'kdx run'"
+#: modules/web_console/no_daemon.py
+msgid "no daemon is running in {path}"
+msgstr "v {path} nebeží žiadny démon"
 
 #: cli/config_edit.py
 msgid "no daemon is running; the change applies on the next start"
@@ -3405,6 +3421,10 @@ msgstr "na inom počítači mu dôveruj cez: kdx --tls-ca cert.pem status --targ
 #: kernel/ui_embed.py
 msgid "one ask outstanding at a time; never retry a token the server refused"
 msgstr "naraz len jedna otvorená otázka; token, ktorý server odmietol, nikdy neskúšať znova"
+
+#: modules/web_console/no_daemon.py
+msgid "one runs in {path}: {command}"
+msgstr "jeden beží v {path}: {command}"
 
 #: cli/first_account_prompt.py
 msgid "only this computer (default)"
@@ -3598,11 +3618,11 @@ msgstr "prijaté"
 msgid "record {number}"
 msgstr "záznam {number}"
 
-#: cli/service.py
+#: cli/service_others.py
 msgid "register it with: kdx service install"
 msgstr "zaregistruj ho cez: kdx service install"
 
-#: cli/service.py
+#: cli/service_others.py
 msgid "register it with: kdx service install --system"
 msgstr "zaregistrujte ho príkazom: kdx service install --system"
 
@@ -4178,6 +4198,10 @@ msgstr "časovanie"
 msgid "title"
 msgstr "názov"
 
+#: cli/service_others.py
+msgid "to remove it: {command}"
+msgstr "odstránite ju príkazom: {command}"
+
 #: cli/first_account_prompt.py
 msgid "token"
 msgstr "token"
@@ -4534,6 +4558,10 @@ msgstr "{name} odstránený; už sa nespúšťa pri zavedení systému"
 msgid "{name} removed; the daemon no longer starts at logon"
 msgstr "{name} bola odstránená; démon sa už nespúšťa pri prihlásení"
 
+#: cli/service_others.py
+msgid "{name} runs the project in {path}; nothing was changed"
+msgstr "{name} spúšťa projekt v {path}; nič sa nezmenilo"
+
 #: cli/limiter.py
 msgid "{name} was not cooling down"
 msgstr "{name} nebol v cooldowne"
@@ -4622,6 +4650,10 @@ msgstr "{path} teraz obsahuje čitateľné záznamy (počet: {count}); originál
 msgid "{path} reads whole: nothing to repair"
 msgstr "{path} sa dá prečítať celý: nie je čo opraviť"
 
+#: cli/docs_sync.py
+msgid "{path} was left alone; to take the core's text, delete it and run this again"
+msgstr "{path} ostal bez zmeny; ak chcete text jadra, zmažte ho a spustite príkaz znova"
+
 #: cli/brief.py
 msgid "{path} written"
 msgstr "{path} zapísané"
@@ -4704,6 +4736,12 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Otvorí jednookienkový shell (ikonový pruh, bočný zoznam, panely) namiesto klasickej konzoly."
 
+#~ msgid "Python source to scan [the chassis package]."
+#~ msgstr "Zdrojový kód v Pythone na prehľadanie [balík šasi]."
+
+#~ msgid "Rewrite the conventions, the playbook and the spec template from the core."
+#~ msgstr "Prepíše konvencie, playbook a šablónu špecifikácie z jadra."
+
 #~ msgid "Show a theme's tokens (default: the active one) or its CSS with --css."
 #~ msgstr "Zobrazí tokeny témy (predvolene aktívnej) alebo jej CSS cez --css."
 
@@ -4718,6 +4756,9 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 
 #~ msgid "keys changed"
 #~ msgstr "zmenené kľúče"
+
+#~ msgid "no daemon is running here; start one with 'kdx run'"
+#~ msgstr "tu nebeží žiadny démon; spustite ho cez 'kdx run'"
 
 #~ msgid "no message domain named {name}; known: {known}"
 #~ msgstr "žiadna doména správ s názvom {name}; známe: {known}"

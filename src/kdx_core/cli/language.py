@@ -18,7 +18,6 @@ from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.i18n import (
     AUTO_LOCALE,
-    CORE_DOMAIN,
     DEFAULT_LOCALE,
     CatalogReport,
     I18n,
@@ -36,7 +35,7 @@ from ..kernel.i18n_extract import (
 )
 from ..security.sealing import editing
 from .locale_refresh import refresh_catalogs
-from .locale_write import may_write, save
+from .locale_write import chosen_domain, may_write, save
 from .render import dump_json, print_key_values, print_table, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -95,7 +94,7 @@ def locale_command() -> CliCommand:
                         ("--source",),
                         metavar="DIR",
                         type="path",
-                        help="Python source to scan [the chassis package].",
+                        help="Python source to scan [the package the catalogue lies in].",
                     ),
                     CliArgument(
                         ("--check",),
@@ -361,12 +360,11 @@ def _check(request: CliRequest) -> int:
 
 def _extract(request: CliRequest) -> int:
     service = _service(request)
-    domain = str(request.option("domain", CORE_DOMAIN))
+    domain = chosen_domain(request)
     directory = service.domains().get(domain)
     if directory is None:
         return _no_domain(request, domain)
-    default_source = Path(__file__).resolve().parent.parent
-    source = Path(str(request.option("source", default_source)))
+    source = Path(str(request.option("source", directory.parent)))  # the package around it
     if not source.is_dir():
         write_line(f"{TAG_ERROR} " + _t(request, "{path} is not a directory", path=source))
         return int(ExitCode.USAGE_ERROR)
@@ -421,7 +419,7 @@ def _extract(request: CliRequest) -> int:
 
 def _tidy(request: CliRequest) -> int:
     service = _service(request)
-    domain = str(request.option("domain", CORE_DOMAIN))
+    domain = chosen_domain(request)
     if domain not in service.domains():
         return _no_domain(request, domain)
     if not may_write(service.domains()[domain], domain, sorted(service.domains())):
@@ -454,7 +452,7 @@ def _tidy(request: CliRequest) -> int:
 def _target(request: CliRequest, *, writes: bool = True) -> tuple[str, str, Path] | int:
     """Return (domain, locale, catalogue path) or an exit code after saying what is wrong."""
     service = _service(request)
-    domain = str(request.option("domain", CORE_DOMAIN))
+    domain = chosen_domain(request)
     directory = service.domains().get(domain)
     locale = normalize_locale(str(request.option("locale", "")))
     if directory is None:

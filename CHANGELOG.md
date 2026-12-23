@@ -5,6 +5,42 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-23
+
+Fixes found while five projects moved to the current core.
+
+### Fixed
+
+- `kdx service uninstall` and `install` with the name of another project's service change nothing and
+  end with exit 1; the message names that project and the command that removes its service. Before,
+  `uninstall --service B` in the folder of project A stopped the daemon of A, removed the service of
+  B and reported success, and `install --service B` overwrote it. On Windows the Task Scheduler is
+  asked whose task it is.
+- `kdx service status` names a systemd unit of the same name in the other scope (`--system` or user)
+  that runs this project, also one written by hand. It said "register it with", which led to a
+  second service.
+- The message domain of a project made by `kdx init` is known to the chassis: titles of a `[ui]` table
+  with `i18n = "<package>"` are translated in the console, and `kdx locale extract`, `add`, `todo`,
+  `apply` and `tidy` work on the project's catalogue without `--domain`. They ended with exit 2.
+- `kdx doctor` warns (`message-domain`) about a `[ui]` table whose `i18n` domain nobody registered.
+- The MCP address in the console and in `kdx mcp config` is the one the control plane answers at:
+  `https://` with TLS, the bound address instead of `127.0.0.1`, and the certificate to trust.
+- `kdx docs check` and `update` cover `docs/AGENTS_GUIDE.md`, which stayed at the version that seeded the
+  project. A guide that differs is named without failing the check; `update` shows the difference and
+  asks before it replaces the file, and leaves it alone when there is nobody to ask.
+- `kdx ui setup-code` and `kdx ui link` in a folder without a daemon say where they looked and name the
+  folder and the command of a registered daemon that runs. The sign-in page says that the command
+  belongs in the project's folder.
+
+### For existing projects
+
+- Run `kdx docs check`. It names an agent guide from an earlier core; `kdx docs update` in a terminal
+  shows what differs.
+- `kdx locale check` now includes the project's own catalogues, so it can end with exit 3 where it
+  ended with 0: `kdx locale extract`, then `kdx locale todo LANGUAGE`.
+- A workaround that writes the project's template with `scan_tree` and `render_pot` can go: `kdx locale
+  extract` does it.
+
 ## [0.20.0] - 2026-12-23
 
 `kdx-core` is on PyPI: `uv tool install kdx-core`.
