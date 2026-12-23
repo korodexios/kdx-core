@@ -9,6 +9,7 @@ from .container_doctor import container_command
 from .conventions import conventions_command
 from .db import db_command
 from .docs_sync import docs_command
+from .guide import guide_command
 from .language import locale_command
 from .limiter import limiter_command
 from .playbook import playbook_command
@@ -24,6 +25,7 @@ def tool_commands() -> tuple[CliCommand, ...]:
         service_command(),
         locale_command(),
         playbook_command(),
+        guide_command(),
         agents_command(),
         conventions_command(),
         docs_command(),

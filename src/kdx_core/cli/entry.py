@@ -644,9 +644,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"already owned by {row['owner']}"
                     for row in collisions
                 ),
-                hint="Rename the module command. The reserved verbs are listed in the kdx-core "
-                "guide (its docs/AGENTS_GUIDE.md section 7, or llms.txt), not in this project's "
-                "own guide; 'kdx --help' shows them and 'kdx doctor' lists every collision.",
+                hint="Rename the module command. The reserved verbs are listed in the core's guide "
+                "('kdx guide --section 7'), not in this project's own guide; "
+                "'kdx --help' shows them and 'kdx doctor' lists every collision.",
             )
 
         quiet_one_shot(context.logs.root_logger, namespace)

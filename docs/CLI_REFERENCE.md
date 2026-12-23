@@ -27,8 +27,8 @@ A consumer project pins the chassis with uv: `uv lock` records the resolved vers
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
 carries `uv.lock` and `[tool.uv] package = true`, so `uv sync` builds the chassis in place.
 
-The wheel carries `py.typed` and every built-in module manifest
-(`kdx_module.toml`), so a plugin installed into the same environment can read the
+The wheel carries `py.typed`, the two guides `kdx guide` prints and every built-in module
+manifest (`kdx_module.toml`), so a plugin installed into the same environment can read the
 manifests it needs. The sdist carries `docs/`, `README.md`, `AGENTS.md`, `llms.txt`,
 `.agents/skills/`, `kdx.yml`, and the tests, so an sdist install can run `make check`.
 
@@ -1025,10 +1025,11 @@ the last open tab is restored. All of it is stored on the daemon in `data/ui/pre
 plane serves it at `/api/v1/ui/prefs` (`GET`, `PUT`, `PATCH`, `DELETE`) to the signed-in
 caller only. `--locale` (global) picks the language of the manifest titles.
 
-## Agent guides (`kdx playbook`, `kdx conventions`)
+## Agent guides (`kdx guide`, `kdx playbook`, `kdx conventions`)
 
 | Command | Effect |
 | --- | --- |
+| `kdx guide [agents\|cli] [--contents] [--section N] [--search TEXT]` | print the core's whole contract (`docs/AGENTS_GUIDE.md`) or this reference (`cli`) as the installed version has them. `--contents`: the headings only; `--section`: one section by its number or words of its heading; `--search`: the lines with TEXT and their numbers, below their sections (with `--section`, in that one only). Exit 1 when no section or line fits |
 | `kdx playbook [--write FILE \| --check]` | print (or write) the playbook for AI agents; `--check` exits 1 with a diff when `AGENT_PLAYBOOK.md` differs |
 | `kdx conventions [--write FILE \| --check]` | print (or write, overwriting) the rules every project follows; `--check` exits 1 with a diff when `docs/CONVENTIONS.md` differs |
 | `kdx docs check [--json]` | compare the playbook, the conventions and the spec template of the project with the installed core; exit 1 and a diff when one differs or is missing; `--json` prints `{"documents": [{"document", "path", "state"}]}` with `state` one of `current`, `stale`, `missing`, `written`, `differs`. `docs/AGENTS_GUIDE.md` is compared too, with the project's own names filled in; one that `differs` is named without failing, because the project may have added rules of its own |
@@ -1204,6 +1205,7 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx locale apply` | `LOCALE`, `FILE`, `--domain`, `--dry-run` |
 | `kdx locale check` | `--domain`, `--language`, `--json` |
 | `kdx playbook` | `--write`, `--check` |
+| `kdx guide` | `WHICH`, `--section`, `--search`, `--contents` |
 | `kdx agents sync` | `--check`, `--force`, `--only`, `--json` |
 | `kdx conventions` | `--write`, `--check` |
 | `kdx docs check` | `--json` |

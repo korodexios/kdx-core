@@ -44,7 +44,7 @@ FILES: dict[str, int] = {
     "logging/engine.py": 566,
     "modules/backup_engine/module.py": 1117,
     "modules/job_queue/module.py": 403,
-    "modules/mcp_server/module.py": 660,
+    "modules/mcp_server/module.py": 646,
     "modules/system_info/module.py": 501,
     "modules/web_console/module.py": 710,
     "modules/web_console/personal_commands.py": 417,

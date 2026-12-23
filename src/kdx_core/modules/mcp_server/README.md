@@ -27,7 +27,8 @@ chassis. The HTTP endpoint needs a token (`X-Kdx-Token` or `Authorization: Beare
   `role` (else `admin` for `danger`, else `operator`), raised by every group above it.
   A group only sets a floor: an unmarked command stays `operator` under a `viewer` group,
   and a `viewer` command under an unmarked group is `operator` too, so mark both.
-- Resources: `kdx://playbook`, `kdx://conventions`, and, when the files exist,
+- Resources: `kdx://playbook`, `kdx://conventions`, `kdx://core/guide` and `kdx://core/cli`
+  (what `kdx guide` prints), and, when the files exist,
   `kdx://project/agents` (AGENTS.md) and `kdx://project/brief` (docs/BRIEF.md), plus what
   modules offer through an optional `mcp_resources()` hook (the wiki's `kdx://wiki/public`).
 

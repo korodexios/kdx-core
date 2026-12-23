@@ -22,8 +22,6 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ...cli.conventions import conventions_text
-from ...cli.playbook import agent_playbook
 from ...cli.render import dump_json, print_table, tr, write_line
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
@@ -50,6 +48,7 @@ from ...version import __version__
 from .address import MCP_PATH, reach
 from .agents_view import agents_route
 from .application import application_server, module_resources
+from .guides import core_resources
 from .health import HEALTH_SCHEMA, health_tool, json_result
 from .offered import (
     PROPOSAL_ROLE,
@@ -314,20 +313,7 @@ class McpServerModule(Module):
         """Return the documents an agent should read before it changes anything."""
         context = self.require_context()
         root = Path(context.paths.root)
-        items = [
-            McpResource(
-                uri="kdx://playbook",
-                name="Agent playbook",
-                description="How an AI agent works in a project built on the chassis.",
-                read=agent_playbook,
-            ),
-            McpResource(
-                uri="kdx://conventions",
-                name="Conventions",
-                description="The rules every project on the chassis follows.",
-                read=conventions_text,
-            ),
-        ]
+        items = core_resources()
         for uri, file_name, label in (
             ("kdx://project/agents", "AGENTS.md", "Project rules for agents (AGENTS.md)"),
             ("kdx://project/brief", "docs/BRIEF.md", "What the project must do (docs/BRIEF.md)"),

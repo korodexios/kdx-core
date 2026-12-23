@@ -2,8 +2,9 @@
 
 Audience: an AI coding agent (any vendor). Read this once at the start of a session,
 together with `AGENTS.md` (this project's commands and layout) and, only when you need
-API detail, `docs/AGENTS_GUIDE.md`. This file does not replace `AGENTS.md`; it tells you
-*how to proceed*. If the two disagree, `AGENTS.md` wins and you tell the owner.
+API detail, `docs/AGENTS_GUIDE.md` or the installed core's whole contract: `kdx guide`
+(`--contents`, `--section N`, `--search TEXT`; `kdx guide cli` for every command and
+setting). This file does not replace `AGENTS.md`; it tells you *how to proceed*. If the two disagree, `AGENTS.md` wins and you tell the owner.
 
 The owner may not be a programmer and may write in another language. Answer in the
 language they write in. Keep explanations plain; show commands and results, not theory.
@@ -158,7 +159,8 @@ in plain words. If something is risky or surprising, say it first, not last.
 - Prefer a tool to a shell command when one exists: `kdx_health` before anything else,
   `kdx_logs` to read the log, `kdx_config` for settings (secrets are masked), one tool per
   module command (`heartbeat status` -> `heartbeat_status`). The resources
-  `kdx://playbook`, `kdx://conventions`, `kdx://project/agents` hold these rules.
+  `kdx://playbook`, `kdx://conventions`, `kdx://project/agents` hold these rules,
+  `kdx://core/guide` and `kdx://core/cli` the core's contract and commands.
 - A tool whose description says **changes state** acts on the running system: ask the
   owner first, the same as section 6. You act with the role you were given (default
   operator); never ask for a higher one to get past a refusal - report the refusal.

@@ -64,7 +64,7 @@ with no HTML or JavaScript; it follows the system's light or dark theme.
 | [.agents/skills/](https://github.com/korodexios/kdx-core/tree/main/.agents/skills/) | AI agents | playbooks: project setup, CLI wizard UX, verification |
 
 `docs/AGENTS_GUIDE.md` and `llms.txt` are kept byte-identical by a test, so an agent can
-read either and hold the same contract. `kdx init` seeds a tailored `docs/AGENTS_GUIDE.md`
+read either and hold the same contract; `kdx guide` prints it from the installed package. `kdx init` seeds a tailored `docs/AGENTS_GUIDE.md`
 (and `AGENTS.md` with the rule files of every agent) into each project it generates.
 
 ---
@@ -280,7 +280,8 @@ The chassis expects an AI agent to install and set it up, so every decision is a
 ```bash
 ./install.sh                      # asks before it installs anything
 kdx doctor --json                 # environment, configuration provenance, modules
-kdx playbook                      # the working guide for the agent (also docs/AGENTS_GUIDE.md, llms.txt)
+kdx playbook                      # the working guide for the agent
+kdx guide --contents              # the core's whole contract, offline; --section N, --search TEXT; 'kdx guide cli'
 kdx ui doctor --json              # what can run here: Node/Bun, browsers, display, container engines
 kdx ui guide --json               # the GUI tiers, known limits and where each kind of state belongs
 kdx container doctor --json       # only if containers are wanted: uid/gid, id mapping, rootless readiness
