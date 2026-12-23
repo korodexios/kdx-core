@@ -4,6 +4,7 @@
 // formatters. The built-in shell (kdx ui) reads the same preferences, so a choice made in one
 // front end shows in the other.
 import { ApiError, api, dig } from "./api";
+import { applyStates } from "./statelook";
 import type { CardSpec, Frame, ModuleSpec, Overlay, PanelSpec, Prefs, State } from "./types";
 
 export const HOME = "home";
@@ -178,6 +179,7 @@ export function applyLook(settings: Prefs["settings"]): void {
   root.classList.toggle("density-compact", settings.density === "compact");
   root.classList.toggle("font-small", settings.font_size === "small");
   root.classList.toggle("font-large", settings.font_size === "large");
+  applyStates(settings.states);
 }
 
 // ---- small formatters ----------------------------------------------------------------------

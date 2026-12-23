@@ -5,8 +5,11 @@ import {
   access,
   ApiError,
   applyLook,
+  areaCounts,
   declaredAreas,
+  describeCounts,
   headed,
+  keepConsole,
   loadTheme,
   manifest as loadManifest,
   menusOf,
@@ -18,7 +21,9 @@ import {
   visibleAreas,
   writeRoute,
 } from "./kdx";
-import type { Area, Manifest, Me, Status } from "./kdx";
+import type { Area, Counts, Manifest, Me, Status } from "./kdx";
+import { useCounts } from "./counts";
+import BubbleList from "./panels/BubbleList.vue";
 import PanelCard from "./panels/PanelCard.vue";
 import SignIn from "./SignIn.vue";
 import { loadMessages, loadState, save, store, t } from "./state";
@@ -81,8 +86,14 @@ async function load() {
   loadTheme().then(() => applyLook(store.prefs.settings)).catch(() => undefined);
   if (closed.value) return;
   refreshStatus();
-  loadManifest(locale.value).then((value) => (manifest.value = value)).catch(fail);
+  showManifest(locale.value);
 }
+
+const showManifest = (code: string) =>
+  loadManifest(code).then((value) => {
+    keepConsole(value, me.value?.role);
+    manifest.value = value;
+  }).catch(fail);
 
 const onHash = () => {
   const route = readRoute(window.location.hash);
@@ -102,7 +113,7 @@ onBeforeUnmount(() => {
 });
 watch(locale, (code) => {
   void loadMessages(code);
-  if (!closed.value) loadManifest(code).then((value) => (manifest.value = value)).catch(fail);
+  if (!closed.value) void showManifest(code);
 });
 
 function signedIn() {
@@ -116,6 +127,9 @@ const leave = () => signOut().finally(() => window.location.reload());
 const areas = computed<Area[]>(() => visibleAreas(declaredAreas(manifest.value?.modules ?? [], t, manifest.value?.console_home), store.prefs));
 const area = computed(() => areas.value.find((item) => item.id === where.area) ?? areas.value[0]);
 const panel = computed(() => area.value?.panels.find((item) => item.id === where.panel) ?? area.value?.panels[0]);
+const counts = useCounts(() => areas.value, () => !closed.value && !locked.value);
+const countsOf = (route: string | undefined): Counts => counts.value[route ?? ""] ?? {};
+const waits = (title: string, own: Counts) => describeCounts(title, own, store.prefs.settings.states ?? {}, t);
 const labels = computed(() => store.prefs.layout.ribbon !== "icons");
 const phone = window.matchMedia?.("(max-width: 699px)");
 const onPhone = ref(phone?.matches ?? false);
@@ -187,10 +201,12 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
             class="ribbon-item"
             :data-area="item.id"
             :title="item.title"
+            :aria-label="waits(item.title, areaCounts(item, counts))"
             :aria-current="item.id === area?.id ? 'page' : undefined"
             @click="go(item.id)"
           >
             <span class="icon" aria-hidden="true">{{ initial(item.title) }}</span><span class="label">{{ item.title }}</span>
+            <BubbleList :counts="areaCounts(item, counts)" sum />
           </button>
         </template>
       </nav>
@@ -205,10 +221,11 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
             class="side-item"
             :data-panel="item.id"
             :title="item.help || undefined"
+            :aria-label="waits(item.title, countsOf(item.counts))"
             :aria-current="item.id === panel?.id ? 'page' : undefined"
             @click="pick(item.id)"
           >
-            {{ item.title }}
+            <span class="label">{{ item.title }}</span><BubbleList :counts="countsOf(item.counts)" />
           </button>
         </template>
         <p v-if="!area.panels.length" class="muted">{{ t("This area declares nothing to list.") }}</p>
@@ -222,10 +239,11 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
             class="chip-item"
             :data-panel="item.id"
             :title="item.help || undefined"
+            :aria-label="waits(item.title, countsOf(item.counts))"
             :aria-current="item.id === panel?.id ? 'page' : undefined"
             @click="pick(item.id)"
           >
-            {{ item.title }}
+            <span class="label">{{ item.title }}</span><BubbleList :counts="countsOf(item.counts)" />
           </button>
         </nav>
         <template v-if="area && panel && !(closed && area.id === 'home')">

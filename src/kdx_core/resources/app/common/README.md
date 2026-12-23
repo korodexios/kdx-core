@@ -32,6 +32,15 @@ drawing differs. Keep project code out of it, so a newer core can replace it as 
   person's names, order and hiding over Home, the modules and Settings), `startArea()`, the deep
   link `#/<area>/<panel>`, `loadTheme()` and `applyLook()` (the daemon's `--kdx-*` theme tokens,
   accent colour, density, text size), `contrast()`, `upTime()`.
+- `counts.ts` - bubbles: `pollCounts()` asks the `counts` routes every 15 seconds (not in a hidden
+  tab; a route that fails is asked less often), `bubblesOf()` and `ribbonBubble()` say what to draw.
+- `states.ts` - rows by state: `valueState()`, `sortRows()`, and the person's colour and order of a
+  table (`viewOf()`, `viewChange()`: `layout.views` of the shared preferences).
+- `statelook.ts` - the colour and icon of each state with the person's own colours (`applyStates()`).
+- `rowactions.ts` - the buttons of a table row: `when`, `{column}` in `args`, a form filled from the row.
+- `technical.ts` - ids, ETags and hashes under "Technical details" (`splitTechnical()`,
+  `showToEveryone()`); `keepConsole()` tells it what the manifest and the sign-in said.
+- `testing.ts` - a made-up daemon for the tests of your own screens; it is never in the build.
 - `auth.ts` - who the app is: the `X-Kdx-Token` header (sent only while a token is held), the
   HttpOnly session cookie (`core.ipc.ui_token_cookie`), or nobody. A 401 to a request that
   carried the header drops that token and retries once on the cookie. Inside an `embed` panel
@@ -54,10 +63,11 @@ Headless first. `kdx ui doctor --json` says whether this machine has a browser a
 
 ## Known limits (also in `kdx ui guide`)
 
-- A table's row actions (`actions` of a panel) are drawn only by the built-in shell; the app shows
-  the rows. Use an `actions` or `form` panel, or `overridePanel()`, where the app needs them.
+- A form offers the choices the command declares; `choices_from` (choices read from a route) is drawn
+  only by the built-in shell, the app shows a text field. A click on a row opens no inspector here:
+  declare `detail` on the table and the row gets a "Details" button.
 - The app and the built-in shell share one set of preferences: Settings here changes the theme,
-  accent colour, density, text size, language, names beside the icons, the areas' names, order
+  accent colour, density, text size, language, status colours and bubbles, names beside the icons, the areas' names, order
   and visibility and where the app opens (the same as `kdx ui look`, `kdx ui menu`,
   `kdx ui theme set`). Hiding single screens, favourites and own buttons are edited in `kdx ui`
   or with `kdx ui menu`; the app shows the favourites on Home.

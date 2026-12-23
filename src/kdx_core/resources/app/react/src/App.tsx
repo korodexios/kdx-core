@@ -5,8 +5,11 @@ import {
   access,
   ApiError,
   applyLook,
+  areaCounts,
   declaredAreas,
+  describeCounts,
   headed,
+  keepConsole,
   loadTheme,
   manifest as loadManifest,
   menusOf,
@@ -23,7 +26,8 @@ import {
   visibleAreas,
   writeRoute,
 } from "./kdx";
-import type { Area, Manifest, Me, SignInInfo, Status } from "./kdx";
+import type { Area, Counts, Manifest, Me, SignInInfo, Status } from "./kdx";
+import { Bubbles, useCounts } from "./counts";
 import { Panel } from "./panels";
 import { AppProvider, useApp, useT } from "./state";
 
@@ -228,7 +232,11 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   }, [reads]);
 
   useEffect(() => {
-    if (reads) loadManifest(locale).then(setManifest).catch(fail);
+    if (!reads) return;
+    loadManifest(locale).then((found) => {
+      keepConsole(found, me?.role);
+      setManifest(found);
+    }).catch(fail);
   }, [locale, reads]);
 
   useEffect(() => {
@@ -238,6 +246,8 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
 
   const areas: Area[] = visibleAreas(declaredAreas(manifest?.modules ?? [], t, manifest?.console_home), prefs);
   const area = areas.find((item) => item.id === where.area) ?? areas[0];
+  const counts = useCounts(areas, reads);
+  const waits = (title: string, own: Counts) => describeCounts(title, own, prefs.settings.states ?? {}, t);
   const panel = area?.panels.find((item) => item.id === where.panel) ?? area?.panels[0];
 
   // one menu or two, a row of areas, or none: the project says it (core.ui.frame)
@@ -317,10 +327,11 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
           {areas.map((item, index) => (
             <Fragment key={item.id}>
               {item.position === "bottom" && areas[index - 1]?.position !== "bottom" ? <span className="spacer" /> : null}
-              <button type="button" className="ribbon-item" data-area={item.id} title={item.title}
+              <button type="button" className="ribbon-item" data-area={item.id} title={item.title} aria-label={waits(item.title, areaCounts(item, counts))}
                 aria-current={item.id === area?.id ? "page" : undefined} onClick={() => go(item.id)}>
                 <span className="icon" aria-hidden="true">{initial(item.title)}</span>
                 <span className="label">{item.title}</span>
+                <Bubbles counts={areaCounts(item, counts)} sum />
               </button>
             </Fragment>
           ))}
@@ -333,12 +344,13 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
                 {group.heading ? <h3 className="side-heading">{group.heading}</h3> : null}
                 {group.panels.map((item) => (
                   <button key={item.id} type="button" className="side-item" data-panel={item.id}
-                    title={item.help || undefined} aria-current={item.id === panel?.id ? "page" : undefined}
+                    title={item.help || undefined} aria-label={waits(item.title, counts[item.counts ?? ""] ?? {})} aria-current={item.id === panel?.id ? "page" : undefined}
                     onClick={() => {
                       go(area.id, item.id);
                       setSideOpen(false);
                     }}>
-                    {item.title}
+                    <span className="label">{item.title}</span>
+                    <Bubbles counts={counts[item.counts ?? ""] ?? {}} />
                   </button>
                 ))}
               </Fragment>
@@ -351,8 +363,10 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
             <nav className="chips" aria-label={t("Screens of this area")}>
               {area.panels.map((item) => (
                 <button key={item.id} type="button" className="chip-item" data-panel={item.id} title={item.help || undefined}
+                  aria-label={waits(item.title, counts[item.counts ?? ""] ?? {})}
                   aria-current={item.id === panel?.id ? "page" : undefined} onClick={() => go(area.id, item.id)}>
                   {item.title}
+                  <Bubbles counts={counts[item.counts ?? ""] ?? {}} />
                 </button>
               ))}
             </nav>

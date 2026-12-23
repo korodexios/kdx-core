@@ -8,8 +8,14 @@ import type { CellKind, PanelSpec } from "./kdx";
 export function useSource(panel: () => PanelSpec) {
   const data = ref<unknown>(undefined);
   const error = ref("");
+  let again = (): void => undefined;
+  // what the load depends on, by value: a saved preference draws the menu anew, not this panel's rows
+  const wanted = computed(() => {
+    const { source, path, refresh, refresh_on } = panel();
+    return JSON.stringify({ source, path, refresh, refresh_on });
+  });
   watchEffect((onCleanup) => {
-    const spec = panel();
+    const spec = JSON.parse(wanted.value) as Pick<PanelSpec, "source" | "path" | "refresh" | "refresh_on">;
     let alive = true;
     const load = async () => {
       try {
@@ -22,6 +28,7 @@ export function useSource(panel: () => PanelSpec) {
         if (alive) error.value = (reason as Error).message;
       }
     };
+    again = () => void load();
     void load();
     const timer = spec.refresh > 0 ? window.setInterval(() => void load(), spec.refresh * 1000) : undefined;
     const unsubscribe = onTopics(spec.refresh_on ?? [], () => void load());
@@ -34,7 +41,7 @@ export function useSource(panel: () => PanelSpec) {
   });
   // nothing has arrived yet: an empty table is not the same as no answer
   const loading = computed(() => data.value === undefined && !error.value);
-  return { data, error, loading };
+  return { data, error, loading, reload: () => again() };
 }
 
 export const show = (value: unknown, kind?: CellKind): string =>

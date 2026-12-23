@@ -882,8 +882,13 @@ single panel with `overridePanel()`.
 panel drawing differs): `api()`, `manifest()`, `prefs()`; the auth rules (the token header only
 while a token is held; a 401 to a request that carried it drops that token and retries once on
 the session cookie; `#token=` read once and removed from the address; the embed handshake);
-`events()` / `onTopics()` for `refresh_on`; media cells. Keep project code out of it. After a
-route changes, `kdx ui types --out web/src/kdx/schema.ts` regenerates the route types from the
+`events()` / `onTopics()` for `refresh_on`; media cells; and the console's own rules for bubbles
+(`counts.ts`), rows by state (`states.ts`), row buttons and forms filled from a row (`rowactions.ts`),
+technical details (`technical.ts`) and status colours (`statelook.ts`). The tiers read the same manifest
+keys (`counts`, `status`, `actions`, `detail`, `technical`, `technical_fields`) and the same preferences
+(`layout.views`, `settings.states`, `settings.technical`), so a table declared once looks and works the
+same in both. `testing.ts` is a made-up daemon for your component tests. Keep project code out of
+`web/src/kdx/`. After a route changes, `kdx ui types --out web/src/kdx/schema.ts` regenerates the route types from the
 daemon's `/api/v1/schema`; name routes with `route("/api/v1/...")` and a removed route fails the
 type check (`--check` exits 1 on a stale file, for CI).
 

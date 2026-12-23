@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import type { ComponentType, FormEvent } from "react";
+import type { ComponentType } from "react";
 
-import { api, argvFrom, dig, formatted, isSecret, mediaKind, mediaPath, mediaSource, onTopics, runCommand, serveEmbed, splitSecrets } from "./kdx";
-import type { ButtonSpec, CellKind, ColumnSpec, OverviewData, PanelType, RunData, Scalar } from "./kdx";
+import { api, argvFrom, dig, onTopics, runCommand, serveEmbed } from "./kdx";
+import type { ButtonSpec, OverviewData, PanelType, RunData } from "./kdx";
 import { BUILTIN } from "./builtin";
 import type { FrameProps } from "./builtin";
+import { Output, show } from "./cells";
+import { FormPanel } from "./form";
 import { Overview } from "./overview";
 import { Run } from "./progress";
 import { overrideFor } from "./overrides";
 import type { PanelProps } from "./overrides";
 import { Reader } from "./reader";
 import { useApp, useT } from "./state";
+import { RowTable } from "./table";
+import { FieldList } from "./technical";
 
 // Load a panel's source once, again every 'refresh' seconds, and again whenever a bus event
 // named in 'refresh_on' arrives (one shared event stream for all panels).
@@ -39,102 +43,11 @@ function useSource(source: string, path: string, refresh: number, refreshOn: rea
   return state;
 }
 
-const show = (value: unknown, kind?: CellKind): string =>
-  formatted(value, kind) ??
-  (value === null || value === undefined
-    ? "-"
-    : typeof value === "object"
-      ? JSON.stringify(value)
-      : String(value));
-
-// A media cell: plays or shows a file of a static mount of this daemon (src/kdx/media.ts).
-function Media({ value }: { value: unknown }) {
-  const path = mediaPath(value);
-  const [url, setUrl] = useState("");
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (!path) return;
-    const controller = new AbortController();
-    let release: () => void = () => undefined;
-    mediaSource(path, controller.signal)
-      .then((source) => {
-        release = source.release;
-        setUrl(source.url);
-      })
-      .catch((reason: Error) => setError(reason.message));
-    return () => {
-      controller.abort();
-      release();
-    };
-  }, [path]);
-  if (!path) return <>{show(value)}</>;
-  if (error) return <span className="error">{error}</span>;
-  if (!url) return <span className="muted">…</span>;
-  switch (mediaKind(path)) {
-    case "audio":
-      return <audio controls preload="none" src={url} />;
-    case "video":
-      return <video controls preload="none" src={url} className="media" />;
-    case "image":
-      return <img src={url} alt={path} className="media" />;
-    default:
-      return (
-        <a href={url} target="_blank" rel="noopener noreferrer">
-          {path.split("/").pop()}
-        </a>
-      );
-  }
-}
-
-function Cell({ column, value }: { column: ColumnSpec; value: unknown }) {
-  const t = useT();
-  if (column.kind === "media") return <Media value={value} />;
-  if (column.kind === "code") return <pre className="block">{show(value)}</pre>;
-  // a chip is a state word: shown in the page's language, the data stays English
-  return <>{column.kind === "chip" ? t(show(value)) : show(value, column.kind)}</>;
-}
-
-function TablePanel({ panel }: PanelProps) {
-  const t = useT();
-  const { data, error } = useSource(panel.source ?? "", panel.path ?? "", panel.refresh, panel.refresh_on);
-  if (error) return <p className="error">{error}</p>;
-  const rows = Array.isArray(data) ? (data as unknown[]) : [];
-  const first = rows[0];
-  const columns: ColumnSpec[] = panel.columns?.length
-    ? panel.columns
-    : first && typeof first === "object"
-      ? Object.keys(first as object).map((key) => ({ key, label: key }))
-      : [{ key: "", label: "value" }];
-  return (
-    <table>
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <th key={column.key}>{column.label}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.length ? (
-          rows.map((row, index) => (
-            <tr key={index}>
-              {columns.map((column) => (
-                <td key={column.key}>
-                  <Cell column={column} value={column.key ? dig(row, column.key) : row} />
-                </td>
-              ))}
-            </tr>
-          ))
-        ) : (
-          <tr>
-            <td colSpan={columns.length} className="muted">
-              {data === undefined ? t("Loading…") : t("Nothing to show.")}
-            </td>
-          </tr>
-        )}
-      </tbody>
-    </table>
-  );
+function TablePanel(props: PanelProps) {
+  const { panel } = props;
+  const [round, setRound] = useState(0);
+  const { data, error } = useSource(panel.source ?? "", panel.path ?? "", panel.refresh, panel.refresh_on, round);
+  return <RowTable {...props} data={data} error={error} reload={() => setRound((n) => n + 1)} />;
 }
 
 function OverviewPanel({ panel }: PanelProps) {
@@ -151,23 +64,12 @@ function RunPanel({ panel }: PanelProps) {
   return data ? <Run data={data as RunData} panel={panel} /> : <p className="muted">{t("Loading…")}</p>;
 }
 
-function KeyValuePanel({ panel }: PanelProps) {
+function KeyValuePanel({ module, panel }: PanelProps) {
   const { data, error } = useSource(panel.source ?? "", panel.path ?? "", panel.refresh, panel.refresh_on);
   if (error) return <p className="error">{error}</p>;
   const pairs: [string, unknown][] =
     data && typeof data === "object" ? Object.entries(data) : [["value", data]];
-  return (
-    <table>
-      <tbody>
-        {pairs.map(([key, value]) => (
-          <tr key={key}>
-            <th>{key}</th>
-            <td>{show(value)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
+  return <FieldList place={{ area: module, panel: panel.id, technical: panel.technical, show: panel.show }} pairs={pairs} />;
 }
 
 function LogPanel({ panel }: PanelProps) {
@@ -175,96 +77,6 @@ function LogPanel({ panel }: PanelProps) {
   if (error) return <p className="error">{error}</p>;
   const text = Array.isArray(data) ? data.join("\n") : show(data === undefined ? "" : data);
   return <pre className="terminal">{text}</pre>;
-}
-
-function Output({ text }: { text: string }) {
-  return text ? <pre className="terminal">{text}</pre> : null;
-}
-
-function FormPanel(props: PanelProps) {
-  const { ready } = useApp();
-  return ready ? <FormFields {...props} /> : null;
-}
-
-function FormFields({ module, panel }: PanelProps) {
-  const t = useT();
-  const { commands, prefs, save } = useApp();
-  const command = commands.find((item) => item.path === panel.command);
-  const key = `${module}.${panel.id}`;
-  const [values, setValues] = useState<Record<string, Scalar>>({
-    ...(panel.args ?? {}),
-    ...(prefs.defaults[key] ?? {}),
-    ...(prefs.values[key] ?? {}),
-  });
-  const [output, setOutput] = useState("");
-  const [busy, setBusy] = useState(false);
-  if (!command) return <p className="muted">{panel.command}</p>;
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (busy) return; // the second click of a double click runs nothing
-    setBusy(true);
-    const { open, secret } = splitSecrets(command, values, panel.fields);
-    // remembering the values is a comfort: when that fails the command still runs
-    await save({ values: { [key]: open } }).catch(() => undefined);
-    const result = await runCommand(command.path, argvFrom(command, open), setOutput, secret);
-    setOutput(result.output);
-    setValues(open); // a secret leaves the page once it is sent
-    setBusy(false);
-  };
-  const keepDefaults = () => {
-    const { open } = splitSecrets(command, values, panel.fields);
-    save({ defaults: { [key]: open } }).catch((reason: Error) => setOutput(reason.message));
-  };
-
-  return (
-    <form onSubmit={(event) => void submit(event)}>
-      {command.args.map((arg) => {
-        const label = arg.positional ? arg.dest : arg.flags[arg.flags.length - 1];
-        const current = values[arg.dest];
-        const set = (value: Scalar) => setValues({ ...values, [arg.dest]: value });
-        return (
-          <label key={arg.dest} className="field">
-            <span>{label}</span>
-            {arg.kind === "flag" ? (
-              <input type="checkbox" checked={current === true} onChange={(e) => set(e.target.checked)} />
-            ) : arg.choices.length ? (
-              <select value={String(current ?? "")} onChange={(e) => set(e.target.value)}>
-                <option value="">(default)</option>
-                {arg.choices.map((choice) => (
-                  <option key={choice}>{choice}</option>
-                ))}
-              </select>
-            ) : (
-              <input
-                autoComplete={isSecret(arg, panel.fields) ? "new-password" : undefined}
-                type={isSecret(arg, panel.fields) ? "password" : arg.kind === "int" || arg.kind === "float" ? "number" : "text"}
-                value={String(current ?? "")}
-                placeholder={arg.default != null ? `default: ${String(arg.default)}` : ""}
-                onChange={(e) => set(e.target.value)}
-              />
-            )}
-            <small className="muted">{arg.help}</small>
-          </label>
-        );
-      })}
-      <div className="row">
-        <button type="submit" className="primary" disabled={busy}>
-          {t("Run")}
-        </button>
-        <button type="button" onClick={keepDefaults}>
-          {t("Save as default")}
-        </button>
-        <button
-          type="button"
-          onClick={() => setValues({ ...(panel.args ?? {}), ...(prefs.defaults[key] ?? {}) })}
-        >
-          {t("Restore defaults")}
-        </button>
-      </div>
-      <div role="status" aria-busy={busy}><Output text={output} /></div>
-    </form>
-  );
 }
 
 function ActionButton({ button }: { button: ButtonSpec }) {

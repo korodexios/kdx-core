@@ -1,5 +1,6 @@
 // The shapes of the UI contract (GET /api/v1/ui/manifest, /api/v1/ui/prefs, /api/v1/ui/catalog).
 // 'kdx ui types' writes the route list of the live daemon to schema.ts beside this file.
+import type { StateChoice } from "./counts";
 
 export type PanelType =
   | "table"
@@ -23,6 +24,13 @@ export interface ButtonSpec {
   args: Record<string, Scalar>;
   confirm: boolean;
   danger: boolean;
+  /** On a table row: the rows it belongs to, by column and the values it may hold. */
+  when?: Record<string, string[]>;
+  /** On a table row: open the command's form, filled from the row, with `fields` as in a form panel. */
+  form?: boolean;
+  fields?: PanelSpec["fields"];
+  /** On a table row: the argument that is asked for on the spot and sent as a secret. */
+  secret?: string;
 }
 
 /** One answer in the bar of a reader; `args` and `when` read the columns of the open item. */
@@ -73,7 +81,7 @@ export interface PanelSpec {
   command?: string;
   args?: Record<string, Scalar>;
   /** form: how a field is asked for; kind "password" makes it a secret. */
-  fields?: Record<string, { kind?: string; label?: string }>;
+  fields?: Record<string, { kind?: string; label?: string; rows?: number; hidden?: boolean }>;
   buttons?: ButtonSpec[];
   /** embed: a path of a static mount on this daemon, and the frame height in pixels, or "fill" for the whole screen. */
   src?: string;
@@ -96,6 +104,8 @@ export interface PanelSpec {
   /** table, keyvalue: field names or globs folded under "Technical details", and kept in view. */
   technical?: string[];
   show?: string[];
+  /** table: the route with one row's whole record ({column} is filled from the row), behind "Details". */
+  detail?: { source: string; path: string; kinds?: Record<string, CellKind>; technical?: string[]; show?: string[] };
 }
 
 /** A Home card ([[ui.cards]]): one value from a route; a click opens the panel 'opens'. */
@@ -134,6 +144,8 @@ export interface Manifest {
   frame?: Frame;
   /** The panel Home opens with, "area/panel" (core.ui.console_home). */
   console_home?: string;
+  /** Field names folded under "Technical details" everywhere, and "area/panel:field" kept in view. */
+  technical_fields?: { patterns: string[]; show: string[] };
 }
 
 export interface Frame {
@@ -160,6 +172,9 @@ export interface Prefs {
     density?: string;
     font_size?: string;
     start_area?: string;
+    /** "shown": technical details are never folded. */
+    technical?: string;
+    states?: StateChoice;
   };
   /** The window shape the built-in shell keeps; the app reads ribbon, favorites and area. */
   layout: { ribbon?: "icons" | "labels"; side_list?: "auto" | "always"; favorites?: string[]; area?: string; [key: string]: unknown };
