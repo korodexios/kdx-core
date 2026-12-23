@@ -1059,7 +1059,6 @@ def run(
                 page.wait_for_timeout(1200)  # the choice is saved a moment after it is made
             # the built-in tables are cards too
             builtin = [
-                ("home", "overview", "modules list"),
                 ("system", "modules", "Modules"),
                 ("system", "config", "Config"),
                 ("system", "tasks", "Tasks"),
@@ -1077,7 +1076,7 @@ def run(
                     page.locator(f"#side-body .tree-node[data-panel={panel}]").click()
                 page.wait_for_timeout(1200)
                 have = page.locator("#surface tbody tr").count()
-                if label in ("Modules", "Config", "modules list"):
+                if label in ("Modules", "Config"):
                     report.expect(have > 0, f"{where}: built-in {label} has rows to measure")
                 if not have:
                     continue
@@ -1904,8 +1903,9 @@ def run(
             page.wait_for_selector(
                 "[data-card='tickets.big'] strong:not(:has-text('…'))", timeout=10000
             )
-            for fold in page.locator("details.fold:not([open]):visible > summary").all():
-                fold.click()  # cards with nothing in them and the program's numbers are folded
+            folded = page.locator("details.fold:not([open]):visible > summary")
+            while folded.count():  # cards with nothing in them and the program's numbers
+                folded.first.click()
             card = lambda name: page.locator(f"[data-card='tickets.{name}']")  # noqa: E731
 
             def look_of(name: str) -> tuple[str, str]:

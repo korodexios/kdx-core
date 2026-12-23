@@ -133,6 +133,9 @@
 
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && tour.box) endTour(true); });
   window.addEventListener("resize", () => { if (tour.box) showStep(); });
+  // what a screen loads moves its heading: the bubble keeps clear of it
+  new MutationObserver(() => { if (tour.box && tour.lit) place(tour.box, tour.lit.getBoundingClientRect()); })
+    .observe(document.querySelector("#surface"), { childList: true, subtree: true });
   K.startTour = startTour;
   K.afterBoot.push(() => { if (((state.prefs || {}).settings || {}).tour !== "done") setTimeout(startTour, 300); });
 });
