@@ -26,6 +26,8 @@ class JsonOptions(TypedDict, total=False):
     """Pass the daemon's own secret variables on too (default: they are dropped)."""
     name: str
     stdin: str | None
+    end_whole_group: bool
+    """End what the child leaves running when it exits by itself too (default: it lives on)."""
     log_level: str | None
     """Level of the start, output and finish lines (default info); failures stay warnings."""
 
@@ -55,6 +57,7 @@ class RunPlan:
     check: bool = False
     stdin: str | None = None
     tail_lines: int | None = TAIL_LINES
+    end_whole_group: bool = False
     log_level: str | None = None
     level: str = field(init=False, default="info")
 

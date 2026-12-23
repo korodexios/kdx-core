@@ -1497,6 +1497,9 @@ task = queue.submit("render", {"id": 7}, max_attempts=3)
   `core.process.finished`. `log_level="debug"` moves the start, output and finish lines to that
   level, for a command polled every few seconds; a failure is still logged as a warning (both
   `run_process` and `run_json` take it). `check=True` raises `ProcessError` carrying the result.
+  A child that exits by itself may leave a process of its own running (a tool that starts a
+  service); `end_whole_group=True` (`run_process` and `run_json`) ends that too, politely first.
+  A process that took a session of its own (`setsid`, a real daemon) is out of reach.
   A line longer than 64 KiB (`MAX_LINE_CHARS`; a child that never prints a newline) is cut in
   the log and in the result's tail, with the number of characters left out; `tail_lines=None`
   keeps whole lines for output that is parsed, and only its log line is cut.
