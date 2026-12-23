@@ -2202,10 +2202,10 @@ msgid "Hide it while it holds one item"
 msgstr "Skryť, kým má jednu položku"
 
 msgid "Needs you: {n}"
-msgstr "Čaká na teba: {n}"
+msgstr "Čaká na vás: {n}"
 
 msgid "Nothing needs you"
-msgstr "Nič na teba nečaká"
+msgstr "Nič na vás nečaká"
 
 msgid "Empty: {n}"
 msgstr "Prázdne: {n}"

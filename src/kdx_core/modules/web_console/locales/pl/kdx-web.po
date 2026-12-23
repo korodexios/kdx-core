@@ -2202,10 +2202,10 @@ msgid "Hide it while it holds one item"
 msgstr "Ukryj, dopóki ma jedną pozycję"
 
 msgid "Needs you: {n}"
-msgstr "Czeka na ciebie: {n}"
+msgstr "Wymaga uwagi: {n}"
 
 msgid "Nothing needs you"
-msgstr "Nic na ciebie nie czeka"
+msgstr "Nic nie wymaga uwagi"
 
 msgid "Empty: {n}"
 msgstr "Puste: {n}"
