@@ -6,6 +6,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -109,3 +110,23 @@ def test_no_force_without_an_earlier_stop_request() -> None:
     coordinator.force_if_repeated(int(signal.SIGINT))  # nothing was asked yet: no exit
     coordinator.request_clean_stop()
     coordinator.force_if_repeated(int(signal.SIGINT))  # a clean stop is not a signal either
+
+
+@pytest.mark.parametrize("kind", ["stop", "reload"])
+def test_a_signal_that_interrupts_the_wait_itself_is_not_lost(kind: str) -> None:
+    """The handler runs on the thread that waits, also while that thread holds the event's lock."""
+    coordinator = SignalCoordinator(_Log(), force_exit=_no_exit)  # type: ignore[arg-type]
+    stop = kind == "stop"
+    event = coordinator.event if stop else coordinator.reload_event
+    build = coordinator._build_handler if stop else coordinator._build_reload_handler
+
+    def interrupted() -> None:
+        with event._cond:  # type: ignore[attr-defined]  # where wait() is when the signal comes
+            build(15)(15, None)
+
+    thread = threading.Thread(target=interrupted, daemon=True)
+    thread.start()
+    thread.join(5)
+    assert not thread.is_alive(), "the handler waits for a lock its own thread holds"
+    assert coordinator.shutdown_requested if stop else coordinator.reload_requested
+    assert event.wait(5), "whoever waits on the event is woken"

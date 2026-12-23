@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import _thread
 import contextlib
 import logging
 import os
@@ -86,6 +87,7 @@ class SignalCoordinator:
         self._installed_reload: tuple[int, ...] = ()
         self._event = threading.Event()
         self._reload_event = threading.Event()
+        self._reload_wanted = False
         self._lock = threading.RLock()
         self._signal_number: int | None = None
         self._count = 0
@@ -198,14 +200,15 @@ class SignalCoordinator:
             self._reload_count += 1
             count = self._reload_count
         name = signal_name(int(signum)) if signum is not None else "RELOAD"
-        self._reload_event.set()
+        self._reload_wanted = True
+        self._raise(self._reload_event)
         text = f"{TAG_NOTE} configuration reload requested by {name}"
         self._note(self._logger.info, text, signal=name, reloads=count)
 
     @property
     def reload_requested(self) -> bool:
         """Return True when a reload was requested and not yet served."""
-        return self._reload_event.is_set()
+        return self._reload_wanted
 
     @property
     def reload_count(self) -> int:
@@ -228,6 +231,7 @@ class SignalCoordinator:
 
     def clear_reload(self) -> None:
         """Forget a served reload request so the next one is visible again."""
+        self._reload_wanted = False
         self._reload_event.clear()
 
     def record(self, signum: int) -> None:
@@ -240,12 +244,25 @@ class SignalCoordinator:
                 self._signal_number = _canonical_signal(int(signum))
             count = self._count
         name = signal_name(int(signum))
-        self._event.set()
+        self._raise(self._event)
         if first:
             self._note(self._logger.info, f"{TAG_NOTE} abort requested by {name}", signal=name)
         else:
             text = "repeat signal ignored; shutdown already running"
             self._note(self._logger.debug, text, signal=name, count=count)
+
+    def _raise(self, event: threading.Event) -> None:
+        """Set *event*; from a signal handler another thread does it.
+
+        The handler runs on the main thread, which may be inside ``event.wait()`` at that very
+        moment and hold its lock: setting the event there would wait for itself for ever. The
+        plain fields say at once what was asked; the event only wakes whoever waits.
+        """
+        if not self._handling:
+            event.set()
+            return
+        with contextlib.suppress(RuntimeError):  # no thread to be had: the loop looks each tick
+            _thread.start_new_thread(event.set, ())
 
     def _note(self, say: Callable[..., None], text: str, **fields: object) -> None:
         """Log *text* now, or from the loop when this runs inside a signal handler.
@@ -282,13 +299,14 @@ class SignalCoordinator:
             self._count = 0
             self._reload_count = 0
             self._clean_stop = False
+        self._reload_wanted = False
         self._event.clear()
         self._reload_event.clear()
 
     @property
     def shutdown_requested(self) -> bool:
         """Return True once any handled signal arrived."""
-        return self._event.is_set()
+        return self._signal_number is not None or self._event.is_set()
 
     @property
     def signal_number(self) -> int | None:
@@ -332,11 +350,11 @@ class SignalCoordinator:
             if self._signal_number is not None
             else None,
             "count": self._count,
-            "shutdown_requested": self._event.is_set(),
+            "shutdown_requested": self.shutdown_requested,
             "clean_stop": self._clean_stop,
             "reload_enabled": self._reload_enabled,
             "reload_count": self._reload_count,
-            "reload_requested": self._reload_event.is_set(),
+            "reload_requested": self._reload_wanted,
             "reload_signals": [signal_name(num) for num in self._installed_reload],
         }
 

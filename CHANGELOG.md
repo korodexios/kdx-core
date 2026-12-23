@@ -34,6 +34,12 @@ pages have.
   button in the top bar is at least 40 px high.
 - An open console asks for the manifest once a minute, so a module loaded meanwhile shows its screens.
 
+### Fixed
+
+- A stop signal is never lost. When SIGTERM, SIGINT or SIGHUP came in the instant in which the daemon
+  began or ended its wait, the handler waited for a lock its own thread held, and the daemon hung until
+  a second signal or the service manager killed it.
+
 ### For existing projects
 
 - Raise the cap: `kdx-core>=0.21.0,<0.22`.
