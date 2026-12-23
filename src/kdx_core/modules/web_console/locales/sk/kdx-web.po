@@ -2230,3 +2230,30 @@ msgstr "Zatiaľ bez odpovede"
 
 msgid "could not be read"
 msgstr "nedá sa načítať"
+
+msgid "Log"
+msgstr "Výpis"
+
+msgid "How far it is"
+msgstr "Ako ďaleko to je"
+
+msgid "About {time} left"
+msgstr "Zostáva asi {time}"
+
+msgid "Not yet"
+msgstr "Čaká"
+
+msgid "Try again from here"
+msgstr "Skúsiť znova odtiaľto"
+
+msgid "Cancel this work"
+msgstr "Zrušiť prácu"
+
+msgid "Really cancel?"
+msgstr "Naozaj zrušiť?"
+
+msgid "Keep it running"
+msgstr "Nechať bežať"
+
+msgid "Yes, cancel"
+msgstr "Áno, zrušiť"

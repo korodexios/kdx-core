@@ -7,5 +7,6 @@ export * from "./format";
 export * from "./frame";
 export * from "./media";
 export * from "./overview";
+export * from "./progress";
 export * from "./run";
 export * from "./types";

@@ -686,3 +686,24 @@ a.gate-submit { display: flex; align-items: center; justify-content: center; tex
 .ov-parts .state-word, .ov-events .state-word { display: inline-flex; align-items: center; gap: 4px; color: var(--kdx-muted); }
 .ov-events li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--kdx-line); }
 .ov-events time { flex: none; min-width: 11em; }
+
+/* work somebody waits for: a bar, the steps in words, the question before a cancel */
+.run-panel { max-width: 980px; }
+.run-bar { height: 14px; margin: 0 0 8px; overflow: hidden; border: 1px solid var(--kdx-line); border-radius: 7px; background: var(--kdx-sel); }
+.run-bar i { display: block; height: 100%; background: var(--kdx-accent); }
+.run-bar i.state-error { background: var(--state-error); }
+.run-bar i.state-done, .run-bar i.state-ok { background: var(--state-ok); }
+.run-steps { list-style: none; margin: 12px 0; padding: 0; }
+.run-steps li { padding: 8px 0 8px 12px; border-top: 1px solid var(--kdx-line); border-left: 4px solid transparent; }
+.run-steps li.state-running { border-left-color: var(--state-running); font-weight: 600; }
+.run-steps li.state-error { border-left-color: var(--state-error); }
+.run-steps li.state-waiting { border-left-color: var(--state-waiting); }
+.run-steps li.state-warning { border-left-color: var(--state-warning); }
+.run-steps li.later { color: var(--kdx-muted); }
+.run-steps pre { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 400; }
+.run-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.run-line .state-word { display: inline-flex; flex: none; align-items: center; gap: 4px; min-width: 6.5em; color: var(--kdx-muted); font-weight: 400; }
+.run-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.run-ask p { flex: 1 1 100%; margin: 0; }
+.run-ask button, .run-steps button { min-height: 44px; }
+.run-panel pre.log { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }

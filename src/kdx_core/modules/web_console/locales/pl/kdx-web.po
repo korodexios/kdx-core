@@ -2230,3 +2230,30 @@ msgstr "Jeszcze bez odpowiedzi"
 
 msgid "could not be read"
 msgstr "nie da się odczytać"
+
+msgid "Log"
+msgstr "Dziennik"
+
+msgid "How far it is"
+msgstr "Postęp"
+
+msgid "About {time} left"
+msgstr "Zostało około {time}"
+
+msgid "Not yet"
+msgstr "Jeszcze nie"
+
+msgid "Try again from here"
+msgstr "Spróbuj ponownie stąd"
+
+msgid "Cancel this work"
+msgstr "Anuluj tę pracę"
+
+msgid "Really cancel?"
+msgstr "Na pewno anulować?"
+
+msgid "Keep it running"
+msgstr "Zostaw włączone"
+
+msgid "Yes, cancel"
+msgstr "Tak, anuluj"

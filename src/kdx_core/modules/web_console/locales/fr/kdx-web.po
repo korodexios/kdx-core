@@ -2230,3 +2230,30 @@ msgstr "Pas encore de réponse"
 
 msgid "could not be read"
 msgstr "lecture impossible"
+
+msgid "Log"
+msgstr "Journal"
+
+msgid "How far it is"
+msgstr "Avancement"
+
+msgid "About {time} left"
+msgstr "Encore {time} environ"
+
+msgid "Not yet"
+msgstr "Pas encore"
+
+msgid "Try again from here"
+msgstr "Réessayer à partir d'ici"
+
+msgid "Cancel this work"
+msgstr "Annuler ce travail"
+
+msgid "Really cancel?"
+msgstr "Vraiment annuler ?"
+
+msgid "Keep it running"
+msgstr "Laisser tourner"
+
+msgid "Yes, cancel"
+msgstr "Oui, annuler"

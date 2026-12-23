@@ -2229,3 +2229,30 @@ msgstr ""
 
 msgid "could not be read"
 msgstr ""
+
+msgid "Log"
+msgstr ""
+
+msgid "How far it is"
+msgstr ""
+
+msgid "About {time} left"
+msgstr ""
+
+msgid "Not yet"
+msgstr ""
+
+msgid "Try again from here"
+msgstr ""
+
+msgid "Cancel this work"
+msgstr ""
+
+msgid "Really cancel?"
+msgstr ""
+
+msgid "Keep it running"
+msgstr ""
+
+msgid "Yes, cancel"
+msgstr ""

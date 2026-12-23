@@ -34,14 +34,16 @@ class OverviewError(ValueError):
     """A part of the answer was not acceptable; the message says which one and why."""
 
 
-def _text(value: Any, what: str) -> str:
+def one_line(value: Any, what: str) -> str:
+    """Return *value* as one short line, or say what is wrong with it."""
     text = str(value).strip()
     if not text or len(text) > MAX_TEXT or any(ord(ch) < 32 for ch in text):
         raise OverviewError(f"{what} must be one line of 1-{MAX_TEXT} characters")
     return text
 
 
-def _amount(value: float, what: str) -> float:
+def amount(value: float, what: str) -> float:
+    """Return *value* when it is a number of zero or more."""
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise OverviewError(f"{what} must be a number")
     if not math.isfinite(value) or value < 0:
@@ -49,7 +51,8 @@ def _amount(value: float, what: str) -> float:
     return value
 
 
-def _state(value: str, what: str) -> str:
+def checked_state(value: str, what: str) -> str:
+    """Return *value* when it is one of the six state words, or empty."""
     if value and value not in STATES:
         raise OverviewError(f"{what}: state {value!r} is not one of {', '.join(STATES)}")
     return value
@@ -57,9 +60,9 @@ def _state(value: str, what: str) -> str:
 
 def part(label: str, value: float, *, state: str = "") -> dict[str, Any]:
     """Return one piece of a bar: what takes *value* of it."""
-    text = _text(label, "a part's label")
-    found: dict[str, Any] = {"label": text, "value": _amount(value, f"part {text!r}")}
-    if _state(state, f"part {text!r}"):
+    text = one_line(label, "a part's label")
+    found: dict[str, Any] = {"label": text, "value": amount(value, f"part {text!r}")}
+    if checked_state(state, f"part {text!r}"):
         found["state"] = state
     return found
 
@@ -73,7 +76,7 @@ def bar(
     note: str = "",
 ) -> dict[str, Any]:
     """Return one bar of *total* length; bars of one *kind* are drawn to one scale."""
-    text = _text(label, "a bar's label")
+    text = one_line(label, "a bar's label")
     if kind not in KINDS:
         raise OverviewError(f"bar {text!r}: kind {kind!r} is not one of {', '.join(KINDS)}")
     pieces = list(parts)
@@ -81,22 +84,22 @@ def bar(
         raise OverviewError(f"bar {text!r} has {len(pieces)} parts; the limit is {MAX_PARTS}")
     found: dict[str, Any] = {
         "label": text,
-        "total": _amount(total, f"bar {text!r}"),
+        "total": amount(total, f"bar {text!r}"),
         "kind": kind,
         "parts": pieces,
     }
     if note:
-        found["note"] = _text(note, f"the note of bar {text!r}")
+        found["note"] = one_line(note, f"the note of bar {text!r}")
     return found
 
 
 def event(text: str, *, at: float | None = None, state: str = "") -> dict[str, Any]:
     """Return one line of what happened, *at* a Unix time."""
-    line = _text(text, "an event")
+    line = one_line(text, "an event")
     found: dict[str, Any] = {"text": line}
     if at is not None:
-        found["at"] = _amount(at, f"the time of event {line!r}")
-    if _state(state, f"event {line!r}"):
+        found["at"] = amount(at, f"the time of event {line!r}")
+    if checked_state(state, f"event {line!r}"):
         found["state"] = state
     return found
 
@@ -113,9 +116,9 @@ def overview(
     if len(bars) > MAX_BARS:
         raise OverviewError(f"{len(bars)} bars; the limit is {MAX_BARS}")
     return {
-        "sentence": _text(sentence, "the sentence"),
-        "state": _state(state, "the overview") or "ok",
-        "at": time.time() if at is None else _amount(at, "the time of the overview"),
+        "sentence": one_line(sentence, "the sentence"),
+        "state": checked_state(state, "the overview") or "ok",
+        "at": time.time() if at is None else amount(at, "the time of the overview"),
         "bars": list(bars),
         "events": list(events)[:MAX_EVENTS],
     }

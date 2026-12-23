@@ -2230,3 +2230,30 @@ msgstr "Aún sin respuesta"
 
 msgid "could not be read"
 msgstr "no se pudo leer"
+
+msgid "Log"
+msgstr "Registro"
+
+msgid "How far it is"
+msgstr "Progreso"
+
+msgid "About {time} left"
+msgstr "Quedan unos {time}"
+
+msgid "Not yet"
+msgstr "Aún no"
+
+msgid "Try again from here"
+msgstr "Reintentar desde aquí"
+
+msgid "Cancel this work"
+msgstr "Cancelar este trabajo"
+
+msgid "Really cancel?"
+msgstr "¿Cancelar de verdad?"
+
+msgid "Keep it running"
+msgstr "Dejarlo en marcha"
+
+msgid "Yes, cancel"
+msgstr "Sí, cancelar"

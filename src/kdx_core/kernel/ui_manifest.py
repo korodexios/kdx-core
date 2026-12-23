@@ -41,7 +41,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import ui_actions, ui_cells, ui_embed, ui_extras, ui_fields, ui_status
+from . import ui_actions, ui_cells, ui_embed, ui_extras, ui_fields, ui_run, ui_status
 
 MANIFEST_VERSION = 1
 ROUTE_PREFIX = "/api/v1/"
@@ -484,7 +484,7 @@ _TYPES: dict[str, Callable[[Mapping[str, Any], dict[str, Any], _Build, str], boo
     "form": _form,
     "actions": _actions,
     "settings": _settings,
-    "embed": ui_embed.declare,
+    **{"embed": ui_embed.declare, "run": ui_run.declare},
 }
 PANEL_TYPES = tuple(_TYPES)
 

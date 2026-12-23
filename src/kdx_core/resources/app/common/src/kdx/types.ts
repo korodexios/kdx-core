@@ -10,7 +10,8 @@ export type PanelType =
   | "actions"
   | "settings"
   | "embed"
-  | "overview";
+  | "overview"
+  | "run";
 export type CellKind = "text" | "chip" | "bytes" | "duration" | "time" | "link" | "code" | "media";
 export type Scalar = string | number | boolean;
 
@@ -49,6 +50,9 @@ export interface PanelSpec {
   dock?: "bottom";
   /** The area a panel on Home comes from (core.ui.console_home). */
   from?: string;
+  /** run: the commands behind "Cancel" and "Try again from here"; {id} and {step} name the job. */
+  cancel?: { command: string; args: Record<string, Scalar> };
+  retry?: { command: string; args: Record<string, Scalar> };
   locked?: boolean;
   source?: string;
   path?: string;

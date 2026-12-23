@@ -2230,3 +2230,30 @@ msgstr "Noch keine Antwort"
 
 msgid "could not be read"
 msgstr "nicht lesbar"
+
+msgid "Log"
+msgstr "Protokoll"
+
+msgid "How far it is"
+msgstr "Fortschritt"
+
+msgid "About {time} left"
+msgstr "Noch etwa {time}"
+
+msgid "Not yet"
+msgstr "Noch nicht"
+
+msgid "Try again from here"
+msgstr "Ab hier erneut versuchen"
+
+msgid "Cancel this work"
+msgstr "Arbeit abbrechen"
+
+msgid "Really cancel?"
+msgstr "Wirklich abbrechen?"
+
+msgid "Keep it running"
+msgstr "Weiterlaufen lassen"
+
+msgid "Yes, cancel"
+msgstr "Ja, abbrechen"
