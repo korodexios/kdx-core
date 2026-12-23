@@ -165,6 +165,11 @@ their own, so the run explains a stuck task and an abandoned lock without a modu
 mention either. A module in `failed` health or an `error` diagnostic exits the command `1`,
 so it works as a deployment gate.
 
+A `web/index.html` that no module serves is noted as `page-not-served`: opened from a server of
+its own, the control plane answers it `403`. Move `web/` aside, run `kdx ui add static` (it brings
+the `web_app` module, which serves the page at `/app/`) and put your page back into `web/`. A page
+whose `web/package.json` has a `build` script is a source, not a page, and is left out.
+
 The report asks each module for `diagnostics()` and `health()`, so the command initializes the
 discovered modules first; `modules.modules[].declarations_after_init` says whether a module's
 routes, schemas, and checks were read with its context in hand. A module that only
@@ -448,11 +453,32 @@ kdx backup plan | run | retention | configure   # dry-run, execute, ask what ret
 kdx mcp serve | tools | config            # MCP server for AI agents (see below)
 kdx webhooks list | test                  # outbound webhook targets (see below)
 kdx metrics [--json | --prometheus]       # measurements (see below)
+kdx updates check | show [--json]         # is there a newer version of this application?
 kdx wiki init | new | ingest | log | index | check | export   # the project wiki (see below)
 ```
 
 Each is registered by its module through `register_cli`, so argparse and the wizard
 both know about them.
+
+**A newer version of the application.** `updates` is off until a source is set in `kdx.yml`:
+
+```yaml
+core: {project: {version: "1.3.2"}}      # what runs here; without it (or core.distribution) nothing is compared
+modules:
+  updates:
+    source: owner/name                   # a GitHub repository: the tag of its latest release;
+                                         # or an address that answers {"version": "1.4.0", "notes": URL}
+    every: 1d                            # default; at least 1h; off: only with 'kdx updates check'
+    command: update                      # the application's own command that updates it (optional)
+```
+
+A newer version is noted by `kdx doctor`, shown in an area **Updates** of the console with a card on
+Home, a waiting bubble and, with `command`, an **Update now** button (second click), and announced once
+as the event `updates.available` (a webhook target can listen to it). The core never downloads or
+replaces anything. The request says nothing about the installation and follows no redirect; without an
+answer nothing is reported and the next hour tries again. A private repository needs a token that may
+read it: `kdx config set modules.updates.token --stdin`; it goes to `api.github.com` alone. A changed
+source or pace needs a restart.
 
 `backup_engine` reads three clock knobs, each opt-in and each reported by `kdx doctor`:
 `modules.backup_engine.schedule_interval` copies on the chassis clock (task `auto_sweep`),
@@ -805,6 +831,8 @@ kdx users add jana --role operator     # prints Jana's token once
 kdx users add scan --role contributor --only /api/v1/inbox   # a token for one path and below
 kdx users list                         # who has access, with which role, and what it opens
 kdx users role jana viewer             # change a role
+kdx users grant watch logs             # also read the logs: status, logs, metrics or config
+kdx users revoke watch logs            # take it back
 kdx users rotate jana                  # new token; the old one works for the level's grace
 kdx users rotate jana --now            # the old token stops at once (--grace 2h: a shorter grace)
 kdx users enable jana                  # wake a token switched off for being unused
@@ -824,6 +852,18 @@ kdx audit --user jana --action rpc --json
 | `contributor` | also call module routes that declare `role="contributor"` (a drop-box); runs no command |
 | `operator` | also run module commands, in the foreground or as jobs |
 | `admin` | also commands marked `danger`, reload, stop, the audit log in the GUI |
+
+A **right to read** opens one thing of the console to somebody whose role does not reach it
+(`core.ui.console_role`): `kdx users grant NAME status|logs|metrics|config ...`. It opens these reads
+and the matching MCP tool, never raises the role, and shows in `kdx users list` and `kdx whoami --json`
+(`grants`).
+
+| Right | Opens (GET) | MCP tool |
+| --- | --- | --- |
+| `status` | `/api/v1/status` | `kdx_health` |
+| `logs` | `/api/v1/ui/logs` (`kdx logs --target`) | `kdx_logs` |
+| `metrics` | `/metrics` | `kdx_metrics` |
+| `config` | `/api/v1/ui/config`, `/api/v1/ui/config/schema` (secrets masked) | `kdx_config` |
 
 Users live in `data/users.json` (only SHA-256 hashes of tokens, owner-only file), and a
 running daemon sees a change on its next request. The shared `core.ipc.token` keeps working
@@ -864,6 +904,8 @@ kdx config set modules.x.api_key --stdin   # standard/strict: sealed in kdx.loca
 kdx secrets list [--json]                  # sealed and clear-text secret keys, never values
 kdx secrets seal                           # move clear-text secrets from kdx.local.yml
 kdx secrets unseal                         # move them back (before moving a machine)
+kdx secrets move OLD.KEY NEW.KEY           # a setting got a new name: seal its secret under it
+kdx secrets rekey                          # the project folder got a new name: use its master key
 kdx secrets reset --confirm                # the master key is lost: delete the vault
 kdx backup key                             # strict: the backup key file and recovery phrase
 kdx backup restore COPY TARGET [--key FILE | --phrase "..."]    # --phrase - asks for it
@@ -895,7 +937,8 @@ exit code the terminal would. A command a module marked `danger=True` (such as
 streams bus events live (routine ticks hidden by default). `kdx ui` never puts the token into the
 address: it opens `/ui/#login=<code>`, a code that works once within 60 s, and the page
 trades it for the HttpOnly session cookie. `kdx ui link [--user NAME] [--host HOST]` prints
-such a link for another device (another user's link needs an admin). Disable the console with `--disable-module web_console`, or keep it
+such a link for another device (another user's link needs an admin); `kdx ui pair [--user NAME]
+[--host HOST]` shows it as a QR code for a phone's camera. Disable the console with `--disable-module web_console`, or keep it
 from opening a browser with `modules.web_console.open_browser: false`.
 
 When the daemon listens on the network, `kdx ui` (and `kdx ui link`) prints every address
@@ -1174,10 +1217,14 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx users rotate` | `NAME`, `--grace`, `--now`, `--json` |
 | `kdx users enable` | `NAME` |
 | `kdx users role` | `NAME`, `ROLE` |
+| `kdx users grant` | `NAME`, `RIGHT` |
+| `kdx users revoke` | `NAME`, `RIGHT` |
 | `kdx users repair` | - |
 | `kdx secrets list` | `--json` |
 | `kdx secrets seal` | - |
 | `kdx secrets unseal` | - |
+| `kdx secrets move` | `OLD.KEY`, `NEW.KEY` |
+| `kdx secrets rekey` | - |
 | `kdx secrets reset` | `--confirm` |
 | `kdx audit` | `-n` / `--lines`, `--user`, `--action`, `--json` |
 | `kdx jobs list` | `--json`, `--target`, `--token` |
@@ -1255,6 +1302,7 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx ui add` | `TIER`, `--pm`, `--dry-run`, `--path`, `--json` |
 | `kdx ui types` | `--out`, `--check`, `--from`, `--target`, `--token` |
 | `kdx ui link` | `--user`, `--host`, `--page` |
+| `kdx ui pair` | `--user`, `--host` |
 | `kdx ui setup-code` | - |
 | `kdx ui users add` | `NAME`, `--role` |
 | `kdx ui users passwd` | `NAME` |
@@ -1289,6 +1337,8 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx wiki check` | `--record`, `--json` |
 | `kdx wiki export` | `DIR`, `--namespace`, `--prefix`, `--format`, `--dry-run`, `--internal`, `--json` |
 | `kdx module-reload` | `NAME`, `--cascade`, `--json` |
+| `kdx updates check` | `--json` |
+| `kdx updates show` | `--json` |
 <!-- commands:end -->
 
 ## Every core setting

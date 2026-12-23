@@ -1,0 +1,13 @@
+# Built-in module manifest, read by kdx_core.kernel.discovery.
+[module]
+name = "updates"
+description = "Says when a newer version of the application exists (off until a source is set)."
+version = "0.1.0"
+entrypoint = "MODULE"
+enabled = true
+priority = 96
+requires_core = ">=0.6"
+
+[metadata]
+tags = ["updates", "version"]
+owner = "kdx"

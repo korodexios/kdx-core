@@ -90,7 +90,11 @@ No token is ever put in a URL. For another person or another device:
 ```bash
 kdx ui link --user jana                 # prints a link with a fresh one-time code
 kdx ui link --host 192.168.1.20          # a link that works from another machine on the LAN
+kdx ui pair --user jana                 # the same link as a QR code: the phone's camera opens it
 ```
+
+The QR code holds the same one-time link, so the same rules end it; anyone who can photograph the
+screen within that minute could use it. It is shown in a terminal only.
 
 The session **slides**: each day of use extends it, it ends after the level's idle time, and
 it never outlives `core.ipc.ui_token_ttl` when that cap is set. A one-time code stands on the
@@ -203,7 +207,12 @@ kdx config set core.ui.home /app/           # / leads to the application
 - A `console_role` that is no role lets only admins in, and `kdx doctor` says so.
 - With a `console_role` above `viewer`, `core.ipc.auth: false` and `modules.metrics.auth: false`
   no longer open the status and the metrics to nobody-in-particular: a scraper gets a token
-  (`kdx users add prometheus --role ROLE --only /metrics`, with at least the console's role).
+  (`kdx users add prometheus --role viewer --only /metrics`, then
+  `kdx users grant prometheus metrics`).
+- One thing alone, for a program or an agent that only watches: `kdx users grant NAME logs` (or
+  `status`, `metrics`, `config`) lets NAME read it below the console's role, over HTTP and as the MCP
+  tool. It never raises the role, a limit of paths (`--only`) still holds, secrets stay masked, and
+  the application's own port shows none of it. `kdx users revoke NAME logs` takes it back at once.
 - A route or a static mount of the project is the project's own: `console_role` hides it only when
   the module declares it `console=True`. A module named `ui` keeps its events in the console: the
   name is the chassis'. A frontend of yours under another prefix than `/ui` that people sign in on
@@ -300,6 +309,16 @@ page tries.
    then `kdx doctor`.
 4. Encrypted backups: copy `~/.config/kdx/<name>.backup.key` and `.backup.pub` too, or keep
    using the recovery phrase for restores.
+
+## After a rename
+
+A sealed secret opens only under the name of its setting, and the vault only with the master key
+named after the project folder. Neither has to be typed in again:
+
+- a setting or a module got a new name: `kdx secrets move modules.old.api_key modules.new.api_key`;
+- the project folder got a new name: `kdx secrets rekey`. The vault went on opening with the old
+  key, but anything new (queued secrets at `strict`, the backup key) is named after the new folder.
+  The old key file stays, because older copies of the vault need it.
 
 ## A lost master key
 

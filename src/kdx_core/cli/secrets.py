@@ -2,7 +2,8 @@
 
 'kdx config set' already seals a secret at standard and strict; these commands handle the
 rest: 'seal' moves secrets written into kdx.local.yml by hand, 'unseal' moves them back
-(what level basic does), 'reset' starts over when the master key is lost.
+(what level basic does), 'move' and 'rekey' follow a renamed setting or project folder, 'reset'
+starts over when the master key is lost.
 """
 
 from __future__ import annotations
@@ -19,11 +20,15 @@ from ..security.sealing import clear_secrets, editing, seal_local, unseal_local
 from ..security.vault import VAULT_NAME, Vault, VaultError
 from .config_edit import local_file
 from .render import dump_json, print_table, tr, write_line
+from .secrets_rename import move, rekey, rename_commands
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
 
 _JSON = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
+_CONFIRM = CliArgument(
+    ("--confirm",), dest="confirm", action="store_true", help="Really delete it."
+)
 
 
 def secrets_command() -> CliCommand:
@@ -52,20 +57,14 @@ def secrets_command() -> CliCommand:
                 handler=_unseal,
                 group="core",
             ),
+            *rename_commands(_move, _rekey),
             CliCommand(
                 name="reset",
                 help="Delete the vault when its master key is lost; set "
                 "the secrets again afterwards.",
                 handler=_reset,
                 group="core",
-                args=(
-                    CliArgument(
-                        ("--confirm",),
-                        dest="confirm",
-                        action="store_true",
-                        help="Really delete it.",
-                    ),
-                ),
+                args=(_CONFIRM,),
             ),
         ),
     )
@@ -135,6 +134,24 @@ def _unseal(request: CliRequest) -> int:
             moved = unseal_local(local_file(chassis))
         write_line(f"{TAG_OK} " + tr("{count} secret(s) back in clear text", count=len(moved)))
         return 0
+
+    return _run(request, act)
+
+
+def _move(request: CliRequest) -> int:
+    def act(chassis: Chassis) -> int:
+        with editing(chassis.paths):
+            vault = Vault(local_file(chassis).parent / VAULT_NAME)
+            return move(vault, str(request.option("old")), str(request.option("new")))
+
+    return _run(request, act)
+
+
+def _rekey(request: CliRequest) -> int:
+    def act(chassis: Chassis) -> int:
+        with editing(chassis.paths):
+            path = local_file(chassis)
+            return rekey(Vault(path.parent / VAULT_NAME), path.parent)
 
     return _run(request, act)
 

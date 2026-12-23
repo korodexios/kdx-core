@@ -47,7 +47,7 @@ from ...logging.engine import tail_lines
 from ...version import __version__
 from .address import MCP_PATH, reach
 from .agents_view import agents_route
-from .application import application_server, module_resources
+from .application import application_server, module_resources, with_reads
 from .guides import core_resources
 from .health import HEALTH_SCHEMA, health_tool, json_result
 from .offered import (
@@ -379,11 +379,11 @@ class McpServerModule(Module):
         def run(path: str, argv: list[str]) -> ToolResult:
             return self._run_in_chassis(chassis, path, argv, caller)
 
-        if reads_console(request.caller, console_role(self.require_context().config)):
-            server = self.build_server(run, role=role, health=lambda: _status_of(chassis))
-        else:
+        server = self.build_server(run, role=role, health=lambda: _status_of(chassis))
+        if not reads_console(request.caller, console_role(self.require_context().config)):
             registry = self.require_context().registry
-            server = application_server(registry, run, role, self.logger, self.off)
+            own = application_server(registry, run, role, self.logger, self.off)
+            server = with_reads(own, caller, server)
         reply = server.handle(request.payload)
         if reply is None:
             return IpcResponse(b"", status=202)

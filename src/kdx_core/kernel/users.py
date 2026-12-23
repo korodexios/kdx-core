@@ -105,6 +105,7 @@ class Caller:
     """What they showed to be let in (caller_proof.py); never shown to anyone."""
     since: float = field(default=0.0, repr=False, compare=False)
     """When the account was made: a later one of the same name is somebody else."""
+    grants: tuple[str, ...] = ()  # what they may read beside the role (read_grants.py)
 
     def allows(self, required: str) -> bool:
         """Return True when this caller holds at least *required*."""
@@ -127,12 +128,13 @@ class Caller:
 
     def as_dict(self) -> dict[str, Any]:
         view: dict[str, Any] = {"name": self.name, "role": self.role, "source": self.source}
-        return {**view, "paths": list(self.paths)} if self.paths else view
+        limits = {"paths": list(self.paths), "grants": list(self.grants)}
+        return {**view, **{key: items for key, items in limits.items() if items}}
 
 
 def caller_of(user: UserRecord) -> Caller:
     """Return *user* as a caller, with the limit of their token: the one way to make one."""
-    return Caller(user.name, user.role, "user", user.paths, since=user.created_at)
+    return Caller(user.name, user.role, "user", user.paths, "", "", user.created_at, user.grants)
 
 
 def agent_headers(agent: bool) -> dict[str, str]:

@@ -25,7 +25,7 @@ from ..exceptions import part_failures
 from ..version import CORE_API_VERSION
 from .audit import AuditLog, rpc_answer
 from .caller_check import identify as identify_caller
-from .console_access import OPEN_ROLE, reads_console, stream_slots
+from .console_access import OPEN_ROLE, may_read, reads_console, stream_slots
 from .discovery_file import Announcement
 from .http_files import CONTENT_OCTET_STREAM, IpcFile, guess_content_type, parse_byte_range
 from .ipc_client import IpcDiscovery, _decode
@@ -323,7 +323,7 @@ class IpcServer:
             if self.required_role(route) is None or caller.allows(str(self.required_role(route)))
         ]
         console = reads_console(caller, self.console_role)
-        can = [route for route in can if console or route not in CONSOLE_ROUTES]
+        can = [at for at in can if console or at not in CONSOLE_ROUTES or may_read(caller, at)]
         return {**caller.as_dict(), "can": can, "console": console, "home": self.home}
 
     def audit_event(

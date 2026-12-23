@@ -23,6 +23,7 @@ from ..security.level import policy_for
 from ..validate import parse_duration
 from .password_prompt import ask_new_password
 from .render import dump_json, print_key_values, print_table, tr, write_line
+from .users_grant import change_rights, grant_commands
 from .users_list import list_users, when
 from .users_repair import repair_command
 
@@ -94,14 +95,7 @@ def users_command() -> CliCommand:
                 group="core",
                 args=(NAME_ARG,),
             ),
-            CliCommand(
-                name="rotate",
-                help="Issue a new token for a user; the old one keeps "
-                "working for the grace period.",
-                handler=_rotate,
-                group="core",
-                args=(NAME_ARG, GRACE_ARG, NOW_ARG, JSON_ARG),
-            ),
+            _rotate_command(),
             CliCommand(
                 name="enable",
                 help="Wake a token switched off for being unused; now counts as its last use.",
@@ -116,8 +110,19 @@ def users_command() -> CliCommand:
                 group="core",
                 args=(NAME_ARG, ROLE_ARG),
             ),
+            *grant_commands(NAME_ARG, _grant, _revoke),
             repair_command(),
         ),
+    )
+
+
+def _rotate_command() -> CliCommand:
+    return CliCommand(
+        name="rotate",
+        help="Issue a new token for a user; the old one keeps working for the grace period.",
+        handler=_rotate,
+        group="core",
+        args=(NAME_ARG, GRACE_ARG, NOW_ARG, JSON_ARG),
     )
 
 
@@ -180,6 +185,14 @@ def _run(action: Any) -> int:
 
 def _list(request: CliRequest) -> int:
     return _run(lambda: list_users(request, _store(request)))
+
+
+def _grant(request: CliRequest) -> int:
+    return _run(lambda: change_rights(request, _store(request), give=True))
+
+
+def _revoke(request: CliRequest) -> int:
+    return _run(lambda: change_rights(request, _store(request), give=False))
 
 
 def _show_token(request: CliRequest, name: str, role: str, token: str, verb: str) -> None:

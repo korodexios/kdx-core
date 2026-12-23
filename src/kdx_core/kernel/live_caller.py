@@ -55,7 +55,9 @@ class LiveCaller:
             if record is None or not holds(self._proof, record):
                 self._revoked = True
                 raise Revoked
-            if (record.role, record.paths) != (self._caller.role, self._caller.paths):
+            before = self._caller
+            held = (before.role, before.paths, before.grants)
+            if (record.role, record.paths, record.grants) != held:
                 self._caller = replace(caller_of(record), proof=self._proof)
             return self._caller
 

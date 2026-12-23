@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any, Final
 from ..config.ui_fields import CONSOLE_ROLE_KEY
 from ..constants import MODULE_PACKAGE
 from .ipc_wire import MAX_STREAMS
+from .read_grants import ROUTES_OF
 from .users import ROLES, Caller, control_plane_request, current_caller, role_allows
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -107,6 +108,17 @@ def reads_console(caller: Caller | None, role: str, door: str | None = None) -> 
     if caller is None:
         return control_plane_request() is None or role == OPEN_ROLE
     return role_allows(caller.holder or caller.role, role)
+
+
+def rights_here(caller: Caller | None) -> tuple[str, ...]:
+    """Return what *caller* may read beside the role, by the door of this request."""
+    return caller.grants if caller is not None and current_door() != APPLICATION_DOOR else ()
+
+
+def may_read(caller: Caller | None, path: str, method: str = "GET") -> bool:
+    """Return True when a right of *caller* opens the console's *path* (read_grants.py)."""
+    reads = method.upper() in ("GET", "HEAD")
+    return reads and any(path in ROUTES_OF[right] for right in rights_here(caller))
 
 
 def may_know_job(job: Job, config: Any) -> bool:

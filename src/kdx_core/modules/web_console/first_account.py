@@ -38,6 +38,7 @@ from .caller_rules import refuse_over_rpc
 from .front import page_path, tell_account_command
 from .login_cli import link_command
 from .no_daemon import tell_no_daemon
+from .pair_cli import pair_command
 from .sign_in_settings import sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
@@ -385,9 +386,10 @@ def _setup_code_command(request: CliRequest) -> int:
 
 
 def sign_in_commands(module_name: str) -> tuple[CliCommand, ...]:
-    """Return the terminal side of signing in: 'kdx ui link' and 'kdx ui setup-code'."""
+    """Return the terminal side of signing in: 'kdx ui link', 'pair' and 'setup-code'."""
     return (
         link_command(module_name),
+        pair_command(module_name),
         CliCommand(
             name="setup-code",
             help="Print the code that lets another device make the first account.",
