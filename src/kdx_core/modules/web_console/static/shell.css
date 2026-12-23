@@ -698,7 +698,7 @@ a.gate-submit { display: flex; align-items: center; justify-content: center; tex
 
 /* work somebody waits for: a bar, the steps in words, the question before a cancel */
 .run-panel { max-width: 980px; }
-.run-bar { height: 14px; margin: 0 0 8px; overflow: hidden; border: 1px solid var(--kdx-line); border-radius: 7px; background: var(--kdx-sel); }
+.run-bar { height: 14px; margin: 0 0 8px; overflow: hidden; border: 1px solid var(--kdx-line); border-radius: var(--kdx-radius); background: var(--kdx-sel); }
 .run-bar i { display: block; height: 100%; background: var(--kdx-accent); }
 .run-bar i.state-error { background: var(--state-error); }
 .run-bar i.state-done, .run-bar i.state-ok { background: var(--state-ok); }
@@ -724,7 +724,7 @@ th > .sort:hover { color: var(--kdx-accent); }
 .sort-pick { display: none; }
 .cell-chart { min-width: 11em; white-space: nowrap; }
 .cell-chart .n { display: inline-block; min-width: 4em; margin-right: 8px; text-align: right; font-variant-numeric: tabular-nums; }
-.mini-bar, .mini-dots { display: inline-block; position: relative; width: 6em; height: 12px; vertical-align: middle; background: var(--kdx-sel); border-radius: 3px; }
+.mini-bar, .mini-dots { display: inline-block; position: relative; width: 6em; height: 12px; vertical-align: middle; background: var(--kdx-sel); border-radius: calc(var(--kdx-radius) / 2); }
 .mini-bar { overflow: hidden; }
 .mini-bar i { display: block; height: 100%; background: var(--kdx-accent); }
 .mini-dots i { position: absolute; top: 3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--kdx-accent); opacity: .65; }

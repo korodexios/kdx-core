@@ -85,9 +85,12 @@ def test_signing_out_starts_the_page_anew() -> None:
 
 
 def test_the_app_forms_mask_a_secret_and_never_save_it() -> None:
-    for tier in ("vue/src/panels/FormPanel.vue", "react/src/panels.tsx"):
+    for tier, field, mask in (
+        ("vue/src/panels/FormPanel.vue", "vue/src/panels/FormField.vue", "isSecret(arg, fields)"),
+        ("react/src/form.tsx", "react/src/form.tsx", "isSecret(arg, panel.fields)"),
+    ):
         text = _read(APP_ROOT / tier)
-        assert "isSecret(arg, panel.fields)" in text, tier
+        assert mask in _read(APP_ROOT / field), field
         saved = re.findall(r"save\(\{ (?:values|defaults): \{ \[[\w.]+\]: (\w+)", text)
         assert saved == ["open", "open"], (tier, saved)
 
@@ -109,7 +112,10 @@ def test_a_finished_command_is_read_out() -> None:
     for name, wanted in (
         ("vue/src/panels/ActionButton.vue", 1),
         ("vue/src/panels/FormPanel.vue", 1),
-        ("react/src/panels.tsx", 2),
+        ("vue/src/panels/TablePanel.vue", 1),
+        ("react/src/panels.tsx", 1),
+        ("react/src/form.tsx", 1),
+        ("react/src/table.tsx", 1),
     ):
         found = re.findall(r'<div role="status" :?aria-busy=', _read(APP_ROOT / name))
         assert len(found) == wanted, name
@@ -118,4 +124,6 @@ def test_a_finished_command_is_read_out() -> None:
 def test_a_hint_in_a_field_of_an_app_is_readable() -> None:
     css = _read(APP_ROOT / "common/src/styles.css")
     assert "::placeholder { color: var(--kdx-muted); opacity: 1; }" in css
-    assert "button, input, select { font: inherit; color: inherit; max-width: 100%; }" in css
+    assert (
+        "button, input, select, textarea { font: inherit; color: inherit; max-width: 100%; }" in css
+    )

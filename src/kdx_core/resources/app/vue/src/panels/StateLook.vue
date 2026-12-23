@@ -15,7 +15,7 @@ const faint = ref<State[]>([]);
 // the theme and the person's colours are on the page now: read what they came to
 function read() {
   applyLook(store.prefs.settings);
-  colours.value = Object.fromEntries(STATE_ORDER.map((state) => [state, stateColour(state) || mine.value.colors?.[state] || "#808080"]));
+  colours.value = Object.fromEntries(STATE_ORDER.map((state) => [state, stateColour(state) || mine.value.colors?.[state] || "#17161c"]));
   faint.value = faintStates();
 }
 watch(() => store.prefs.settings, read, { immediate: true });

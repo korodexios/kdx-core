@@ -10,11 +10,8 @@ from __future__ import annotations
 import sys
 import urllib.parse
 
-from rich.text import Text
-
 from ...cli import qr
 from ...cli.render import tr, write_line
-from ...cli.ux import UserExperience
 from ...constants import TAG_ERROR, TAG_NOTE, ExitCode
 from ...kernel.cli_contract import CliCommand, CliRequest
 from ...kernel.ipc_hosts import is_loopback_host
@@ -51,6 +48,10 @@ def _pair_command(request: CliRequest) -> int:
     except ValueError:
         write_line(f"{TAG_ERROR} " + tr("the address is too long for a code; use 'kdx ui link'"))
         return int(ExitCode.ERROR)
+    from rich.text import Text  # only this command draws: the others start without it
+
+    from ...cli.ux import UserExperience
+
     console = UserExperience(request.context.config).console
     for line in drawn:  # painted light on dark, so it reads right on a light terminal too
         console.print(Text(line, style="bright_white on black"), soft_wrap=True)

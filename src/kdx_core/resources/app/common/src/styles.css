@@ -123,7 +123,7 @@ form.card { display: grid; gap: 0.5rem; max-width: 24rem; }
 .chip.state-done, tr.state-done > td:first-child .row-state { color: var(--state-done); }
 .row-state { display: inline-block; margin-right: 6px; vertical-align: -1px; }
 .bubbles { flex: none; display: inline-flex; gap: 3px; margin-left: auto; }
-.bubble { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: 11px; font-weight: 700; line-height: 1; }
+.bubble { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; font-size: calc(var(--kdx-font-size) * 11 / 14); font-weight: 700; line-height: 1; }
 .bubble.dot { padding: 0; border-radius: 50%; }
 .bubble.state-error { background: var(--state-error); color: var(--bubble-ink-error, var(--kdx-bg)); }
 .bubble.state-waiting { background: var(--state-waiting); color: var(--bubble-ink-waiting, var(--kdx-bg)); }
@@ -218,7 +218,7 @@ tbody.tinted tr[class] > td:first-child { padding-left: 8px; box-shadow: inset 3
 
 /* work somebody waits for: a bar, the steps in words, the question before a cancel */
 .run-panel { max-width: 980px; }
-.run-bar { height: 14px; margin: 0 0 8px; overflow: hidden; border: 1px solid var(--kdx-line); border-radius: 7px; background: var(--kdx-sel); }
+.run-bar { height: 14px; margin: 0 0 8px; overflow: hidden; border: 1px solid var(--kdx-line); border-radius: var(--kdx-radius); background: var(--kdx-sel); }
 .run-bar i { display: block; height: 100%; background: var(--kdx-accent); }
 .run-bar i.state-error { background: var(--kdx-error); }
 .run-bar i.state-done, .run-bar i.state-ok { background: var(--kdx-ok); }
@@ -284,7 +284,7 @@ th > .sort:hover { color: var(--kdx-accent); }
 .sort-pick { display: none; }
 .cell-chart { white-space: nowrap; }
 .cell-chart .n { display: inline-block; min-width: 4em; margin-right: 8px; text-align: right; font-variant-numeric: tabular-nums; }
-.mini-bar, .mini-dots { display: inline-block; position: relative; width: 6em; height: 12px; vertical-align: middle; background: var(--kdx-sel); border-radius: 3px; }
+.mini-bar, .mini-dots { display: inline-block; position: relative; width: 6em; height: 12px; vertical-align: middle; background: var(--kdx-sel); border-radius: calc(var(--kdx-radius) / 2); }
 .mini-bar { overflow: hidden; }
 .mini-bar i { display: block; height: 100%; background: var(--kdx-accent); }
 .mini-dots i { position: absolute; top: 3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--kdx-accent); opacity: .65; }

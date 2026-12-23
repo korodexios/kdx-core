@@ -273,7 +273,7 @@ def test_the_react_e2e_pins_the_daemon_port_and_forms_wait_for_prefs() -> None:
     config = files["web/playwright.config.ts"]
     assert 'KDX_CORE__IPC__PORT: "18123"' in config  # kdx.yml has the ephemeral port 0
     assert "127.0.0.1:18123/health" in config
-    assert "ready ? <FormFields" in files["web/src/panels.tsx"]
+    assert "ready ? <FormFields" in files["web/src/form.tsx"]
     assert "Promise.all([prefsLoaded, catalogLoaded])" in files["web/src/state.tsx"]
 
 

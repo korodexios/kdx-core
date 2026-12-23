@@ -1,10 +1,9 @@
 # Translation of the kdx-web domain into sk.
 msgid ""
 msgstr ""
-"Language: sk
-"
-"Content-Type: text/plain; charset=UTF-8
-"
+"Language: sk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
 #: static/index.html
 msgid "Audit"

@@ -61,7 +61,7 @@ export function StateLook() {
       {STATE_ORDER.map((state) => (
         <div key={state} className="setting">
           <label htmlFor={`look-state-${state}`}>{t(STATE_WORDS[state])}</label>
-          <Colour id={`look-state-${state}`} value={stateColour(state) || mine.colors?.[state] || "#808080"}
+          <Colour id={`look-state-${state}`} value={stateColour(state) || mine.colors?.[state] || "#17161c"}
             onPick={(colour) => set({ ...mine, colors: { ...mine.colors, [state]: colour } })} />
           <span className={`chip state-${state}`}><StateIcon state={state} />{t(STATE_WORDS[state])}</span>
           {BUBBLE_STATES.includes(state) ? (

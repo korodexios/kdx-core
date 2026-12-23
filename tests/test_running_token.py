@@ -51,7 +51,8 @@ def test_the_shell_and_the_templates_draw_running_from_its_token() -> None:
     shell = (CORE / "modules/web_console/static/shell.css").read_text(encoding="utf-8")
     common = (CORE / "resources/app/common/src/styles.css").read_text(encoding="utf-8")
     assert "--state-running: var(--kdx-running);" in shell
-    assert ".tile.state-running { border-left-color: var(--kdx-running); }" in common
+    assert ".tile.state-running { border-left-color: var(--state-running); }" in common
+    assert "--state-running: var(--kdx-running);" in common
     for css in (shell, common):
         assert "state-running { border-left-color: var(--kdx-accent)" not in css
         fallbacks = re.findall(r"--kdx-running:\s*(#[0-9a-f]{6})", css)

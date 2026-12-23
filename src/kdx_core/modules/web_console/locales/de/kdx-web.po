@@ -1,10 +1,9 @@
 # Translation of the kdx-web domain into de.
 msgid ""
 msgstr ""
-"Language: de
-"
-"Content-Type: text/plain; charset=UTF-8
-"
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: static/index.html
 msgid "Audit"

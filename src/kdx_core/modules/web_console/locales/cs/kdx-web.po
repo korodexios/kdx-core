@@ -1,10 +1,9 @@
 # Translation of the kdx-web domain into cs.
 msgid ""
 msgstr ""
-"Language: cs
-"
-"Content-Type: text/plain; charset=UTF-8
-"
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
 #: static/index.html
 msgid "Audit"
