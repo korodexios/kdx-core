@@ -77,4 +77,5 @@ def test_tour_bubble_keeps_clear_of_the_modules_heading() -> None:
     help_js = (STATIC / "shell-help.js").read_text(encoding="utf-8")
     overview = (STATIC / "shell-overview.js").read_text(encoding="utf-8")
     assert '"data-tour-clear": ""' in overview
+    assert "new MutationObserver(" in help_js  # Home loads its parts after the first step is shown
     assert "[data-tour-clear]" in help_js
