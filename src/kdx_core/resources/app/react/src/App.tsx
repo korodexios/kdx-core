@@ -236,7 +236,7 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
     loadTheme().then(() => applyLook(prefs.settings)).catch(() => undefined);
   }, [prefs.settings]);
 
-  const areas: Area[] = visibleAreas(declaredAreas(manifest?.modules ?? [], t), prefs);
+  const areas: Area[] = visibleAreas(declaredAreas(manifest?.modules ?? [], t, manifest?.console_home), prefs);
   const area = areas.find((item) => item.id === where.area) ?? areas[0];
   const panel = area?.panels.find((item) => item.id === where.panel) ?? area?.panels[0];
 
@@ -362,7 +362,7 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
           ) : area && panel ? (
             <>
               <h1>{panel.title}</h1>
-              <Panel key={`${area.id}.${panel.id}`} module={area.id} panel={panel} solo frame={{ status, areas, go }} />
+              <Panel key={`${area.id}.${panel.id}`} module={panel.from ?? area.id} panel={panel} solo frame={{ status, areas, go }} />
             </>
           ) : manifest ? (
             <p className="muted">{t("No module declares a [ui] table yet. Add one to a kdx_module.toml.")}</p>

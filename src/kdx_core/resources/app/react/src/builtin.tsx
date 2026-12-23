@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import type { ComponentType } from "react";
 
-import { HOME, SETTINGS, applyLook, cardValue, contrast, loadTheme, locales, moveArea, upTime } from "./kdx";
-import type { Area, Status, State } from "./kdx";
+import { HOME, SETTINGS, applyLook, contrast, loadTheme, locales, moveArea, upTime } from "./kdx";
+import type { Area, Status } from "./kdx";
+import { HomeNow } from "./overview";
 import { useApp, useT } from "./state";
 
-// The app's own screens: Home (what runs, the person's pinned screens) and Settings
+// The app's own screens: Home (what needs the person, their pinned screens) and Settings
 // (Appearance, Menu). They read and write the same /api/v1/ui/prefs as the built-in shell and
 // 'kdx ui look|menu', so a choice made in one front end shows in the other.
 export interface FrameProps {
@@ -42,42 +43,9 @@ function HomePanel({ status, areas, go }: FrameProps) {
     return area && panel ? [{ id, area: area.id, panel: panel.id, title: `${area.title} · ${panel.title}` }] : [];
   });
   const modules = areas.filter((area) => !area.builtin);
-  // the cards modules declare ([[ui.cards]]): one value each, a click opens the named panel
-  const cards = modules.flatMap((area) => (area.cards ?? []).map((card) => ({ area, card, key: `${area.id}.${card.id}` })));
-  const [values, setValues] = useState<Record<string, { text: string; state?: State }>>({});
-  const cardKeys = cards.map((item) => item.key).join(",");
-  useEffect(() => {
-    cards.forEach(({ card, key }) => {
-      cardValue(card)
-        .then((value) => setValues((now) => ({ ...now, [key]: value })))
-        .catch(() => setValues((now) => ({ ...now, [key]: { text: "-" } })));
-    });
-  }, [cardKeys]); // the cards, not each new array that names them
   return (
     <>
-      {cards.length ? (
-        <>
-          <h2>{t("Your modules")}</h2>
-          <div className="tiles">
-            {cards.map(({ area, card, key }) => {
-              const value = values[key];
-              const inner = (<><strong>{value?.text ?? "…"}</strong><span className="muted">{card.label}</span></>);
-              const state = value?.state ? ` state-${value.state}` : "";
-              return card.opens ? (
-                <button key={key} type="button" className={`tile${state}`} data-card={key} title={area.title}
-                  onClick={() => go(area.id, card.opens ?? "")}>{inner}</button>
-              ) : (
-                <div key={key} className={`tile${state}`} data-card={key} title={area.title}>{inner}</div>
-              );
-            })}
-          </div>
-        </>
-      ) : null}
-      <div className="tiles">
-        <div className="tile"><strong>{running}/{status?.modules.total ?? "-"}</strong><span className="muted">{t("Modules running")}</span></div>
-        <div className="tile"><strong>{upTime(status?.app.uptime_seconds) || "-"}</strong><span className="muted">{t("Up for")}</span></div>
-        <div className="tile"><strong>{status?.app.version ?? "-"}</strong><span className="muted">{t("Version")}</span></div>
-      </div>
+      <HomeNow status={status} areas={modules} go={go} />
       {favourites.length ? (
         <>
           <h2>{t("Favourites")}</h2>
@@ -95,6 +63,14 @@ function HomePanel({ status, areas, go }: FrameProps) {
         ))}
       </div>
       {modules.length ? null : <p className="muted">{t("No module declares a [ui] table yet. Add one to a kdx_module.toml.")}</p>}
+      <details className="fold" data-fold="program">
+        <summary>{t("This program")}</summary>
+        <div className="tiles">
+          <div className="tile"><strong>{running}/{status?.modules.total ?? "-"}</strong><span className="muted">{t("Modules running")}</span></div>
+          <div className="tile"><strong>{upTime(status?.app.uptime_seconds) || "-"}</strong><span className="muted">{t("Up for")}</span></div>
+          <div className="tile"><strong>{status?.app.version ?? "-"}</strong><span className="muted">{t("Version")}</span></div>
+        </div>
+      </details>
     </>
   );
 }

@@ -3,7 +3,7 @@
 // (#/<area>/<panel>), the theme and look from /api/v1/ui/theme and /api/v1/ui/prefs, and small
 // formatters. The built-in shell (kdx ui) reads the same preferences, so a choice made in one
 // front end shows in the other.
-import { api, dig } from "./api";
+import { ApiError, api, dig } from "./api";
 import type { CardSpec, Frame, ModuleSpec, Overlay, PanelSpec, Prefs, State } from "./types";
 
 export const HOME = "home";
@@ -38,10 +38,18 @@ function withoutThisPage(modules: ModuleSpec[]): ModuleSpec[] {
     .map((entry) => ({ ...entry, panels: entry.panels.filter((panel) => !isHere(panel)) }));
 }
 
+/** Home's screens: the panel the project named first (core.ui.console_home), then the overview. */
+function homePanels(modules: ModuleSpec[], t: (text: string) => string, named = ""): PanelSpec[] {
+  const [from, id] = named.split("/");
+  const own = modules.find((entry) => entry.module === from)?.panels.find((panel) => panel.id === id);
+  const overview = builtinPanel(own?.id === "overview" ? "summary" : "overview", "home", t("Overview"));
+  return own ? [{ ...own, from }, overview] : [overview];
+}
+
 /** The areas as declared: Home first, the modules in manifest order, Settings last. */
-export function declaredAreas(modules: ModuleSpec[], t: (text: string) => string): Area[] {
+export function declaredAreas(modules: ModuleSpec[], t: (text: string) => string, home?: string): Area[] {
   const list: Area[] = [
-    { id: HOME, title: t("Home"), icon: "home", position: "top", builtin: true, panels: [builtinPanel("overview", "home", t("Overview"))] },
+    { id: HOME, title: t("Home"), icon: "home", position: "top", builtin: true, panels: homePanels(modules, t, home) },
   ];
   withoutThisPage(modules)
     .sort((a, b) => a.order - b.order || a.module.localeCompare(b.module))
@@ -216,8 +224,31 @@ export function fmtBytes(value: unknown): string {
   return `${unit ? size.toFixed(1) : size} ${units[unit]}`;
 }
 
+export interface CardValue {
+  text: string;
+  state?: State;
+  /** Nothing in it (0, empty or no value): Home folds it away. */
+  zero?: boolean;
+  /** Its route failed (a refusal by role is not a failure): Home must not say all is well. */
+  unread?: boolean;
+}
+
+const HOLDS: Record<string, (value: number, limit: number) => boolean> = {
+  ">=": (value, limit) => value >= limit, "<=": (value, limit) => value <= limit,
+  ">": (value, limit) => value > limit, "<": (value, limit) => value < limit,
+};
+
+function cardState(card: CardSpec, value: unknown): State | undefined {
+  const exact = card.states?.[String(value)];
+  if (exact || value === null || value === undefined || String(value).trim() === "" || !Number.isFinite(Number(value))) return exact;
+  return card.ranges?.find(([sign, limit]) => HOLDS[sign]?.(Number(value), Number(limit)))?.[2];
+}
+
+/** What a card shows when its route gives no value. */
+export const unreadCard = (reason: unknown): CardValue => ({ text: "-", unread: !(reason instanceof ApiError && reason.status === 403) });
+
 /** Read one Home card's value and the state its declaration gives that value. */
-export async function cardValue(card: CardSpec): Promise<{ text: string; state?: State }> {
+export async function cardValue(card: CardSpec): Promise<CardValue> {
   const value = dig(await api<unknown>(card.source), card.path);
   const text =
     value === null || value === undefined ? "-"
@@ -225,5 +256,5 @@ export async function cardValue(card: CardSpec): Promise<{ text: string; state?:
         : card.kind === "duration" ? upTime(Number(value)) || "-"
           : card.kind === "time" ? new Date(Number(value) * 1000).toLocaleString()
             : typeof value === "object" ? JSON.stringify(value) : String(value);
-  return { text, state: card.states?.[String(value)] };
+  return { text, state: cardState(card, value), zero: value === 0 || value === "" || value === null || value === undefined };
 }

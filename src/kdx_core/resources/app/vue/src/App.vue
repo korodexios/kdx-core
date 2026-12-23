@@ -113,7 +113,7 @@ function signedIn() {
 // a fresh page: nothing the last person saw stays in it
 const leave = () => signOut().finally(() => window.location.reload());
 
-const areas = computed<Area[]>(() => visibleAreas(declaredAreas(manifest.value?.modules ?? [], t), store.prefs));
+const areas = computed<Area[]>(() => visibleAreas(declaredAreas(manifest.value?.modules ?? [], t, manifest.value?.console_home), store.prefs));
 const area = computed(() => areas.value.find((item) => item.id === where.area) ?? areas.value[0]);
 const panel = computed(() => area.value?.panels.find((item) => item.id === where.panel) ?? area.value?.panels[0]);
 const labels = computed(() => store.prefs.layout.ribbon !== "icons");
@@ -230,7 +230,7 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
         </nav>
         <template v-if="area && panel && !(closed && area.id === 'home')">
           <h1>{{ panel.title }}</h1>
-          <PanelCard :key="`${area.id}.${panel.id}`" :module="area.id" :panel="panel" :status="status" :areas="areas" solo @go="go" />
+          <PanelCard :key="`${area.id}.${panel.id}`" :module="panel.from ?? area.id" :panel="panel" :status="status" :areas="areas" solo @go="go" />
         </template>
         <p v-else-if="closed" class="muted">{{ t("There is nothing here for you yet.") }}</p>
         <p v-else-if="manifest" class="muted">{{ t("No module declares a [ui] table yet. Add one to a kdx_module.toml.") }}</p>

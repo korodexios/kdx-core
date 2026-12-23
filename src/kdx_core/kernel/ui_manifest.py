@@ -44,7 +44,6 @@ from typing import Any
 from . import ui_actions, ui_cells, ui_embed, ui_extras, ui_fields, ui_status
 
 MANIFEST_VERSION = 1
-PANEL_TYPES = ("table", "keyvalue", "log", "text", "form", "actions", "settings", "embed")
 ROUTE_PREFIX = "/api/v1/"
 NODE_PLACEHOLDER = "node"
 """``{node}`` in a panel source, detail source or argument: the id of the tree node selected."""
@@ -480,14 +479,14 @@ def _actions(raw: Mapping[str, Any], panel: dict[str, Any], build: _Build, ident
 
 _TYPES: dict[str, Callable[[Mapping[str, Any], dict[str, Any], _Build, str], bool]] = {
     "table": _table,
-    "keyvalue": _source,
-    "log": _source,
+    **dict.fromkeys(("keyvalue", "log", "overview"), _source),
     "text": _text,
     "form": _form,
     "actions": _actions,
     "settings": _settings,
     "embed": ui_embed.declare,
 }
+PANEL_TYPES = tuple(_TYPES)
 
 
 def _int(value: Any, default: int) -> int:

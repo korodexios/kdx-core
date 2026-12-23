@@ -2200,3 +2200,33 @@ msgstr "Immer anzeigen"
 #: static/shell-settings.js
 msgid "Hide it while it holds one item"
 msgstr "Ausblenden, solange sie einen Eintrag hat"
+
+msgid "Needs you: {n}"
+msgstr "Braucht dich: {n}"
+
+msgid "Nothing needs you"
+msgstr "Nichts braucht dich"
+
+msgid "Empty: {n}"
+msgstr "Leer: {n}"
+
+msgid "This program"
+msgstr "Dieses Programm"
+
+msgid "Latest"
+msgstr "Zuletzt"
+
+msgid "As of {time}"
+msgstr "Stand: {time}"
+
+msgid "{used} of {total}"
+msgstr "{used} von {total}"
+
+msgid "Scheduled tasks that failed: {n}"
+msgstr "Fehlgeschlagene geplante Aufgaben: {n}"
+
+msgid "No answer yet"
+msgstr "Noch keine Antwort"
+
+msgid "could not be read"
+msgstr "nicht lesbar"

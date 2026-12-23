@@ -40,7 +40,7 @@ FILES: dict[str, int] = {
     "kernel/registry.py": 752,
     "kernel/scheduler.py": 595,
     "kernel/txn.py": 437,
-    "kernel/ui_manifest.py": 504,
+    "kernel/ui_manifest.py": 503,
     "logging/engine.py": 566,
     "modules/backup_engine/module.py": 1117,
     "modules/job_queue/module.py": 403,

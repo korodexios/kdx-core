@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..config.ui_fields import (
+    CONSOLE_HOME_KEY,
     CONSOLE_ROLE_KEY,
     CONSOLE_ROLES,
     FRAME_KEY,
@@ -12,6 +13,7 @@ from ..config.ui_fields import (
     HOME_KEY,
     SIDE_LIST_KEY,
     SIDE_LISTS,
+    console_home_problem,
     home_problem,
 )
 from ..kernel.console_access import OPEN_ROLE, console_role
@@ -52,6 +54,8 @@ def console_checks(config: Any, users: Any) -> list[DiagnosticCheck]:
         )
     if problem := home_problem(config.get(HOME_KEY, "")):
         checks.append(_warn("console-home", problem, f"kdx config set {HOME_KEY} /app/"))
+    if problem := console_home_problem(config.get(CONSOLE_HOME_KEY, "")):
+        checks.append(_warn("console-home", problem, f"kdx config set {CONSOLE_HOME_KEY} ''"))
     for key, words in ((FRAME_KEY, FRAMES), (SIDE_LIST_KEY, SIDE_LISTS)):
         if (word := config.get(key, words[0])) not in words:
             choices = ", ".join(words)

@@ -9,7 +9,8 @@ export type PanelType =
   | "form"
   | "actions"
   | "settings"
-  | "embed";
+  | "embed"
+  | "overview";
 export type CellKind = "text" | "chip" | "bytes" | "duration" | "time" | "link" | "code" | "media";
 export type Scalar = string | number | boolean;
 
@@ -46,6 +47,8 @@ export interface PanelSpec {
   /** Bus event name prefixes that make the panel load again ("queue.", "player.track"). */
   refresh_on?: string[];
   dock?: "bottom";
+  /** The area a panel on Home comes from (core.ui.console_home). */
+  from?: string;
   locked?: boolean;
   source?: string;
   path?: string;
@@ -84,6 +87,8 @@ export interface CardSpec {
   path: string;
   kind?: "number" | "bytes" | "duration" | "time";
   states?: Record<string, State>;
+  /** [">=", "3", "waiting"]: the first range that holds, when no exact value does. */
+  ranges?: [string, string | number, State][];
   opens?: string;
 }
 
@@ -108,6 +113,8 @@ export interface Manifest {
   issues: { module: string; panel?: string; message: string }[];
   /** How many menus the project wants (core.ui.frame, core.ui.side_list). */
   frame?: Frame;
+  /** The panel Home opens with, "area/panel" (core.ui.console_home). */
+  console_home?: string;
 }
 
 export interface Frame {
@@ -169,7 +176,7 @@ export interface Status {
   modules: {
     total: number;
     by_state?: Record<string, number>;
-    modules?: { name: string; description?: string; state?: string }[];
+    modules?: { name: string; description?: string; state?: string; error?: string }[];
   };
 }
 

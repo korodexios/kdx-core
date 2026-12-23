@@ -17,6 +17,8 @@ CONSOLE_ROLES = ("viewer", "contributor", "operator", "admin")
 CONSOLE_KEY = "core.ui.console"
 CONSOLE_PAGE = "/ui/"
 HOME_KEY = "core.ui.home"
+CONSOLE_HOME_KEY = "core.ui.console_home"
+"""The panel Home opens with, ``area/panel``; empty: Home is the overview alone."""
 FRAME_KEY = "core.ui.frame"
 FRAMES = ("two", "one", "tabs", "none")
 """How many menus a page has: areas and their items, areas only, areas in a row, none."""
@@ -28,6 +30,7 @@ MAX_SHOW_FIELDS = 200
 MAX_SHOW_FIELD_LENGTH = 160
 _ENTRY = re.compile(r"^[A-Za-z0-9_.\-]{1,64}/[A-Za-z0-9_.\-]{1,64}:[A-Za-z0-9_.\-]{1,64}$")
 
+_PANEL = re.compile(r"^[A-Za-z0-9_.\-]{1,64}/[A-Za-z0-9_.\-]{1,64}$")
 _HOME = re.compile(r"^(?:/[A-Za-z0-9._~-]+)+/?$")
 
 
@@ -41,6 +44,14 @@ def home_problem(value: Any) -> str:
     climbs = any(part in (".", "..") for part in text.split("/"))
     if text and (climbs or not _HOME.match(text)):
         return f"{HOME_KEY}: {text[:60]!r} is not a page of this daemon such as '/app/'"
+    return ""
+
+
+def console_home_problem(value: Any) -> str:
+    """Return what is wrong with a ``core.ui.console_home`` value, or ''; empty means none."""
+    text = "" if value is None else str(value).strip()
+    if text and not _PANEL.match(text):
+        return f"{CONSOLE_HOME_KEY}: {text[:60]!r} is not 'area/panel', like tickets/queue"
     return ""
 
 
@@ -68,7 +79,11 @@ def front_page(config: Any) -> str:
 
 def ui_problem(key: str, value: Any) -> str:
     """Return what is wrong with *value* for a ``core.ui`` key that has a rule here, or ''."""
-    checks = {SHOW_FIELDS_KEY: show_fields_problem, HOME_KEY: home_problem}
+    checks = {
+        SHOW_FIELDS_KEY: show_fields_problem,
+        HOME_KEY: home_problem,
+        CONSOLE_HOME_KEY: console_home_problem,
+    }
     return checks[key](value) if key in checks else ""
 
 

@@ -2200,3 +2200,33 @@ msgstr "Zawsze pokazuj"
 #: static/shell-settings.js
 msgid "Hide it while it holds one item"
 msgstr "Ukryj, dopóki ma jedną pozycję"
+
+msgid "Needs you: {n}"
+msgstr "Czeka na ciebie: {n}"
+
+msgid "Nothing needs you"
+msgstr "Nic na ciebie nie czeka"
+
+msgid "Empty: {n}"
+msgstr "Puste: {n}"
+
+msgid "This program"
+msgstr "Ten program"
+
+msgid "Latest"
+msgstr "Ostatnie zdarzenia"
+
+msgid "As of {time}"
+msgstr "Stan na {time}"
+
+msgid "{used} of {total}"
+msgstr "{used} z {total}"
+
+msgid "Scheduled tasks that failed: {n}"
+msgstr "Zaplanowane zadania z błędem: {n}"
+
+msgid "No answer yet"
+msgstr "Jeszcze bez odpowiedzi"
+
+msgid "could not be read"
+msgstr "nie da się odczytać"

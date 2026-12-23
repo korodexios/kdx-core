@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import type { ComponentType, FormEvent } from "react";
 
 import { api, argvFrom, dig, formatted, isSecret, mediaKind, mediaPath, mediaSource, onTopics, runCommand, serveEmbed, splitSecrets } from "./kdx";
-import type { ButtonSpec, CellKind, ColumnSpec, PanelType, Scalar } from "./kdx";
+import type { ButtonSpec, CellKind, ColumnSpec, OverviewData, PanelType, Scalar } from "./kdx";
 import { BUILTIN } from "./builtin";
 import type { FrameProps } from "./builtin";
+import { Overview } from "./overview";
 import { overrideFor } from "./overrides";
 import type { PanelProps } from "./overrides";
 import { useApp, useT } from "./state";
@@ -132,6 +133,13 @@ function TablePanel({ panel }: PanelProps) {
       </tbody>
     </table>
   );
+}
+
+function OverviewPanel({ panel }: PanelProps) {
+  const t = useT();
+  const { data, error } = useSource(panel.source ?? "", panel.path ?? "", panel.refresh, panel.refresh_on);
+  if (error) return <p className="error">{error}</p>;
+  return data ? <Overview data={data as OverviewData} /> : <p className="muted">{t("Loading…")}</p>;
 }
 
 function KeyValuePanel({ panel }: PanelProps) {
@@ -333,6 +341,7 @@ const GENERIC: Record<PanelType, ComponentType<PanelProps>> = {
   actions: ActionsPanel,
   embed: EmbedPanel,
   settings: SettingsPanel,
+  overview: OverviewPanel,
 };
 
 // The app's own screens (Home, Settings) beside the generic drawing of every panel type.

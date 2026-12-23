@@ -1904,6 +1904,8 @@ def run(
             page.wait_for_selector(
                 "[data-card='tickets.big'] strong:not(:has-text('…'))", timeout=10000
             )
+            for fold in page.locator("details.fold:not([open]):visible > summary").all():
+                fold.click()  # cards with nothing in them and the program's numbers are folded
             card = lambda name: page.locator(f"[data-card='tickets.{name}']")  # noqa: E731
 
             def look_of(name: str) -> tuple[str, str]:

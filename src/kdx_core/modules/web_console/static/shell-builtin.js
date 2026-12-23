@@ -1,4 +1,4 @@
-// Built-in areas of the shell: Home, Commands, Activity (logs, events, jobs, audit) and System
+// Built-in areas of the shell: Commands, Activity (logs, events, jobs, audit) and System
 // (daemon, diagnostics, scheduled tasks, config). They are drawn with the same frame and helpers as
 // a module's panels: this file registers itself in window.kdxShellParts and shell.js hands it the
 // helpers (K) at start. Every value from the daemon is written as text, never as HTML.
@@ -23,8 +23,7 @@
   }
 
   K.builtinAreas = () => [
-    { id: "home", title: t("Home"), icon: "home", position: "top", builtin: true, order: -1,
-      panels: [{ id: "overview", type: "home", title: t("Overview") }] },
+    { id: "home", title: t("Home"), icon: "home", position: "top", builtin: true, order: -1, panels: K.homePanels },
     { id: "commands", title: t("Commands"), icon: "play", position: "bottom", builtin: true, panels: commandPanels },
     { id: "activity", title: t("Activity"), icon: "pulse", position: "bottom", builtin: true,
       panels: () => [
@@ -79,97 +78,7 @@
     return el("div", { class: "scroll-x" }, [el("table", { class: "rows" }, [el("thead", {}, [head]), el("tbody", {}, body)])]);
   }
 
-  // the Problems tile: the counts, then up to three lines naming the worst checks
-  function problemsTile(diag) {
-    const node = tile("Problems", tf("Errors: {errors} · warnings: {warnings}", { errors: diag.errors || 0, warnings: diag.warnings || 0 }), diag.errors ? "error" : diag.warnings ? "warning" : "ok", () => K.go("system", "diagnostics"));
-    const rank = { error: 0, warning: 1 };
-    (diag.checks || []).filter((c) => c.severity in rank).sort((a, b) => rank[a.severity] - rank[b.severity]).slice(0, 3)
-      .forEach((c) => node.append(el("small", { class: "tile-line", plain: `${c.module} · ${c.name}` })));
-    return node;
-  }
-
   const modulesOf = (status) => ((status.modules || {}).modules || []);
-
-  // ---- Home ------------------------------------------------------------------------------
-
-  async function renderHome(content) {
-    const status = await api("/api/v1/status");
-    const app = status.app || {};
-    const modules = status.modules || {};
-    const diag = status.diagnostics || {};
-    const sched = status.scheduler || {};
-    const ipc = status.ipc || {};
-    const running = modulesOf(status).filter((m) => m.state === "running").length;
-    const failed = modulesOf(status).filter((m) => m.state === "failed").length;
-    const tiles = el("div", { class: "tiles" }, [
-      tile("Modules running", `${running}/${modules.total || modulesOf(status).length}`, failed ? "error" : "ok", () => K.go("system", "modules")),
-      problemsTile(diag),
-      tile("Scheduled tasks", tf("Tasks: {count} · failed: {failures}", { count: (sched.tasks || []).length, failures: sched.failures || 0 }), sched.failures ? "warning" : "", () => K.go("system", "tasks")),
-      tile("Up for", K.fmtDuration(app.uptime_seconds || 0), "", () => K.go("system", "daemon")),
-      tile("Memory", (status.memory || {}).rss || "-", ""),
-      tile("Requests", tf("Served: {served} · errors: {errors}", { served: ipc.requests || 0, errors: ipc.errors || 0 }), ipc.errors ? "warning" : ""),
-    ]);
-    const list = tableOf([
-      { key: "name", label: "Module", kind: "code" },
-      { key: "state", label: "State", kind: "chip" },
-      { key: "description", label: "What it does", value: (m) => (m.error ? `${m.description} - ${m.error}` : m.description) },
-    ], modulesOf(status), "No modules are loaded.");
-    content.replaceChildren(...mine(), ...moduleCards(), tiles, el("h2", { text: "Modules" }), list);
-  }
-
-  // the cards modules declare ([[ui.cards]]): one value each, a click opens the named panel
-  function moduleCards() {
-    const areas = K.areas().filter((area) => area.entry && (area.entry.cards || []).length);
-    if (!areas.length) return [];
-    const row = el("div", { class: "tiles" });
-    areas.forEach((area) => area.entry.cards.forEach((card) => {
-      const node = tile(card.label, "…", "", card.opens ? () => K.go(area.id, card.opens) : null);
-      node.dataset.card = `${area.id}.${card.id}`;
-      node.title = area.title;
-      row.append(node);
-      K.api(card.source).then((answer) => {
-        const value = card.path.split(".").filter(Boolean).reduce((at, key) => (at == null ? at : at[key]), answer);
-        const shown = card.kind === "bytes" ? K.fmtBytes(value) : card.kind === "duration" ? K.fmtDuration(value)
-          : card.kind === "time" ? K.fmtTime(value) : value == null ? "-" : K.fmt(value);
-        node.querySelector("strong").textContent = shown;
-        const state = K.rows.stateOf(value, card.states, card.ranges);
-        if (state) { node.classList.add(`state-${state}`); node.append(K.rows.stateWord(state)); }
-      }).catch((error) => { node.querySelector("strong").textContent = "-"; node.title = error.message; });
-    }));
-    return [el("h2", { text: "Your modules", "data-tour-clear": "" }), row];
-  }
-
-  // what this person pinned (layout.favorites) and their own buttons (prefs.buttons), first
-  function mine() {
-    const parts = [];
-    const favourites = (K.layout().favorites || []).map((id) => {
-      const [areaId, panelId] = id.split("/");
-      const area = K.areas().find((item) => item.id === areaId);
-      const panel = area && K.panelsOf(area).find((item) => item.id === panelId);
-      return area && panel ? { area, panel } : null;
-    }).filter(Boolean);
-    if (favourites.length) {
-      parts.push(el("h2", { text: "Favourites" }), el("div", { class: "row favourites" }, favourites.map(({ area, panel }) => {
-        const button = el("button", { type: "button", class: "fav", onclick: () => K.go(area.id, panel.id) });
-        button.append(K.icon(area.icon, 16), el("span", { plain: `${area.title} · ${panel.title || panel.id}` }));
-        return button;
-      })));
-    }
-    const buttons = state.prefs.buttons || [];
-    if (buttons.length) {
-      const runs = el("div", { class: "runs" });
-      parts.push(el("h2", { text: "Your buttons" }), el("div", { class: "row" }, buttons.map((own) => {
-        const node = el("button", { type: "button", class: own.danger ? "danger" : "", plain: own.label, title: `kdx ${own.command}` });
-        node.addEventListener("click", () => {
-          if ((own.confirm || own.danger) && !K.armed(node, t("Click again to run"))) return;
-          K.runCommand(runs, own.command, own.args);
-        });
-        return node;
-      })), runs);
-    }
-    if (!parts.length) parts.push(el("p", { class: "muted", text: "Tip: the star beside a screen's title pins it here, and a command form can add itself here as a button." }));
-    return parts;
-  }
 
   // ---- Commands ---------------------------------------------------------------------------
 
@@ -413,7 +322,7 @@
   }
 
   K.renderers = Object.assign(K.renderers || {}, {
-    home: renderHome, command: renderCommand, daemon: renderDaemon, modules: renderModules,
+    command: renderCommand, daemon: renderDaemon, modules: renderModules,
     diagnostics: renderDiagnostics, tasks: renderTasks, config: renderConfig,
     logs: renderLogs, events: renderEvents, jobs: renderJobs, audit: renderAudit,
   });

@@ -648,3 +648,41 @@ a.gate-submit { display: flex; align-items: center; justify-content: center; tex
 }
 .app[data-frame="none"] .title-row { padding-right: 48px; } /* the corner button never covers its buttons */
 .app[data-frame="none"] .corner:hover, .app[data-frame="none"] .corner:focus-visible { opacity: 1; }
+
+/* the overview screen and Home: one sentence, then what needs a person, then bars drawn to scale */
+.overview, [data-home] { max-width: 980px; }
+.big-sentence { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; font-size: var(--t20, 20px); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.big-sentence svg { flex: none; }
+.big-sentence.state-ok svg { color: var(--state-ok); }
+.big-sentence.state-done svg { color: var(--state-done); }
+.big-sentence.state-waiting svg { color: var(--state-waiting); }
+.big-sentence.state-warning svg { color: var(--state-warning); }
+.big-sentence.state-error svg { color: var(--state-error); }
+.big-sentence.state-running svg { color: var(--state-running); }
+.needs, .ov-parts, .ov-events { list-style: none; margin: 0 0 16px; padding: 0; }
+.need { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0 0 6px; padding: 8px 12px; text-align: left; border: 1px solid var(--kdx-line); border-left: 4px solid var(--state-warning); border-radius: var(--r1); background: var(--kdx-panel); color: inherit; }
+.need:hover { background: var(--kdx-sel); }
+.need.state-error { border-left-color: var(--state-error); }
+.need.state-waiting { border-left-color: var(--state-waiting); }
+.need > span { min-width: 0; overflow-wrap: anywhere; }
+.need .state-word { display: inline-flex; flex: none; align-items: center; gap: 4px; min-width: 6.5em; color: var(--kdx-muted); }
+.fold { margin: 0 0 10px; max-width: 980px; }
+.fold > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--kdx-muted); }
+.fold > summary::before { content: "\25B8"; width: 1.4em; }
+.fold[open] > summary::before { content: "\25BE"; }
+.ov-bar { margin: 0 0 20px; }
+.ov-bar h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0 0 6px; }
+.ov-track { display: flex; height: 34px; overflow: hidden; border: 1px solid var(--kdx-line); border-radius: var(--r1); background: var(--kdx-sel); }
+.ov-track i { flex: none; box-sizing: border-box; min-width: 3px; background: var(--kdx-accent); border-right: 2px solid var(--kdx-panel); }
+.ov-track i:nth-child(even) { background: color-mix(in srgb, var(--kdx-accent) 62%, var(--kdx-panel)); }
+.ov-track i.state-ok { background: var(--state-ok); }
+.ov-track i.state-done { background: var(--state-done); }
+.ov-track i.state-waiting { background: var(--state-waiting); }
+.ov-track i.state-warning { background: var(--state-warning); }
+.ov-track i.state-error { background: var(--state-error); }
+.ov-track i.state-running { background: var(--state-running); }
+.ov-parts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 6px 0 0; }
+.ov-parts li { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.ov-parts .state-word, .ov-events .state-word { display: inline-flex; align-items: center; gap: 4px; color: var(--kdx-muted); }
+.ov-events li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--kdx-line); }
+.ov-events time { flex: none; min-width: 11em; }

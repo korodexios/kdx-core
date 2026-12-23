@@ -52,6 +52,7 @@ CORE_DEFAULTS: Final[dict[str, Any]] = {
     "core.ui.console_role": "viewer",
     "core.ui.console": True,
     "core.ui.home": "",
+    "core.ui.console_home": "",
     "core.ui.frame": "two",
     "core.ui.side_list": "auto",
     "core.ui.host": "",

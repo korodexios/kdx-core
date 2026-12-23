@@ -29,6 +29,7 @@ from .loaders import flatten_mapping, yaml_problem
 from .schema import ConfigField, ConfigKind, ConfigSchema
 from .secret_names import is_secret_key
 from .ui_fields import (
+    CONSOLE_HOME_KEY,
     CONSOLE_ROLE_KEY,
     CONSOLE_ROLES,
     FRAME_KEY,
@@ -54,7 +55,7 @@ __all__ = [
 LOCAL_FILE_NAME: Final[str] = "kdx.local.yml"
 
 CORE_LIVE_KEYS: Final[frozenset[str]] = frozenset(
-    {"core.log.level", CONSOLE_ROLE_KEY, HOME_KEY, FRAME_KEY, SIDE_LIST_KEY}
+    {"core.log.level", CONSOLE_ROLE_KEY, HOME_KEY, CONSOLE_HOME_KEY, FRAME_KEY, SIDE_LIST_KEY}
 )
 """Chassis keys the running daemon applies on reload; every other chassis key is read at boot."""
 

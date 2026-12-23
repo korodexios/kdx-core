@@ -36,6 +36,7 @@ SHELL_SCRIPTS = (
     "shell-settings.js",
     "shell-signin.js",
     "shell-menus.js",
+    "shell-overview.js",
     "shell-frame.js",
 )
 
@@ -398,7 +399,6 @@ def test_the_shell_holds_everything_the_classic_console_did() -> None:
     for area in ('id: "home"', 'id: "commands"', 'id: "activity"', 'id: "system"'):
         assert area in builtin, area
     for kind in (
-        "home",
         "command",
         "daemon",
         "modules",
@@ -411,6 +411,8 @@ def test_the_shell_holds_everything_the_classic_console_did() -> None:
         "audit",
     ):
         assert re.search(rf"\b{kind}: render\w+", builtin), kind
+    overview = (STATIC_DIR / "shell-overview.js").read_text(encoding="utf-8")
+    assert "home: renderHome" in overview
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert "window.kdxShellParts" in shell and "K.renderers[panel.type]" in shell
     # a command form shows the line a terminal user would type

@@ -6,6 +6,7 @@ import EmbedPanel from "./EmbedPanel.vue";
 import FormPanel from "./FormPanel.vue";
 import KeyValuePanel from "./KeyValuePanel.vue";
 import LogPanel from "./LogPanel.vue";
+import OverviewPanel from "./OverviewPanel.vue";
 import SettingsPanel from "./SettingsPanel.vue";
 import TablePanel from "./TablePanel.vue";
 import TextPanel from "./TextPanel.vue";
@@ -20,4 +21,5 @@ export const GENERIC: Record<PanelType, Component> = {
   actions: ActionsPanel,
   embed: EmbedPanel,
   settings: SettingsPanel,
+  overview: OverviewPanel,
 };

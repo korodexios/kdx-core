@@ -916,7 +916,7 @@
     surface.classList.remove("filled");
     const tab = state.tabs.find((t) => t.key === key);
     if (!tab) { surface.append(el("p", { class: "empty", text: "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code." })); return; }
-    const area = areas().find((a) => a.id === tab.area);
+    const area = areas().find((a) => a.id === (tab.panel.from || tab.area)); // Home may show a module's panel
     const name = { [tab.panel.plainTitle ? "plain" : "text"]: tab.title };
     // a bare page names itself: its title is only read out, its buttons are in the View menu
     surface.append(tab.panel.bare ? el("h1", { class: "sr-only", ...name })

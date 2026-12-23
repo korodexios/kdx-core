@@ -2199,3 +2199,33 @@ msgstr ""
 #: static/shell-settings.js
 msgid "Hide it while it holds one item"
 msgstr ""
+
+msgid "Needs you: {n}"
+msgstr ""
+
+msgid "Nothing needs you"
+msgstr ""
+
+msgid "Empty: {n}"
+msgstr ""
+
+msgid "This program"
+msgstr ""
+
+msgid "Latest"
+msgstr ""
+
+msgid "As of {time}"
+msgstr ""
+
+msgid "{used} of {total}"
+msgstr ""
+
+msgid "Scheduled tasks that failed: {n}"
+msgstr ""
+
+msgid "No answer yet"
+msgstr ""
+
+msgid "could not be read"
+msgstr ""
