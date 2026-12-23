@@ -165,6 +165,11 @@ their own, so the run explains a stuck task and an abandoned lock without a modu
 mention either. A module in `failed` health or an `error` diagnostic exits the command `1`,
 so it works as a deployment gate.
 
+A `web/index.html` that no module serves is noted as `page-not-served`: opened from a server of
+its own, the control plane answers it `403`. Move `web/` aside, run `kdx ui add static` (it brings
+the `web_app` module, which serves the page at `/app/`) and put your page back into `web/`. A page
+whose `web/package.json` has a `build` script is a source, not a page, and is left out.
+
 The report asks each module for `diagnostics()` and `health()`, so the command initializes the
 discovered modules first; `modules.modules[].declarations_after_init` says whether a module's
 routes, schemas, and checks were read with its context in hand. A module that only

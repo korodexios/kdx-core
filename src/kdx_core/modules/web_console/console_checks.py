@@ -1,6 +1,9 @@
-"""What 'kdx doctor' says about the console: its proxy, and pages whose words nobody translates."""
+"""What 'kdx doctor' says about pages: the proxy, words nobody translates, a page nobody serves."""
 
 from __future__ import annotations
+
+import json
+from pathlib import Path
 
 from ...kernel.context import CoreContext
 from ...kernel.contract import ModuleState
@@ -9,10 +12,46 @@ from ...kernel.proxy_advice import proxy_checks
 
 
 def console_checks(context: CoreContext | None, module: str) -> tuple[DiagnosticCheck, ...]:
-    """Return what 'kdx doctor' says about the console: the proxy, then the words of its pages."""
+    """Return what 'kdx doctor' says about the console and the project's own pages."""
     if context is None:
         return ()
-    return (*proxy_checks(context.config, module), *_domain_checks(context))
+    return (
+        *proxy_checks(context.config, module),
+        *_domain_checks(context),
+        *_page_checks(context, module),
+    )
+
+
+def _is_built(web: Path) -> bool:
+    """Return True when web/index.html is a source that a build turns into the page."""
+    try:
+        scripts = json.loads((web / "package.json").read_text(encoding="utf-8"))["scripts"]
+        return "build" in scripts
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def _page_checks(context: CoreContext, module: str) -> list[DiagnosticCheck]:
+    """Note a static web/index.html no module serves: another server's page gets a 403."""
+    web = Path(context.paths.root).resolve() / "web"
+    serves = context.config.get_bool("core.ipc.static", True)  # turned off: nobody is meant to
+    if not serves or not (web / "index.html").is_file() or _is_built(web):
+        return []
+    mounts = context.registry.static_dirs() if context.registry is not None else []
+    for mount in mounts:
+        served = Path(mount.directory).resolve()
+        if served.is_relative_to(web) or web.is_relative_to(served):
+            return []
+    return [
+        DiagnosticCheck(
+            name="page-not-served",
+            message="web/index.html is served by no module; opened from a server of its own, the "
+            "control plane answers it 403",
+            hint="to serve it at /app/: move web/ aside, run 'kdx ui add static', then put your "
+            "page back into web/",
+            module=module,
+        )
+    ]
 
 
 def _domain_checks(context: CoreContext) -> list[DiagnosticCheck]:
