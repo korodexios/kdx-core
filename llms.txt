@@ -886,6 +886,8 @@ the rules). It applies without a restart:
   `kdx ui layout set --side-list always|auto`.
 - In `one` and `tabs` an area with trees (`[[ui.sections]]`) or more than ten screens keeps the list.
 - On a phone every frame has the row of areas above the content, `none` too.
+- With `none` the page of the `react` and `vue` tiers has no corner button: Home lists the areas, and an
+  address such as `#/orders/open` opens one screen.
 - `bare = true` on an `embed` panel with `height = "fill"` drops the title bar above a page that names
   itself; its buttons move to the View menu.
 

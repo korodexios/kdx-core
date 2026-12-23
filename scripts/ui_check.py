@@ -1495,7 +1495,13 @@ def run(
                     (night, unknown) == (200, 400),
                     f"{where}: the daemon accepts pale yellow on a custom dark theme and refuses it on an unknown one ({night}, {unknown})",
                 )
-                page.problems[:] = [m for m in page.problems if "400" not in m]  # type: ignore[attr-defined]  # the refusal above
+                # the browser reports the refusal above a moment later; exactly that one is expected
+                for _ in range(50):
+                    if any("400" in line for line in page.problems):  # type: ignore[attr-defined]
+                        break
+                    page.wait_for_timeout(100)
+                expected = next(line for line in page.problems if "400" in line)  # type: ignore[attr-defined]
+                page.problems.remove(expected)  # type: ignore[attr-defined]
                 for theme, faint in (("night", False), ("nope", True)):
                     post(
                         page,

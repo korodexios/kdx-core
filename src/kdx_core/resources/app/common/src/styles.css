@@ -127,10 +127,12 @@ form.card { display: grid; gap: 0.5rem; max-width: 24rem; }
 .chip-item[aria-current="page"] { background: var(--kdx-sel); border-color: var(--kdx-accent); color: var(--kdx-accent); }
 .shell[data-frame="none"] :is(.topbar, .ribbon, .statusbar) { display: none; }
 /* the areas in a row above the content: the frame "tabs" */
-.shell[data-frame="tabs"] .body { flex-wrap: wrap; align-content: flex-start; }
-.shell[data-frame="tabs"] .ribbon { flex: 0 0 100%; flex-direction: row; max-width: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--kdx-line); }
-.shell[data-frame="tabs"] .ribbon-item { flex: none; }
-.shell[data-frame="tabs"] :is(.side, main) { height: calc(100% - 49px); }
+@media (min-width: 700px) {
+  .shell[data-frame="tabs"] .body { flex-wrap: wrap; align-content: flex-start; }
+  .shell[data-frame="tabs"] .ribbon { flex: 0 0 100%; flex-direction: row; max-width: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--kdx-line); }
+  .shell[data-frame="tabs"] .ribbon-item { flex: none; }
+  .shell[data-frame="tabs"] :is(.side, main) { height: calc(100% - 49px); }
+}
 
 /* a phone: the same row in every frame, the screen list slides over the screen */
 @media (max-width: 699px) {
