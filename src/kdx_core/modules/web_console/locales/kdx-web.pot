@@ -2280,3 +2280,45 @@ msgstr ""
 
 msgid "off"
 msgstr ""
+
+msgid "Show more"
+msgstr ""
+
+msgid "Not now"
+msgstr ""
+
+msgid "Back to the list"
+msgstr ""
+
+msgid "Nothing in the list matches."
+msgstr ""
+
+msgid "This item is no longer in the list."
+msgstr ""
+
+msgid "Pick something in the list."
+msgstr ""
+
+msgid "Your answer"
+msgstr ""
+
+msgid "What the command said"
+msgstr ""
+
+msgid "{shown} of {count}"
+msgstr ""
+
+msgid "{action}: are you sure?"
+msgstr ""
+
+msgid "{action}: running"
+msgstr ""
+
+msgid "Not done."
+msgstr ""
+
+msgid "Done: {action}"
+msgstr ""
+
+msgid "Next or previous item where texts are read"
+msgstr ""

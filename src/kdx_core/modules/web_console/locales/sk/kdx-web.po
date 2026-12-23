@@ -2281,3 +2281,45 @@ msgstr "zapnuté"
 
 msgid "off"
 msgstr "vypnuté"
+
+msgid "Show more"
+msgstr "Zobraziť viac"
+
+msgid "Not now"
+msgstr "Teraz nie"
+
+msgid "Back to the list"
+msgstr "Späť na zoznam"
+
+msgid "Nothing in the list matches."
+msgstr "V zozname nič nevyhovuje."
+
+msgid "This item is no longer in the list."
+msgstr "Táto položka už v zozname nie je."
+
+msgid "Pick something in the list."
+msgstr "Vyberte niečo zo zoznamu."
+
+msgid "Your answer"
+msgstr "Vaša odpoveď"
+
+msgid "What the command said"
+msgstr "Čo povedal príkaz"
+
+msgid "{shown} of {count}"
+msgstr "{shown} z {count}"
+
+msgid "{action}: are you sure?"
+msgstr "{action}: naozaj?"
+
+msgid "{action}: running"
+msgstr "{action}: beží"
+
+msgid "Not done."
+msgstr "Nevykonané."
+
+msgid "Done: {action}"
+msgstr "Hotovo: {action}"
+
+msgid "Next or previous item where texts are read"
+msgstr "Ďalšia alebo predošlá položka tam, kde sa čítajú texty"

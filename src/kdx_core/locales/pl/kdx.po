@@ -158,6 +158,10 @@ msgstr "Kolor akcentu, np. #5b3fd1 ('none': kolor motywu)."
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr "Przyjmować wartości domyślne i nigdy nie pytać (wykrywane też poza terminalem)."
 
+#: modules/updates/module.py
+msgid "Actions"
+msgstr "Akcje"
+
 #: modules/web_console/kdx_module.toml
 msgid "Add a person"
 msgstr "Dodaj osobę"
@@ -229,6 +233,10 @@ msgstr "Pytać przed destrukcyjnymi akcjami modułów."
 #: cli/users.py
 msgid "Ask for a console password (twice) and set it."
 msgstr "Pyta o hasło do konsoli (dwukrotnie) i je ustawia."
+
+#: modules/updates/module.py
+msgid "Ask the source now."
+msgstr "Zapytaj źródło teraz."
 
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
@@ -329,6 +337,10 @@ msgstr "Elementy podstawowe szkieletu"
 #: cli/entry.py
 msgid "Chassis root directory."
 msgstr "Katalog główny szkieletu."
+
+#: modules/updates/module.py
+msgid "Check now"
+msgstr "Sprawdź teraz"
 
 #: modules/web_console/themes.py
 msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours, corners and fonts a page writes by hand (--page)."
@@ -906,6 +918,10 @@ msgstr "Ostatnie zadania"
 msgid "Let a second daemon share this chassis root."
 msgstr "Pozwolić drugiemu demonowi dzielić ten katalog główny szkieletu."
 
+#: cli/users_grant.py
+msgid "Let a user read one thing of the console beside their role."
+msgstr "Pozwala użytkownikowi czytać jedną rzecz z konsoli obok jego roli."
+
 #: cli/entry.py
 msgid "Let unauthenticated clients POST /api/v1/shutdown."
 msgstr "Pozwolić niezalogowanym klientom na POST /api/v1/shutdown."
@@ -1098,6 +1114,10 @@ msgstr "Przenosi jawne sekrety z kdx.local.yml do sejfu."
 msgid "Move sealed secrets back into kdx.local.yml in clear text."
 msgstr "Przenosi zapieczętowane sekrety z powrotem do kdx.local.yml jawnym tekstem."
 
+#: cli/secrets_rename.py
+msgid "Move the vault to the master key of this folder, after it was renamed."
+msgstr "Przenosi sejf na klucz główny tego folderu po zmianie jego nazwy."
+
 #: kernel/ui_tiers.py
 msgid "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many screens with shared state; an existing project adopts one with 'kdx ui add'."
 msgstr "Przejdź na 'static' dla jednej małej własnej strony albo na 'react' lub 'vue' dla wielu ekranów ze wspólnym stanem; istniejący projekt dodaje poziom przez 'kdx ui add'."
@@ -1117,6 +1137,10 @@ msgstr "Nowe hasło: "
 #: kernel/ui_tier_data.py
 msgid "Newer npm versions may block the esbuild install script. The build normally works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts approve esbuild') and reinstall."
 msgstr "Nowsze wersje npm mogą blokować skrypt instalacyjny esbuild. Budowanie zwykle i tak działa; jeśli vite zawiedzie z błędem esbuild, zatwierdź go ('npm install-scripts approve esbuild') i zainstaluj ponownie."
+
+#: modules/updates/module.py
+msgid "Newer version available"
+msgstr "Jest nowsza wersja"
 
 #: kernel/ui_tier_data.py
 msgid "No GUI files in the project; the built-in console shows every module."
@@ -1678,6 +1702,10 @@ msgstr "Środowisko uruchomieniowe"
 msgid "Same as --shell (one shell since 0.9.0)."
 msgstr "To samo co --shell (jedna powłoka od 0.9.0)."
 
+#: modules/updates/module.py
+msgid "Say whether a newer version of this application exists."
+msgstr "Mówi, czy istnieje nowsza wersja tej aplikacji."
+
 #: cli/service.py
 msgid "Say whether the service is registered and the daemon answers."
 msgstr "Powiedz, czy usługa jest zarejestrowana i czy demon odpowiada."
@@ -1693,6 +1721,10 @@ msgstr "Utwórz szkielet nowego pakietu modułu (zapyta o nazwę, jeśli jej bra
 #: cli/init_command.py
 msgid "Scaffold a new project from the chassis template."
 msgstr "Utwórz szkielet nowego projektu z szablonu szkieletu."
+
+#: cli/secrets_rename.py
+msgid "Seal a secret again under the new name of its setting."
+msgstr "Ponownie pieczętuje sekret pod nową nazwą jego ustawienia."
 
 #: modules/web_console/view_commands.py
 msgid "Second menu: hidden while it holds one item (auto), or always there."
@@ -1762,6 +1794,10 @@ msgstr "Ustawienia"
 msgid "Short title of the proposal."
 msgstr "Krótki tytuł propozycji."
 
+#: modules/web_console/pair_cli.py
+msgid "Show a QR code that signs a phone in once (valid 60 s)."
+msgstr "Pokazuje kod QR, którym telefon loguje się raz (ważny 60 s)."
+
 #: cli/db.py
 msgid "Show a database's tables, columns and row counts."
 msgstr "Pokaż tabele, kolumny i liczby wierszy bazy danych."
@@ -1805,6 +1841,10 @@ msgstr "Pokazuje plik klucza kopii i jego frazę odzyskiwania (zapisz ją)."
 #: cli/service.py
 msgid "Show the definition and commands; change nothing."
 msgstr "Pokaż definicję i polecenia; niczego nie zmieniaj."
+
+#: modules/updates/module.py
+msgid "Show the last answer without asking."
+msgstr "Pokazuje ostatnią odpowiedź bez pytania."
 
 #: modules/metrics/module.py
 msgid "Show the measurements (from the running daemon when there is one)."
@@ -1962,6 +2002,10 @@ msgstr "System"
 msgid "Take a panel off Home."
 msgstr "Odepnij panel od strony głównej."
 
+#: cli/users_grant.py
+msgid "Take a right to read back."
+msgstr "Odbiera prawo do czytania."
+
 #: modules/web_console/personal_commands.py
 msgid "Take a screen out of the bottom panel (repeatable)."
 msgstr "Usuwa ekran z dolnego panelu (można powtarzać)."
@@ -2025,6 +2069,14 @@ msgstr "Plik tożsamości (AGE-SECRET-KEY-1...)."
 #: cli/config_edit.py
 msgid "The key belongs to this module (modules.NAME.KEY)."
 msgstr "Klucz należy do tego modułu (modules.NAME.KEY)."
+
+#: cli/secrets_rename.py
+msgid "The name it is sealed under now."
+msgstr "Nazwa, pod którą jest teraz zapieczętowany."
+
+#: cli/secrets_rename.py
+msgid "The new name of the setting."
+msgstr "Nowa nazwa ustawienia."
 
 #: cli/remote.py
 msgid "The new value."
@@ -2106,6 +2158,14 @@ msgstr "Obciąć plik logu {path}?"
 msgid "UI texts go through the language service; machine output stays English."
 msgstr "Teksty interfejsu przechodzą przez usługę językową; wyjście maszynowe pozostaje po angielsku."
 
+#: modules/updates/module.py
+msgid "Update now"
+msgstr "Zaktualizuj teraz"
+
+#: modules/updates/module.py
+msgid "Updates"
+msgstr "Aktualizacje"
+
 #: modules/system_info/module.py
 msgid "Uptime"
 msgstr "Czas działania"
@@ -2125,6 +2185,10 @@ msgstr "Sprawdź dane wejściowe i pokaż, co skopiowałaby kopia zapasowa."
 #: cli/commands.py
 msgid "Verify the project's declared file set without rewriting it."
 msgstr "Zweryfikuj zadeklarowany zestaw plików projektu bez jego przepisywania."
+
+#: modules/updates/module.py
+msgid "Version"
+msgstr "Wersja"
 
 #: kernel/ui_tier_data.py
 msgid "Vite + React + TypeScript app in web/ that draws the module manifest."
@@ -2161,6 +2225,14 @@ msgstr "Czego NIE będzie robić, oddzielone „;”"
 #: cli/brief.py
 msgid "What should this application do, and why? (one sentence)"
 msgstr "Co ma robić ta aplikacja i dlaczego? (jedno zdanie)"
+
+#: cli/users_grant.py
+msgid "What to read: status, logs, metrics or config."
+msgstr "Co wolno czytać: status, logs, metrics lub config."
+
+#: modules/updates/module.py
+msgid "Whether a newer version of this application exists."
+msgstr "Czy istnieje nowsza wersja tej aplikacji."
 
 #: modules/mcp_server/module.py
 msgid "Which client to configure [all]."
@@ -2273,6 +2345,10 @@ msgstr "wystarczy tabela [ui] modułu lub jedna statyczna strona (mniej do budow
 #: modules/web_console/users_screen.py
 msgid "a new person needs a password: they sign in with it"
 msgstr "nowa osoba potrzebuje hasła: loguje się nim"
+
+#: modules/updates/module.py
+msgid "a newer version is available"
+msgstr "dostępna jest nowsza wersja"
 
 #: cli/proposal.py
 msgid "a proposal needs a title"
@@ -3034,6 +3110,10 @@ msgstr "układ zapomniany"
 msgid "left today"
 msgstr "zostało dziś"
 
+#: modules/web_console/pair_cli.py
+msgid "listen on the network (core.ipc.host), or name an address: --host ADDRESS"
+msgstr "nasłuchuj w sieci (core.ipc.host) albo podaj adres: --host ADDRESS"
+
 #: cli/config_edit.py
 msgid "live"
 msgstr "na żywo"
@@ -3358,6 +3438,14 @@ msgstr "bezpieczna automatyczna zmiana nie jest możliwa; zob. 'kdx container do
 msgid "no setup needed: an admin exists"
 msgstr "konfiguracja niepotrzebna: administrator już istnieje"
 
+#: modules/web_console/pair_cli.py
+msgid "no sign-in link: {reason}"
+msgstr "brak linku logowania: {reason}"
+
+#: modules/updates/module.py
+msgid "no source is set, so there is nobody to ask"
+msgstr "nie ustawiono źródła, nie ma kogo zapytać"
+
 #: modules/job_queue/commands.py
 msgid "no such task"
 msgstr "nie ma takiego zadania"
@@ -3382,6 +3470,10 @@ msgstr "brak celów webhooków; ustaw modules.webhooks.targets"
 msgid "no {wanted} version; showing {language}"
 msgstr "brak wersji {wanted}; pokazuję {language}"
 
+#: modules/updates/module.py
+msgid "nobody was asked yet: kdx updates check"
+msgstr "jeszcze nikogo nie pytano: kdx updates check"
+
 #: modules/wiki/module.py
 msgid "not a git repository: keep the internal wiki out of version control yourself"
 msgstr "to nie jest repozytorium git: sam trzymaj wewnętrzne wiki poza kontrolą wersji"
@@ -3397,6 +3489,10 @@ msgstr "nic jeszcze nie skopiowano: to był tylko plan"
 #: modules/wiki/module.py
 msgid "nothing found for {query}"
 msgstr "nic nie znaleziono dla {query}"
+
+#: cli/secrets_rename.py
+msgid "nothing is sealed, so there is nothing to move"
+msgstr "nic nie jest zapieczętowane, nie ma czego przenosić"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -3465,6 +3561,10 @@ msgstr "jeden działa w {path}: {command}"
 #: cli/first_account_prompt.py
 msgid "only this computer (default)"
 msgstr "tylko ten komputer (domyślnie)"
+
+#: modules/web_console/pair_cli.py
+msgid "only this machine reaches the daemon, no phone does"
+msgstr "tylko ten komputer ma dostęp do demona, telefon nie"
 
 #: cli/proposal.py
 msgid "open {url} and paste the text of {path}"
@@ -3561,6 +3661,10 @@ msgstr "platforma"
 #: modules/web_console/tier_commands.py
 msgid "playwright browsers"
 msgstr "przeglądarki Playwright"
+
+#: modules/web_console/pair_cli.py
+msgid "point the phone's camera at it within {seconds} s; it signs in once on {address}"
+msgstr "skieruj na niego aparat telefonu w ciągu {seconds} s; zaloguje raz na {address}"
 
 #: cli/commands.py
 msgid "port of --host [core.ui.port or core.ipc.port]"
@@ -3978,6 +4082,10 @@ msgstr "rozmiar tekstu"
 msgid "the GitHub CLI (gh) is not installed; nothing was sent"
 msgstr "GitHub CLI (gh) nie jest zainstalowane; nic nie wysłano"
 
+#: modules/web_console/pair_cli.py
+msgid "the address is too long for a code; use 'kdx ui link'"
+msgstr "adres jest za długi na kod; użyj 'kdx ui link'"
+
 #: cli/locale_write.py
 msgid "the catalogue of {name} belongs to an installed package"
 msgstr "katalog {name} należy do zainstalowanego pakietu"
@@ -4102,6 +4210,10 @@ msgstr "stan działającego demona: 'kdx status' lub 'kdx ui'"
 msgid "the name is listed twice; the first record is kept"
 msgstr "nazwa występuje dwa razy; zachowany zostaje pierwszy rekord"
 
+#: cli/secrets_rename.py
+msgid "the old key stays in {path}: older copies of the vault need it"
+msgstr "stary klucz zostaje w {path}: potrzebują go starsze kopie sejfu"
+
 #: cli/users.py
 msgid "the old token stopped working"
 msgstr "stary token przestał działać"
@@ -4146,6 +4258,10 @@ msgstr "działającego demona"
 msgid "the shared core.ipc.token is the built-in admin 'owner'"
 msgstr "wspólny core.ipc.token to wbudowany administrator 'owner'"
 
+#: modules/updates/source.py
+msgid "the source must be a GitHub repository (owner/name) or an http(s) address"
+msgstr "źródłem musi być repozytorium GitHub (owner/name) albo adres http(s)"
+
 #: modules/wiki/module.py
 msgid "the target already has pages with these names; pass --prefix NAME"
 msgstr "cel ma już strony o tych nazwach; podaj --prefix NAME"
@@ -4166,6 +4282,14 @@ msgstr "token użytkownika {name} znów działa"
 msgid "the value is not valid YAML: {why}"
 msgstr "wartość nie jest poprawnym YAML: {why}"
 
+#: cli/secrets_rename.py
+msgid "the vault already opens with the key '{name}'"
+msgstr "sejf otwiera się już kluczem '{name}'"
+
+#: cli/secrets_rename.py
+msgid "the vault opens with the key '{name}' now"
+msgstr "sejf otwiera się teraz kluczem '{name}'"
+
 #: modules/wiki/module.py
 msgid "the wiki is empty; start with 'kdx wiki init'"
 msgstr "wiki jest puste; zacznij od 'kdx wiki init'"
@@ -4177,6 +4301,14 @@ msgstr "wiki jest w porządku"
 #: modules/backup_engine/module.py
 msgid "the window is off: copies stand until the window opens or a sweep is asked for"
 msgstr "okno jest wyłączone: kopie trwają, aż okno się otworzy lub zażądano czyszczenia"
+
+#: cli/users_grant.py
+msgid "their limited token does not open {path}"
+msgstr "ich ograniczony token nie otwiera {path}"
+
+#: cli/users_grant.py
+msgid "their role reads the whole console anyway"
+msgstr "ich rola i tak czyta całą konsolę"
 
 #: modules/web_console/themes.py
 msgid "theme: {name}"
@@ -4194,9 +4326,17 @@ msgstr "{path} nie istnieje: nie ma czego naprawiać"
 msgid "these read AGENTS.md directly: {names}"
 msgstr "te czytają AGENTS.md bezpośrednio: {names}"
 
+#: modules/updates/module.py
+msgid "this application states no version, so none can be newer"
+msgstr "ta aplikacja nie podaje wersji, więc żadna nie może być nowsza"
+
 #: cli/secrets.py
 msgid "this deletes {path}; add --confirm"
 msgstr "to usunie {path}; dodaj --confirm"
+
+#: modules/updates/module.py
+msgid "this is the newest version"
+msgstr "to jest najnowsza wersja"
 
 #: modules/metrics/module.py
 msgid "this process (no daemon is running; start one with 'kdx run')"
@@ -4602,6 +4742,14 @@ msgstr "{name} ma teraz rolę {role}"
 msgid "{name} is the last admin; make another admin first"
 msgstr "{name} jest ostatnim adminem; najpierw ustanów admina kogoś innego"
 
+#: cli/users_grant.py
+msgid "{name} reads beside the role: {rights}"
+msgstr "{name} czyta obok roli: {rights}"
+
+#: cli/users_grant.py
+msgid "{name} reads nothing beside the role"
+msgstr "{name} nie czyta niczego obok roli"
+
 #: cli/service.py
 msgid "{name} removed; it no longer starts at boot"
 msgstr "{name} usunięto; nie uruchamia się już przy starcie systemu"
@@ -4645,6 +4793,10 @@ msgstr "{n} par(y) poniżej {level}"
 #: modules/web_console/themes.py
 msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
 msgstr "wartości wpisane ręcznie są takie same w każdym motywie ({n}); użyj var(--kdx-...)"
+
+#: cli/secrets_rename.py
+msgid "{old} is now {new}, still sealed"
+msgstr "{old} to teraz {new}, nadal zapieczętowane"
 
 #: cli/language.py
 msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"

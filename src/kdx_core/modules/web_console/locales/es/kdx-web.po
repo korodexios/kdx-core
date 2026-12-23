@@ -2281,3 +2281,45 @@ msgstr "activado"
 
 msgid "off"
 msgstr "desactivado"
+
+msgid "Show more"
+msgstr "Mostrar más"
+
+msgid "Not now"
+msgstr "Ahora no"
+
+msgid "Back to the list"
+msgstr "Volver a la lista"
+
+msgid "Nothing in the list matches."
+msgstr "Nada de la lista coincide."
+
+msgid "This item is no longer in the list."
+msgstr "Este elemento ya no está en la lista."
+
+msgid "Pick something in the list."
+msgstr "Elija algo de la lista."
+
+msgid "Your answer"
+msgstr "Su respuesta"
+
+msgid "What the command said"
+msgstr "Lo que dijo el comando"
+
+msgid "{shown} of {count}"
+msgstr "{shown} de {count}"
+
+msgid "{action}: are you sure?"
+msgstr "{action}: ¿está seguro?"
+
+msgid "{action}: running"
+msgstr "{action}: en curso"
+
+msgid "Not done."
+msgstr "No se hizo."
+
+msgid "Done: {action}"
+msgstr "Hecho: {action}"
+
+msgid "Next or previous item where texts are read"
+msgstr "Elemento siguiente o anterior donde se leen textos"

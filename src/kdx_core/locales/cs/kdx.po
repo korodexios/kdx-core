@@ -158,6 +158,10 @@ msgstr "Barva zvýraznění, například #5b3fd1 ('none': barva motivu)."
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr "Přijmout výchozí hodnoty a nikdy se neptat (zjistí se i při běhu mimo terminál)."
 
+#: modules/updates/module.py
+msgid "Actions"
+msgstr "Akce"
+
 #: modules/web_console/kdx_module.toml
 msgid "Add a person"
 msgstr "Přidat osobu"
@@ -229,6 +233,10 @@ msgstr "Ptát se před ničivými akcemi modulů."
 #: cli/users.py
 msgid "Ask for a console password (twice) and set it."
 msgstr "Zeptá se na heslo do konzole (dvakrát) a nastaví ho."
+
+#: modules/updates/module.py
+msgid "Ask the source now."
+msgstr "Zeptat se zdroje hned."
 
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
@@ -329,6 +337,10 @@ msgstr "Základní prvky šasi"
 #: cli/entry.py
 msgid "Chassis root directory."
 msgstr "Kořenový adresář jádra."
+
+#: modules/updates/module.py
+msgid "Check now"
+msgstr "Zkontrolovat teď"
 
 #: modules/web_console/themes.py
 msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours, corners and fonts a page writes by hand (--page)."
@@ -906,6 +918,10 @@ msgstr "Poslední úlohy"
 msgid "Let a second daemon share this chassis root."
 msgstr "Dovolit druhému démonu sdílet tento kořen jádra."
 
+#: cli/users_grant.py
+msgid "Let a user read one thing of the console beside their role."
+msgstr "Dovolí uživateli číst jednu věc z konzole vedle jeho role."
+
 #: cli/entry.py
 msgid "Let unauthenticated clients POST /api/v1/shutdown."
 msgstr "Dovolit nepřihlášeným klientům POST /api/v1/shutdown."
@@ -1098,6 +1114,10 @@ msgstr "Přesune otevřená tajemství z kdx.local.yml do trezoru."
 msgid "Move sealed secrets back into kdx.local.yml in clear text."
 msgstr "Vrátí zapečetěná tajemství do kdx.local.yml jako otevřený text."
 
+#: cli/secrets_rename.py
+msgid "Move the vault to the master key of this folder, after it was renamed."
+msgstr "Převede trezor na hlavní klíč této složky po jejím přejmenování."
+
 #: kernel/ui_tiers.py
 msgid "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many screens with shared state; an existing project adopts one with 'kdx ui add'."
 msgstr "Přejděte na 'static' pro jednu malou vlastní stránku, nebo na 'react' či 'vue' pro mnoho obrazovek se sdíleným stavem; existující projekt si úroveň přidá přes 'kdx ui add'."
@@ -1117,6 +1137,10 @@ msgstr "Nové heslo: "
 #: kernel/ui_tier_data.py
 msgid "Newer npm versions may block the esbuild install script. The build normally works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts approve esbuild') and reinstall."
 msgstr "Novější verze npm mohou blokovat instalační skript esbuild. Build obvykle funguje i tak; pokud vite selže s chybou esbuild, povolte ho ('npm install-scripts approve esbuild') a nainstalujte znovu."
+
+#: modules/updates/module.py
+msgid "Newer version available"
+msgstr "Je novější verze"
 
 #: kernel/ui_tier_data.py
 msgid "No GUI files in the project; the built-in console shows every module."
@@ -1678,6 +1702,10 @@ msgstr "Běh"
 msgid "Same as --shell (one shell since 0.9.0)."
 msgstr "Totéž co --shell (od 0.9.0 je jeden shell)."
 
+#: modules/updates/module.py
+msgid "Say whether a newer version of this application exists."
+msgstr "Řekne, zda existuje novější verze této aplikace."
+
 #: cli/service.py
 msgid "Say whether the service is registered and the daemon answers."
 msgstr "Řekne, zda je služba registrována a zda démon odpovídá."
@@ -1693,6 +1721,10 @@ msgstr "Vytvoří kostru nového modulu (bez názvu se na něj zeptá)."
 #: cli/init_command.py
 msgid "Scaffold a new project from the chassis template."
 msgstr "Vytvoří kostru nového projektu ze šablony šasi."
+
+#: cli/secrets_rename.py
+msgid "Seal a secret again under the new name of its setting."
+msgstr "Znovu zapečetí tajemství pod novým názvem jeho nastavení."
 
 #: modules/web_console/view_commands.py
 msgid "Second menu: hidden while it holds one item (auto), or always there."
@@ -1762,6 +1794,10 @@ msgstr "Nastavení"
 msgid "Short title of the proposal."
 msgstr "Krátký název návrhu."
 
+#: modules/web_console/pair_cli.py
+msgid "Show a QR code that signs a phone in once (valid 60 s)."
+msgstr "Ukáže QR kód, kterým se telefon jednou přihlásí (platí 60 s)."
+
 #: cli/db.py
 msgid "Show a database's tables, columns and row counts."
 msgstr "Ukázat tabulky, sloupce a počty řádků databáze."
@@ -1805,6 +1841,10 @@ msgstr "Ukáže soubor klíče záloh a jeho obnovovací frázi (zapiš si ji)."
 #: cli/service.py
 msgid "Show the definition and commands; change nothing."
 msgstr "Zobrazí definici a příkazy; nic nemění."
+
+#: modules/updates/module.py
+msgid "Show the last answer without asking."
+msgstr "Ukáže poslední odpověď bez dotazu."
 
 #: modules/metrics/module.py
 msgid "Show the measurements (from the running daemon when there is one)."
@@ -1962,6 +2002,10 @@ msgstr "Systém"
 msgid "Take a panel off Home."
 msgstr "Odepne panel z Domů."
 
+#: cli/users_grant.py
+msgid "Take a right to read back."
+msgstr "Odebere právo číst."
+
 #: modules/web_console/personal_commands.py
 msgid "Take a screen out of the bottom panel (repeatable)."
 msgstr "Vyjme obrazovku ze spodního panelu (lze opakovat)."
@@ -2025,6 +2069,14 @@ msgstr "Soubor identity (AGE-SECRET-KEY-1...)."
 #: cli/config_edit.py
 msgid "The key belongs to this module (modules.NAME.KEY)."
 msgstr "Klíč patří tomuto modulu (modules.NAME.KEY)."
+
+#: cli/secrets_rename.py
+msgid "The name it is sealed under now."
+msgstr "Název, pod kterým je zapečetěno teď."
+
+#: cli/secrets_rename.py
+msgid "The new name of the setting."
+msgstr "Nový název nastavení."
 
 #: cli/remote.py
 msgid "The new value."
@@ -2106,6 +2158,14 @@ msgstr "Zkrátit soubor logu {path}?"
 msgid "UI texts go through the language service; machine output stays English."
 msgstr "Texty rozhraní jdou přes jazykovou službu; strojový výstup zůstává anglicky."
 
+#: modules/updates/module.py
+msgid "Update now"
+msgstr "Aktualizovat teď"
+
+#: modules/updates/module.py
+msgid "Updates"
+msgstr "Aktualizace"
+
 #: modules/system_info/module.py
 msgid "Uptime"
 msgstr "Doba běhu"
@@ -2125,6 +2185,10 @@ msgstr "Ověří vstupy a ukáže, co by záloha zkopírovala."
 #: cli/commands.py
 msgid "Verify the project's declared file set without rewriting it."
 msgstr "Ověří deklarovanou sadu souborů projektu bez jejího přepsání."
+
+#: modules/updates/module.py
+msgid "Version"
+msgstr "Verze"
 
 #: kernel/ui_tier_data.py
 msgid "Vite + React + TypeScript app in web/ that draws the module manifest."
@@ -2161,6 +2225,14 @@ msgstr "Co dělat NEBUDE, oddělené „;“"
 #: cli/brief.py
 msgid "What should this application do, and why? (one sentence)"
 msgstr "Co má tato aplikace dělat a proč? (jedna věta)"
+
+#: cli/users_grant.py
+msgid "What to read: status, logs, metrics or config."
+msgstr "Co smí číst: status, logs, metrics nebo config."
+
+#: modules/updates/module.py
+msgid "Whether a newer version of this application exists."
+msgstr "Zda existuje novější verze této aplikace."
 
 #: modules/mcp_server/module.py
 msgid "Which client to configure [all]."
@@ -2273,6 +2345,10 @@ msgstr "stačí tabulka [ui] modulu nebo jedna statická stránka (méně na bui
 #: modules/web_console/users_screen.py
 msgid "a new person needs a password: they sign in with it"
 msgstr "nová osoba potřebuje heslo: přihlašuje se jím"
+
+#: modules/updates/module.py
+msgid "a newer version is available"
+msgstr "je dostupná novější verze"
 
 #: cli/proposal.py
 msgid "a proposal needs a title"
@@ -3034,6 +3110,10 @@ msgstr "rozvržení zapomenuto"
 msgid "left today"
 msgstr "zbývá dnes"
 
+#: modules/web_console/pair_cli.py
+msgid "listen on the network (core.ipc.host), or name an address: --host ADDRESS"
+msgstr "naslouchejte v síti (core.ipc.host) nebo uveďte adresu: --host ADDRESS"
+
 #: cli/config_edit.py
 msgid "live"
 msgstr "živě"
@@ -3358,6 +3438,14 @@ msgstr "bezpečná automatická změna není možná; viz 'kdx container doctor'
 msgid "no setup needed: an admin exists"
 msgstr "nastavení není potřeba: admin již existuje"
 
+#: modules/web_console/pair_cli.py
+msgid "no sign-in link: {reason}"
+msgstr "přihlašovací odkaz nevznikl: {reason}"
+
+#: modules/updates/module.py
+msgid "no source is set, so there is nobody to ask"
+msgstr "zdroj není nastaven, není se koho zeptat"
+
 #: modules/job_queue/commands.py
 msgid "no such task"
 msgstr "taková úloha neexistuje"
@@ -3382,6 +3470,10 @@ msgstr "žádné cíle webhooků; nastavte modules.webhooks.targets"
 msgid "no {wanted} version; showing {language}"
 msgstr "verze {wanted} neexistuje; zobrazuje se {language}"
 
+#: modules/updates/module.py
+msgid "nobody was asked yet: kdx updates check"
+msgstr "zatím se nikdo neptal: kdx updates check"
+
 #: modules/wiki/module.py
 msgid "not a git repository: keep the internal wiki out of version control yourself"
 msgstr "není to git repozitář: interní wiki držte mimo správu verzí sami"
@@ -3397,6 +3489,10 @@ msgstr "zatím se nic nezkopírovalo: šlo o plán"
 #: modules/wiki/module.py
 msgid "nothing found for {query}"
 msgstr "pro {query} nic nenalezeno"
+
+#: cli/secrets_rename.py
+msgid "nothing is sealed, so there is nothing to move"
+msgstr "nic není zapečetěno, není co přesunout"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -3465,6 +3561,10 @@ msgstr "jeden běží v {path}: {command}"
 #: cli/first_account_prompt.py
 msgid "only this computer (default)"
 msgstr "pouze tento počítač (výchozí)"
+
+#: modules/web_console/pair_cli.py
+msgid "only this machine reaches the daemon, no phone does"
+msgstr "na démona dosáhne jen tento počítač, telefon ne"
 
 #: cli/proposal.py
 msgid "open {url} and paste the text of {path}"
@@ -3561,6 +3661,10 @@ msgstr "platforma"
 #: modules/web_console/tier_commands.py
 msgid "playwright browsers"
 msgstr "prohlížeče Playwright"
+
+#: modules/web_console/pair_cli.py
+msgid "point the phone's camera at it within {seconds} s; it signs in once on {address}"
+msgstr "namiřte na něj fotoaparát telefonu do {seconds} s; jednou ho přihlásí na {address}"
 
 #: cli/commands.py
 msgid "port of --host [core.ui.port or core.ipc.port]"
@@ -3978,6 +4082,10 @@ msgstr "velikost textu"
 msgid "the GitHub CLI (gh) is not installed; nothing was sent"
 msgstr "GitHub CLI (gh) není nainstalováno; nic se neodeslalo"
 
+#: modules/web_console/pair_cli.py
+msgid "the address is too long for a code; use 'kdx ui link'"
+msgstr "adresa je pro kód příliš dlouhá; použijte 'kdx ui link'"
+
 #: cli/locale_write.py
 msgid "the catalogue of {name} belongs to an installed package"
 msgstr "katalog {name} patří nainstalovanému balíčku"
@@ -4102,6 +4210,10 @@ msgstr "živý stav běžícího démona: 'kdx status' nebo 'kdx ui'"
 msgid "the name is listed twice; the first record is kept"
 msgstr "jméno je uvedeno dvakrát; ponechá se první záznam"
 
+#: cli/secrets_rename.py
+msgid "the old key stays in {path}: older copies of the vault need it"
+msgstr "starý klíč zůstává v {path}: potřebují ho starší kopie trezoru"
+
 #: cli/users.py
 msgid "the old token stopped working"
 msgstr "starý token přestal fungovat"
@@ -4146,6 +4258,10 @@ msgstr "běžícího démona"
 msgid "the shared core.ipc.token is the built-in admin 'owner'"
 msgstr "sdílený core.ipc.token je vestavěný admin 'owner'"
 
+#: modules/updates/source.py
+msgid "the source must be a GitHub repository (owner/name) or an http(s) address"
+msgstr "zdroj musí být repozitář na GitHubu (owner/name) nebo adresa http(s)"
+
 #: modules/wiki/module.py
 msgid "the target already has pages with these names; pass --prefix NAME"
 msgstr "cíl už má stránky s těmito názvy; zadejte --prefix NAME"
@@ -4166,6 +4282,14 @@ msgstr "token uživatele {name} opět funguje"
 msgid "the value is not valid YAML: {why}"
 msgstr "hodnota není platný YAML: {why}"
 
+#: cli/secrets_rename.py
+msgid "the vault already opens with the key '{name}'"
+msgstr "trezor se už otevírá klíčem '{name}'"
+
+#: cli/secrets_rename.py
+msgid "the vault opens with the key '{name}' now"
+msgstr "trezor se teď otevírá klíčem '{name}'"
+
 #: modules/wiki/module.py
 msgid "the wiki is empty; start with 'kdx wiki init'"
 msgstr "wiki je prázdná; začněte s 'kdx wiki init'"
@@ -4177,6 +4301,14 @@ msgstr "wiki je v pořádku"
 #: modules/backup_engine/module.py
 msgid "the window is off: copies stand until the window opens or a sweep is asked for"
 msgstr "okno je vypnuté: kopie zůstávají, dokud se okno neotevře nebo se nepožádá o čištění"
+
+#: cli/users_grant.py
+msgid "their limited token does not open {path}"
+msgstr "jejich omezený token neotevírá {path}"
+
+#: cli/users_grant.py
+msgid "their role reads the whole console anyway"
+msgstr "jejich role stejně čte celou konzoli"
 
 #: modules/web_console/themes.py
 msgid "theme: {name}"
@@ -4194,9 +4326,17 @@ msgstr "{path} neexistuje: není co opravit"
 msgid "these read AGENTS.md directly: {names}"
 msgstr "tyto čtou AGENTS.md přímo: {names}"
 
+#: modules/updates/module.py
+msgid "this application states no version, so none can be newer"
+msgstr "tato aplikace neuvádí verzi, takže žádná nemůže být novější"
+
 #: cli/secrets.py
 msgid "this deletes {path}; add --confirm"
 msgstr "tohle smaže {path}; přidej --confirm"
+
+#: modules/updates/module.py
+msgid "this is the newest version"
+msgstr "toto je nejnovější verze"
 
 #: modules/metrics/module.py
 msgid "this process (no daemon is running; start one with 'kdx run')"
@@ -4602,6 +4742,14 @@ msgstr "{name} má nyní roli {role}"
 msgid "{name} is the last admin; make another admin first"
 msgstr "{name} je poslední admin; nejdřív udělejte adminem někoho jiného"
 
+#: cli/users_grant.py
+msgid "{name} reads beside the role: {rights}"
+msgstr "{name} vedle role čte: {rights}"
+
+#: cli/users_grant.py
+msgid "{name} reads nothing beside the role"
+msgstr "{name} vedle role nečte nic"
+
 #: cli/service.py
 msgid "{name} removed; it no longer starts at boot"
 msgstr "{name} odebrán; už se nespouští při zavedení systému"
@@ -4645,6 +4793,10 @@ msgstr "{n} dvojic pod {level}"
 #: modules/web_console/themes.py
 msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
 msgstr "ručně zapsané hodnoty zůstanou stejné v každém motivu ({n}); použijte var(--kdx-...)"
+
+#: cli/secrets_rename.py
+msgid "{old} is now {new}, still sealed"
+msgstr "{old} je teď {new}, stále zapečetěné"
 
 #: cli/language.py
 msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"
