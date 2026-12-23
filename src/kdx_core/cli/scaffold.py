@@ -39,6 +39,7 @@ RESERVED_VERBS = frozenset(
         "service",
         "locale",
         "playbook",
+        "guide",
         "agents",
         "conventions",
         "docs",

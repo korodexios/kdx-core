@@ -1234,6 +1234,9 @@ uv run kdx status       # live report from a running daemon over the control pla
   `make check PYTHON=<venv>/bin/python`. `make` resolves itself: with `uv` on `PATH` it runs
   under `uv run`, otherwise under `.venv/bin/`.
 - A new capability is not done until it has a test that fails without it.
+- `kdx guide` prints this guide as the installed version has it, without a network (`--contents`,
+  `--section 8`, `--search refresh_on`), and `kdx guide cli` the command reference; over MCP they
+  are `kdx://core/guide` and `kdx://core/cli`.
 - `kdx playbook` prints the agent playbook and `kdx conventions` the project rules (both take
   `--write FILE`); `kdx init` seeds them as `AGENT_PLAYBOOK.md`, `docs/CONVENTIONS.md` and
   `docs/specs/TEMPLATE.md`, `docs/BRIEF.md`.

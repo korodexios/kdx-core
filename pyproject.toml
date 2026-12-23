@@ -81,6 +81,11 @@ exclude = [
   "/dist",
 ]
 
+# 'kdx guide' prints these; a source checkout reads docs/, so the repository keeps one copy.
+[tool.hatch.build.targets.wheel.force-include]
+"docs/AGENTS_GUIDE.md" = "kdx_core/resources/agents-guide.md"
+"docs/CLI_REFERENCE.md" = "kdx_core/resources/cli-reference.md"
+
 [tool.hatch.build.targets.sdist]
 include = [
   "src/kdx_core",

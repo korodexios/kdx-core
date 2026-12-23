@@ -38,7 +38,7 @@ def test_a_fresh_guide_is_current_also_one_core_version_later(shop: Path, capsys
     code, out = docs(shop, capsys, "check", "--json")
     assert code == 0 and states(out)[GUIDE] == "current"
     path = shop / GUIDE
-    older = path.read_text(encoding="utf-8").replace(f"`{__version__}`", "`0.19.0`")
+    older = path.read_text(encoding="utf-8").replace(__version__, "0.19.0")
     path.write_text(older, encoding="utf-8")
     code, out = docs(shop, capsys, "check", "--json")
     assert code == 0 and states(out)[GUIDE] == "current"

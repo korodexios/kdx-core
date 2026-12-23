@@ -260,3 +260,10 @@ def test_built_distributions_exclude_state_logs_and_dev_leftovers(
             assert not offenders, f"{label} carries {marker}: {offenders[:3]}"
     assert not [name for name in sdist_names if name.startswith("htmlcov") or name == ".coverage"]
     assert any(name.endswith("py.typed") for name in wheel_names), "the type marker must ship"
+    with zipfile.ZipFile(wheel) as archive:
+        for shipped, source in (
+            ("agents-guide", "AGENTS_GUIDE"),
+            ("cli-reference", "CLI_REFERENCE"),
+        ):
+            document = (tree / "docs" / f"{source}.md").read_bytes()
+            assert archive.read(f"kdx_core/resources/{shipped}.md") == document, shipped

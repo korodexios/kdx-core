@@ -825,8 +825,8 @@ def _docs_agents_guide(project: ProjectTemplate) -> str:
         "  cannot join.",
         "- **Don't** commit @BT@var/@BT@, @BT@.env@BT@, or @BT@kdx.local.yml@BT@.",
         "",
-        "Chassis docs: @BT@docs/ARCHITECTURE.md@BT@ here, and the upstream",
-        "@BT@docs/AGENTS_GUIDE.md@BT@ / @BT@llms.txt@BT@ in kdx-core.",
+        "The core's whole contract: @BT@kdx guide@BT@ (@BT@--contents@BT@ lists it), or",
+        f"<https://github.com/korodexios/kdx-core/blob/v{project.core_version}/docs/AGENTS_GUIDE.md>.",
     ]
     return "\n".join(lines).replace("@BT@", chr(96))
 
@@ -1076,8 +1076,8 @@ def _agents(project: ProjectTemplate) -> str:
         "",
         "## Docs",
         "",
-        "- @BT@docs/AGENTS_GUIDE.md@BT@ - module contract, manifest reference, and the",
-        "  verification loop, written for AI agents and LLMs.",
+        "- @BT@docs/AGENTS_GUIDE.md@BT@ - module contract, manifest reference, verification",
+        "  loop, for AI agents; the core's whole contract: @BT@kdx guide --contents@BT@.",
         "- @BT@docs/ARCHITECTURE.md@BT@ - how this project is wired: boot order, config",
         "  layers, control plane, shutdown.",
         "",
