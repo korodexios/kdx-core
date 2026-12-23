@@ -263,3 +263,11 @@ def test_a_blocking_windows_lock_waits_past_msvcrt_ten_tries(
             instance_lock.lock_descriptor(descriptor)  # the default never waits
     finally:
         os.close(descriptor)
+
+
+def test_a_process_that_ended_is_not_alive_while_its_parent_holds_it() -> None:
+    """Windows opens an ended process as long as somebody has a handle, as Popen does here."""
+    with subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE) as child:
+        assert pid_alive(child.pid)
+        child.communicate(b"\n")
+        assert not pid_alive(child.pid)

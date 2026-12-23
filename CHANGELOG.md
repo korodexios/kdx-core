@@ -9,6 +9,8 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Fixed
 
+- Windows: a process that had ended counted as alive while its parent or a supervisor still held a handle of
+  it, so the lock of a daemon that was gone could look taken. Its exit code is read now.
 - `kdx config set` and the settings page keep the comments and the layout of `kdx.local.yml`: only the
   lines of the changed setting are touched. A file of a rarer shape (one-line tables, `a.b: 1`) is still
   written anew; the command then says that its comments are gone, and `--json` has `comments_lost`.
