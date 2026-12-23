@@ -491,9 +491,7 @@ def test_tr_fills_fields_with_and_without_a_translator() -> None:
     assert render.tr("plain") == "plain"
     render.set_translator(build_i18n("sk").translate)
     try:
-        assert render.tr("{count} string(s) left for {locale}", count=2, locale="de") == (
-            "pre de ostáva 2 textov"
-        )
+        assert render.tr("{path} is up to date", path="a.md") == "a.md je aktuálny"
     finally:
         render.set_translator(None)
 

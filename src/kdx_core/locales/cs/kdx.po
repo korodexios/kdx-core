@@ -4576,7 +4576,7 @@ msgstr "neznámé klíče"
 
 #: cli/init_project.py
 msgid "unknown package manager {name}"
-msgstr "neznámý správce balíčků {name}"
+msgstr "neznámý package manager {name}"
 
 #: cli/init_project.py
 msgid "unknown ui tier {name}"
