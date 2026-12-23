@@ -1,11 +1,12 @@
 """Limits that keep slow or numerous clients from holding the control plane's threads.
 
 The control plane answers each connection on a thread of its own, before any token is
-checked. Two limits keep that affordable on a LAN bind, where anyone who reaches the port
+checked. These limits keep that affordable on a LAN bind, where anyone who reaches the port
 can connect:
 
 * the request line and headers must arrive within ``HEADER_DEADLINE_SECONDS`` in total, so a
   client that sends one byte just inside the per-read timeout cannot keep its thread forever;
+* the body has a total deadline too, longer the more it announces, and is answered 408 after it;
 * at most ``MAX_CONNECTIONS`` connections are served at once (long-lived streams included,
   which have their own lower cap); one more is answered 503 and closed without a thread.
 
@@ -25,6 +26,9 @@ from .ipc_hosts import cors_headers
 
 HEADER_DEADLINE_SECONDS = 10.0
 """Total time a client has for the request line and headers (the TLS handshake included)."""
+BODY_DEADLINE_SECONDS = 30.0
+"""Total time for a request body, plus one second for each 64 KiB it announces."""
+BODY_BYTES_PER_SECOND = 64 * 1024
 MAX_CONNECTIONS = 256
 """Connections served at once; streams (MAX_STREAMS) count against it too."""
 
@@ -60,7 +64,7 @@ class DeadlineReader(io.RawIOBase):
         if self._deadline is not None:
             remaining = self._deadline - time.monotonic()
             if remaining <= 0:
-                raise TimeoutError("the request headers did not arrive in time")
+                raise TimeoutError("the request did not arrive in time")
             idle = self._idle if self._idle is not None else remaining
             self._socket.settimeout(min(remaining, idle))
         result: int | None = self._raw.readinto(buffer)
@@ -72,11 +76,16 @@ class DeadlineReader(io.RawIOBase):
         super().close()
 
 
-class HeaderDeadline:
-    """Handler mixin: arm the header deadline on connect, drop it once the headers are in.
+def body_seconds(length: int) -> float:
+    """Return how long a body of *length* bytes may take in all."""
+    return BODY_DEADLINE_SECONDS + length / BODY_BYTES_PER_SECOND
 
-    Mixed in before ``BaseHTTPRequestHandler``; the body and long-lived streams keep the
-    handler's ordinary per-read timeout.
+
+class HeaderDeadline:
+    """Handler mixin: a deadline for the headers from the connect on, and one for the body.
+
+    Mixed in before ``BaseHTTPRequestHandler``; long-lived streams keep the handler's
+    ordinary per-read timeout.
     """
 
     connection: socket.socket
@@ -94,6 +103,18 @@ class HeaderDeadline:
         parsed: bool = super().parse_request()  # type: ignore[misc]
         self._guarded_in.disarm()
         return parsed
+
+    def read_body(self, length: int) -> bytes:
+        """Return the *length* bytes of the body; a client too slow for that gets 408."""
+        self._guarded_in.arm(body_seconds(length))
+        try:
+            return bytes(self.rfile.read(length))
+        except TimeoutError as exc:
+            self._guarded_in.disarm()
+            self._reply(408, {"error": "the request body did not arrive in time"})  # type: ignore[attr-defined]
+            raise ConnectionAbortedError("the request body did not arrive in time") from exc
+        finally:
+            self._guarded_in.disarm()
 
 
 class CorsAnswer:

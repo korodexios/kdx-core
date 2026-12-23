@@ -5,6 +5,22 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-23
+
+### Fixed
+
+- `kdx config set` and the settings page keep the comments and the layout of `kdx.local.yml`: only the
+  lines of the changed setting are touched. A file of a rarer shape (one-line tables, `a.b: 1`) is still
+  written anew; the command then says that its comments are gone, and `--json` has `comments_lost`.
+- `kdx service uninstall` with a name that is not registered says so and changes nothing. It stopped the
+  running daemon and reported "removed".
+- A control plane that could not open at start (a full disk, a busy port) is tried again every minute.
+  The daemon used to run on without one until somebody restarted it.
+- A start removes what killed writes left (`*.tmp.PID.TID`, over a day old, writer gone) in the
+  project's own folders; among them could be a copy of `users.json`.
+- A request body has a deadline of 30 s plus a second for each 64 KiB, answered with `408`. A signed-in
+  client that sent a byte now and then could hold a connection for as long as it liked.
+
 ## [0.21.0] - 2026-12-23
 
 The data, the look and the console can each be used alone, and a project picks how many menus its

@@ -37,6 +37,7 @@ from ..paths import AppPaths
 from ..security.doctor import security_checks
 from ..security.vault import note_problem
 from ..version import CORE_API_VERSION, __version__, format_version
+from . import ipc_retry
 from .async_runtime import AsyncRuntime
 from .audit import AUDIT_FILE_NAME, AuditLog, mask_argv
 from .browser_features import requested
@@ -72,9 +73,9 @@ from .ipc import (
     IpcStaticMount,
     new_token,
     process_memory,
-    start_hint,
 )
 from .jobs import Job, JobRegistry
+from .leftovers import tidy
 from .limiter import LimiterRegistry
 from .locks import NamedLock, NamedLockRegistry
 from .process import ProcessSupervisor
@@ -235,6 +236,7 @@ class Chassis:
     state: ChassisState = ChassisState.NEW
     started_at: float = field(default_factory=time.time)
     ipc: IpcServer | None = None
+    ipc_retry_at: float | None = None
     async_runtime: AsyncRuntime | None = None
     supervisor: WorkerSupervisor | None = None
     instance_lock: InstanceLock | None = None
@@ -452,6 +454,7 @@ class Chassis:
         gate(self)  # module problems, when strict_discovery is on
         self.ensure_initialized()
         self._acquire_instance_lock()
+        tidy(self)
         note_problem(self.config, self.logger)
         if (runtime := self.async_runtime) is not None:
             runtime.start()
@@ -524,11 +527,7 @@ class Chassis:
         try:
             server.start()
         except (OSError, IpcError) as exc:
-            self.logger.warning(
-                f"{TAG_ERROR} ipc control plane unavailable: {exc}",
-                hint=getattr(exc, "hint", None) or start_hint(exc),
-            )
-            return self
+            return ipc_retry.unavailable(self, server, exc)
         self.ipc = server
         server.browser_features = requested(self.registry)  # modules' [ui] permissions
         if server.lan_accessible:
@@ -601,6 +600,7 @@ class Chassis:
             self._serve_reload_request()
             self._run_due_tasks()
             self.supervise()
+            ipc_retry.retry(self)
             wait_for = interval if remaining is None else min(interval, remaining)
             self.signals.wait(max(0.001, wait_for))
         self.logger.debug("tick loop finished", ticks=ticks)

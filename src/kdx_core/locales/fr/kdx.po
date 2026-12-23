@@ -4038,6 +4038,10 @@ msgstr "le fichier ne contient pas de liste d'utilisateurs"
 msgid "the file is not readable JSON ({detail})"
 msgstr "le fichier n'est pas du JSON lisible ({detail})"
 
+#: cli/config_edit.py
+msgid "the file was written anew; its comments are gone"
+msgstr "le fichier a été réécrit ; ses commentaires sont perdus"
+
 #: cli/init_command.py
 msgid "the first sign-in on this machine makes the admin"
 msgstr "la première connexion sur cette machine crée l'administrateur"

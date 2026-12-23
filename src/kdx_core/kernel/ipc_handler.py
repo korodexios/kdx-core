@@ -600,8 +600,7 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
             return None
         if length > MAX_IPC_PAYLOAD_BYTES:
             return PAYLOAD_TOO_LARGE
-        raw = self.rfile.read(length)
-        return _decode(raw)
+        return _decode(self.read_body(length))
 
     def _reply(self, code: int, payload: Any, *, content_type: str = CONTENT_JSON) -> None:
         """Answer with a JSON body, the control plane's default rendering."""

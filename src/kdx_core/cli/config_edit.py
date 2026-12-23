@@ -190,9 +190,8 @@ def apply_edits(
 ) -> dict[str, Any]:
     """Validate and write a batch, optionally reload now, and say what each key became.
 
-    Raises ConfigEditError before touching a file when any key is refused. With *reload*
-    (the daemon applying its own change) the new layers are read at once, and a key says
-    ``live`` when the process took it, ``restart`` when it needs one; without it, ``saved``.
+    Raises ConfigEditError before touching a file when any key is refused. With *reload* the
+    daemon reads it at once and a key says ``live`` or ``restart``; without it, ``saved``.
     """
     refuse_limited(caller)
     plan = plan_edits(
@@ -203,7 +202,7 @@ def apply_edits(
         sealed=(sealed := policy_for(chassis.config).seal_secrets),
     )
     path = local_file(chassis)
-    removed = save_edit(chassis, path, plan, sealed)
+    removed, lost = save_edit(chassis, path, plan, sealed)
     if chassis.paths.local_config_file is None:  # not there at boot: teach reload the path
         chassis.paths = replace(chassis.paths, local_config_file=path)
         chassis.context.paths = chassis.paths
@@ -228,7 +227,8 @@ def apply_edits(
             }
         )
     _record_edit(chassis, caller, rows)
-    return {"file": str(path), "reloaded": reload, "at": round(time.time(), 3), "keys": rows}
+    saved = {"file": str(path), "reloaded": reload, "comments_lost": lost}
+    return {**saved, "at": round(time.time(), 3), "keys": rows}
 
 
 def _record_edit(chassis: Chassis, caller: Caller | None, rows: list[dict[str, Any]]) -> None:
@@ -316,7 +316,7 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
             )
         )
         write_line(f"{TAG_NOTE} " + _note_text(row["applied"]))
-    _proxy_advice(chassis, report)
+    _advice(chassis, report)
     if reloaded is None:
         later = tr("no daemon is running; the change applies on the next start")
         write_line(f"{TAG_NOTE} {later}")
@@ -324,6 +324,12 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
         refused = tr("the daemon refused the reload; run kdx reload as an admin")
         write_line(f"{TAG_ERROR} {refused}")
     return int(ExitCode.SUCCESS)
+
+
+def _advice(chassis: Chassis, report: dict[str, Any]) -> None:
+    if report["comments_lost"]:
+        write_line(f"{TAG_NOTE} " + tr("the file was written anew; its comments are gone"))
+    _proxy_advice(chassis, report)
 
 
 def _proxy_advice(chassis: Chassis, report: dict[str, Any]) -> None:

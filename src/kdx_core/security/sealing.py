@@ -19,6 +19,7 @@ from ..config.editor import ConfigEditError, EditPlan, load_local, write_local
 from ..config.layered import ConfigSource
 from ..config.loaders import load_config_file
 from ..config.secret_names import is_secret_key
+from ..config.yaml_lines import comments
 from ..exceptions import LockTimeoutError
 from .level import DEFAULT_LEVEL, LEVEL_KEY, POLICIES
 from .vault import VAULT_NAME, Vault
@@ -65,11 +66,22 @@ def editing(paths: Any) -> Iterator[None]:
         yield
 
 
-def save_edit(chassis: Any, local_file: Path, plan: EditPlan, sealed: bool) -> list[str]:
-    """Write *plan*: secrets to the vault, the rest to *local_file*; return the removed keys."""
+def _has_comments(path: Path) -> bool:
+    return path.is_file() and bool(comments(path.read_text(encoding="utf-8", errors="replace")))
+
+
+def save_edit(
+    chassis: Any, local_file: Path, plan: EditPlan, sealed: bool
+) -> tuple[list[str], bool]:
+    """Write *plan*: secrets to the vault, the rest to *local_file*.
+
+    Returns the removed keys, and whether the comments of the file had to go.
+    """
     below = chassis.config.values_of(ConfigSource.FILE).get(LEVEL_KEY, DEFAULT_LEVEL)
     with editing(chassis.paths):
-        return write_local(local_file, prepare(plan, local_file, sealed, below=str(below)))
+        commented = _has_comments(local_file)
+        removed = write_local(local_file, prepare(plan, local_file, sealed, below=str(below)))
+        return removed, commented and not _has_comments(local_file)
 
 
 def prepare(

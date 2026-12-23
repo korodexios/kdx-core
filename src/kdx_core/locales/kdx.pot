@@ -4036,6 +4036,10 @@ msgstr ""
 msgid "the file is not readable JSON ({detail})"
 msgstr ""
 
+#: cli/config_edit.py
+msgid "the file was written anew; its comments are gone"
+msgstr ""
+
 #: cli/init_command.py
 msgid "the first sign-in on this machine makes the admin"
 msgstr ""

@@ -4038,6 +4038,10 @@ msgstr "súbor neobsahuje zoznam používateľov"
 msgid "the file is not readable JSON ({detail})"
 msgstr "súbor nie je čitateľný JSON ({detail})"
 
+#: cli/config_edit.py
+msgid "the file was written anew; its comments are gone"
+msgstr "súbor sa zapísal nanovo; komentáre v ňom sa stratili"
+
 #: cli/init_command.py
 msgid "the first sign-in on this machine makes the admin"
 msgstr "prvé prihlásenie na tomto stroji vytvorí admina"
