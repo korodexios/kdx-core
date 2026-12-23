@@ -162,7 +162,8 @@ diagnostics every module contributes; `kdx doctor --json` carries the same under
 `instance`, `async`, `supervision`, `scheduler`, `locks`, `static`, and `diagnostics`. Scheduled
 tasks that keep failing and lock files left behind by a dead process report diagnostics of
 their own, so the run explains a stuck task and an abandoned lock without a module having to
-mention either. A module in `failed` health or an `error` diagnostic exits the command `1`,
+mention either. Words nobody reads are named too: an unknown key in the `[module]` table of a
+manifest, a method `core.ui.sign_in` does not know, a `core.locale` without a translation. A module in `failed` health or an `error` diagnostic exits the command `1`,
 so it works as a deployment gate.
 
 A `web/index.html` that no module serves is noted as `page-not-served`: opened from a server of

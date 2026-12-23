@@ -42,6 +42,18 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 - Forms of the templates draw `kind = "textarea"`, a field's `label` and `hidden`, and name a required field that is
   empty. `web/src/kdx/testing.ts` is a made-up daemon for the tests of a project's own screens.
 
+- Counted sentences have the forms of their language: `ntr("{count} file copied", "{count} files copied", n)` in a
+  command, `context.translate_plural(...)` elsewhere. `kdx locale extract`, `add`, `todo`, `apply` and `check` know
+  them; `todo --json` gives `plural` and `forms`, and `apply` takes a list of that many texts.
+- `said("{path} is a file", path=path)` (`kdx_core.said`) marks the text of an error: English for logs, `--json` and
+  stderr, in the reader's language when `write_error(exc)` prints it on stdout.
+- A resource of the MCP server names the role it is for (`McpResource(..., role="operator")`, default `viewer`). A
+  caller below it is neither offered the document nor given it.
+- `run_process(..., end_whole_group=True)` (also `run`, `run_json`) ends what a finished child left running. The
+  default is as before. A child that started a session of its own is out of reach.
+- `kdx doctor` names words nobody reads: an unknown key in the `[module]` table of a manifest, a method
+  `core.ui.sign_in` does not know, a `core.locale` nobody translated.
+
 ### Changed
 
 - On a phone the tables of the templates are cards, one per row, as in the console.
@@ -53,15 +65,44 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   (`kdx doctor` lists it under `cli-collision`).
 - In the `react` and `vue` templates a link to a screen no longer opens the side list over it on a phone.
 
+- The internal wiki (`kdx://wiki/internal` and its schema) asks for `operator` over MCP.
+- What `init`, `module new`, `config set` and `backup restore` answer to a mistake is translated, and counts no longer
+  read "1 file(s)".
+- The release and PyPI get the files the package job built and checked; nothing is built twice.
+
 ### Fixed
 
 - The `vue` template loaded a table again after every saved preference; it does so only when its source changes.
 - A module whose `config_schema()` returns a plain list of `ConfigField` had its settings dropped without a word.
 
+- The browser's Back button returns to the screen before instead of leaving the console. The same in the `react` and
+  `vue` templates.
+- Below 900 px (a 1440 px window at 200 % zoom, a small tablet) the side list lies over the page and closes on a pick;
+  it used to leave the page a narrow strip.
+- The console follows a job on for half a minute when the daemon does not answer; one failed request used to end with
+  "lost track of". A closed console tab no longer writes a warning into the log.
+- A daemon reached over `https` refuses writes from an `http` page of the same name, and writes a browser marks as
+  another site's.
+- Commands that start no module (`kdx config show`, `users list`, `--help`) leave no `var/` and `data/` behind, and the
+  folders a writing command makes are for their owner only.
+- The header of a `.po` file written by `kdx locale` held a real line break inside its quotes, which other gettext
+  tools refuse. `kdx locale extract` writes it anew, with the language and its plural rule.
+- `kdx backup plan` printed the hint of an error twice.
+
 ### For existing projects
 
 - When `kdx doctor` shows `page-not-served`: move `web/` aside, run `kdx ui add static`, and put your page back into
   the new `web/`.
+- An agent with a `viewer` or `contributor` token no longer sees `kdx://wiki/internal`. Give it an `operator` token if
+  it should.
+- `kdx locale extract` rewrites the header of your `.po` files once. `kdx locale todo --json` may hold an item with
+  `forms`: answer it with a list. `parse_po()` returns entries with a plural, which it used to drop.
+- A script that reads the English errors of `kdx init` on stdout with another `--locale` sees them translated; use
+  `--json` or the exit code.
+- `Chassis.create()` alone no longer makes `var/` and `data/`; `initialize()` does. The log file of a one-shot command
+  starts with its first warning when the log folder does not exist.
+- A page made with `--ui react` or `--ui vue` is a copy and works on. It gets the new screens, tables, Back and the
+  patient job by taking `web/src/` (but for your own `overrides`) from a fresh `kdx init`.
 
 ## [0.22.0] - 2026-12-23
 

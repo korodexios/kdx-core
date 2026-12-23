@@ -13,6 +13,7 @@ from enum import StrEnum
 from typing import Any
 
 from ..exceptions import ConfigValueError
+from ..said import said
 from .layered import (
     LayeredConfig,
     ScopedConfig,
@@ -118,12 +119,27 @@ class ConfigField:
         if self.choices and self.kind is not ConfigKind.ANY:
             rendered = str(coerced)
             if rendered not in self.choices:
-                return f"{self.key} must be one of {', '.join(self.choices)}, got {rendered!r}"
+                return said(
+                    "{key} must be one of {choices}, got {value}",
+                    key=self.key,
+                    choices=", ".join(self.choices),
+                    value=repr(rendered),
+                )
         if self.kind in (ConfigKind.INT, ConfigKind.FLOAT):
             if self.minimum is not None and coerced < self.minimum:
-                return f"{self.key} must be at least {self.minimum:g}, got {coerced!r}"
+                return said(
+                    "{key} must be at least {limit}, got {value}",
+                    key=self.key,
+                    limit=f"{self.minimum:g}",
+                    value=repr(coerced),
+                )
             if self.maximum is not None and coerced > self.maximum:
-                return f"{self.key} must be at most {self.maximum:g}, got {coerced!r}"
+                return said(
+                    "{key} must be at most {limit}, got {value}",
+                    key=self.key,
+                    limit=f"{self.maximum:g}",
+                    value=repr(coerced),
+                )
         return ""
 
     def as_dict(self) -> dict[str, Any]:

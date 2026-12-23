@@ -14,7 +14,7 @@ from typing import Any
 
 from ...cli.init_project import ProjectError
 from ...cli.jobs import TARGET_ARGS, _call, _failed, connect
-from ...cli.render import dump_json, print_key_values, print_section, tr, write_line
+from ...cli.render import dump_json, print_key_values, print_section, tr, write_error, write_line
 from ...cli.ui_add import add_tier
 from ...cli.ui_types import render_types
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
@@ -135,9 +135,7 @@ def add_command(request: CliRequest) -> int:
         if request.flag("as_json"):
             dump_json({"ok": False, "error": str(exc), "hint": exc.hint})
         else:
-            write_line(f"{TAG_ERROR} {exc}")
-            if exc.hint:
-                write_line(f"{TAG_NOTE} {exc.hint}")
+            write_error(exc)
         return int(ExitCode.ERROR)
     if request.flag("as_json"):
         dump_json({"ok": True, **result.as_dict()})

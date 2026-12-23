@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ..said import said
 from ..version import __version__
 from .seeded_lines import LINE_LENGTH, described, docstring, wired
 
@@ -107,17 +108,19 @@ def validate_module_name(name: str) -> str:
     cleaned = str(name).strip()
     if not cleaned:
         raise ScaffoldError(
-            "a module name is required",
-            hint="Use lower_case with digits or underscores, for example 'backup_engine'.",
+            said("a module name is required"),
+            hint=said("use lower_case with digits or underscores, for example 'backup_engine'"),
         )
     if len(cleaned) > MAX_NAME:
-        raise ScaffoldError(f"a module name has at most {MAX_NAME} characters")
+        raise ScaffoldError(said("a module name has at most {count} characters", count=MAX_NAME))
     if keyword.iskeyword(cleaned):
-        raise ScaffoldError(f"{cleaned!r} is a word of Python itself; nothing could import it")
+        raise ScaffoldError(
+            said("{name} is a word of Python itself; nothing could import it", name=repr(cleaned))
+        )
     if not MODULE_NAME_PATTERN.match(cleaned):
         raise ScaffoldError(
-            f"{cleaned!r} is not a valid module name",
-            hint="Use lower_case with digits or underscores, for example 'backup_engine'.",
+            said("{name} is not a valid module name", name=repr(cleaned)),
+            hint=said("use lower_case with digits or underscores, for example 'backup_engine'"),
         )
     return cleaned
 
@@ -133,8 +136,11 @@ def check_not_reserved(parent: Path, name: str) -> Path:
         return parent
     if name in builtin_module_names() or name in RESERVED_VERBS:
         raise ScaffoldError(
-            f"{name!r} is already taken by the core (a built-in module or a command)",
-            hint="Pick another name, for example 'sampler' or 'orders'.",
+            said(
+                "{name} is already taken by the core (a built-in module or a command)",
+                name=repr(name),
+            ),
+            hint=said("pick another name, for example 'sampler' or 'orders'"),
         )
     return parent
 
@@ -145,8 +151,8 @@ def module_command(name: str, taken: Collection[str]) -> str:
         if command not in taken:
             return command
     raise ScaffoldError(
-        f"the command {name.replace('_', '-')!r} already exists",
-        hint="Pick another module name; 'kdx --help' lists the commands.",
+        said("the command {name} already exists", name=repr(name.replace("_", "-"))),
+        hint=said("pick another module name; 'kdx --help' lists the commands"),
     )
 
 
@@ -171,14 +177,16 @@ def _claim(directory: Path, force: bool) -> bool:
         directory.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         raise ScaffoldError(
-            f"cannot create {directory.parent}: {exc.strerror or exc}",
-            hint="Pick a writable directory with --path.",
+            said(
+                "{path} cannot be made: {reason}", path=directory.parent, reason=exc.strerror or exc
+            ),
+            hint=said("pick a writable folder with --path"),
         ) from exc
     existed = directory.exists() and any(directory.iterdir())
     if existed and not force:
         raise ScaffoldError(
-            f"{directory} already holds a module",
-            hint="Pass --force to replace the files, or choose another name.",
+            said("{path} already holds a module", path=directory),
+            hint=said("pass --force to replace the files, or choose another name"),
         )
     directory.mkdir(parents=True, exist_ok=True)
     return existed

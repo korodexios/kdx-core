@@ -24,8 +24,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from .plurals import counted, filled, keeps_fields
 from .po import PoEntry as PoEntry
 from .po import parse_po as parse_po
+from .po import placeholders as placeholders
 
 DEFAULT_LOCALE: Final[str] = "en"
 CORE_DOMAIN: Final[str] = "kdx"
@@ -34,7 +36,6 @@ ENVIRONMENT_KEYS: Final[tuple[str, ...]] = ("LC_ALL", "LC_MESSAGES", "LANG")
 """Consulted, in order, when the configured locale is ``auto``."""
 
 _LOCALE_SHAPE: Final[re.Pattern[str]] = re.compile(r"^[A-Za-z]{2,3}(?:_[A-Za-z0-9]{2,4})?$")
-_FIELD: Final[re.Pattern[str]] = re.compile(r"\{(\w+)\}")
 
 
 def N_(text: str) -> str:
@@ -126,15 +127,6 @@ def _read_entries(path: Path) -> dict[str, PoEntry]:
     return {entry.msgid: entry for entry in parse_po(text)}
 
 
-def placeholders(text: str) -> frozenset[str]:
-    """Return the ``{field}`` names a message uses."""
-    return frozenset(_FIELD.findall(text))
-
-
-def _fields(text: str) -> frozenset[str]:
-    return frozenset(_FIELD.findall(text))
-
-
 class I18n:
     """The language service: registered domains, the active locale, and ``translate``."""
 
@@ -221,7 +213,7 @@ class I18n:
                 break
             catalog = self.catalog(domain, locale)
             found = catalog.lookup(message) if catalog is not None else ""
-            if found and _fields(found) == _fields(message):
+            if found and placeholders(found) == placeholders(message):
                 text = found
                 break
         if not fields:
@@ -231,6 +223,30 @@ class I18n:
             return text.format(**values)
         except (KeyError, IndexError, ValueError):
             return message
+
+    def translate_plural(
+        self, one: str, many: str, count: int, /, *, domain: str = CORE_DOMAIN, **fields: object
+    ) -> str:
+        """Return the form of a counted sentence for *count*, which also fills ``{count}``.
+
+        *one* and *many* are the English sentences ("{count} file", "{count} files"); a language
+        with more forms has them in its catalogue. What ``translate`` falls back on applies here.
+        """
+        english = one if count == 1 else many
+        text = english
+        for locale in locale_chain(self._locale):
+            if locale == DEFAULT_LOCALE:
+                break
+            catalog = self.catalog(domain, locale)
+            found = counted(catalog.entries.get(one), many, locale, count) if catalog else ""
+            if found:
+                text = found
+                break
+        values = {key: str(value) for key, value in {"count": count, **fields}.items()}
+        try:
+            return text.format(**values)
+        except (KeyError, IndexError, ValueError):
+            return english
 
     def messages(self, domain: str) -> dict[str, str]:
         """Return every translation of *domain* for the active locale, ``{msgid: msgstr}``.
@@ -243,7 +259,7 @@ class I18n:
         for locale in reversed(locale_chain(self._locale)):
             catalog = self.catalog(domain, locale) if locale != DEFAULT_LOCALE else None
             for msgid, entry in (catalog.entries if catalog else {}).items():
-                if msgid and entry.translated and _fields(entry.msgstr) == _fields(msgid):
+                if entry.msgstr and entry.translated and keeps_fields(entry):
                     found[msgid] = entry.msgstr
         return found
 
@@ -262,17 +278,14 @@ class I18n:
         for name in wanted:
             catalog = self.catalog(domain, str(name))
             entries = dict(catalog.entries) if catalog else {}
-            untranslated = tuple(
-                key for key in template if key not in entries or not entries[key].msgstr
-            )
+            done = [k for k, src in template.items() if filled(src, entries.get(k), str(name))]
+            untranslated = tuple(key for key in template if key not in done)
             fuzzy = tuple(key for key, item in entries.items() if item.fuzzy and key in template)
             obsolete = tuple(key for key in entries if key not in template)
             broken = tuple(
-                key
-                for key, item in entries.items()
-                if item.translated and _fields(item.msgstr) != _fields(key)
+                key for key, item in entries.items() if item.translated and not keeps_fields(item)
             )
-            translated = sum(1 for key in template if key in entries and entries[key].translated)
+            translated = sum(not entries[key].fuzzy for key in done)
             reports.append(
                 CatalogReport(
                     domain,

@@ -97,7 +97,7 @@ const showManifest = (code: string) =>
 
 const onHash = () => {
   const route = readRoute(window.location.hash);
-  if (route) go(route.area, route.panel);
+  if (route) go(route.area, route.panel, false);
 };
 
 onMounted(() => {
@@ -142,16 +142,17 @@ const menus = computed(() => menusOf(area.value, store.prefs.layout, manifest.va
 watch([manifest, () => store.ready], () => {
   if (!manifest.value || !store.ready || where.area) return;
   const start = startArea(areas.value, store.prefs, window.location.hash);
-  go(start.area, start.panel);
+  go(start.area, start.panel, false);
 });
 
-function go(areaId: string, panelId = "") {
+// step: a screen the person opened is one step for Back; the start and the address are not
+function go(areaId: string, panelId = "", step = true) {
   const changed = areaId !== where.area;
   where.area = areaId;
   where.panel = panelId;
   const target = area.value;
   if (!target) return;
-  writeRoute(target.id, panel.value?.id ?? "");
+  writeRoute(target.id, panel.value?.id ?? "", step);
   // on a phone the list opens only when there is a choice to make
   sideOpen.value = changed && !panelId && narrow() && target.panels.length > 1;
   if (changed) void save({ layout: { area: target.id } }).catch(() => undefined);

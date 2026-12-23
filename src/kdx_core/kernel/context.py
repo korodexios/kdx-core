@@ -94,6 +94,12 @@ class CoreContext:
         """Return *message* in the active locale; the source string when untranslated."""
         return self.i18n.translate(message, domain=domain, **fields)
 
+    def translate_plural(
+        self, one: str, many: str, count: int, /, *, domain: str = CORE_DOMAIN, **fields: Any
+    ) -> str:
+        """Return the form of a counted sentence for *count* in the active locale."""
+        return self.i18n.translate_plural(one, many, count, domain=domain, **fields)
+
     def logger_for(self, name: str) -> KdxLogger:
         """Return a logger namespaced below the chassis namespace."""
         return self.logs.get(name)

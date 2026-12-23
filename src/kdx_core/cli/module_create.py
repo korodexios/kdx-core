@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 from ..constants import TAG_ERROR, TAG_NOTE, ExitCode
 from ..kernel.cli_contract import CliRequest
 from ..kernel.contract import ModuleState
-from .render import dump_json, print_key_values, tr, write_line, write_status
+from .render import dump_json, print_key_values, tr, write_error, write_line, write_status
 from .scaffold import (
     ScaffoldError,
     ScaffoldResult,
@@ -43,9 +43,7 @@ def create_module(request: CliRequest, chassis: Chassis) -> int:
             within=Surroundings(chassis.paths.root, _commands_beside(chassis, name)),
         )
     except ScaffoldError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
+        write_error(exc)
         return int(ExitCode.ERROR)
     if request.flag("as_json"):
         dump_json({"module": name, **result.as_dict()})

@@ -2323,3 +2323,6 @@ msgstr "Hotovo: {action}"
 
 msgid "Next or previous item where texts are read"
 msgstr "Ďalšia alebo predošlá položka tam, kde sa čítajú texty"
+
+msgid "no answer, trying again"
+msgstr "žiadna odpoveď, skúšam znova"

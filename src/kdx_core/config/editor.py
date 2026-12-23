@@ -23,6 +23,7 @@ import yaml
 
 from .. import yamlio
 from ..fsio import atomic_write_text
+from ..said import said
 from .defaults import CORE_DEFAULTS
 from .keys import MODULE_SCOPE
 from .loaders import flatten_mapping, yaml_problem
@@ -188,17 +189,23 @@ def _parse(field: ConfigField, text: str) -> Any:
                 loaded = yamlio.safe_load(raw)
             except yaml.YAMLError as exc:
                 raise ConfigEditError(
-                    f"{field.key} is not a valid list: {yaml_problem(exc)}"
+                    said(
+                        "{key} is not a valid list: {reason}",
+                        key=field.key,
+                        reason=yaml_problem(exc),
+                    )
                 ) from exc
             if not isinstance(loaded, list):
-                raise ConfigEditError(f"{field.key} must be a list")
+                raise ConfigEditError(said("{key} must be a list", key=field.key))
             return loaded
         return [item.strip() for item in raw.split(",") if item.strip()]
     if field.kind in (ConfigKind.ANY, ConfigKind.MAPPING):
         try:
             return yamlio.safe_load(raw)
         except yaml.YAMLError as exc:
-            raise ConfigEditError(f"{field.key} is not valid YAML: {yaml_problem(exc)}") from exc
+            raise ConfigEditError(
+                said("{key} is not valid YAML: {reason}", key=field.key, reason=yaml_problem(exc))
+            ) from exc
     return text if field.kind in (ConfigKind.STR, ConfigKind.PATH) else raw
 
 
@@ -233,11 +240,13 @@ def _resolve(key: str, module: str, declared: Mapping[str, Declared]) -> Declare
     if found is not None:
         return found
     near = difflib.get_close_matches(full, list(declared), n=3, cutoff=0.7)
-    hint = "see 'kdx config schema' for every key that can be set"
+    hint = said("see 'kdx config schema' for every key that can be set")
     if near:
-        hint = "did you mean " + ", ".join(near[:3]) + "?"
+        hint = said("did you mean {keys}?", keys=", ".join(near[:3]))
     raise ConfigEditError(
-        f"{full} is not a key the chassis or a loaded module declares", key=full, hint=hint
+        said("{key} is not a key the chassis or a loaded module declares", key=full),
+        key=full,
+        hint=hint,
     )
 
 
@@ -273,20 +282,22 @@ def plan_edits(
         item = _resolve(raw_key, module, declared)
         _refuse_secret(item, sealed)
         if item.key in chosen:
-            raise ConfigEditError(f"{item.key} is both set and unset in one change", key=item.key)
+            raise ConfigEditError(
+                said("{key} is both set and unset in one change", key=item.key), key=item.key
+            )
         removed.append(item.key)
         used[item.key] = item
     if not chosen and not removed:
-        raise ConfigEditError("nothing to change", hint="name a key and a value")
+        raise ConfigEditError(said("nothing to change"), hint=said("name a key and a value"))
     return EditPlan(chosen, tuple(removed), used)
 
 
 def _refuse_secret(item: Declared, sealed: bool) -> None:
     if item.secret and not sealed:
         raise ConfigEditError(
-            f"{item.key} is a secret; it is never written by the settings editor",
+            said("{key} is a secret; it is never written by the settings editor", key=item.key),
             key=item.key,
-            hint="put it in .env (KDX_... variable) instead",
+            hint=said("put it in .env (KDX_... variable) instead"),
         )
 
 
@@ -294,8 +305,8 @@ def load_local(path: Path) -> dict[str, Any]:
     """Return the local layer as written; ConfigEditError when the editor must leave it alone."""
     if path.suffix.lower() not in (".yml", ".yaml"):
         raise ConfigEditError(
-            f"{path.name} is not YAML, so the editor leaves it alone",
-            hint="edit it by hand, or use a kdx.local.yml",
+            said("{path} is not YAML, so the editor leaves it alone", path=path.name),
+            hint=said("edit it by hand, or use a kdx.local.yml"),
         )
     if not path.exists():
         return {}
@@ -303,11 +314,13 @@ def load_local(path: Path) -> dict[str, Any]:
         loaded = yamlio.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         reason = yaml_problem(exc) if isinstance(exc, yaml.YAMLError) else exc
-        raise ConfigEditError(f"{path} cannot be read, so it was left alone: {reason}") from exc
+        raise ConfigEditError(
+            said("{path} cannot be read, so it was left alone: {reason}", path=path, reason=reason)
+        ) from exc
     if loaded is None:
         return {}
     if not isinstance(loaded, dict):
-        raise ConfigEditError(f"{path.name} must hold a mapping at the top level")
+        raise ConfigEditError(said("{path} must hold a mapping at the top level", path=path.name))
     return dict(loaded)
 
 

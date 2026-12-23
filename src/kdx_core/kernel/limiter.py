@@ -25,6 +25,7 @@ from typing import Any, Final
 from .. import jsonio
 from ..exceptions import KdxError
 from ..fsio import atomic_write_text
+from ..owner_only import private_parents
 from .limiter_state import STATE_SUFFIX, day_of, describe, read_limiter_states, sound
 from .locks import NamedLock, lock_name
 
@@ -298,7 +299,7 @@ class RateLimiter:
         return state
 
     def _save(self, state: dict[str, Any]) -> None:
-        self._state_file.parent.mkdir(parents=True, exist_ok=True)
+        private_parents(self._state_file.parent)
         atomic_write_text(self._state_file, json.dumps(state, indent=2, sort_keys=True) + "\n")
 
 

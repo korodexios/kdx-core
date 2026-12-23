@@ -2323,3 +2323,6 @@ msgstr "Erledigt: {action}"
 
 msgid "Next or previous item where texts are read"
 msgstr "Nächster oder voriger Eintrag, wo Texte gelesen werden"
+
+msgid "no answer, trying again"
+msgstr "keine Antwort, neuer Versuch"

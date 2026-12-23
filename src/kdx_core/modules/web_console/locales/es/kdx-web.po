@@ -2323,3 +2323,6 @@ msgstr "Hecho: {action}"
 
 msgid "Next or previous item where texts are read"
 msgstr "Elemento siguiente o anterior donde se leen textos"
+
+msgid "no answer, trying again"
+msgstr "sin respuesta, reintentando"

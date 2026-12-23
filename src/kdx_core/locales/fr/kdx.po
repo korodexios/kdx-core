@@ -1,10 +1,9 @@
 # Translation of the kdx domain into fr.
 msgid ""
 msgstr ""
-"Language: fr
-"
-"Content-Type: text/plain; charset=UTF-8
-"
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: cli/commands.py
 msgid "  [optional] {name}: needs {module} - {hint}"
@@ -93,6 +92,10 @@ msgstr "--payload n'est pas du JSON valide : {error}"
 #: cli/remote.py
 msgid "--payload is not valid JSON: {exc}"
 msgstr "--payload n'est pas un JSON valide : {exc}"
+
+#: cli/init_project.py
+msgid "--pm only applies to an app tier"
+msgstr "--pm ne s'applique qu'à un niveau avec application"
 
 #: cli/service.py
 msgid "--print changed nothing"
@@ -515,8 +518,10 @@ msgid "Delete the vault when its master key is lost; set the secrets again after
 msgstr "Supprime le coffre quand sa clé maîtresse est perdue ; redéfinissez ensuite les secrets."
 
 #: cli/reset.py
-msgid "Delete {count} item(s) ({size} bytes)?"
-msgstr "Supprimer {count} élément(s) ({size} octets) ?"
+msgid "Delete {count} item ({size} bytes)?"
+msgid_plural "Delete {count} items ({size} bytes)?"
+msgstr[0] "Supprimer {count} élément ({size} octets) ?"
+msgstr[1] "Supprimer {count} éléments ({size} octets) ?"
 
 #: modules/backup_engine/module.py
 msgid "Destination directory for copies."
@@ -2342,6 +2347,14 @@ msgstr "un jeton limité ne gère pas les personnes"
 msgid "a module [ui] table or one static page is enough (less to build and maintain)"
 msgstr "une table [ui] de module ou une page statique suffit (moins à compiler et à maintenir)"
 
+#: cli/scaffold.py
+msgid "a module name has at most {count} characters"
+msgstr "un nom de module a au plus {count} caractères"
+
+#: cli/scaffold.py
+msgid "a module name is required"
+msgstr "il manque le nom du module"
+
 #: modules/web_console/users_screen.py
 msgid "a new person needs a password: they sign in with it"
 msgstr "une nouvelle personne a besoin d'un mot de passe : elle se connecte avec"
@@ -2349,6 +2362,14 @@ msgstr "une nouvelle personne a besoin d'un mot de passe : elle se connecte avec
 #: modules/updates/module.py
 msgid "a newer version is available"
 msgstr "une version plus récente est disponible"
+
+#: cli/project_name.py
+msgid "a project name has at most {count} characters"
+msgstr "un nom de projet a au plus {count} caractères"
+
+#: cli/project_name.py
+msgid "a project name is required"
+msgstr "il manque le nom du projet"
 
 #: cli/proposal.py
 msgid "a proposal needs a title"
@@ -2373,6 +2394,10 @@ msgstr "action"
 #: cli/commands.py
 msgid "active"
 msgstr "actif"
+
+#: cli/init_project.py
+msgid "add --ui react or --ui vue"
+msgstr "ajoutez --ui react ou --ui vue"
 
 #: cli/users_list.py
 msgid "add one with: kdx users add NAME --role operator"
@@ -2526,9 +2551,11 @@ msgstr "octets"
 msgid "can"
 msgstr "peut"
 
-#: modules/backup_engine/module.py
-msgid "cancelled after {copied} file(s); the partial copy stays at {target}"
-msgstr "annulé après {copied} fichier(s) ; la copie partielle reste dans {target}"
+#: modules/backup_engine/counts.py
+msgid "cancelled after {count} file; the partial copy stays at {target}"
+msgid_plural "cancelled after {count} files; the partial copy stays at {target}"
+msgstr[0] "annulé après {count} fichier ; la copie partielle reste dans {target}"
+msgstr[1] "annulé après {count} fichiers ; la copie partielle reste dans {target}"
 
 #: modules/web_console/tier_commands.py
 msgid "cannot read {path}: {exc}"
@@ -2561,6 +2588,14 @@ msgstr "vérifier : kdx service status   retirer : kdx service uninstall"
 #: cli/service.py
 msgid "check it: kdx service status --system"
 msgstr "vérifiez : kdx service status --system"
+
+#: cli/project_name.py
+msgid "choose one of: {choices}"
+msgstr "choisissez parmi : {choices}"
+
+#: cli/project_name.py
+msgid "choose one of: {choices}; 'kdx ui guide' explains when to pick each"
+msgstr "choisissez parmi : {choices} ; 'kdx ui guide' explique quand prendre lequel"
 
 #: cli/language.py
 msgid "chosen by"
@@ -2746,6 +2781,10 @@ msgstr "appareils de mon réseau"
 msgid "did not restart: {names}"
 msgstr "non redémarrés : {names}"
 
+#: config/editor.py
+msgid "did you mean {keys}?"
+msgstr "vouliez-vous dire {keys} ?"
+
 #: cli/docs_sync.py
 msgid "differs from the core's, which may be your own edits"
 msgstr "diffère du texte du noyau, peut-être par vos propres modifications"
@@ -2786,6 +2825,14 @@ msgstr "terminé : un moteur rootless dispose maintenant des id nécessaires"
 msgid "drifted"
 msgstr "écarté"
 
+#: cli/init_project.py
+msgid "drop --ecosystem, or pick a --ui tier other than 'none'"
+msgstr "retirez --ecosystem ou choisissez un niveau --ui autre que 'none'"
+
+#: cli/init_project.py
+msgid "drop --ecosystem, or use --ecosystem fullstack"
+msgstr "retirez --ecosystem ou utilisez --ecosystem fullstack"
+
 #: modules/wiki/module.py
 msgid "dry run: nothing was written"
 msgstr "essai : rien n'a été écrit"
@@ -2805,6 +2852,10 @@ msgstr "p. ex. '{\"defaults\": {\"job_queue.submit\": {\"kind\": \"demo\"}}}'."
 #: cli/init_command.py
 msgid "ecosystem"
 msgstr "écosystème"
+
+#: config/editor.py
+msgid "edit it by hand, or use a kdx.local.yml"
+msgstr "modifiez-le à la main ou utilisez un kdx.local.yml"
 
 #: modules/web_console/tier_commands.py
 msgid "embed protocol"
@@ -2941,6 +2992,10 @@ msgstr "approximatif"
 #: cli/limiter.py
 msgid "give --hours or --minutes"
 msgstr "indiquez --hours ou --minutes"
+
+#: cli/init_project.py
+msgid "give --path a folder"
+msgstr "donnez un dossier à --path"
 
 #: cli/remote.py
 msgid "give a value: kdx daemon config set KEY VALUE"
@@ -3250,6 +3305,18 @@ msgstr "nom"
 msgid "name a domain of this project with --domain; known: {known}"
 msgstr "indiquez un domaine de ce projet avec --domain ; connus : {known}"
 
+#: modules/backup_engine/restore.py
+msgid "name a folder outside it"
+msgstr "indiquez un dossier en dehors"
+
+#: config/editor.py
+msgid "name a key and a value"
+msgstr "indiquez une clé et une valeur"
+
+#: modules/backup_engine/restore.py
+msgid "name a new or empty folder"
+msgstr "indiquez un dossier nouveau ou vide"
+
 #: modules/web_console/no_daemon.py
 msgid "name the project's folder: {command}; or start a daemon there with 'kdx run'"
 msgstr "indiquez le dossier du projet : {command} ; ou lancez-y un daemon avec 'kdx run'"
@@ -3494,6 +3561,10 @@ msgstr "rien trouvé pour {query}"
 msgid "nothing is sealed, so there is nothing to move"
 msgstr "rien n'est scellé, il n'y a rien à déplacer"
 
+#: config/editor.py
+msgid "nothing to change"
+msgstr "rien à modifier"
+
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
 msgstr "rien à corriger : un moteur rootless dispose des id nécessaires"
@@ -3626,9 +3697,25 @@ msgstr "ajoutez --force pour copier quand même"
 msgid "pass --force to replace its files"
 msgstr "ajoutez --force pour remplacer ses fichiers"
 
+#: cli/scaffold.py
+msgid "pass --force to replace the files, or choose another name"
+msgstr "ajoutez --force pour remplacer les fichiers ou choisissez un autre nom"
+
+#: cli/init_project.py
+msgid "pass --force to write into it anyway"
+msgstr "ajoutez --force pour y écrire quand même"
+
+#: modules/backup_engine/restore.py
+msgid "pass --key FILE or --phrase \"...\" (kdx backup key)"
+msgstr "donnez --key FILE ou --phrase \"...\" (kdx backup key)"
+
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
 msgstr "passez --token JETON ou définissez core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/init_project.py
+msgid "pass the name: kdx init my_service"
+msgstr "donnez le nom : kdx init my_service"
 
 #: cli/users.py
 msgid "password of {name} set; their other sessions ended"
@@ -3645,6 +3732,18 @@ msgstr "motif"
 #: cli/txn.py
 msgid "phase"
 msgstr "phase"
+
+#: cli/scaffold.py
+msgid "pick a writable folder with --path"
+msgstr "choisissez avec --path un dossier accessible en écriture"
+
+#: cli/scaffold.py
+msgid "pick another module name; 'kdx --help' lists the commands"
+msgstr "choisissez un autre nom de module ; 'kdx --help' liste les commandes"
+
+#: cli/scaffold.py
+msgid "pick another name, for example 'sampler' or 'orders'"
+msgstr "choisissez un autre nom, par exemple 'sampler' ou 'orders'"
 
 #: cli/commands.py
 msgid "pid"
@@ -3717,6 +3816,10 @@ msgstr "publié"
 #: cli/remote.py
 msgid "published {event}"
 msgstr "publié : {event}"
+
+#: config/editor.py
+msgid "put it in .env (KDX_... variable) instead"
+msgstr "mettez-le plutôt dans .env (variable KDX_...)"
 
 #: cli/commands.py
 msgid "python"
@@ -3791,8 +3894,10 @@ msgid "reload_signals"
 msgstr "signaux de rechargement"
 
 #: cli/reset.py
-msgid "removed {count} item(s), freed {size} bytes"
-msgstr "{count} élément(s) supprimé(s), {size} octets libérés"
+msgid "removed {count} item, freed {size} bytes"
+msgid_plural "removed {count} items, freed {size} bytes"
+msgstr[0] "{count} élément supprimé, {size} octets libérés"
+msgstr[1] "{count} éléments supprimés, {size} octets libérés"
 
 #: cli/commands.py
 msgid "requests served"
@@ -3813,6 +3918,10 @@ msgstr "redémarrez l'agent pour qu'il charge le serveur kdx"
 #: modules/module_admin/module.py
 msgid "restarted with it: {names}"
 msgstr "redémarrés avec lui : {names}"
+
+#: modules/backup_engine/restore.py
+msgid "restore an older copy"
+msgstr "restaurez une copie plus ancienne"
 
 #: cli/first_account_prompt.py
 msgid "role"
@@ -3889,6 +3998,10 @@ msgstr "secondes depuis le dernier battement"
 #: cli/commands.py
 msgid "security"
 msgstr "sécurité"
+
+#: config/editor.py
+msgid "see 'kdx config schema' for every key that can be set"
+msgstr "'kdx config schema' montre toutes les clés modifiables"
 
 #: cli/commands.py
 msgid "sensitive values are masked; pass --reveal to print them in clear"
@@ -4093,6 +4206,10 @@ msgstr "le catalogue de {name} appartient à un paquet installé"
 #: cli/commands.py
 msgid "the chassis reads these files and never rewrites one"
 msgstr "le châssis lit ces fichiers et n'en réécrit aucun"
+
+#: cli/scaffold.py
+msgid "the command {name} already exists"
+msgstr "la commande {name} existe déjà"
 
 #: modules/web_console/users_screen.py
 msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
@@ -4330,6 +4447,10 @@ msgstr "ceux-ci lisent AGENTS.md directement : {names}"
 msgid "this application states no version, so none can be newer"
 msgstr "cette application n'indique pas de version, aucune ne peut donc être plus récente"
 
+#: modules/backup_engine/restore.py
+msgid "this copy is encrypted"
+msgstr "cette copie est chiffrée"
+
 #: cli/secrets.py
 msgid "this deletes {path}; add --confirm"
 msgstr "ceci supprime {path} ; ajoutez --confirm"
@@ -4430,6 +4551,10 @@ msgstr "type"
 msgid "ui"
 msgstr "ui"
 
+#: cli/init_project.py
+msgid "unknown chassis source {name}"
+msgstr "source du châssis inconnue : {name}"
+
 #: cli/commands.py
 msgid "unknown configuration key {key} [{origin}]"
 msgstr "clé de configuration inconnue {key} [{origin}]"
@@ -4438,9 +4563,21 @@ msgstr "clé de configuration inconnue {key} [{origin}]"
 msgid "unknown dependencies"
 msgstr "dépendances inconnues"
 
+#: cli/init_project.py
+msgid "unknown ecosystem {name}"
+msgstr "écosystème inconnu : {name}"
+
 #: cli/commands.py
 msgid "unknown keys"
 msgstr "clés inconnues"
+
+#: cli/init_project.py
+msgid "unknown package manager {name}"
+msgstr "gestionnaire de paquets inconnu : {name}"
+
+#: cli/init_project.py
+msgid "unknown ui tier {name}"
+msgstr "niveau d'ui inconnu : {name}"
 
 #: cli/agents.py
 msgid "up to date"
@@ -4457,6 +4594,14 @@ msgstr "url"
 #: cli/init_command.py
 msgid "use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"
 msgstr "utilisez une adresse IP ou un nom d'hôte, p. ex. 0.0.0.0 ou 127.0.0.1"
+
+#: cli/init_project.py
+msgid "use letters, digits, '-' or '_', starting with a letter, e.g. 'demo_app'"
+msgstr "utilisez des lettres, des chiffres, '-' ou '_', en commençant par une lettre, p. ex. 'demo_app'"
+
+#: cli/scaffold.py
+msgid "use lower_case with digits or underscores, for example 'backup_engine'"
+msgstr "utilisez des minuscules, des chiffres ou des tirets bas, par exemple 'backup_engine'"
 
 #: modules/system_info/module.py
 msgid "used"
@@ -4566,61 +4711,103 @@ msgstr "votre jeton pour ce démon (core.ipc.token ou un obtenu avec 'kdx users 
 msgid "{cert} already exists; pass --force to replace it"
 msgstr "{cert} existe déjà ; ajoutez --force pour le remplacer"
 
-#: modules/backup_engine/module.py
-msgid "{copied}/{total} file(s), {size} so far"
-msgstr "{copied}/{total} fichier(s), {size} jusqu'ici"
+#: modules/backup_engine/counts.py
+msgid "{copied}/{total} file, {size} so far"
+msgid_plural "{copied}/{total} files, {size} so far"
+msgstr[0] "{copied}/{total} fichier, {size} jusqu'ici"
+msgstr[1] "{copied}/{total} fichiers, {size} jusqu'ici"
 
 #: modules/backup_engine/restore.py
-msgid "{count} .age file(s) were restored as they are"
-msgstr "{count} fichier(s) .age ont été restaurés tels quels"
+msgid "{count} .age file was restored as it is"
+msgid_plural "{count} .age files were restored as they are"
+msgstr[0] "{count} fichier .age a été restauré tel quel"
+msgstr[1] "{count} fichiers .age ont été restaurés tels quels"
 
-#: cli/language.py
-msgid "{count} catalogue(s) need attention"
-msgstr "{count} catalogue(s) demandent de l'attention"
+#: cli/locale_words.py
+msgid "{count} catalogue needs attention"
+msgid_plural "{count} catalogues need attention"
+msgstr[0] "{count} catalogue demande attention"
+msgstr[1] "{count} catalogues demandent attention"
 
-#: modules/wiki/module.py
-msgid "{count} change(s) written to {path}"
-msgstr "{count} changement(s) écrit(s) dans {path}"
+#: modules/wiki/counts.py
+msgid "{count} change written to {path}"
+msgid_plural "{count} changes written to {path}"
+msgstr[0] "{count} modification écrite dans {path}"
+msgstr[1] "{count} modifications écrites dans {path}"
 
 #: cli/commands.py
 msgid "{count} configuration findings need attention"
 msgstr "{count} constats de configuration demandent de l'attention"
 
-#: modules/backup_engine/restore.py
-msgid "{count} file(s) restored into {target}"
-msgstr "{count} fichier(s) restauré(s) dans {target}"
+#: modules/backup_engine/counts.py
+msgid "{count} file copied"
+msgid_plural "{count} files copied"
+msgstr[0] "{count} fichier copié"
+msgstr[1] "{count} fichiers copiés"
 
-#: modules/wiki/module.py
-msgid "{count} file(s) unchanged"
-msgstr "{count} fichier(s) inchangé(s)"
+#: modules/backup_engine/restore.py
+msgid "{count} file restored into {target}"
+msgid_plural "{count} files restored into {target}"
+msgstr[0] "{count} fichier restauré dans {target}"
+msgstr[1] "{count} fichiers restaurés dans {target}"
+
+#: modules/wiki/counts.py
+msgid "{count} file unchanged"
+msgid_plural "{count} files unchanged"
+msgstr[0] "{count} fichier inchangé"
+msgstr[1] "{count} fichiers inchangés"
+
+#: modules/backup_engine/counts.py
+msgid "{count} file would be copied"
+msgid_plural "{count} files would be copied"
+msgstr[0] "{count} fichier serait copié"
+msgstr[1] "{count} fichiers seraient copiés"
 
 #: modules/job_queue/commands.py
-msgid "{count} finished task(s) removed"
-msgstr "{count} tâche(s) terminée(s) supprimée(s)"
+msgid "{count} finished task removed"
+msgid_plural "{count} finished tasks removed"
+msgstr[0] "{count} tâche terminée supprimée"
+msgstr[1] "{count} tâches terminées supprimées"
 
 #: cli/reset.py
-msgid "{count} item(s), {size} bytes; run kdx reset --apply to delete them"
-msgstr "{count} élément(s), {size} octets ; supprimez-les avec kdx reset --apply"
+msgid "{count} item, {size} bytes; run kdx reset --apply to delete it"
+msgid_plural "{count} items, {size} bytes; run kdx reset --apply to delete them"
+msgstr[0] "{count} élément, {size} octets ; kdx reset --apply le supprime"
+msgstr[1] "{count} éléments, {size} octets ; kdx reset --apply les supprime"
 
-#: cli/language.py
-msgid "{count} obsolete translation(s) removed"
-msgstr "{count} traduction(s) obsolète(s) supprimée(s)"
+#: cli/locale_words.py
+msgid "{count} obsolete translation removed"
+msgid_plural "{count} obsolete translations removed"
+msgstr[0] "{count} traduction obsolète supprimée"
+msgstr[1] "{count} traductions obsolètes supprimées"
+
+#: modules/web_console/themes.py
+msgid "{count} pair below {level}"
+msgid_plural "{count} pairs below {level}"
+msgstr[0] "{count} paire sous {level}"
+msgstr[1] "{count} paires sous {level}"
 
 #: modules/metrics/module.py
 msgid "{count} samples from {source}"
 msgstr "{count} échantillons de {source}"
 
 #: cli/secrets.py
-msgid "{count} secret(s) back in clear text"
-msgstr "{count} secret(s) de nouveau en clair"
+msgid "{count} secret back in clear text"
+msgid_plural "{count} secrets back in clear text"
+msgstr[0] "{count} secret de nouveau en clair"
+msgstr[1] "{count} secrets de nouveau en clair"
 
 #: cli/secrets.py
-msgid "{count} secret(s) sealed"
-msgstr "{count} secret(s) scellé(s)"
+msgid "{count} secret sealed"
+msgid_plural "{count} secrets sealed"
+msgstr[0] "{count} secret scellé"
+msgstr[1] "{count} secrets scellés"
 
-#: cli/language.py
-msgid "{count} string(s) left for {locale}"
-msgstr "il reste {count} textes pour {locale}"
+#: cli/locale_words.py
+msgid "{count} string left for {locale}"
+msgid_plural "{count} strings left for {locale}"
+msgstr[0] "il reste {count} chaîne pour {locale}"
+msgstr[1] "il reste {count} chaînes pour {locale}"
 
 #: cli/language.py
 msgid "{count} strings written to {path}"
@@ -4630,13 +4817,21 @@ msgstr "{count} textes écrits dans {path}"
 msgid "{count} tools for the {role} role"
 msgstr "{count} outils pour le rôle {role}"
 
-#: cli/language.py
-msgid "{count} translation(s) accepted for {locale}"
-msgstr "{count} traduction(s) acceptée(s) pour {locale}"
+#: cli/locale_words.py
+msgid "{count} translation accepted for {locale}"
+msgid_plural "{count} translations accepted for {locale}"
+msgstr[0] "{count} traduction acceptée pour {locale}"
+msgstr[1] "{count} traductions acceptées pour {locale}"
 
 #: cli/txn.py
 msgid "{count} unfinished; run: kdx txn recover"
 msgstr "{count} inachevée(s) ; exécutez : kdx txn recover"
+
+#: modules/web_console/themes.py
+msgid "{count} value written by hand stays the same in every theme; use var(--kdx-...)"
+msgid_plural "{count} values written by hand stay the same in every theme; use var(--kdx-...)"
+msgstr[0] "{count} valeur écrite à la main reste la même dans tous les thèmes ; utilisez var(--kdx-...)"
+msgstr[1] "{count} valeurs écrites à la main restent les mêmes dans tous les thèmes ; utilisez var(--kdx-...)"
 
 #: cli/module_create.py
 msgid "{directory} already holds a module"
@@ -4678,6 +4873,42 @@ msgstr "{job_id} {state} après {seconds}s"
 msgid "{key} changed on the daemon"
 msgstr "{key} modifié sur le daemon"
 
+#: config/editor.py
+msgid "{key} is a secret; it is never written by the settings editor"
+msgstr "{key} est un secret ; l'éditeur de réglages ne l'écrit jamais"
+
+#: config/editor.py
+msgid "{key} is both set and unset in one change"
+msgstr "{key} est à la fois défini et retiré dans la même modification"
+
+#: config/editor.py
+msgid "{key} is not a key the chassis or a loaded module declares"
+msgstr "{key} n'est pas une clé déclarée par le châssis ou un module chargé"
+
+#: config/editor.py
+msgid "{key} is not a valid list: {reason}"
+msgstr "{key} n'est pas une liste valide : {reason}"
+
+#: config/editor.py
+msgid "{key} is not valid YAML: {reason}"
+msgstr "{key} n'est pas du YAML valide : {reason}"
+
+#: config/editor.py
+msgid "{key} must be a list"
+msgstr "{key} doit être une liste"
+
+#: config/schema.py
+msgid "{key} must be at least {limit}, got {value}"
+msgstr "{key} doit être au moins {limit}, reçu {value}"
+
+#: config/schema.py
+msgid "{key} must be at most {limit}, got {value}"
+msgstr "{key} doit être au plus {limit}, reçu {value}"
+
+#: config/schema.py
+msgid "{key} must be one of {choices}, got {value}"
+msgstr "{key} doit être l'un de {choices}, reçu {value}"
+
 #: cli/config_edit.py
 msgid "{key} was not set here"
 msgstr "{key} n'était pas défini ici"
@@ -4714,6 +4945,10 @@ msgstr "{name} ajouté(e) comme {role} ; peut se connecter avec le mot de passe"
 msgid "{name} backed up to {path}"
 msgstr "{name} sauvegardée dans {path}"
 
+#: cli/project_name.py
+msgid "{name} collides with the chassis, Python or a package it needs"
+msgstr "{name} entre en conflit avec le châssis, Python ou un paquet requis"
+
 #: cli/limiter.py
 msgid "{name} cooldown ended"
 msgstr "refroidissement de {name} terminé"
@@ -4722,6 +4957,14 @@ msgstr "refroidissement de {name} terminé"
 msgid "{name} cooling down until {when}"
 msgstr "{name} en refroidissement jusqu'à {when}"
 
+#: cli/scaffold.py
+msgid "{name} is a word of Python itself; nothing could import it"
+msgstr "{name} est un mot de Python lui-même ; rien ne pourrait l'importer"
+
+#: cli/scaffold.py
+msgid "{name} is already taken by the core (a built-in module or a command)"
+msgstr "{name} est déjà pris par le noyau (un module intégré ou une commande)"
+
 #: cli/service_name.py
 msgid "{name} is no service name: use a-z, 0-9 and '-' (1-64)"
 msgstr "{name} n'est pas un nom de service : utilisez a-z, 0-9 et '-' (1-64)"
@@ -4729,6 +4972,14 @@ msgstr "{name} n'est pas un nom de service : utilisez a-z, 0-9 et '-' (1-64)"
 #: cli/systemd_unit.py
 msgid "{name} is not a systemd unit name"
 msgstr "{name} n'est pas un nom d'unité systemd"
+
+#: cli/project_name.py
+msgid "{name} is not a usable project name"
+msgstr "{name} ne convient pas comme nom de projet"
+
+#: cli/scaffold.py
+msgid "{name} is not a valid module name"
+msgstr "{name} n'est pas un nom de module valide"
 
 #: cli/service_others.py
 msgid "{name} is not registered; nothing was changed"
@@ -4786,17 +5037,13 @@ msgstr "{note} aucune disposition enregistrée ; le shell utilise celle par déf
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr "{note} la couleur d'accent est peu visible sur : {themes} (3:1 requis)."
 
-#: modules/web_console/themes.py
-msgid "{n} pair(s) below {level}"
-msgstr "{n} paire(s) sous {level}"
-
-#: modules/web_console/themes.py
-msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
-msgstr "les valeurs écrites à la main restent identiques dans chaque thème ({n}) ; utilisez var(--kdx-...)"
-
 #: cli/secrets_rename.py
 msgid "{old} is now {new}, still sealed"
 msgstr "{old} est maintenant {new}, toujours scellé"
+
+#: cli/init_project.py
+msgid "{one} contradicts {other}"
+msgstr "{one} contredit {other}"
 
 #: cli/language.py
 msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"
@@ -4806,9 +5053,25 @@ msgstr "{origin} l'emporte toujours sur kdx.local.yml ; la nouvelle valeur s'app
 msgid "{path} already exists"
 msgstr "{path} existe déjà"
 
+#: cli/scaffold.py
+msgid "{path} already holds a module"
+msgstr "{path} contient déjà un module"
+
+#: cli/init_project.py
+msgid "{path} already holds files ({names})"
+msgstr "{path} contient déjà des fichiers ({names})"
+
+#: cli/scaffold.py
+msgid "{path} cannot be made: {reason}"
+msgstr "{path} ne peut pas être créé : {reason}"
+
 #: cli/language.py
 msgid "{path} cannot be read as JSON: {reason}"
 msgstr "{path} n'est pas lisible comme JSON : {reason}"
+
+#: config/editor.py
+msgid "{path} cannot be read, so it was left alone: {reason}"
+msgstr "{path} est illisible, il est donc resté intact : {reason}"
 
 #: cli/users_repair.py
 msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
@@ -4822,6 +5085,10 @@ msgstr "{path} n'a pas pu être écrit : {reason}"
 msgid "{path} created"
 msgstr "{path} créé"
 
+#: modules/backup_engine/restore.py
+msgid "{path} did not finish ({marker})"
+msgstr "{path} n'est pas terminée ({marker})"
+
 #: cli/language.py
 msgid "{path} does not exist; run kdx locale extract"
 msgstr "{path} n'existe pas ; lancez kdx locale extract"
@@ -4830,9 +5097,33 @@ msgstr "{path} n'existe pas ; lancez kdx locale extract"
 msgid "{path} holds a control character"
 msgstr "{path} contient un caractère de contrôle"
 
+#: cli/init_project.py
+msgid "{path} is a file"
+msgstr "{path} est un fichier"
+
+#: modules/backup_engine/restore.py
+msgid "{path} is inside the copy"
+msgstr "{path} se trouve dans la copie"
+
+#: config/editor.py
+msgid "{path} is not YAML, so the editor leaves it alone"
+msgstr "{path} n'est pas du YAML, l'éditeur n'y touche donc pas"
+
+#: modules/backup_engine/restore.py
+msgid "{path} is not a backup copy folder"
+msgstr "{path} n'est pas le dossier d'une sauvegarde"
+
 #: cli/language.py
 msgid "{path} is not a directory"
 msgstr "{path} n'est pas un répertoire"
+
+#: modules/backup_engine/restore.py
+msgid "{path} is not a folder"
+msgstr "{path} n'est pas un dossier"
+
+#: modules/backup_engine/restore.py
+msgid "{path} is not empty"
+msgstr "{path} n'est pas vide"
 
 #: cli/language.py
 msgid "{path} is out of date; run kdx locale extract"
@@ -4845,6 +5136,10 @@ msgstr "{path} est à jour"
 #: cli/language.py
 msgid "{path} must hold a JSON object"
 msgstr "{path} doit contenir un objet JSON"
+
+#: config/editor.py
+msgid "{path} must hold a mapping at the top level"
+msgstr "{path} doit contenir une table de clés au premier niveau"
 
 #: modules/wiki/module.py
 msgid "{path} not found"
@@ -4935,6 +5230,9 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 #~ msgid "Comma list to show again (or 'all')."
 #~ msgstr "Liste de panneaux séparés par des virgules à réafficher (ou 'all')."
 
+#~ msgid "Delete {count} item(s) ({size} bytes)?"
+#~ msgstr "Supprimer {count} élément(s) ({size} octets) ?"
+
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "niveau d'interface : none | static | react [none] ; voir 'kdx ui guide'"
 
@@ -4967,6 +5265,9 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 
 #~ msgid "browser:  open http://HOST:18123/ui/ and paste the token"
 #~ msgstr "navigateur :  ouvrez http://HOST:18123/ui/ et collez le jeton"
+
+#~ msgid "cancelled after {copied} file(s); the partial copy stays at {target}"
+#~ msgstr "annulé après {copied} fichier(s) ; la copie partielle reste dans {target}"
 
 #~ msgid "changed"
 #~ msgstr "modifié"
@@ -5007,8 +5308,53 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 #~ msgid "reloads"
 #~ msgstr "rechargements"
 
-#~ msgid "{path} cannot be read, so it was left alone: {reason}"
-#~ msgstr "{path} n'est pas lisible, il a donc été laissé intact : {reason}"
+#~ msgid "removed {count} item(s), freed {size} bytes"
+#~ msgstr "{count} élément(s) supprimé(s), {size} octets libérés"
+
+#~ msgid "{copied}/{total} file(s), {size} so far"
+#~ msgstr "{copied}/{total} fichier(s), {size} jusqu'ici"
+
+#~ msgid "{count} .age file(s) were restored as they are"
+#~ msgstr "{count} fichier(s) .age ont été restaurés tels quels"
+
+#~ msgid "{count} catalogue(s) need attention"
+#~ msgstr "{count} catalogue(s) demandent de l'attention"
+
+#~ msgid "{count} change(s) written to {path}"
+#~ msgstr "{count} changement(s) écrit(s) dans {path}"
+
+#~ msgid "{count} file(s) restored into {target}"
+#~ msgstr "{count} fichier(s) restauré(s) dans {target}"
+
+#~ msgid "{count} file(s) unchanged"
+#~ msgstr "{count} fichier(s) inchangé(s)"
+
+#~ msgid "{count} finished task(s) removed"
+#~ msgstr "{count} tâche(s) terminée(s) supprimée(s)"
+
+#~ msgid "{count} item(s), {size} bytes; run kdx reset --apply to delete them"
+#~ msgstr "{count} élément(s), {size} octets ; supprimez-les avec kdx reset --apply"
+
+#~ msgid "{count} obsolete translation(s) removed"
+#~ msgstr "{count} traduction(s) obsolète(s) supprimée(s)"
+
+#~ msgid "{count} secret(s) back in clear text"
+#~ msgstr "{count} secret(s) de nouveau en clair"
+
+#~ msgid "{count} secret(s) sealed"
+#~ msgstr "{count} secret(s) scellé(s)"
+
+#~ msgid "{count} string(s) left for {locale}"
+#~ msgstr "il reste {count} textes pour {locale}"
+
+#~ msgid "{count} translation(s) accepted for {locale}"
+#~ msgstr "{count} traduction(s) acceptée(s) pour {locale}"
+
+#~ msgid "{n} pair(s) below {level}"
+#~ msgstr "{n} paire(s) sous {level}"
+
+#~ msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
+#~ msgstr "les valeurs écrites à la main restent identiques dans chaque thème ({n}) ; utilisez var(--kdx-...)"
 
 #~ msgid "{slug} is not a page name: lower-case letters, digits, '-', '_', up to two folders"
 #~ msgstr "{slug} n'est pas un nom de page : minuscules, chiffres, '-', '_', au plus deux dossiers"

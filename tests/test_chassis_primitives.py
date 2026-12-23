@@ -170,6 +170,8 @@ def test_the_context_carries_the_project_durable_directory(project_root: Path) -
         assert chassis.context.durable_module_dir("ops").is_dir()
         assert (project_root / "data" / "modules" / "ops").is_dir()
         assert chassis.paths.locks_dir == project_root / "var" / "locks"
+        assert not chassis.paths.locks_dir.exists()  # nothing ran yet, so nothing was made
+        chassis.initialize()
         assert chassis.paths.locks_dir.is_dir()
         assert chassis.context.as_dict()["locks"] == {"names": []}
         assert chassis.context.as_dict()["scheduler"]["scheduled"] == 0

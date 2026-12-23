@@ -56,12 +56,13 @@ jobs:
         python: ["3.11", "3.12", "3.13"]
     steps: &chassis_steps
       - name: Check out the chassis
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Install uv and Python ${{ matrix.python }}
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
         with:
           python-version: ${{ matrix.python }}
           enable-cache: true
@@ -108,15 +109,16 @@ jobs:
             echo "::error::[win mypy] ${first:-mypy exited with status $status}"
           fi
           head -60 build/mypy-raw.txt
-          git config --global --add safe.directory "$PWD" || true
-          git config user.name kdx-ci
-          git config user.email ci@example.com
-          { printf 'windows mypy exit %s for %s\n\n' "$status" "$GITHUB_SHA"; head -200 build/mypy-raw.txt; } > build/windows-mypy.txt
-          git add -f build/windows-mypy.txt
-          git commit -qm "windows mypy diagnostics for $GITHUB_SHA" || true
-          git push -f origin "HEAD:refs/heads/ci/windows-mypy" || echo "::warning::[win mypy] diagnostics branch push failed"
           exit "$status"
-          fi
+
+      - name: Keep the Windows type check output
+        if: failure() && runner.os == 'Windows'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-mypy-${{ matrix.python }}
+          path: build/mypy-raw.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Test the chassis (Windows)
         if: runner.os == 'Windows'
@@ -165,10 +167,6 @@ jobs:
     name: portability (${{ matrix.os }} / Python ${{ matrix.python }})
     needs: [prepare]
     continue-on-error: true
-    # A failing Windows check publishes its first diagnostics line as a git note,
-    # which is readable over SSH without a signed-in browser.
-    permissions:
-      contents: write
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -198,10 +196,86 @@ jobs:
           - python:3.13-slim
     steps:
       - name: Check out the chassis
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Run the checks inside the image
         run: docker run --rm -v "$PWD:/src:ro" "${{ matrix.image }}" sh /src/scripts/distro-check.sh
+
+  # The oldest versions pyproject.toml allows: a floor nobody installs is a promise nobody checked.
+  # Only the direct runtime dependencies go down; the tools stay at the locked versions.
+  lowest:
+    name: lowest allowed dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the chassis
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install the lowest versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv sync --extra dev --frozen
+          mkdir -p build
+          uv pip compile pyproject.toml --resolution lowest-direct -o build/lowest.txt
+          uv pip install -r build/lowest.txt
+          uv pip list
+
+      - name: Test the chassis
+        run: uv run --no-sync pytest -q --no-cov --tb=short
+
+  # The vue and react apps are files a new project gets: seed one of each and run its own scripts.
+  web:
+    name: web template (${{ matrix.tier }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [vue, react]
+    steps:
+      - name: Check out the chassis
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Install node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Seed a project with the ${{ matrix.tier }} app
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv sync --extra dev --frozen
+          uv run kdx init web_probe --path build/web_probe --ui ${{ matrix.tier }} --pm npm --yes --no-log-file
+
+      - name: Type-check, test and build the app
+        shell: bash
+        working-directory: build/web_probe/web
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm run typecheck
+          npm test
+          npm run build
 
   package:
     name: package audit
@@ -209,16 +283,29 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out the chassis
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
         with:
           python-version: "3.13"
           enable-cache: true
 
       - name: Sync dependencies
         run: uv sync --extra dev --frozen
+
+      - name: The tag is the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(uv run python -c 'from kdx_core.version import __version__; print(__version__)')"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not name the version ${version}"
+            exit 1
+          fi
 
       - name: Build wheel and sdist
         run: uv build --out-dir dist
@@ -290,6 +377,16 @@ jobs:
             --find-links dist /tmp/kdx-audit-seed
           /tmp/kdx-audit-project/bin/audit-probe version --no-log-file
 
+      # The files checked above are the ones the release and the index get; nothing builds again.
+      - name: Hand the checked build to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-${{ github.ref_name }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     name: release artifacts
     needs: [check, package]
@@ -300,29 +397,16 @@ jobs:
       contents: write
     steps:
       - name: Check out the tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.13"
-          enable-cache: true
-
-      - name: Build wheel and sdist
-        shell: bash
-        run: |
-          set -euo pipefail
-          uv build --out-dir dist
-          ls -1 dist
-
-      - name: Keep the build even if publishing fails
-        uses: actions/upload-artifact@v4
+      - name: Take the build the package audit checked
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: dist-${{ github.ref_name }}
           path: dist/
-          retention-days: 30
 
       - name: Publish the GitHub Release
         env:
@@ -370,8 +454,8 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - name: Take the build of the release job
-        uses: actions/download-artifact@v4
+      - name: Take the build the package audit checked
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: dist-${{ github.ref_name }}
           path: dist/

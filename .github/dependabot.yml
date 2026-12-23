@@ -1,0 +1,11 @@
+# The actions of the workflow are pinned to commits, because a tag can be moved. This proposes the
+# new commit when an action has a release; a person reads it and merges.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

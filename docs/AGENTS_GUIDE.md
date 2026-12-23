@@ -521,7 +521,11 @@ owner = "kdx"
 | `priority` | int | `100` | negative raises a manifest error |
 | `depends_on` | list[str] | `[]` | a module that names an unknown, failed or cyclic one is not started (`failed`, an error in `kdx doctor`) |
 | `requires_core` | specifier | none | unmet gate records "needs core ..." and skips |
+| `owner`, `tags` | str, list[str] | none | for people; nothing reads them |
 | `[metadata]` | table | `{}` | free-form; never validated, never required |
+
+`kdx doctor` names any other key of `[module]`: a warning when it looks like a misspelled one
+(`depend_on`), else a note that data of your own belongs in `[metadata]`.
 
 - No manifest is legal: discovery falls back to the directory name and `MODULE`.
 - A manifest that fails to parse, a package that fails to import, and a class that
@@ -838,7 +842,8 @@ with `request_locale(context, request, domain)` from `kdx_core.kernel`: `?locale
 request's `Accept-Language` matched against the locales of *domain* (the shell sends the person's
 page language on every call), else a `core.locale` that someone set (the default for people who
 chose nothing), else the chassis language;
-`translate(message, domain, locale, context)` answers in it (the source text when missing).
+`translate(message, domain, locale, context)` answers in it (the source text when missing). In a
+command, `ntr(one, many, n)` counts and `said()` marks the text of an error: docs/TRANSLATING.md.
 Called outside the shell's `api()` (`fetch`, `curl`), a module route gets the caller's own
 browser `Accept-Language` before `core.locale`; the page routes put `core.locale` above the raw
 header.
@@ -1271,7 +1276,9 @@ recovery steps. A module gets all of it by following these rules:
 - Browsers cannot drive the daemon: a request whose `Origin` is not the daemon's own, or
   (on a loopback bind) whose `Host` is not a loopback name, is refused with `403`. This
   stops cross-site POSTs and DNS rebinding; the CLI, curl, and a page the daemon serves
-  itself are unaffected. An empty token matches nothing. On a LAN bind, list the names
+  itself are unaffected. A daemon that knows it is reached over `https` (its own TLS, a trusted
+  proxy, `core.ui.public_url`) also refuses an `http` page of the same name, and a write that a
+  browser marks `Sec-Fetch-Site: cross-site` without an `Origin`. An empty token matches nothing. On a LAN bind, list the names
   clients dial in `core.ipc.allowed_hosts` and any other `Host` is refused as well; every
   response carries `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff` and
   `Referrer-Policy: no-referrer` unless the handler set its own.
@@ -1394,7 +1401,8 @@ uv run kdx status       # live report from a running daemon over the control pla
   CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf or Cline rule files.
 - **Do** declare a secret whose key name does not say so with `ConfigField(secret=True)`.
 - **Do** record measurements through `context.metrics` (Prometheus names, bounded labels);
-  an optional `mcp_resources()` hook returning `McpResource` items offers documents to agents.
+  an optional `mcp_resources()` hook returning `McpResource` items offers documents to agents
+  (`role=`, default `viewer`: the least role that may list and read one).
 - **Do** keep project knowledge in the wiki (`kdx wiki`), and turn a gap in the core into a
   proposal (`kdx proposal new`, MCP `kdx_proposal_draft`); only the owner sends it.
 
@@ -1627,6 +1635,9 @@ task = queue.submit("render", {"id": 7}, max_attempts=3)
   `core.process.finished`. `log_level="debug"` moves the start, output and finish lines to that
   level, for a command polled every few seconds; a failure is still logged as a warning (both
   `run_process` and `run_json` take it). `check=True` raises `ProcessError` carrying the result.
+  A child that exits by itself may leave a process of its own running (a tool that starts a
+  service); `end_whole_group=True` (`run_process` and `run_json`) ends that too, politely first.
+  A process that took a session of its own (`setsid`, a real daemon) is out of reach.
   A line longer than 64 KiB (`MAX_LINE_CHARS`; a child that never prints a newline) is cut in
   the log and in the result's tail, with the number of characters left out; `tail_lines=None`
   keeps whole lines for output that is parsed, and only its log line is cut.

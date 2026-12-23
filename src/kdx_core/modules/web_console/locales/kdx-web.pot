@@ -2322,3 +2322,6 @@ msgstr ""
 
 msgid "Next or previous item where texts are read"
 msgstr ""
+
+msgid "no answer, trying again"
+msgstr ""

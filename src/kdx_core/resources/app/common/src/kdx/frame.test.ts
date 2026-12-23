@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 
-import { declaredAreas, menusOf, readRoute } from "./frame";
+import { declaredAreas, menusOf, readRoute, writeRoute } from "./frame";
 import type { Area } from "./frame";
 import type { Frame, ModuleSpec } from "./types";
 
@@ -47,4 +47,18 @@ test("one menu or a row of areas shows a few items as chips and a long list as a
 test("a wall display has no menu; on a phone it gets the row of areas back", () => {
   expect(menusOf(area(3), { side_list: "always" }, frame("none"))).toEqual({ kind: "none", items: "" });
   expect(menusOf(area(3), {}, frame("none"), true)).toEqual({ kind: "one", items: "chips" });
+});
+
+test("a screen the person opened is a step for Back, the start is none", () => {
+  window.history.replaceState(null, "", "/app/?x=1");
+  const before = window.history.length;
+  writeRoute("home", "overview", false);
+  expect(window.location.hash).toBe("#/home/overview");
+  expect(window.history.length).toBe(before);
+  writeRoute("demo", "one");
+  writeRoute("demo", "one");
+  expect(window.history.length).toBe(before + 1);
+  writeRoute("demo", "two", false); // the app corrects the address by itself
+  expect(window.history.length).toBe(before + 1);
+  expect(window.location.search + window.location.hash).toBe("?x=1#/demo/two");
 });

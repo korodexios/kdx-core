@@ -2,7 +2,9 @@
 
 A string is translatable when it is user-facing text the chassis writes itself:
 
-- ``translate("...")`` and ``_t(request, "...")`` calls;
+- ``translate("...")`` and ``_t(request, "...")`` calls, and ``said("...")``, the text of an error
+  that is shown translated on stdout;
+- both sentences of ``translate_plural("...", "...", n)`` and ``ntr("...", "...", n)``;
 - ``help="..."`` of ``CliCommand`` and ``CliArgument``;
 - section titles, key labels, and table headers handed to ``print_section``,
   ``print_key_values``, and ``print_table``;
@@ -19,12 +21,14 @@ from __future__ import annotations
 
 import ast
 import tomllib
-from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Final
 
 from .i18n import CORE_DOMAIN, PoEntry, parse_po, placeholders
+from .plurals import filled, forms
+from .po_write import answer_strings, entry_lines, header_lines, refusal
 
 PLACEHOLDER_VALUES: Final[tuple[str, ...]] = (
     "(empty)",
@@ -67,7 +71,8 @@ CORE_WORDS: Final[tuple[str, ...]] = (*FIXED_WORDS, *PLACEHOLDER_VALUES[1:], *DA
 """What the chassis' own catalogue adds: report placeholders and data labels."""
 """Words the renderer prints by itself for booleans and empty collections."""
 
-_TRANSLATE_CALLS: Final[frozenset[str]] = frozenset({"translate", "_t", "tr", "N_"})
+_TRANSLATE_CALLS: Final[frozenset[str]] = frozenset({"translate", "_t", "tr", "N_", "said"})
+_PLURAL_CALLS: Final[frozenset[str]] = frozenset({"translate_plural", "ntr"})
 _MESSAGE_CALLS: Final[frozenset[str]] = frozenset({"write_line", "write_status"})
 _HELP_OWNERS: Final[frozenset[str]] = frozenset({"CliCommand", "CliArgument"})
 _UX_CALLS: Final[frozenset[str]] = frozenset({"status", "note", "error", "heading", "confirm"})
@@ -80,6 +85,15 @@ class Found:
 
     message: str
     where: str
+    plural: str = ""
+
+
+class Messages(dict[str, str]):
+    """``{message: first file seen in}``; ``plurals`` holds the plural of a counted sentence."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.plurals: dict[str, str] = {}
 
 
 def _name(node: ast.expr) -> str:
@@ -116,7 +130,7 @@ def _first_strings(call: ast.Call) -> Iterator[ast.expr]:
     args = call.args
     if name in _TRANSLATE_CALLS:
         yield from (args[1:2] if name == "_t" else args[:1])
-    elif name == "print_section" or name in _MESSAGE_CALLS:
+    elif name == "print_section" or name in _MESSAGE_CALLS or name in _PLURAL_CALLS:
         yield from args[:1]
     elif name == "print_key_values":
         for arg in args[:1]:
@@ -160,14 +174,14 @@ def scan_source(source: str, label: str) -> list[Found]:
             else:
                 message = _text(expr)
             if message and not message.isspace():
-                found.append(Found(message, f"{label}:{getattr(expr, 'lineno', node.lineno)}"))
+                plural = _text(node.args[1]) if name in _PLURAL_CALLS and node.args[1:] else ""
+                where = f"{label}:{getattr(expr, 'lineno', node.lineno)}"
+                found.append(Found(message, where, plural))
     found.sort(key=lambda item: (item.where.rpartition(":")[0], int(item.where.rpartition(":")[2])))
     return found
 
 
-def scan_tree(
-    root: Path, extra: Iterable[str] | None = None, *, domain: str = ""
-) -> dict[str, str]:
+def scan_tree(root: Path, extra: Iterable[str] | None = None, *, domain: str = "") -> Messages:
     """Return {message: first file seen in} for every ``.py`` file below *root*.
 
     *extra* defaults to the words every catalogue carries, plus, for the chassis' own
@@ -175,7 +189,7 @@ def scan_tree(
     """
     if extra is None:
         extra = CORE_WORDS if domain == CORE_DOMAIN else FIXED_WORDS
-    messages: dict[str, str] = {}
+    messages = Messages()
     for path in sorted(root.rglob("*.py")):
         if "__pycache__" in path.parts:
             continue
@@ -186,6 +200,8 @@ def scan_tree(
             continue
         for item in found:
             messages.setdefault(item.message, label)  # file only: a moved line is no diff
+            if item.plural:
+                messages.plurals.setdefault(item.message, item.plural)
     for path in sorted(root.rglob("kdx_module.toml")):
         label = path.relative_to(root).as_posix()
         for message in scan_ui_table(path, domain or CORE_DOMAIN):
@@ -225,11 +241,6 @@ def scan_ui_table(path: Path, domain: str) -> list[str]:
     return found
 
 
-def _quote(text: str) -> str:
-    escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
-    return f'"{escaped}"'
-
-
 def render_pot(domain: str, messages: dict[str, str]) -> str:
     """Return the template text for *messages*, sorted so a diff stays small."""
     lines = [
@@ -240,8 +251,10 @@ def render_pot(domain: str, messages: dict[str, str]) -> str:
         '"Content-Type: text/plain; charset=UTF-8\\n"',
         "",
     ]
+    plurals = messages.plurals if isinstance(messages, Messages) else {}
     for message in sorted(messages):
-        lines += [f"#: {messages[message]}", f"msgid {_quote(message)}", 'msgstr ""', ""]
+        source = PoEntry(message, "", plural=plurals.get(message, ""))
+        lines += [f"#: {messages[message]}", *entry_lines(source, (), 2)]
     return "\n".join(lines)
 
 
@@ -252,13 +265,17 @@ class TodoItem:
     msgid: str
     where: str
     placeholders: tuple[str, ...]
-    current: str
+    current: str | list[str]
     fuzzy: bool
+    plural: str = ""
+    forms: int = 0
 
     def as_dict(self) -> dict[str, object]:
         """Return a JSON-friendly view."""
+        counted = {"plural": self.plural, "forms": self.forms} if self.plural else {}
         return {
             "msgid": self.msgid,
+            **counted,
             "where": self.where,
             "placeholders": list(self.placeholders),
             "current": self.current,
@@ -268,35 +285,27 @@ class TodoItem:
 
 def new_po(domain: str, locale: str, template: str) -> str:
     """Return an empty translation of *domain* for *locale*, built from the *template*."""
-    lines = template.splitlines()
-    header = '"Content-Type: text/plain; charset=UTF-8\n"'
-    out: list[str] = []
-    for line in lines:
-        if line.startswith("# Translatable strings"):
-            line = f"# Translation of the {domain} domain into {locale}."
-        elif line.startswith("# Copy to"):
-            continue
-        elif line == header:
-            out.append(f'"Language: {locale}\n"')
-        out.append(line)
-    return "\n".join(out).rstrip("\n") + "\n"
+    return compose_po(domain, locale, template, "", {})[0]
 
 
-def todo_items(template: str, translation: str) -> list[TodoItem]:
+def todo_items(template: str, translation: str, locale: str = "") -> list[TodoItem]:
     """Return the template strings *translation* has not translated (or left fuzzy)."""
     have = {entry.msgid: entry for entry in parse_po(translation)}
     items: list[TodoItem] = []
     for entry in parse_po(template):
         done = have.get(entry.msgid)
-        if done is not None and done.translated:
+        if done is not None and not done.fuzzy and filled(entry, done, locale):
             continue
+        now = done if done is not None else entry
         items.append(
             TodoItem(
                 msgid=entry.msgid,
                 where=entry.where,
-                placeholders=tuple(sorted(placeholders(entry.msgid))),
-                current=done.msgstr if done is not None else "",
+                placeholders=tuple(sorted(placeholders(entry.plural or entry.msgid))),
+                current=list(now.forms) if entry.plural else now.msgstr,
                 fuzzy=bool(done and done.fuzzy),
+                plural=entry.plural,
+                forms=forms(locale) if entry.plural else 0,
             )
         )
     return items
@@ -307,8 +316,8 @@ def compose_po(
     locale: str,
     template: str,
     translation: str,
-    updates: dict[str, str],
-) -> tuple[str, dict[str, str], dict[str, str]]:
+    updates: Mapping[str, object],
+) -> tuple[str, dict[str, object], dict[str, str]]:
     """Return (new text, applied, rejected-with-reason) after merging *updates*.
 
     The file is rebuilt in template order with ``msgmerge`` semantics: a string that is
@@ -316,58 +325,42 @@ def compose_po(
     left the template is kept as an obsolete ``#~`` entry (``kdx locale tidy`` prunes
     them, and the string coming back revives its translation); readers and
     ``kdx locale check`` ignore obsolete entries. An update is rejected when its string
-    is not in the template, is empty, or names different ``{fields}`` than its source.
+    is not in the template, is empty, or names different ``{fields}`` than its source; a
+    counted sentence takes a list with every form of the language.
     """
     wanted = {entry.msgid: entry for entry in parse_po(template)}
     have = {entry.msgid: entry for entry in parse_po(translation)}
-    old = parse_obsolete(translation)
+    old = {entry.msgid: entry for entry in _obsolete(translation)}
     for gone, earlier in old.items():
         if gone in wanted and gone not in have:
-            have[gone] = PoEntry(gone, earlier, True)  # revived: confirm it, keep it fuzzy
-    applied: dict[str, str] = {}
-    rejected: dict[str, str] = {}
-    for msgid, msgstr in updates.items():
-        if msgid not in wanted:
-            rejected[msgid] = "not in the template (run kdx locale extract)"
-        elif not str(msgstr).strip():
-            rejected[msgid] = "empty translation"
-        elif placeholders(str(msgstr)) != placeholders(msgid):
-            rejected[msgid] = "placeholders differ from the source"
-        else:
-            applied[msgid] = str(msgstr)
-    lines = [
-        f"# Translation of the {domain} domain into {locale}.",
-        'msgid ""',
-        'msgstr ""',
-        f'"Language: {locale}\n"',
-        '"Content-Type: text/plain; charset=UTF-8\n"',
-        "",
-    ]
+            have[gone] = replace(earlier, fuzzy=True)  # revived: confirm it
+    problems = {msgid: refusal(wanted.get(msgid), new, locale) for msgid, new in updates.items()}
+    rejected = {msgid: reason for msgid, reason in problems.items() if reason}
+    applied = {msgid: new for msgid, new in updates.items() if msgid not in rejected}
+    count, lines = forms(locale), header_lines(domain, locale)
     for msgid, entry in wanted.items():
-        previous = have.get(msgid)
-        text = applied.get(msgid)
-        if text is None:
-            text = previous.msgstr if previous is not None else ""
-        stale = msgid not in applied and previous is not None and previous.fuzzy
-        flag = ["#, fuzzy"] if stale else []
-        lines += [
-            f"#: {entry.where}",
-            *flag,
-            f"msgid {_quote(msgid)}",
-            f"msgstr {_quote(text)}",
-            "",
-        ]
-    kept = {**old, **{k: e.msgstr for k, e in have.items() if k not in wanted and e.msgstr}}
+        previous = have.get(msgid, entry)
+        if previous.plural != entry.plural:
+            previous = entry
+        fresh = msgid in applied
+        strings = answer_strings(applied[msgid]) if fresh else previous.strings
+        flag = ["#, fuzzy"] if previous.fuzzy and not fresh else []
+        lines += [f"#: {entry.where}", *flag, *entry_lines(entry, strings, count)]
+    kept = {msgid: entry for msgid, entry in {**old, **have}.items() if msgid not in wanted}
     for msgid in sorted(kept):
-        if msgid not in wanted and kept[msgid]:
-            lines += [f"#~ msgid {_quote(msgid)}", f"#~ msgstr {_quote(kept[msgid])}", ""]
+        if any(kept[msgid].strings):
+            lines += entry_lines(kept[msgid], kept[msgid].strings, count, "#~ ")
     return "\n".join(lines), applied, rejected
+
+
+def _obsolete(text: str) -> list[PoEntry]:
+    body = "\n".join(line[2:].lstrip() for line in text.splitlines() if line.startswith("#~"))
+    return [entry for entry in parse_po(body) if any(entry.strings)]
 
 
 def parse_obsolete(text: str) -> dict[str, str]:
     """Return {msgid: msgstr} for the obsolete (``#~``) entries of gettext *text*."""
-    body = "\n".join(line[2:].lstrip() for line in text.splitlines() if line.startswith("#~"))
-    return {entry.msgid: entry.msgstr for entry in parse_po(body) if entry.msgstr}
+    return {entry.msgid: entry.strings[0] for entry in _obsolete(text)}
 
 
 def tidy_po(text: str) -> tuple[str, int]:

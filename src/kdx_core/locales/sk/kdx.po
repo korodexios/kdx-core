@@ -1,10 +1,9 @@
 # Translation of the kdx domain into sk.
 msgid ""
 msgstr ""
-"Language: sk
-"
-"Content-Type: text/plain; charset=UTF-8
-"
+"Language: sk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
 #: cli/commands.py
 msgid "  [optional] {name}: needs {module} - {hint}"
@@ -93,6 +92,10 @@ msgstr "--payload nie je platný JSON: {error}"
 #: cli/remote.py
 msgid "--payload is not valid JSON: {exc}"
 msgstr "--payload nie je platný JSON: {exc}"
+
+#: cli/init_project.py
+msgid "--pm only applies to an app tier"
+msgstr "--pm platí len pre úroveň s aplikáciou"
 
 #: cli/service.py
 msgid "--print changed nothing"
@@ -515,8 +518,11 @@ msgid "Delete the vault when its master key is lost; set the secrets again after
 msgstr "Zmaže trezor, keď sa stratil jeho hlavný kľúč; tajomstvá potom nastavte znova."
 
 #: cli/reset.py
-msgid "Delete {count} item(s) ({size} bytes)?"
-msgstr "Zmazať {count} položiek ({size} bajtov)?"
+msgid "Delete {count} item ({size} bytes)?"
+msgid_plural "Delete {count} items ({size} bytes)?"
+msgstr[0] "Zmazať {count} položku ({size} bajtov)?"
+msgstr[1] "Zmazať {count} položky ({size} bajtov)?"
+msgstr[2] "Zmazať {count} položiek ({size} bajtov)?"
 
 #: modules/backup_engine/module.py
 msgid "Destination directory for copies."
@@ -2342,6 +2348,14 @@ msgstr "obmedzený token nespravuje ľudí"
 msgid "a module [ui] table or one static page is enough (less to build and maintain)"
 msgstr "stačí tabuľka [ui] modulu alebo jedna statická stránka (menej na build a údržbu)"
 
+#: cli/scaffold.py
+msgid "a module name has at most {count} characters"
+msgstr "názov modulu má najviac {count} znakov"
+
+#: cli/scaffold.py
+msgid "a module name is required"
+msgstr "chýba názov modulu"
+
 #: modules/web_console/users_screen.py
 msgid "a new person needs a password: they sign in with it"
 msgstr "nová osoba potrebuje heslo: prihlasuje sa ním"
@@ -2349,6 +2363,14 @@ msgstr "nová osoba potrebuje heslo: prihlasuje sa ním"
 #: modules/updates/module.py
 msgid "a newer version is available"
 msgstr "je dostupná novšia verzia"
+
+#: cli/project_name.py
+msgid "a project name has at most {count} characters"
+msgstr "názov projektu má najviac {count} znakov"
+
+#: cli/project_name.py
+msgid "a project name is required"
+msgstr "chýba názov projektu"
 
 #: cli/proposal.py
 msgid "a proposal needs a title"
@@ -2373,6 +2395,10 @@ msgstr "akcia"
 #: cli/commands.py
 msgid "active"
 msgstr "aktívny"
+
+#: cli/init_project.py
+msgid "add --ui react or --ui vue"
+msgstr "pridajte --ui react alebo --ui vue"
 
 #: cli/users_list.py
 msgid "add one with: kdx users add NAME --role operator"
@@ -2526,9 +2552,12 @@ msgstr "bajty"
 msgid "can"
 msgstr "môže"
 
-#: modules/backup_engine/module.py
-msgid "cancelled after {copied} file(s); the partial copy stays at {target}"
-msgstr "zrušené po {copied} súbore(och); čiastočná kópia ostáva v {target}"
+#: modules/backup_engine/counts.py
+msgid "cancelled after {count} file; the partial copy stays at {target}"
+msgid_plural "cancelled after {count} files; the partial copy stays at {target}"
+msgstr[0] "zrušené po {count} súbore; čiastočná kópia ostáva v {target}"
+msgstr[1] "zrušené po {count} súboroch; čiastočná kópia ostáva v {target}"
+msgstr[2] "zrušené po {count} súboroch; čiastočná kópia ostáva v {target}"
 
 #: modules/web_console/tier_commands.py
 msgid "cannot read {path}: {exc}"
@@ -2561,6 +2590,14 @@ msgstr "overiť: kdx service status   odstrániť: kdx service uninstall"
 #: cli/service.py
 msgid "check it: kdx service status --system"
 msgstr "overte to: kdx service status --system"
+
+#: cli/project_name.py
+msgid "choose one of: {choices}"
+msgstr "vyberte jedno z: {choices}"
+
+#: cli/project_name.py
+msgid "choose one of: {choices}; 'kdx ui guide' explains when to pick each"
+msgstr "vyberte jedno z: {choices}; 'kdx ui guide' vysvetľuje, kedy ktoré"
 
 #: cli/language.py
 msgid "chosen by"
@@ -2746,6 +2783,10 @@ msgstr "zariadenia v mojej sieti"
 msgid "did not restart: {names}"
 msgstr "nereštartovali sa: {names}"
 
+#: config/editor.py
+msgid "did you mean {keys}?"
+msgstr "mysleli ste {keys}?"
+
 #: cli/docs_sync.py
 msgid "differs from the core's, which may be your own edits"
 msgstr "líši sa od textu jadra, môžu to byť vaše vlastné úpravy"
@@ -2786,6 +2827,14 @@ msgstr "hotovo: rootless nástroj má teraz id, ktoré potrebuje"
 msgid "drifted"
 msgstr "odchýlené"
 
+#: cli/init_project.py
+msgid "drop --ecosystem, or pick a --ui tier other than 'none'"
+msgstr "vynechajte --ecosystem alebo vyberte inú úroveň --ui než 'none'"
+
+#: cli/init_project.py
+msgid "drop --ecosystem, or use --ecosystem fullstack"
+msgstr "vynechajte --ecosystem alebo použite --ecosystem fullstack"
+
 #: modules/wiki/module.py
 msgid "dry run: nothing was written"
 msgstr "skúšobný beh: nič sa nezapísalo"
@@ -2805,6 +2854,10 @@ msgstr "napr. '{\"defaults\": {\"job_queue.submit\": {\"kind\": \"demo\"}}}'."
 #: cli/init_command.py
 msgid "ecosystem"
 msgstr "ekosystém"
+
+#: config/editor.py
+msgid "edit it by hand, or use a kdx.local.yml"
+msgstr "upravte ho ručne alebo použite kdx.local.yml"
 
 #: modules/web_console/tier_commands.py
 msgid "embed protocol"
@@ -2941,6 +2994,10 @@ msgstr "nepresné"
 #: cli/limiter.py
 msgid "give --hours or --minutes"
 msgstr "zadajte --hours alebo --minutes"
+
+#: cli/init_project.py
+msgid "give --path a folder"
+msgstr "do --path zadajte priečinok"
 
 #: cli/remote.py
 msgid "give a value: kdx daemon config set KEY VALUE"
@@ -3250,6 +3307,18 @@ msgstr "názov"
 msgid "name a domain of this project with --domain; known: {known}"
 msgstr "zadajte doménu tohto projektu cez --domain; známe: {known}"
 
+#: modules/backup_engine/restore.py
+msgid "name a folder outside it"
+msgstr "zadajte priečinok mimo nej"
+
+#: config/editor.py
+msgid "name a key and a value"
+msgstr "zadajte kľúč a hodnotu"
+
+#: modules/backup_engine/restore.py
+msgid "name a new or empty folder"
+msgstr "zadajte nový alebo prázdny priečinok"
+
 #: modules/web_console/no_daemon.py
 msgid "name the project's folder: {command}; or start a daemon there with 'kdx run'"
 msgstr "zadajte priečinok projektu: {command}; alebo v ňom démona spustite cez 'kdx run'"
@@ -3494,6 +3563,10 @@ msgstr "pre {query} sa nič nenašlo"
 msgid "nothing is sealed, so there is nothing to move"
 msgstr "nič nie je zapečatené, nie je čo presunúť"
 
+#: config/editor.py
+msgid "nothing to change"
+msgstr "nie je čo zmeniť"
+
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
 msgstr "niet čo opravovať: rootless nástroj má id, ktoré potrebuje"
@@ -3626,9 +3699,25 @@ msgstr "ak chcete aj tak kopírovať, pridajte --force"
 msgid "pass --force to replace its files"
 msgstr "ak chcete nahradiť jeho súbory, pridajte --force"
 
+#: cli/scaffold.py
+msgid "pass --force to replace the files, or choose another name"
+msgstr "pridajte --force na nahradenie súborov alebo vyberte iný názov"
+
+#: cli/init_project.py
+msgid "pass --force to write into it anyway"
+msgstr "pridajte --force, ak doň chcete aj tak zapísať"
+
+#: modules/backup_engine/restore.py
+msgid "pass --key FILE or --phrase \"...\" (kdx backup key)"
+msgstr "zadajte --key FILE alebo --phrase \"...\" (kdx backup key)"
+
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
 msgstr "zadajte --token TOKEN alebo nastavte core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/init_project.py
+msgid "pass the name: kdx init my_service"
+msgstr "zadajte názov: kdx init my_service"
 
 #: cli/users.py
 msgid "password of {name} set; their other sessions ended"
@@ -3645,6 +3734,18 @@ msgstr "vzor"
 #: cli/txn.py
 msgid "phase"
 msgstr "fáza"
+
+#: cli/scaffold.py
+msgid "pick a writable folder with --path"
+msgstr "vyberte cez --path priečinok, do ktorého sa dá zapisovať"
+
+#: cli/scaffold.py
+msgid "pick another module name; 'kdx --help' lists the commands"
+msgstr "vyberte iný názov modulu; príkazy vypíše 'kdx --help'"
+
+#: cli/scaffold.py
+msgid "pick another name, for example 'sampler' or 'orders'"
+msgstr "vyberte iný názov, napríklad 'sampler' alebo 'orders'"
 
 #: cli/commands.py
 msgid "pid"
@@ -3717,6 +3818,10 @@ msgstr "publikované"
 #: cli/remote.py
 msgid "published {event}"
 msgstr "publikované {event}"
+
+#: config/editor.py
+msgid "put it in .env (KDX_... variable) instead"
+msgstr "dajte ho radšej do .env (premenná KDX_...)"
 
 #: cli/commands.py
 msgid "python"
@@ -3791,8 +3896,11 @@ msgid "reload_signals"
 msgstr "signály reloadu"
 
 #: cli/reset.py
-msgid "removed {count} item(s), freed {size} bytes"
-msgstr "odstránených {count} položiek, uvoľnených {size} bajtov"
+msgid "removed {count} item, freed {size} bytes"
+msgid_plural "removed {count} items, freed {size} bytes"
+msgstr[0] "odstránená {count} položka, uvoľnených {size} bajtov"
+msgstr[1] "odstránené {count} položky, uvoľnených {size} bajtov"
+msgstr[2] "odstránených {count} položiek, uvoľnených {size} bajtov"
 
 #: cli/commands.py
 msgid "requests served"
@@ -3813,6 +3921,10 @@ msgstr "reštartujte agenta, aby načítal server kdx"
 #: modules/module_admin/module.py
 msgid "restarted with it: {names}"
 msgstr "reštartované spolu s ním: {names}"
+
+#: modules/backup_engine/restore.py
+msgid "restore an older copy"
+msgstr "obnovte staršiu kópiu"
 
 #: cli/first_account_prompt.py
 msgid "role"
@@ -3889,6 +4001,10 @@ msgstr "sekúnd od posledného úderu"
 #: cli/commands.py
 msgid "security"
 msgstr "bezpečnosť"
+
+#: config/editor.py
+msgid "see 'kdx config schema' for every key that can be set"
+msgstr "všetky nastaviteľné kľúče ukáže 'kdx config schema'"
 
 #: cli/commands.py
 msgid "sensitive values are masked; pass --reveal to print them in clear"
@@ -4093,6 +4209,10 @@ msgstr "katalóg {name} patrí nainštalovanému balíku"
 #: cli/commands.py
 msgid "the chassis reads these files and never rewrites one"
 msgstr "šasi tieto súbory iba číta a žiadny neprepisuje"
+
+#: cli/scaffold.py
+msgid "the command {name} already exists"
+msgstr "príkaz {name} už existuje"
 
 #: modules/web_console/users_screen.py
 msgid "the console form sends this password; in a terminal use 'kdx users add NAME --password' or 'kdx users passwd NAME' (scripts: --password-stdin)"
@@ -4330,6 +4450,10 @@ msgstr "tieto čítajú AGENTS.md priamo: {names}"
 msgid "this application states no version, so none can be newer"
 msgstr "táto aplikácia neuvádza verziu, takže žiadna nemôže byť novšia"
 
+#: modules/backup_engine/restore.py
+msgid "this copy is encrypted"
+msgstr "táto kópia je zašifrovaná"
+
 #: cli/secrets.py
 msgid "this deletes {path}; add --confirm"
 msgstr "toto zmaže {path}; pridajte --confirm"
@@ -4430,6 +4554,10 @@ msgstr "typ"
 msgid "ui"
 msgstr "ui"
 
+#: cli/init_project.py
+msgid "unknown chassis source {name}"
+msgstr "neznámy zdroj šasi {name}"
+
 #: cli/commands.py
 msgid "unknown configuration key {key} [{origin}]"
 msgstr "neznámy konfiguračný kľúč {key} [{origin}]"
@@ -4438,9 +4566,21 @@ msgstr "neznámy konfiguračný kľúč {key} [{origin}]"
 msgid "unknown dependencies"
 msgstr "neznáme závislosti"
 
+#: cli/init_project.py
+msgid "unknown ecosystem {name}"
+msgstr "neznámy ekosystém {name}"
+
 #: cli/commands.py
 msgid "unknown keys"
 msgstr "neznáme kľúče"
+
+#: cli/init_project.py
+msgid "unknown package manager {name}"
+msgstr "neznámy správca balíkov {name}"
+
+#: cli/init_project.py
+msgid "unknown ui tier {name}"
+msgstr "neznáma úroveň ui {name}"
 
 #: cli/agents.py
 msgid "up to date"
@@ -4457,6 +4597,14 @@ msgstr "url"
 #: cli/init_command.py
 msgid "use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"
 msgstr "použite IP adresu alebo názov hostiteľa, napr. 0.0.0.0 alebo 127.0.0.1"
+
+#: cli/init_project.py
+msgid "use letters, digits, '-' or '_', starting with a letter, e.g. 'demo_app'"
+msgstr "použite písmená, číslice, '-' alebo '_', začnite písmenom, napr. 'demo_app'"
+
+#: cli/scaffold.py
+msgid "use lower_case with digits or underscores, for example 'backup_engine'"
+msgstr "použite malé písmená, číslice alebo podčiarkovníky, napríklad 'backup_engine'"
 
 #: modules/system_info/module.py
 msgid "used"
@@ -4566,61 +4714,118 @@ msgstr "váš token pre toho démona (core.ipc.token alebo z 'kdx users add')"
 msgid "{cert} already exists; pass --force to replace it"
 msgstr "{cert} už existuje; na nahradenie pridajte --force"
 
-#: modules/backup_engine/module.py
-msgid "{copied}/{total} file(s), {size} so far"
-msgstr "{copied}/{total} súbor(ov), zatiaľ {size}"
+#: modules/backup_engine/counts.py
+msgid "{copied}/{total} file, {size} so far"
+msgid_plural "{copied}/{total} files, {size} so far"
+msgstr[0] "{copied}/{total} súbor, zatiaľ {size}"
+msgstr[1] "{copied}/{total} súbory, zatiaľ {size}"
+msgstr[2] "{copied}/{total} súborov, zatiaľ {size}"
 
 #: modules/backup_engine/restore.py
-msgid "{count} .age file(s) were restored as they are"
-msgstr "{count} súbor(ov) .age sa obnovilo tak, ako sú"
+msgid "{count} .age file was restored as it is"
+msgid_plural "{count} .age files were restored as they are"
+msgstr[0] "{count} súbor .age bol obnovený tak, ako je"
+msgstr[1] "{count} súbory .age boli obnovené tak, ako sú"
+msgstr[2] "{count} súborov .age bolo obnovených tak, ako sú"
 
-#: cli/language.py
-msgid "{count} catalogue(s) need attention"
-msgstr "{count} katalóg(ov) vyžaduje pozornosť"
+#: cli/locale_words.py
+msgid "{count} catalogue needs attention"
+msgid_plural "{count} catalogues need attention"
+msgstr[0] "{count} katalóg treba doplniť"
+msgstr[1] "{count} katalógy treba doplniť"
+msgstr[2] "{count} katalógov treba doplniť"
 
-#: modules/wiki/module.py
-msgid "{count} change(s) written to {path}"
-msgstr "{count} zmien zapísaných do {path}"
+#: modules/wiki/counts.py
+msgid "{count} change written to {path}"
+msgid_plural "{count} changes written to {path}"
+msgstr[0] "{count} zmena zapísaná do {path}"
+msgstr[1] "{count} zmeny zapísané do {path}"
+msgstr[2] "{count} zmien zapísaných do {path}"
 
 #: cli/commands.py
 msgid "{count} configuration findings need attention"
 msgstr "{count} nálezov v konfigurácii vyžaduje pozornosť"
 
-#: modules/backup_engine/restore.py
-msgid "{count} file(s) restored into {target}"
-msgstr "obnovené súbory: {count} do {target}"
+#: modules/backup_engine/counts.py
+msgid "{count} file copied"
+msgid_plural "{count} files copied"
+msgstr[0] "{count} súbor skopírovaný"
+msgstr[1] "{count} súbory skopírované"
+msgstr[2] "{count} súborov skopírovaných"
 
-#: modules/wiki/module.py
-msgid "{count} file(s) unchanged"
-msgstr "{count} súborov bez zmeny"
+#: modules/backup_engine/restore.py
+msgid "{count} file restored into {target}"
+msgid_plural "{count} files restored into {target}"
+msgstr[0] "{count} súbor obnovený do {target}"
+msgstr[1] "{count} súbory obnovené do {target}"
+msgstr[2] "{count} súborov obnovených do {target}"
+
+#: modules/wiki/counts.py
+msgid "{count} file unchanged"
+msgid_plural "{count} files unchanged"
+msgstr[0] "{count} súbor bez zmeny"
+msgstr[1] "{count} súbory bez zmeny"
+msgstr[2] "{count} súborov bez zmeny"
+
+#: modules/backup_engine/counts.py
+msgid "{count} file would be copied"
+msgid_plural "{count} files would be copied"
+msgstr[0] "skopíroval by sa {count} súbor"
+msgstr[1] "skopírovali by sa {count} súbory"
+msgstr[2] "skopírovalo by sa {count} súborov"
 
 #: modules/job_queue/commands.py
-msgid "{count} finished task(s) removed"
-msgstr "odstránených dokončených úloh: {count}"
+msgid "{count} finished task removed"
+msgid_plural "{count} finished tasks removed"
+msgstr[0] "{count} dokončená úloha odstránená"
+msgstr[1] "{count} dokončené úlohy odstránené"
+msgstr[2] "{count} dokončených úloh odstránených"
 
 #: cli/reset.py
-msgid "{count} item(s), {size} bytes; run kdx reset --apply to delete them"
-msgstr "{count} položiek, {size} bajtov; zmažete ich príkazom kdx reset --apply"
+msgid "{count} item, {size} bytes; run kdx reset --apply to delete it"
+msgid_plural "{count} items, {size} bytes; run kdx reset --apply to delete them"
+msgstr[0] "{count} položka, {size} bajtov; zmaže ju kdx reset --apply"
+msgstr[1] "{count} položky, {size} bajtov; zmaže ich kdx reset --apply"
+msgstr[2] "{count} položiek, {size} bajtov; zmaže ich kdx reset --apply"
 
-#: cli/language.py
-msgid "{count} obsolete translation(s) removed"
-msgstr "Odstránených zastaraných prekladov: {count}"
+#: cli/locale_words.py
+msgid "{count} obsolete translation removed"
+msgid_plural "{count} obsolete translations removed"
+msgstr[0] "{count} zastaraný preklad odstránený"
+msgstr[1] "{count} zastarané preklady odstránené"
+msgstr[2] "{count} zastaraných prekladov odstránených"
+
+#: modules/web_console/themes.py
+msgid "{count} pair below {level}"
+msgid_plural "{count} pairs below {level}"
+msgstr[0] "{count} dvojica pod {level}"
+msgstr[1] "{count} dvojice pod {level}"
+msgstr[2] "{count} dvojíc pod {level}"
 
 #: modules/metrics/module.py
 msgid "{count} samples from {source}"
 msgstr "{count} vzoriek z {source}"
 
 #: cli/secrets.py
-msgid "{count} secret(s) back in clear text"
-msgstr "tajomstvá vrátené ako otvorený text: {count}"
+msgid "{count} secret back in clear text"
+msgid_plural "{count} secrets back in clear text"
+msgstr[0] "{count} tajomstvo je znova v čitateľnom texte"
+msgstr[1] "{count} tajomstvá sú znova v čitateľnom texte"
+msgstr[2] "{count} tajomstiev je znova v čitateľnom texte"
 
 #: cli/secrets.py
-msgid "{count} secret(s) sealed"
-msgstr "zapečatené tajomstvá: {count}"
+msgid "{count} secret sealed"
+msgid_plural "{count} secrets sealed"
+msgstr[0] "{count} tajomstvo zapečatené"
+msgstr[1] "{count} tajomstvá zapečatené"
+msgstr[2] "{count} tajomstiev zapečatených"
 
-#: cli/language.py
-msgid "{count} string(s) left for {locale}"
-msgstr "pre {locale} ostáva {count} textov"
+#: cli/locale_words.py
+msgid "{count} string left for {locale}"
+msgid_plural "{count} strings left for {locale}"
+msgstr[0] "ostáva {count} reťazec pre {locale}"
+msgstr[1] "ostávajú {count} reťazce pre {locale}"
+msgstr[2] "ostáva {count} reťazcov pre {locale}"
 
 #: cli/language.py
 msgid "{count} strings written to {path}"
@@ -4630,13 +4835,23 @@ msgstr "{count} textov zapísaných do {path}"
 msgid "{count} tools for the {role} role"
 msgstr "{count} nástrojov pre rolu {role}"
 
-#: cli/language.py
-msgid "{count} translation(s) accepted for {locale}"
-msgstr "pre {locale} sa prijalo prekladov: {count}"
+#: cli/locale_words.py
+msgid "{count} translation accepted for {locale}"
+msgid_plural "{count} translations accepted for {locale}"
+msgstr[0] "{count} preklad prijatý pre {locale}"
+msgstr[1] "{count} preklady prijaté pre {locale}"
+msgstr[2] "{count} prekladov prijatých pre {locale}"
 
 #: cli/txn.py
 msgid "{count} unfinished; run: kdx txn recover"
 msgstr "{count} nedokončených; spustite: kdx txn recover"
+
+#: modules/web_console/themes.py
+msgid "{count} value written by hand stays the same in every theme; use var(--kdx-...)"
+msgid_plural "{count} values written by hand stay the same in every theme; use var(--kdx-...)"
+msgstr[0] "{count} ručne zapísaná hodnota ostáva rovnaká v každej téme; použite var(--kdx-...)"
+msgstr[1] "{count} ručne zapísané hodnoty ostávajú rovnaké v každej téme; použite var(--kdx-...)"
+msgstr[2] "{count} ručne zapísaných hodnôt ostáva rovnakých v každej téme; použite var(--kdx-...)"
 
 #: cli/module_create.py
 msgid "{directory} already holds a module"
@@ -4678,6 +4893,42 @@ msgstr "{job_id} {state} po {seconds}s"
 msgid "{key} changed on the daemon"
 msgstr "{key} zmenený na démonovi"
 
+#: config/editor.py
+msgid "{key} is a secret; it is never written by the settings editor"
+msgstr "{key} je tajomstvo; editor nastavení ho nikdy nezapisuje"
+
+#: config/editor.py
+msgid "{key} is both set and unset in one change"
+msgstr "{key} sa v jednej zmene nastavuje aj ruší"
+
+#: config/editor.py
+msgid "{key} is not a key the chassis or a loaded module declares"
+msgstr "{key} nie je kľúč, ktorý deklaruje šasi alebo načítaný modul"
+
+#: config/editor.py
+msgid "{key} is not a valid list: {reason}"
+msgstr "{key} nie je platný zoznam: {reason}"
+
+#: config/editor.py
+msgid "{key} is not valid YAML: {reason}"
+msgstr "{key} nie je platný YAML: {reason}"
+
+#: config/editor.py
+msgid "{key} must be a list"
+msgstr "{key} musí byť zoznam"
+
+#: config/schema.py
+msgid "{key} must be at least {limit}, got {value}"
+msgstr "{key} musí byť aspoň {limit}, zadané je {value}"
+
+#: config/schema.py
+msgid "{key} must be at most {limit}, got {value}"
+msgstr "{key} musí byť najviac {limit}, zadané je {value}"
+
+#: config/schema.py
+msgid "{key} must be one of {choices}, got {value}"
+msgstr "{key} musí byť jedno z {choices}, zadané je {value}"
+
 #: cli/config_edit.py
 msgid "{key} was not set here"
 msgstr "{key} tu nebol nastavený"
@@ -4714,6 +4965,10 @@ msgstr "{name} bol(a) pridaný(á) ako {role}; môže sa prihlásiť heslom"
 msgid "{name} backed up to {path}"
 msgstr "{name} zálohovaná do {path}"
 
+#: cli/project_name.py
+msgid "{name} collides with the chassis, Python or a package it needs"
+msgstr "{name} je v kolízii so šasi, Pythonom alebo balíkom, ktorý potrebuje"
+
 #: cli/limiter.py
 msgid "{name} cooldown ended"
 msgstr "cooldown {name} skončil"
@@ -4722,6 +4977,14 @@ msgstr "cooldown {name} skončil"
 msgid "{name} cooling down until {when}"
 msgstr "{name} je v cooldowne do {when}"
 
+#: cli/scaffold.py
+msgid "{name} is a word of Python itself; nothing could import it"
+msgstr "{name} je slovo samotného Pythonu; nedalo by sa importovať"
+
+#: cli/scaffold.py
+msgid "{name} is already taken by the core (a built-in module or a command)"
+msgstr "{name} už používa jadro (vstavaný modul alebo príkaz)"
+
 #: cli/service_name.py
 msgid "{name} is no service name: use a-z, 0-9 and '-' (1-64)"
 msgstr "{name} nie je názov služby: použite a-z, 0-9 a '-' (1-64)"
@@ -4729,6 +4992,14 @@ msgstr "{name} nie je názov služby: použite a-z, 0-9 a '-' (1-64)"
 #: cli/systemd_unit.py
 msgid "{name} is not a systemd unit name"
 msgstr "{name} nie je názov systemd unitu"
+
+#: cli/project_name.py
+msgid "{name} is not a usable project name"
+msgstr "{name} sa nedá použiť ako názov projektu"
+
+#: cli/scaffold.py
+msgid "{name} is not a valid module name"
+msgstr "{name} nie je platný názov modulu"
 
 #: cli/service_others.py
 msgid "{name} is not registered; nothing was changed"
@@ -4786,17 +5057,13 @@ msgstr "{note} nie je uložené žiadne rozloženie; shell použije predvolené.
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr "{note} akcentová farba je zle viditeľná na: {themes} (treba aspoň 3:1)."
 
-#: modules/web_console/themes.py
-msgid "{n} pair(s) below {level}"
-msgstr "{n} dvojíc(e) pod {level}"
-
-#: modules/web_console/themes.py
-msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
-msgstr "ručne napísané hodnoty ostanú rovnaké v každej téme ({n}); použite var(--kdx-...)"
-
 #: cli/secrets_rename.py
 msgid "{old} is now {new}, still sealed"
 msgstr "{old} je teraz {new}, stále zapečatené"
+
+#: cli/init_project.py
+msgid "{one} contradicts {other}"
+msgstr "{one} odporuje {other}"
 
 #: cli/language.py
 msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"
@@ -4806,9 +5073,25 @@ msgstr "{origin} má stále prednosť pred kdx.local.yml; nová hodnota platí, 
 msgid "{path} already exists"
 msgstr "{path} už existuje"
 
+#: cli/scaffold.py
+msgid "{path} already holds a module"
+msgstr "{path} už obsahuje modul"
+
+#: cli/init_project.py
+msgid "{path} already holds files ({names})"
+msgstr "{path} už obsahuje súbory ({names})"
+
+#: cli/scaffold.py
+msgid "{path} cannot be made: {reason}"
+msgstr "{path} sa nedá vytvoriť: {reason}"
+
 #: cli/language.py
 msgid "{path} cannot be read as JSON: {reason}"
 msgstr "{path} sa nedá prečítať ako JSON: {reason}"
+
+#: config/editor.py
+msgid "{path} cannot be read, so it was left alone: {reason}"
+msgstr "{path} sa nedá prečítať, preto ostal nezmenený: {reason}"
 
 #: cli/users_repair.py
 msgid "{path} changed while you were deciding; nothing was written: run 'kdx users repair' again"
@@ -4822,6 +5105,10 @@ msgstr "{path} sa nepodarilo zapísať: {reason}"
 msgid "{path} created"
 msgstr "{path} bol vytvorený"
 
+#: modules/backup_engine/restore.py
+msgid "{path} did not finish ({marker})"
+msgstr "{path} sa nedokončila ({marker})"
+
 #: cli/language.py
 msgid "{path} does not exist; run kdx locale extract"
 msgstr "{path} neexistuje; spustite kdx locale extract"
@@ -4830,9 +5117,33 @@ msgstr "{path} neexistuje; spustite kdx locale extract"
 msgid "{path} holds a control character"
 msgstr "{path} obsahuje riadiaci znak"
 
+#: cli/init_project.py
+msgid "{path} is a file"
+msgstr "{path} je súbor"
+
+#: modules/backup_engine/restore.py
+msgid "{path} is inside the copy"
+msgstr "{path} je vnútri kópie"
+
+#: config/editor.py
+msgid "{path} is not YAML, so the editor leaves it alone"
+msgstr "{path} nie je YAML, preto ho editor nemení"
+
+#: modules/backup_engine/restore.py
+msgid "{path} is not a backup copy folder"
+msgstr "{path} nie je priečinok so zálohou"
+
 #: cli/language.py
 msgid "{path} is not a directory"
 msgstr "{path} nie je adresár"
+
+#: modules/backup_engine/restore.py
+msgid "{path} is not a folder"
+msgstr "{path} nie je priečinok"
+
+#: modules/backup_engine/restore.py
+msgid "{path} is not empty"
+msgstr "{path} nie je prázdny"
 
 #: cli/language.py
 msgid "{path} is out of date; run kdx locale extract"
@@ -4845,6 +5156,10 @@ msgstr "{path} je aktuálny"
 #: cli/language.py
 msgid "{path} must hold a JSON object"
 msgstr "{path} musí obsahovať objekt JSON"
+
+#: config/editor.py
+msgid "{path} must hold a mapping at the top level"
+msgstr "{path} musí mať na najvyššej úrovni mapu kľúčov"
 
 #: modules/wiki/module.py
 msgid "{path} not found"
@@ -4935,6 +5250,9 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 #~ msgid "Comma list to show again (or 'all')."
 #~ msgstr "Zoznam panelov oddelený čiarkou, ktoré sa majú znova zobraziť (alebo 'all')."
 
+#~ msgid "Delete {count} item(s) ({size} bytes)?"
+#~ msgstr "Zmazať {count} položiek ({size} bajtov)?"
+
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "úroveň GUI: none | static | react [none]; pozri 'kdx ui guide'"
 
@@ -4967,6 +5285,9 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 
 #~ msgid "browser:  open http://HOST:18123/ui/ and paste the token"
 #~ msgstr "prehliadač: otvorte http://HOST:18123/ui/ a vložte token"
+
+#~ msgid "cancelled after {copied} file(s); the partial copy stays at {target}"
+#~ msgstr "zrušené po {copied} súbore(och); čiastočná kópia ostáva v {target}"
 
 #~ msgid "changed"
 #~ msgstr "zmenené"
@@ -5007,8 +5328,53 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 #~ msgid "reloads"
 #~ msgstr "načítania"
 
-#~ msgid "{path} cannot be read, so it was left alone: {reason}"
-#~ msgstr "{path} sa nedá prečítať, preto som ho nechal bez zmeny: {reason}"
+#~ msgid "removed {count} item(s), freed {size} bytes"
+#~ msgstr "odstránených {count} položiek, uvoľnených {size} bajtov"
+
+#~ msgid "{copied}/{total} file(s), {size} so far"
+#~ msgstr "{copied}/{total} súbor(ov), zatiaľ {size}"
+
+#~ msgid "{count} .age file(s) were restored as they are"
+#~ msgstr "{count} súbor(ov) .age sa obnovilo tak, ako sú"
+
+#~ msgid "{count} catalogue(s) need attention"
+#~ msgstr "{count} katalóg(ov) vyžaduje pozornosť"
+
+#~ msgid "{count} change(s) written to {path}"
+#~ msgstr "{count} zmien zapísaných do {path}"
+
+#~ msgid "{count} file(s) restored into {target}"
+#~ msgstr "obnovené súbory: {count} do {target}"
+
+#~ msgid "{count} file(s) unchanged"
+#~ msgstr "{count} súborov bez zmeny"
+
+#~ msgid "{count} finished task(s) removed"
+#~ msgstr "odstránených dokončených úloh: {count}"
+
+#~ msgid "{count} item(s), {size} bytes; run kdx reset --apply to delete them"
+#~ msgstr "{count} položiek, {size} bajtov; zmažete ich príkazom kdx reset --apply"
+
+#~ msgid "{count} obsolete translation(s) removed"
+#~ msgstr "Odstránených zastaraných prekladov: {count}"
+
+#~ msgid "{count} secret(s) back in clear text"
+#~ msgstr "tajomstvá vrátené ako otvorený text: {count}"
+
+#~ msgid "{count} secret(s) sealed"
+#~ msgstr "zapečatené tajomstvá: {count}"
+
+#~ msgid "{count} string(s) left for {locale}"
+#~ msgstr "pre {locale} ostáva {count} textov"
+
+#~ msgid "{count} translation(s) accepted for {locale}"
+#~ msgstr "pre {locale} sa prijalo prekladov: {count}"
+
+#~ msgid "{n} pair(s) below {level}"
+#~ msgstr "{n} dvojíc(e) pod {level}"
+
+#~ msgid "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)"
+#~ msgstr "ručne napísané hodnoty ostanú rovnaké v každej téme ({n}); použite var(--kdx-...)"
 
 #~ msgid "{slug} is not a page name: lower-case letters, digits, '-', '_', up to two folders"
 #~ msgstr "{slug} nie je názov stránky: malé písmená, číslice, '-', '_', najviac dva priečinky"

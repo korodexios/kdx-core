@@ -27,7 +27,7 @@ from typing import Any, Final, Unpack
 from ..config.url_secrets import mask_url_credentials
 from ..exceptions import KdxError
 from .audit import redact_detail
-from .process_group import end_group, group_flags, reap
+from .process_group import finish, group_flags
 from .process_options import JsonOptions, RunOptions, RunPlan, child_environment
 
 __all__ = [
@@ -159,11 +159,8 @@ class ProcessSupervisor:
         self._log(plan.level, f"process {running.name!r} started", **about)
         threads = self._attach(running, plan, streams)
         timed_out = _wait(running, plan.timeout)
-        alive = running.process.poll() is None
-        cancelled = running.cancel.is_set() and alive
-        if alive:
-            end_group(running.process)
-        returncode = reap(running.process)
+        cancelled = running.cancel.is_set() and running.process.poll() is None
+        returncode = finish(running.process, whole_group=plan.end_whole_group)
         for thread in threads:
             thread.join(timeout=2.0)
         with self._guard:

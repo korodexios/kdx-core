@@ -165,10 +165,14 @@ cannot order.
   and so do rpc commands, the MCP tools and each event of an open feed (`kernel/event_access.py`).
   Routes of chassis modules belong to the console unless `APPLICATION_ROUTES` names them, so a
   new one starts closed. A user limited to paths (`kernel/token_paths.py`) is stopped first of all.
+  An MCP resource names a role of its own (`McpResource.role`, default `viewer`): a caller below
+  it is neither offered the document nor given it.
 - **Browser guard** - a request whose `Origin` header is not the daemon's own origin is
   refused with `403`, and on a loopback bind so is a `Host` that is not a loopback name.
   The first stops a foreign web page POSTing a CORS "simple" request at `127.0.0.1`; the
-  second stops DNS rebinding. Command-line clients send neither header.
+  second stops DNS rebinding. Command-line clients send neither header. `kernel/foreign_page.py`
+  adds what these two cannot tell: an `http` page of the same name while people reach the daemon
+  over `https`, and a write that the browser itself marks as sent by another site.
 - **Slow clients** - every connection's socket reads and writes time out after
   `REQUEST_TIMEOUT_SECONDS` (30 s), and the request line and headers (the TLS handshake
   included) must arrive within `HEADER_DEADLINE_SECONDS` (10 s) in total, so a client that
@@ -426,7 +430,9 @@ operator moves `state_dir`, a `time.sleep()` loop with no shutdown path.
 - **Path roles.** `state_dir` is the runtime role (logs, discovery file, instance lock,
   `locks/`); `durable_dir` is the project role (`data/` by default) and does not move when the
   runtime role does; `data_dir` stays the module-data role. `ensure_directories()` prepares all
-  of them at `create()`, so no module has to mkdir anything.
+  of them at `initialize()`, before any module runs, so no module has to mkdir anything. A command
+  that starts no module (`config show`, `users list`, `--help`) makes none: whoever writes the first file makes
+  its folder (`owner_only.private_parents`), and the log folder comes with the first warning.
 - **Named locks.** One registry per chassis, one file per name, an `flock` on the descriptor
   plus a JSON payload naming the live holder. Which primitive takes that lock -
   `fcntl.flock` on POSIX, `msvcrt.locking` on Windows - is resolved once at import, so no

@@ -5,7 +5,8 @@ chassis reads `.po` files directly, so there is no compile step and no extra too
 
 ## What is translated
 
-Only what a person reads: help text, status messages, table and key labels. These stay
+Only what a person reads: help text, status messages, table and key labels, and what a command
+answers on stdout to a mistake (an error and its hint). These stay
 English in every language, so scripts, docs and support look the same everywhere:
 
 - command and flag names (`kdx status`, `--json`, `locale set`);
@@ -25,7 +26,8 @@ kdx --locale de doctor                 # look at it
 ```
 
 `apply` rejects an entry that is not in the template, is empty, or does not keep the
-same `{placeholders}` as the source. It is safe to call repeatedly and to translate in
+same `{placeholders}` as the source. An item of `todo` with `forms` is a counted sentence: answer it
+with a list of that many texts (rule 5). It is safe to call repeatedly and to translate in
 batches (`kdx locale todo de --limit 50 --json`).
 
 ## Rules for a translator
@@ -37,8 +39,10 @@ batches (`kdx locale todo de --limit 50 --json`).
 3. Keep the tone short and technical, like the English. No exclamation marks.
 4. Option metavars in help (`SECONDS`, `PATTERN`, `KEY`) stay uppercase; you may translate
    them when the translation is also uppercase (`SEKUNDÁCH`).
-5. Plural forms are written so one sentence works for any count (`file(s)`); translate
-   it the same way.
+5. A counted sentence has the forms of your language, in the order of its `Plural-Forms` line (`kdx
+   locale add` writes it): Slovak and Czech 1, 2-4, the rest; Polish 1, 2-4 (22-24 ...), the rest;
+   French 0-1, the rest; most others 1, the rest. Every form keeps every placeholder:
+   `{"{count} file copied": ["{count} súbor skopírovaný", "{count} súbory skopírované", "{count} súborov skopírovaných"]}`.
 6. Use the glossary below so a term means one thing across the catalogue.
 
 ## Glossary (Slovak shown; mirror the idea in your language)
@@ -65,7 +69,10 @@ Any other domain is a name plus a directory:
 
 ```python
 context.i18n.register("my-project", Path(__file__).parent / "locales")
-message = context.translate("{count} files copied", domain="my-project", count=3)
+message = context.translate("{path} is ready", domain="my-project", path=path)
+message = context.translate_plural(
+    "{count} file copied", "{count} files copied", 3, domain="my-project"
+)
 ```
 
 Layout: `locales/my-project.pot` (template) and `locales/<locale>/my-project.po`. The
@@ -76,8 +83,15 @@ To make a sentence translatable, write it once with named fields and let the val
 stay out of the catalogue:
 
 ```python
-write_line(tr("{count} files copied to {target}", count=n, target=path))
+write_line(tr("{path} is up to date", path=path))
+write_line(ntr("{count} file copied to {target}", "{count} files copied to {target}", n, target=path))
 ```
+
+`ntr` picks the form for `n` and fills `{count}` with it; write both English sentences out, never
+`file(s)`. An error is written once, in English, and shown in both languages: raise it with
+`said("{path} is a file", path=path)` (from `kdx_core.said`) as its message or hint. It is the
+English string for logs, `--json` and stderr; `write_error(exc)` prints it and its hint on stdout in
+the reader's language.
 
 Fixed labels given to `print_section`, `print_key_values`, `print_table(headers=...)`
 and static `write_line("...")` messages are found by `kdx locale extract` without any

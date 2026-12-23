@@ -60,7 +60,8 @@ def instructions(off: Collection[str], role: str) -> str:
         "A tool whose description says 'changes state' acts on the running system: confirm with "
         "the user before calling it. A failing tool returns isError with the command's own output; "
         "an exit code its description lists as a result (such as HELD) is not an error. "
-        "Project knowledge lives in the wiki: read kdx://wiki/public (and kdx://wiki/internal)"
+        "Project knowledge lives in the wiki: read kdx://wiki/public"
+        + (" (and kdx://wiki/internal)" if role_rank(role) >= role_rank("operator") else "")
         + ("." if "wiki_search" in off else " and use wiki_search before asking.")
     )
     if PROPOSAL_TOOL not in off and role_rank(role) >= role_rank(PROPOSAL_ROLE):

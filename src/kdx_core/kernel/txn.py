@@ -15,8 +15,7 @@ step is written to a journal before the next one starts. The journal survives a 
 The manager knows nothing about what the files mean. A project passes an *allow* callback
 (which relative paths a transaction may touch) and a *reason* callback (how a failure code
 reads to its people); everything else is generic. One manager owns one journal directory; an
-advisory lock inside it serialises writers across processes, and :meth:`recover` belongs in
-the start-up of whatever owns the manager, before it accepts work.
+advisory lock inside it serialises writers; its owner calls :meth:`recover` before it takes work.
 """
 
 from __future__ import annotations
@@ -32,6 +31,7 @@ from typing import Any, Final
 
 from .. import jsonio
 from ..fsio import atomic_write_bytes, atomic_write_text
+from ..owner_only import private_parents
 from ..paths import id_path
 from .locks import NamedLockRegistry
 from .txn_files import RecoveryOutcome, file_hash, put_back, sha256_bytes, shape_of
@@ -358,7 +358,7 @@ class TransactionManager:
     def _backup_dir(self, txn_id: str, *, create: bool = True) -> Path:
         folder = id_path(self.journal_dir, txn_id, ".backup")
         if create:
-            folder.mkdir(parents=True, exist_ok=True)
+            private_parents(folder)
         return folder
 
     def _write(self, journal: dict[str, Any]) -> None:
@@ -408,7 +408,7 @@ class TransactionManager:
 
     @contextlib.contextmanager
     def _locked(self) -> Iterator[None]:
-        self.journal_dir.mkdir(parents=True, exist_ok=True)
+        private_parents(self.journal_dir)
         self._locks.acquire(LOCK_NAME, timeout=LOCK_TIMEOUT)
         try:
             yield

@@ -35,6 +35,7 @@ from ..kernel.i18n_extract import (
 )
 from ..security.sealing import editing
 from .locale_refresh import refresh_catalogs
+from .locale_words import accepted, need_attention, obsolete_removed, strings_left
 from .locale_write import chosen_domain, may_write, save
 from .render import dump_json, print_key_values, print_table, write_line
 
@@ -351,8 +352,7 @@ def _check(request: CliRequest) -> int:
             for text in items[:8]:
                 write_line(f"{TAG_NOTE} {report.domain}/{report.locale} {label}: {text!r}")
     if incomplete:
-        message = _t(request, "{count} catalogue(s) need attention", count=len(incomplete))
-        write_line(f"{TAG_ERROR} {message}")
+        write_line(f"{TAG_ERROR} {need_attention(len(incomplete))}")
         return int(ExitCode.CONFIG_ERROR)
     write_line(f"{TAG_OK} " + _t(request, "every catalogue is complete"))
     return int(ExitCode.SUCCESS)
@@ -445,7 +445,7 @@ def _tidy(request: CliRequest) -> int:
             f"{TAG_NOTE} "
             + _t(request, "{locale}: {count} obsolete removed", locale=locale, count=removed)
         )
-    write_line(f"{TAG_OK} " + _t(request, "{count} obsolete translation(s) removed", count=total))
+    write_line(f"{TAG_OK} {obsolete_removed(total)}")
     return int(ExitCode.SUCCESS)
 
 
@@ -513,7 +513,7 @@ def _todo(request: CliRequest) -> int:
         )
         write_line(f"{TAG_ERROR} {message}")
         return int(ExitCode.USAGE_ERROR)
-    items = todo_items(template, path.read_text(encoding="utf-8"))
+    items = todo_items(template, path.read_text(encoding="utf-8"), locale)
     limit = request.option("limit", 0)
     shown = items[: int(limit)] if limit else items
     if request.flag("as_json"):
@@ -525,8 +525,8 @@ def _todo(request: CliRequest) -> int:
                 "rules": [
                     "Translate msgid into the target language; keep every {placeholder} unchanged.",
                     "Do not translate command names, flags, paths, config keys, or code.",
-                    "Reply with a JSON object {msgid: translation} and pass it to "
-                    "kdx locale apply.",
+                    "Reply with a JSON object {msgid: translation}, for an item with 'forms' "
+                    "{msgid: [form, ...]}, and pass it to kdx locale apply.",
                 ],
                 "items": [item.as_dict() for item in shown],
             }
@@ -536,10 +536,7 @@ def _todo(request: CliRequest) -> int:
         [[item.msgid, ", ".join(item.placeholders) or "-"] for item in shown],
         headers=("source", "placeholders"),
     )
-    write_line(
-        f"{TAG_NOTE} "
-        + _t(request, "{count} string(s) left for {locale}", count=len(items), locale=locale)
-    )
+    write_line(f"{TAG_NOTE} {strings_left(len(items), locale)}")
     return int(ExitCode.SUCCESS)
 
 
@@ -565,19 +562,11 @@ def _apply(request: CliRequest) -> int:
         return int(ExitCode.USAGE_ERROR)
     current = path.read_text(encoding="utf-8") if path.is_file() else ""
     text, applied, rejected = compose_po(
-        domain, locale, template, current, {str(k): str(v) for k, v in raw.items()}
+        domain, locale, template, current, {str(k): v for k, v in raw.items()}
     )
     if not request.flag("dry_run") and applied:
         save(path, text)
-    write_line(
-        f"{TAG_OK} "
-        + _t(
-            request,
-            "{count} translation(s) accepted for {locale}",
-            count=len(applied),
-            locale=locale,
-        )
-    )
+    write_line(f"{TAG_OK} {accepted(len(applied), locale)}")
     for msgid, reason in rejected.items():
         write_line(f"{TAG_ERROR} {msgid!r}: {reason}")
     return int(ExitCode.CONFIG_ERROR if rejected else ExitCode.SUCCESS)

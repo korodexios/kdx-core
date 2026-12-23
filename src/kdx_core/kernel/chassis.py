@@ -89,6 +89,7 @@ from .shutdown import Budget
 from .signals import SignalCoordinator, signal_name
 from .supervision import WorkerRecord, WorkerSupervisor
 from .typed_secrets import path_parts
+from .unread_words import unread_checks
 from .users import USERS_FILE_NAME, UserStore, current_caller, role_rank, rpc_refusal
 
 TLS_DIR_NAME = "tls"
@@ -297,7 +298,6 @@ class Chassis:
                 [str(item) for item in config.get_list("core.modules.extra_paths")]
             )
         )
-        paths.ensure_directories()
         if config.get_bool("core.cli.interactive", True) and not stdin_is_tty():
             config = config.with_cli_overrides({"core.cli.interactive": False})
 
@@ -436,6 +436,7 @@ class Chassis:
         imported. A later `collect_cli(argparse_surface)` replays the same commands.
         """
         self._require_state(ChassisState.PREPARED, ChassisState.NEW)
+        self.paths.ensure_directories()
         self.registry.initialize_all(self.context)
         self.registry.collect_headless()
         self.state = ChassisState.FAILED if self._failed_modules() else ChassisState.INITIALIZED
@@ -1289,15 +1290,12 @@ class Chassis:
                     module="chassis",
                 )
             )
-        return checks + dependency_checks(self) + security_checks(self)  # security/doctor.py
+        return checks + dependency_checks(self) + unread_checks(self) + security_checks(self)
 
     def run_once(self) -> int:
         """Publish a single tick; the frictionless path for CI and smoke tests."""
         if self.state is not ChassisState.RUNNING:
-            raise ChassisError(
-                "the chassis is not running",
-                hint="Call start() before run_once().",
-            )
+            raise ChassisError("the chassis is not running", hint="Call start() before run_once().")
         self.bus.publish(
             TICK_EVENT,
             {"tick": 1, "uptime": round(self.context.uptime(), 3)},

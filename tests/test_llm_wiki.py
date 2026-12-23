@@ -31,6 +31,8 @@ from kdx_core.modules.wiki.pages import (
 
 from .test_ipc import base_args
 
+INTERNAL = "kdx://wiki/internal"
+
 
 def run(root: Path, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, str]:
     code = main([*base_args(root), *args])
@@ -260,6 +262,30 @@ def test_mcp_resources_include_the_schema(monkeypatch, capsys, project_root: Pat
     assert "Wiki Schema" in replies[0]["result"]["contents"][0]["text"]
     tools = {tool["name"]: tool for tool in replies[1]["result"]["tools"]}
     assert "wiki_ingest" in tools and tools["wiki_export"]["annotations"]["destructiveHint"]
+
+
+def test_the_internal_wiki_is_offered_to_operators_only(
+    monkeypatch, capsys, project_root: Path
+) -> None:
+    from .test_mcp import rpc, serve
+
+    assert main([*base_args(project_root), "wiki", "init"]) == 0
+    capsys.readouterr()
+    asked = [rpc("resources/list", None, 1), rpc("resources/read", {"uri": INTERNAL}, 2)]
+    for role, open_to in (("contributor", False), ("operator", True)):
+        replies = serve(monkeypatch, capsys, project_root, asked, "--in-process", "--role", role)
+        uris = {item["uri"] for item in replies[0]["result"]["resources"]}
+        assert "kdx://wiki/public" in uris
+        assert ({INTERNAL, f"{INTERNAL}/schema"} <= uris) is open_to
+        assert not any(uri.startswith(INTERNAL) for uri in uris) or open_to
+        assert ("result" in replies[1]) is open_to
+
+
+def test_an_agent_is_told_of_the_internal_wiki_only_when_it_may_read_it() -> None:
+    from kdx_core.modules.mcp_server.offered import instructions
+
+    assert INTERNAL not in instructions((), "viewer")
+    assert INTERNAL in instructions((), "operator")
 
 
 # -- export -----------------------------------------------------------------------------

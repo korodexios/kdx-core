@@ -357,7 +357,6 @@ def build_logger(
     log_file: Path | None = None
     if config.get_bool("core.log.file_enabled", True):
         try:
-            paths.ensure_directories()
             log_file = paths.log_dir / str(config.get("core.log.file", "kdx.log"))
             file_handler = ReopeningRotatingFileHandler(
                 log_file,

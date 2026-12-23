@@ -13,6 +13,30 @@ test("a refused command and a dead connection are results a form can show", asyn
   expect(await runCommand("demo", [])).toEqual({ ok: false, output: "network down" });
 });
 
+const answers = (...list: (Response | Error)[]) =>
+  vi.fn(async () => {
+    const next = list.shift();
+    if (!next || next instanceof Error) throw next ?? new Error("asked too often");
+    return next;
+  });
+const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status });
+
+test("a job is followed on after a failed request, and given up when nobody knows it", async () => {
+  vi.useFakeTimers();
+  try {
+    const started = { ok: true, job: { id: "j1" } };
+    const done = { state: "done", output: "ready" };
+    vi.stubGlobal("fetch", answers(json(started), new Error("network down"), json({ error: "busy" }, 503), json(done)));
+    const followed = runCommand("demo", []);
+    await vi.runAllTimersAsync();
+    expect(await followed).toEqual({ ok: true, output: "ready" });
+    vi.stubGlobal("fetch", answers(json(started), json({ error: "unknown job" }, 404)));
+    expect(await runCommand("demo", [])).toEqual({ ok: false, output: "unknown job" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test("secrets travel in the body beside the argv", async () => {
   const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ ok: false, error: "no" })));
   vi.stubGlobal("fetch", fetch);

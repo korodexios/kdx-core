@@ -39,6 +39,7 @@ from typing import Any
 
 from .. import jsonio
 from ..config.secret_names import is_secret_key
+from ..owner_only import private_parents
 from .ui_personal import (
     LAYOUT_KEYS,
     MAX_TEXT,
@@ -218,7 +219,7 @@ class PrefsStore:
 
     def _save(self, user: str | None, prefs: dict[str, Any]) -> None:
         path = self.path_for(user)
-        path.parent.mkdir(parents=True, exist_ok=True)
+        private_parents(path.parent)
         text = json.dumps(prefs, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
         # a name of its own per writer: another process must never share this file
         temporary = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")

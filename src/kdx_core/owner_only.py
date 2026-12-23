@@ -42,10 +42,26 @@ def tighten(path: str | os.PathLike[str], mode: int) -> bool:
     return not current & ~mode
 
 
+def private_parents(folder: str | os.PathLike[str]) -> Path:
+    """Create *folder* and every missing one above it owner-only; one that exists is not touched.
+
+    Whoever writes the first file into ``var/`` or ``data/`` makes the folder, so a command that
+    only reads leaves none behind.
+    """
+    target = Path(folder)
+    missing: list[Path] = []
+    at = target
+    while not at.exists() and at != at.parent:
+        missing.append(at)
+        at = at.parent
+    for item in reversed(missing):
+        item.mkdir(mode=PRIVATE_DIR, exist_ok=True)
+    return target
+
+
 def private_dir(path: str | os.PathLike[str]) -> Path:
     """Create *path* (and its parents) if needed and make it owner-only; return it."""
-    target = Path(path)
-    target.mkdir(parents=True, exist_ok=True, mode=PRIVATE_DIR)
+    target = private_parents(path)
     tighten(target, PRIVATE_DIR)
     return target
 

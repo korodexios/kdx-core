@@ -130,10 +130,15 @@ export function readRoute(hash: string): { area: string; panel: string } | null 
 export const routeOf = (area: string, panel: string): string =>
   `#/${encodeURIComponent(area)}${panel ? `/${encodeURIComponent(panel)}` : ""}`;
 
-/** Write the deep link without a new history entry (the token fragment is already gone). */
-export function writeRoute(area: string, panel: string): void {
+/** Write the deep link: a new step for a screen the person opened (Back returns to the one before),
+ * the same step for what the app does by itself, such as the screen it starts with. */
+export function writeRoute(area: string, panel: string, step = true): void {
   const route = routeOf(area, panel);
-  if (window.location.hash !== route && !(panel && window.location.hash.startsWith(`${route}/`))) window.history.replaceState(null, "", window.location.pathname + window.location.search + route);
+  // a reader keeps its open item behind the route
+  if (window.location.hash === route || (panel && window.location.hash.startsWith(`${route}/`))) return;
+  const url = window.location.pathname + window.location.search + route;
+  if (step) window.history.pushState(null, "", url);
+  else window.history.replaceState(null, "", url);
 }
 
 // ---- theme and look ------------------------------------------------------------------------

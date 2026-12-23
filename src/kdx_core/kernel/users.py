@@ -1,10 +1,9 @@
 """Named users with roles: who may read, run, or administer a chassis over its control plane.
 
-One shared token is one operator. A team needs each person to hold a token of their own,
-with only the rights their work calls for, and a record of who did what. This module is
-that store: users live in '<durable_dir>/users.json', each with a role and the SHA-256 of
-a token that is shown exactly once, when it is minted. The file never holds a token in
-clear, so a copy of it lets no one in; it is restricted to its owner all the same.
+A team needs each person to hold a token of their own, with only the rights their work calls
+for, and a record of who did what. Users live in '<durable_dir>/users.json', each with a role
+and the SHA-256 of a token that is shown exactly once, when it is minted. The file never holds
+a token in clear, so a copy of it lets no one in; it is restricted to its owner all the same.
 
 Roles are ordered - ``viewer`` < ``contributor`` < ``operator`` < ``admin``:
 
@@ -37,6 +36,7 @@ from typing import Any, Final
 
 from .. import jsonio
 from ..fsio import atomic_write_text
+from ..owner_only import private_parents
 from .locks import NamedLock
 from .passwords import check_strength, hash_password
 from .token_paths import clean_paths
@@ -363,7 +363,7 @@ class UserStore:
     def _editing(self) -> Iterator[None]:
         """Hold the thread lock and the cross-process file lock, on a fresh read."""
         with self._lock:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
+            private_parents(self.path.parent)
             guard = self.file_lock()
             guard.acquire(timeout=WRITE_LOCK_TIMEOUT)
             try:
@@ -394,7 +394,7 @@ class UserStore:
         self._stamp = stamp
 
     def _write(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        private_parents(self.path.parent)
         atomic_write_text(self.path, records_text(self._users.values()), private=True)
         stat = self.path.stat()
         self._stamp = (stat.st_ino, stat.st_mtime_ns, stat.st_size)

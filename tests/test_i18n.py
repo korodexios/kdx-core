@@ -457,7 +457,7 @@ def test_add_todo_and_apply_make_a_new_language(
     code, _ = run(project_root, capsys, "locale", "apply", "de", str(answer), *base)
     assert code == 0
     code, out = run(project_root, capsys, "locale", "todo", "de", *base)
-    assert "0 string(s) left" in out
+    assert "0 strings left" in out
 
 
 def test_apply_rejects_bad_input(monkeypatch, tmp_path: Path, capsys, project_root: Path) -> None:

@@ -32,6 +32,7 @@ from .render import (
     print_section,
     print_table,
     tr,
+    write_error,
     write_line,
     write_status,
 )
@@ -916,9 +917,7 @@ def _status_command(request: CliRequest) -> int:
         else:
             discovery = IpcDiscovery.load(discovery_path)
     except IpcError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
+        write_error(exc)
         return int(ExitCode.ERROR)
     if discovery is None or (not remote and not discovery.is_process_alive()):
         if request.flag("as_json"):
@@ -1280,9 +1279,7 @@ def _client_discovery(request: CliRequest, chassis: Chassis) -> tuple[IpcDiscove
             return remote_client, discovery_path
         return IpcDiscovery.load(discovery_path), discovery_path
     except IpcError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
+        write_error(exc)
         return None, discovery_path
 
 

@@ -40,6 +40,7 @@ SHELL_SCRIPTS = (
     "shell-run.js",
     "shell-table.js",
     "shell-config.js",
+    "shell-address.js",
     "shell-frame.js",
     "shell-reader.js",
 )
