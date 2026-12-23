@@ -5,6 +5,53 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Added
+
+- Panel type `reader`: a list beside the whole text of the chosen item, with its answers in a bar that stays in
+  sight. On a phone the list and the text are two screens. The open item is in the address, `J` and `K` move
+  through the list, and an answer offers the next item. A module answers with `item()`, `items_payload()` and
+  `document()` from `kdx_core.kernel.ui_reader`.
+- Panel type `run` for work somebody waits for: a sentence, a bar, the steps in words, the log folded. Cancel asks
+  first and says what stays; a failed step stays open with its reason and can be tried again from there.
+  `kdx_core.kernel.ui_run` builds and checks the answer of its route. The console and the `react` and `vue`
+  templates draw both types.
+- A click on a table's column header sorts by it, up, down and back; on a phone a list above the cards does the
+  same. A column of the kind `bar` draws a number with its length beside the others, `dots` a list of single runs
+  on one scale.
+- `kinds = { body = "markdown" }` in a table's `detail` draws the field as Markdown. HTML in a text stays text, no
+  picture is loaded and only `http(s)` links work.
+- `GET /api/v1/ui/client.js`: an ES module for a page without a build, with sign-in, the embed handshake, routes,
+  commands and Markdown. `GET /api/v1/ui/markdown.js` is the Markdown part alone.
+- `kdx ui pair`: a QR code in the terminal that signs a phone in once, within 60 seconds.
+- Module `updates`: says when a newer version of the application exists. Set `modules.updates.source` to a GitHub
+  repository or an address; without it nothing is asked. `kdx doctor`, an area of the console and the event
+  `updates.available` tell; `modules.updates.command` adds an **Update now** button. The core itself downloads and
+  replaces nothing.
+- `kdx users grant NAME status|logs|metrics|config` and `kdx users revoke`: one right to read beside the role, for
+  the console's routes and the matching MCP tools. It never allows a change, does not raise the role, and the path
+  limits of a token still hold.
+- `kdx secrets move OLD NEW`: a sealed secret follows its setting to a new name, without being shown or typed
+  again. `kdx secrets rekey`: the vault opens again after the project's folder was renamed; the old key file stays
+  for older copies of the vault.
+- `kdx doctor` notes (`page-not-served`) a `web/index.html` of the project that no module serves.
+
+### Changed
+
+- The settings screen lists what you changed, old value and new, before anything is saved, and says what needs a
+  restart. "Discard changes" takes it back.
+- `updates` is a command and a module of the core. A project with a command of that name has to rename its own
+  (`kdx doctor` lists it under `cli-collision`).
+- In the `react` and `vue` templates a link to a screen no longer opens the side list over it on a phone.
+
+### Fixed
+
+- A module whose `config_schema()` returns a plain list of `ConfigField` had its settings dropped without a word.
+
+### For existing projects
+
+- When `kdx doctor` shows `page-not-served`: move `web/` aside, run `kdx ui add static`, and put your page back into
+  the new `web/`.
+
 ## [0.22.0] - 2026-12-23
 
 ### Added
