@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 
 import {
-  answersFor, api, argsFrom, argvFrom, drawMarkdown, field, filledFrom, filtered, formatted, itemInAddress, keyOf, openedByStep,
-  runCommand, STATE_WORDS, stateOf, textOf, writeItem,
+  answersFor, api, argsFrom, argvFrom, drawMarkdown, field, filledFrom, filtered, firstOpen, formatted, itemInAddress, keyOf, openedByStep,
+  outline, pathTo, runCommand, shownPages, STATE_WORDS, stateOf, textOf, writeItem,
 } from "./kdx";
 import type { PanelSpec, ReaderAction, ReaderText, Row } from "./kdx";
 import type { PanelProps } from "./overrides";
@@ -29,7 +29,8 @@ function Text({ found }: { found: ReaderText }) {
 }
 
 // A list beside the whole text (kernel/ui_reader.py): the open item is part of the address, the
-// answers stay in the bar under the text, and what happened is said there in words.
+// answers stay in the bar under the text, and what happened is said there in words. A "pages" panel
+// (kernel/ui_pages.py) is the same with its list as pages under pages.
 export function Reader({ module, panel, data, error, reload, Form }: ReaderProps) {
   const t = useT();
   const { commands } = useApp();
@@ -44,11 +45,17 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
   const [asking, setAsking] = useState<ReaderAction | null>(null);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; words: string; output: string } | null>(null);
+  const [branches, setBranches] = useState<ReadonlySet<string> | null>(null); // null until the first pages arrive
   const place = useRef(0);
   const focusNext = useRef(false);
 
-  const rows = (Array.isArray(data) ? (data as Row[]) : []).filter((item) => keyOf(panel, item));
-  const matching = filtered(panel, rows, filter);
+  const given = (Array.isArray(data) ? (data as Row[]) : []).filter((item) => keyOf(panel, item));
+  const pages = panel.type === "pages" ? outline(panel, given) : undefined;
+  const rows = pages?.map((item) => item.row) ?? given;
+  const structure = filter.trim() ? undefined : pages; // what is filtered is a plain list
+  const openBranches = branches ?? new Set(firstOpen(pages ?? []));
+  const matching = structure ? shownPages(structure, openBranches).map((item) => item.row) : filtered(panel, rows, filter);
+  const path = pathTo(pages ?? [], key);
   const at = rows.findIndex((item) => keyOf(panel, item) === key);
   const row = at >= 0 ? rows[at] : undefined;
   if (at >= 0) place.current = at;
@@ -96,6 +103,16 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
       alive = false;
     };
   }, [source, data, attempt]); // the panel is the declaration: it does not change while it is open
+
+  // the branches above the open page are open
+  useEffect(() => {
+    if (pages?.length) setBranches(new Set([...openBranches, ...path.map((item) => item.key)]));
+  }, [key, Boolean(rows.length)]);
+  const turnBranch = (name: string) => {
+    const now = new Set(openBranches);
+    if (!now.delete(name)) now.add(name);
+    setBranches(now);
+  };
 
   // with room for both the first item is open at once
   useEffect(() => {
@@ -162,6 +179,13 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
     command: action.command, args: argsFrom(action, item), fields: action.fields,
   });
 
+  const step = (to: Row | undefined, label: string, look: string) =>
+    to ? (
+      <button type="button" className={`rd-btn ${look}`} onClick={() => open(keyOf(panel, to), true, true)}>
+        <small>{label}</small><span>{words(to, "title")}</span>
+      </button>
+    ) : <span />;
+
   const loading = data === undefined && !error;
   return (
     <div ref={root} className="reader">
@@ -178,8 +202,14 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
           <ul className="reader-list">
             {matching.slice(0, limit).map((item) => {
               const own = keyOf(panel, item);
+              const page = structure?.find((found) => found.key === own);
+              const unfolded = openBranches.has(own);
               return (
-                <li key={own}>
+                <li key={own} className={page ? "reader-page-row" : undefined} style={page ? { paddingLeft: Math.min(6, page.depth) * 16 } : undefined}>
+                  {page?.branch ? (
+                    <button type="button" className="reader-branch" aria-expanded={unfolded} aria-label={t("Pages under {title}").replace("{title}", words(item, "title"))}
+                      onClick={() => turnBranch(own)}>{unfolded ? "▾" : "▸"}</button>
+                  ) : page ? <span className="reader-branch" /> : null}
                   <button type="button" className="reader-row" aria-current={own === key ? "true" : undefined} onClick={() => open(own, true, true)}>
                     <b>{words(item, "title") || own}</b>
                     {about(item) ? <small>{about(item)}</small> : null}
@@ -203,6 +233,16 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
               <button type="button" className="rd-btn reader-back" onClick={toList}>‹ {t("Back to the list")}</button>
               {row ? (
                 <>
+                  {path.length ? (
+                    <nav className="reader-path" aria-label={t("Where this page is")}>
+                      {path.map((item) => (
+                        <Fragment key={item.key}>
+                          <button type="button" className="reader-link" onClick={() => open(item.key, true, true)}>{words(item.row, "title")}</button>
+                          <span aria-hidden="true">/</span>
+                        </Fragment>
+                      ))}
+                    </nav>
+                  ) : null}
                   <h2 ref={heading} tabIndex={-1}>{words(row, "title") || key}</h2>
                   <p className="reader-about">{about(row) ? <span>{about(row)}</span> : null}{state(row)}</p>
                   {problem ? (
@@ -214,6 +254,12 @@ export function Reader({ module, panel, data, error, reload, Form }: ReaderProps
                       {text.warning ? <p className="reader-warning"><b>{t("Warning")}.</b> {text.warning}</p> : null}
                       {text.text.trim() ? null : <p className="muted">{t("Nothing to show.")}</p>}
                       <Text found={text} />
+                      {pages && rows.length > 1 ? (
+                        <nav className="reader-steps" aria-label={t("Before and after this page")}>
+                          {step(rows[at - 1], `‹ ${t("Previous")}`, "rd-before")}
+                          {step(rows[at + 1], `${t("Next")} ›`, "rd-after")}
+                        </nav>
+                      ) : null}
                     </>
                   ) : (
                     <p className="muted">{t("Loading…")}</p>

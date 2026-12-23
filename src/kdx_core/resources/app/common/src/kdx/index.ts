@@ -10,6 +10,7 @@ export * from "./frame";
 export * from "./media";
 export * from "./overview";
 export * from "./progress";
+export * from "./pages";
 export * from "./reader";
 export * from "./rowactions";
 export * from "./run";

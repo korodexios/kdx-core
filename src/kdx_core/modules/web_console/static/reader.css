@@ -72,6 +72,25 @@
   .reader-output > summary { padding: 12px 0; }
 }
 
+/* the panel type "pages": pages under pages, the path above the text, the way on below it */
+.reader-page-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--kdx-line); }
+.reader .reader-page-row .reader-row { flex: 1; min-width: 0; min-height: 40px; justify-content: center; border-bottom: 0; }
+.reader .reader-branch { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 0; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--kdx-muted); cursor: pointer; }
+.reader span.reader-branch { cursor: default; }
+.reader button.reader-branch:hover { background: var(--kdx-sel); color: var(--kdx-text); }
+.reader-path { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0 0 6px; color: var(--kdx-muted); font-size: .92em; }
+.reader .reader-link { min-height: 0; height: auto; margin: 0; padding: 2px 0; border: 0; background: none; color: var(--kdx-accent); font-weight: 400; text-align: left; white-space: normal; cursor: pointer; }
+.reader .reader-link:hover { text-decoration: underline; }
+.reader-steps { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--kdx-line); }
+.reader .reader-steps .rd-btn { flex-direction: column; align-items: flex-start; max-width: 48%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.reader .reader-steps .rd-after { align-items: flex-end; text-align: right; }
+.reader-steps small { color: var(--kdx-muted); }
+@container reader (max-width: 700px) {
+  .reader .reader-page-row .reader-row { min-height: 48px; }
+  .reader .reader-branch { width: 44px; }
+  .reader .reader-link { min-height: 44px; }
+}
+
 /* a text drawn from Markdown (markdown.js), here and in a table's details */
 .md { line-height: 1.6; overflow-wrap: anywhere; }
 .md > :first-child { margin-top: 0; }

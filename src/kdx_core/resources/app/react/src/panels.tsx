@@ -172,6 +172,7 @@ const GENERIC: Record<PanelType, ComponentType<PanelProps>> = {
   overview: OverviewPanel,
   run: RunPanel,
   reader: ReaderPanel,
+  pages: ReaderPanel,
 };
 
 // The app's own screens (Home, Settings) beside the generic drawing of every panel type.

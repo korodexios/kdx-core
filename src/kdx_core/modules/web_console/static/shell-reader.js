@@ -43,6 +43,7 @@
   const stateOf = (reader, row) => K.rows.stateOf(column(reader, row, "state"), reader.panel.item.states, reader.panel.item.ranges);
   const stateNode = (state) => el("span", { class: `reader-state state-${state}` }, [K.rows.stateWord(state)]);
   const timeOf = (reader, row) => { const at = column(reader, row, "at"); return word(at) ? K.fmtTime(at) : ""; };
+  const inPages = (reader) => reader.panel.type === "pages"; // pages under pages (shell-pages.js)
   const isNarrow = (reader) => reader.root.clientWidth <= NARROW;
   const find = (reader, key) => reader.rows.find((row) => keyOf(reader, row) === key);
 
@@ -83,14 +84,18 @@
     const state = stateOf(reader, row);
     const about = [word(column(reader, row, "by")), timeOf(reader, row)].filter(Boolean).join(" · ");
     const note = word(column(reader, row, "note"));
-    return el("li", { "data-row-key": key }, [el("button", { type: "button", class: "reader-row", "aria-current": key === reader.key ? "true" : null, onclick: () => open(reader, key, { push: true, focus: true }) }, [
+    const button = el("button", { type: "button", class: "reader-row", "aria-current": key === reader.key ? "true" : null, onclick: () => open(reader, key, { push: true, focus: true }) }, [
       el("b", { plain: titleOf(reader, row) }), about ? el("small", { plain: about }) : null, note ? el("small", { class: "reader-note", plain: note }) : null,
-      state ? stateNode(state) : null].filter(Boolean))]);
+      state ? stateNode(state) : null].filter(Boolean));
+    if (!inPages(reader) || reader.filter.value.trim()) return el("li", { "data-row-key": key }, [button]);
+    const line = el("li", { "data-row-key": key, class: "reader-page-row" }, [K.pages.branchNode(reader, key, titleOf(reader, row), () => drawList(reader)), button]);
+    line.style.paddingLeft = `${K.pages.indent(reader, key) * 16}px`;
+    return line;
   }
 
   function drawList(reader) {
-    const rows = filtered(reader);
     const filtering = Boolean(reader.filter.value.trim());
+    const rows = inPages(reader) && !filtering ? K.pages.visible(reader, (row) => keyOf(reader, row)) : filtered(reader);
     const at = rows.findIndex((row) => keyOf(reader, row) === reader.key);
     if (at >= reader.limit) reader.limit = at + PAGE;
     reader.top.hidden = !filtering && reader.rows.length < FILTER_FROM;
@@ -105,7 +110,7 @@
 
   function mark(reader) {
     reader.list.querySelectorAll("li[data-row-key]").forEach((node) => {
-      const button = node.firstChild;
+      const button = node.querySelector(".reader-row");
       if (node.dataset.rowKey !== reader.key) { button.removeAttribute("aria-current"); return; }
       button.setAttribute("aria-current", "true");
       button.scrollIntoView({ block: "nearest" });
@@ -131,13 +136,14 @@
   function showList(reader, key) {
     reader.body.dataset.view = "list";
     const row = [...reader.list.children].find((node) => node.dataset.rowKey === key);
-    if (row && isNarrow(reader)) row.firstChild.focus();
+    if (row && isNarrow(reader)) row.querySelector(".reader-row").focus();
   }
 
   function head(reader, row) {
     const state = stateOf(reader, row);
     const about = [word(column(reader, row, "by")), timeOf(reader, row)].filter(Boolean).join(" · ");
-    return [backButton(reader), el("h2", { tabindex: "-1", plain: titleOf(reader, row) }),
+    const path = inPages(reader) ? K.pages.pathNode(reader, keyOf(reader, row), (item) => titleOf(reader, item), (key) => open(reader, key, { push: true, focus: true })) : null;
+    return [backButton(reader), ...(path ? [path] : []), el("h2", { tabindex: "-1", plain: titleOf(reader, row) }),
       el("p", { class: "reader-about" }, [about ? el("span", { plain: about }) : null, state ? stateNode(state) : null].filter(Boolean))];
   }
 
@@ -155,6 +161,14 @@
     return [answer.warning ? el("p", { class: "reader-warning" }, [el("b", { plain: `${t("Warning")}. ` }), el("span", { plain: answer.warning })]) : null, body].filter(Boolean);
   }
 
+  // a handbook goes on from the end of a page: the ones before and after it in reading order
+  function steps(reader, row) {
+    if (!inPages(reader)) return [];
+    const node = K.pages.stepsNode(reader, keyOf(reader, row), (item) => titleOf(reader, item), (item) => keyOf(reader, item), (key) => open(reader, key, { push: true, focus: true }));
+    return node ? [node] : [];
+  }
+  const around = (reader, row) => (inPages(reader) ? [...K.pages.above(reader, keyOf(reader, row)).map((page) => page.row), ...K.pages.neighbours(reader, keyOf(reader, row))].map((item) => (item ? titleOf(reader, item) : "")) : []);
+
   // reads the open item; *fresh* starts at its top, else what a person sees changes only when the text did
   async function show(reader, fresh) {
     const turn = reader.turn += 1;
@@ -165,9 +179,9 @@
     let seen;
     try {
       const answer = await readText(reader, row);
-      seen = JSON.stringify([row, answer]);
+      seen = JSON.stringify([row, answer, around(reader, row)]);
       if (seen === reader.text) return;
-      nodes = textNodes(answer);
+      nodes = [...textNodes(answer), ...steps(reader, row)];
     } catch (error) {
       if (error instanceof K.AuthError) { K.showGate(error.message); return; }
       if (!fresh && reader.text) return; // the text on screen is still right; the next refresh tries again
@@ -190,6 +204,7 @@
     reader.body.dataset.view = "item";
     last.set(`${reader.area.id}/${reader.panel.id}`, key);
     writeAddress(reader, key, push);
+    if (row && inPages(reader) && K.pages.reveal(reader, key)) drawList(reader);
     mark(reader);
     if (!row) { note(reader, t("This item is no longer in the list.")); return; }
     reader.at = reader.rows.indexOf(row);
@@ -302,6 +317,7 @@
   async function readList(reader) {
     const found = dig(await api(reader.panel.source), reader.panel.path);
     reader.rows = (Array.isArray(found) ? found : []).filter((row) => row !== null && typeof row === "object" && keyOf(reader, row));
+    if (inPages(reader)) K.pages.settle(reader, (row) => keyOf(reader, row), (row) => word(dig(row, reader.panel.item.parent)));
     reader.problem.replaceChildren();
     drawList(reader);
   }
@@ -352,6 +368,6 @@
   });
 
   // shell.js asks: this screen is on the page and follows the address by itself
-  K.followsAddress = (panel) => panel.type === "reader" && alive().some((reader) => reader.panel === panel && inAddress(reader));
-  K.renderers = Object.assign(K.renderers || {}, { reader: renderReader });
+  K.followsAddress = (panel) => ["reader", "pages"].includes(panel.type) && alive().some((reader) => reader.panel === panel && inAddress(reader));
+  K.renderers = Object.assign(K.renderers || {}, { reader: renderReader, pages: renderReader });
 });

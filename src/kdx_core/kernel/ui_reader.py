@@ -49,7 +49,7 @@ MAX_ITEMS = 2000
 MAX_KEY = 200
 MAX_LINE = 300
 MAX_TEXT = 2_000_000
-_COLUMN = re.compile(r"^[A-Za-z0-9_.\-]{1,128}$")
+COLUMN = re.compile(r"^[A-Za-z0-9_.\-]{1,128}$")
 
 
 class ReaderError(ValueError):
@@ -129,7 +129,7 @@ def _columns(raw: Any, build: Any, ident: str) -> dict[str, Any]:
     unknown_keys(raw, (*COLUMNS, "states"), "item", build, ident)
     for name in COLUMNS:
         column = str(raw.get(name) or columns[name])
-        if _COLUMN.match(column):
+        if COLUMN.match(column):
             columns[name] = column
         else:
             build.issue(f"item.{name} {column!r} is not a column name", ident)

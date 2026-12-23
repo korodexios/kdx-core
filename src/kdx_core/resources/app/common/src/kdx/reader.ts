@@ -15,8 +15,6 @@ const STATES: readonly State[] = ["error", "waiting", "warning", "running", "ok"
 export const drawMarkdown = (text: string): DocumentFragment =>
   (globalThis as unknown as { kdxMarkdown: { draw(text: string): DocumentFragment } }).kdxMarkdown.draw(text);
 
-/** The word beside a state's colour (translated by the page). */
-
 const word = (value: unknown): string => (value === null || value === undefined ? "" : String(value));
 
 /** Column *name* ("title", "by" ...) of a row, as the panel's `item` maps it. */

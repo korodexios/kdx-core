@@ -115,7 +115,7 @@ PANEL_KEYS = (
     "cancel",
     "retry",
 )
-OWN_KEYS = {"reader": ("item", "empty")}
+OWN_KEYS = dict.fromkeys(("reader", "pages"), ("item", "empty"))
 """Keys only one type of panel reads."""
 _IDENT = re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
 _PATH = re.compile(r"^[A-Za-z0-9_.\-]{0,128}$")

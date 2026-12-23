@@ -13,7 +13,8 @@ export type PanelType =
   | "embed"
   | "overview"
   | "run"
-  | "reader";
+  | "reader"
+  | "pages";
 export type CellKind = "text" | "chip" | "bytes" | "duration" | "time" | "link" | "code" | "media" | "bar" | "dots" | "markdown";
 export type Scalar = string | number | boolean;
 
@@ -88,7 +89,7 @@ export interface PanelSpec {
   src?: string;
   height?: number | "fill";
   /** reader: the column each part of a row is read from, the text of one item, the sentence of an empty list. */
-  item?: Partial<Record<"key" | "title" | "note" | "by" | "at" | "state", string>> & { states?: Record<string, State> };
+  item?: Partial<Record<"key" | "title" | "note" | "by" | "at" | "state" | "parent", string>> & { states?: Record<string, State> };
   empty?: string;
   /** settings: the module or config group the panel edits. */
   module?: string;

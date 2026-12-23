@@ -26,4 +26,5 @@ export const GENERIC: Record<PanelType, Component> = {
   overview: OverviewPanel,
   run: RunPanel,
   reader: ReaderPanel,
+  pages: ReaderPanel,
 };

@@ -2,8 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import {
-  answersFor, api, argsFrom, argvFrom, drawMarkdown, field, filledFrom, filtered, itemInAddress, keyOf, openedByStep,
-  runCommand, STATE_WORDS, stateOf, textOf, writeItem,
+  answersFor, api, argsFrom, argvFrom, drawMarkdown, field, filledFrom, filtered, firstOpen, itemInAddress, keyOf, openedByStep,
+  outline, pathTo, runCommand, shownPages, STATE_WORDS, stateOf, textOf, writeItem,
 } from "../kdx";
 import type { PanelSpec, ReaderAction, ReaderText, Row } from "../kdx";
 import { show, useSource } from "../source";
@@ -11,7 +11,8 @@ import { store, t } from "../state";
 import FormPanel from "./FormPanel.vue";
 
 // A list beside the whole text (kernel/ui_reader.py): the open item is part of the address, the
-// answers stay in the bar under the text, and what happened is said there in words.
+// answers stay in the bar under the text, and what happened is said there in words. A "pages" panel
+// (kernel/ui_pages.py) is the same with its list as pages under pages.
 const props = defineProps<{ module: string; panel: PanelSpec }>();
 const ROOM = 700; // the same breakpoint as reader.css
 const PAGE = 200;
@@ -32,8 +33,25 @@ const busy = ref(false);
 const said = ref<{ ok: boolean; words: string; output: string } | null>(null);
 const place = ref(0);
 
-const rows = computed(() => (Array.isArray(data.value) ? (data.value as Row[]) : []).filter((row) => keyOf(props.panel, row)));
-const matching = computed(() => filtered(props.panel, rows.value, filter.value));
+const given = computed(() => (Array.isArray(data.value) ? (data.value as Row[]) : []).filter((row) => keyOf(props.panel, row)));
+const pages = computed(() => (props.panel.type === "pages" ? outline(props.panel, given.value) : null));
+const rows = computed(() => pages.value?.map((item) => item.row) ?? given.value);
+const branches = ref<Set<string> | null>(null); // null until the first pages arrive
+const matching = computed(() =>
+  pages.value && !filter.value.trim() ? shownPages(pages.value, branches.value ?? new Set()).map((item) => item.row) : filtered(props.panel, rows.value, filter.value),
+);
+const pageOf = (item: Row) => (filter.value.trim() ? undefined : pages.value?.find((found) => found.row === item));
+const path = computed(() => pathTo(pages.value ?? [], key.value));
+const around = computed(() => {
+  const at = pages.value?.findIndex((item) => item.key === key.value) ?? -1;
+  return at < 0 ? [] : [rows.value[at - 1], rows.value[at + 1]];
+});
+function turnBranch(name: string) {
+  const now = new Set(branches.value);
+  if (!now.delete(name)) now.add(name);
+  branches.value = now;
+}
+const reveal = () => { branches.value = new Set([...(branches.value ?? firstOpen(pages.value ?? [])), ...path.value.map((item) => item.key)]); };
 const row = computed(() => rows.value.find((item) => keyOf(props.panel, item) === key.value));
 const answers = computed(() => (row.value ? answersFor(props.panel, row.value) : { others: [], danger: [] }));
 const next = computed(() => rows.value[Math.min(place.value, rows.value.length - 1)]);
@@ -70,6 +88,7 @@ function open(wanted: string, push = false, focus = false) {
   key.value = wanted;
   view.value = "item";
   writeItem(props.module, props.panel.id, wanted, push);
+  if (pages.value) reveal();
   if (!same) {
     text.value = null;
     problem.value = "";
@@ -91,6 +110,7 @@ function toList() {
 
 // the list arrived, again or for the first time: with room for both the first item is open at once
 watch(rows, (now) => {
+  if (now.length && pages.value && !branches.value) reveal();
   const at = now.findIndex((item) => keyOf(props.panel, item) === key.value);
   if (at >= 0) place.value = at;
   if (key.value) void read();
@@ -156,7 +176,9 @@ onBeforeUnmount(() => {
           <small v-if="filter" role="status">{{ matching.length }} / {{ rows.length }}</small>
         </div>
         <ul class="reader-list">
-          <li v-for="item in matching.slice(0, limit)" :key="keyOf(panel, item)">
+          <li v-for="item in matching.slice(0, limit)" :key="keyOf(panel, item)" :class="{ 'reader-page-row': pageOf(item) }" :style="{ paddingLeft: pageOf(item) && `${Math.min(6, pageOf(item)!.depth) * 16}px` }">
+            <button v-if="pageOf(item)?.branch" type="button" class="reader-branch" :aria-expanded="branches?.has(keyOf(panel, item)) ?? false" :aria-label="t('Pages under {title}').replace('{title}', words(item, 'title'))" @click="turnBranch(keyOf(panel, item))">{{ branches?.has(keyOf(panel, item)) ? "▾" : "▸" }}</button>
+            <span v-else-if="pageOf(item)" class="reader-branch" />
             <button type="button" class="reader-row" :aria-current="keyOf(panel, item) === key ? 'true' : undefined" @click="open(keyOf(panel, item), true, true)">
               <b>{{ words(item, "title") || keyOf(panel, item) }}</b>
               <small v-if="about(item)">{{ about(item) }}</small>
@@ -175,6 +197,9 @@ onBeforeUnmount(() => {
           <article :key="key" class="reader-page">
             <button type="button" class="rd-btn reader-back" @click="toList">‹ {{ t("Back to the list") }}</button>
             <template v-if="row">
+              <nav v-if="path.length" class="reader-path" :aria-label="t('Where this page is')">
+                <template v-for="item in path" :key="item.key"><button type="button" class="reader-link" @click="open(item.key, true, true)">{{ words(item.row, "title") }}</button><span aria-hidden="true">/</span></template>
+              </nav>
               <h2 ref="heading" tabindex="-1">{{ words(row, "title") || key }}</h2>
               <p class="reader-about">
                 <span v-if="about(row)">{{ about(row) }}</span>
@@ -186,6 +211,11 @@ onBeforeUnmount(() => {
                 <p v-if="text.warning" class="reader-warning"><b>{{ t("Warning") }}.</b> {{ text.warning }}</p>
                 <p v-if="!text.text.trim()" class="muted">{{ t("Nothing to show.") }}</p>
                 <div ref="page" :class="text.kind === 'markdown' ? 'md' : 'md md-plain'" />
+                <nav v-if="around[0] || around[1]" class="reader-steps" :aria-label="t('Before and after this page')">
+                  <button v-if="around[0]" type="button" class="rd-btn rd-before" @click="open(keyOf(panel, around[0]), true, true)"><small>‹ {{ t("Previous") }}</small><span>{{ words(around[0], "title") }}</span></button>
+                  <span v-else />
+                  <button v-if="around[1]" type="button" class="rd-btn rd-after" @click="open(keyOf(panel, around[1]), true, true)"><small>{{ t("Next") }} ›</small><span>{{ words(around[1], "title") }}</span></button>
+                </nav>
               </template>
             </template>
             <p v-else-if="!loading && !said" class="muted">{{ key ? t("This item is no longer in the list.") : rows.length ? t("Pick something in the list.") : "" }}</p>
