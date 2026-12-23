@@ -34,7 +34,7 @@ def _console_home(manifest: dict[str, Any], config: Any) -> str:
                     return wanted
         problem = f"{CONSOLE_HOME_KEY}: no loaded module has the panel {wanted!r}"
     if problem:
-        manifest["issues"].append({"module": "web_console", "message": problem})
+        manifest.setdefault("issues", []).append({"module": "web_console", "message": problem})
     return ""
 
 
