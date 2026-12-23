@@ -104,10 +104,59 @@ def test_release_waits_for_checks_and_only_runs_on_tags() -> None:
     assert set(release["needs"]) == {"check", "package"}
     assert "startsWith(github.ref, 'refs/tags/v')" in str(release["if"])
     body = str(release["steps"])
-    assert "uv build" in body
     assert "gh release create" in body and "gh release upload" in body
-    assert "actions/upload-artifact" in body, "a failed publish must not lose the build"
     assert "--verify-tag" in body
+
+
+def test_what_is_released_is_what_the_package_audit_checked() -> None:
+    """One build: made and checked in the package job, handed on, published twice."""
+    data = jobs(parsed())
+    steps = data["package"]["steps"]
+    names = [str(step.get("name")) for step in steps]
+    handed = steps[-1]
+    assert handed["uses"].startswith("actions/upload-artifact@"), "the hand-over is the last step"
+    assert "refs/tags/v" in handed["if"], "a pull request's ref name is no artifact name"
+    for name in ("release", "pypi"):
+        taken = [s for s in data[name]["steps"] if "download-artifact@" in str(s.get("uses"))]
+        assert [step["with"]["name"] for step in taken] == [handed["with"]["name"]], name
+        assert "uv build" not in str(data[name]), name
+    assert names.index("The tag is the version") < names.index("Build wheel and sdist")
+    assert "exit 1" in steps[names.index("The tag is the version")]["run"]
+
+
+def test_only_the_release_may_write_and_it_runs_no_project_code() -> None:
+    data = parsed()
+    assert data["permissions"] == {"contents": "read"}
+    writers = [name for name, job in jobs(data).items() if "write" in str(job.get("permissions"))]
+    assert writers == ["release", "pypi"]
+    ran = " ".join(str(step.get("run", "")) for step in jobs(data)["release"]["steps"])
+    assert not re.search(r"\b(uvx?|pip|pytest|make|npm)\b", ran), ran
+    assert "git push" not in raw()
+
+
+def test_every_action_is_pinned_to_a_commit_and_a_bot_proposes_the_next() -> None:
+    """A tag can be moved to other code; the comment says which release the commit is."""
+    used = re.findall(r"uses: (.+)", raw())
+    assert used
+    for line in used:
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", line), line
+    bot = yaml.safe_load((REPO_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8"))
+    assert [item["package-ecosystem"] for item in bot["updates"]] == ["github-actions"]
+
+
+def test_no_checkout_leaves_its_token_for_the_code_that_runs_next() -> None:
+    for name, job in jobs(parsed()).items():
+        for step in job.get("steps", []):
+            if str(step.get("uses", "")).startswith("actions/checkout@"):
+                assert step["with"]["persist-credentials"] is False, name
+
+
+def test_the_web_templates_and_the_lowest_versions_are_tried() -> None:
+    data = jobs(parsed())
+    assert data["web"]["strategy"]["matrix"]["tier"] == ["vue", "react"]
+    web = str(data["web"]["steps"])
+    assert all(word in web for word in ("--ui", "npm run typecheck", "npm test", "npm run build"))
+    assert "--resolution lowest-direct" in str(data["lowest"]["steps"])
 
 
 def test_package_audit_runs_before_release() -> None:
