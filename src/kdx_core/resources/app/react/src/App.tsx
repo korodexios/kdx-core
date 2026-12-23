@@ -250,7 +250,7 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
     setWhere({ area: target.id, panel: panelId });
     writeRoute(target.id, (target.panels.find((item) => item.id === panelId) ?? target.panels[0])?.id ?? "");
     // on a phone the list opens only when there is a choice to make
-    setSideOpen(changed && narrow() && target.panels.length > 1);
+    setSideOpen(changed && !panelId && narrow() && target.panels.length > 1);
     if (changed) void save({ layout: { area: target.id } }).catch(() => undefined);
   };
 

@@ -41,6 +41,7 @@ SHELL_SCRIPTS = (
     "shell-table.js",
     "shell-config.js",
     "shell-frame.js",
+    "shell-reader.js",
 )
 
 # -- layout preferences ----------------------------------------------------------

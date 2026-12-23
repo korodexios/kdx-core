@@ -256,6 +256,7 @@
     if (drawn) return drawn;
     const text = fmt(value);
     const long = typeof value === "string" && (text.length > LONG_TEXT || text.includes("\n"));
+    if (kind === "markdown") return el("div", { class: "md" }, [window.kdxMarkdown.draw(text)]);
     if (kind === "text" || (long && kind !== "line")) return el("pre", { class: "block", plain: text });
     return document.createTextNode(text);
   }
@@ -824,7 +825,7 @@
   function writeRoute(key) {
     const tab = state.tabs.find((item) => item.key === key);
     const route = tab ? `#/${encodeURIComponent(tab.area)}/${encodeURIComponent(tab.panel.id)}` : `#/${encodeURIComponent(state.area || "")}`;
-    if (location.hash !== route) history.replaceState(null, "", location.pathname + location.search + route);
+    if (location.hash !== route && !(tab && location.hash.startsWith(`${route}/`))) history.replaceState(null, "", location.pathname + location.search + route);
   }
 
   function readRoute() {
@@ -842,7 +843,9 @@
     if (!area) return false;
     if (state.area !== area.id) selectArea(area.id);
     const panel = route.panel && panelsOf(area).find((item) => item.id === route.panel);
-    if (panel) openPanel(area, panel);
+    const inPlace = Boolean(panel && K.followsAddress && K.followsAddress(panel)); // a reader moves to the item by itself
+    if (panel && !inPlace) openPanel(area, panel);
+    if (inPlace && narrow()) $("app").classList.add("hide-side");
     return true;
   }
 
@@ -921,7 +924,7 @@
     // a bare page names itself: its title is only read out, its buttons are in the View menu
     surface.append(tab.panel.bare ? el("h1", { class: "sr-only", ...name })
       : el("div", { class: "title-row" }, [el("h1", name), el("span", { class: "pins" }, screenButtons(tab))])); // the card carries the help
-    surface.classList.toggle("filled", tab.panel.type === "embed" && tab.panel.height === "fill"); // the page is the screen
+    surface.classList.toggle("filled", tab.panel.type === "reader" || (tab.panel.type === "embed" && tab.panel.height === "fill")); // the page is the screen
     const card = panelCard(tab.panel, area, timers);
     card.classList.add("solo"); // the title above names it; the card keeps only its help and body
     surface.append(card);
@@ -1898,7 +1901,7 @@
   const SHORTCUTS = [
     ["Ctrl+K", "Command palette"], ["Ctrl+B", "Show or hide the side list"], ["Ctrl+Alt+B", "Show or hide the inspector"],
     ["Ctrl+J", "Show or hide the bottom panel"], ["Ctrl+\\", "Split the main surface: off, side by side, stacked"],
-    ["?", "This list"], ["Esc", "Close the palette or this list"], ["Arrow keys", "Resize a focused splitter by 12 px"],
+    ["?", "This list"], ["Esc", "Close the palette or this list"], ["Arrow keys", "Resize a focused splitter by 12 px"], ["J / K", "Next or previous item where texts are read"],
   ];
 
   function paletteItems() {

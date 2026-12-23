@@ -9,11 +9,12 @@ import { Overview } from "./overview";
 import { Run } from "./progress";
 import { overrideFor } from "./overrides";
 import type { PanelProps } from "./overrides";
+import { Reader } from "./reader";
 import { useApp, useT } from "./state";
 
 // Load a panel's source once, again every 'refresh' seconds, and again whenever a bus event
 // named in 'refresh_on' arrives (one shared event stream for all panels).
-function useSource(source: string, path: string, refresh: number, refreshOn: readonly string[] = []) {
+function useSource(source: string, path: string, refresh: number, refreshOn: readonly string[] = [], round = 0) {
   const [state, setState] = useState<{ data?: unknown; error?: string }>({});
   const topics = refreshOn.join(" ");
   useEffect(() => {
@@ -23,7 +24,7 @@ function useSource(source: string, path: string, refresh: number, refreshOn: rea
         const payload = await api<unknown>(source);
         if (alive) setState({ data: dig(payload, path) });
       } catch (error) {
-        if (alive) setState({ error: (error as Error).message });
+        if (alive) setState((old) => ({ data: old.data, error: (error as Error).message }));
       }
     };
     void load();
@@ -34,7 +35,7 @@ function useSource(source: string, path: string, refresh: number, refreshOn: rea
       if (timer !== undefined) window.clearInterval(timer);
       unsubscribe();
     };
-  }, [source, path, refresh, topics]);
+  }, [source, path, refresh, topics, round]);
   return state;
 }
 
@@ -339,6 +340,13 @@ function SettingsPanel({ panel }: PanelProps) {
   );
 }
 
+function ReaderPanel(props: PanelProps) {
+  const { panel } = props;
+  const [round, setRound] = useState(0);
+  const { data, error } = useSource(panel.source ?? "", panel.path ?? "", panel.refresh, panel.refresh_on, round);
+  return <Reader {...props} data={data} error={error} reload={() => setRound((n) => n + 1)} Form={FormPanel} />;
+}
+
 // Every panel type has a drawing: a type added to the contract fails the type check here.
 const GENERIC: Record<PanelType, ComponentType<PanelProps>> = {
   table: TablePanel,
@@ -351,6 +359,7 @@ const GENERIC: Record<PanelType, ComponentType<PanelProps>> = {
   settings: SettingsPanel,
   overview: OverviewPanel,
   run: RunPanel,
+  reader: ReaderPanel,
 };
 
 // The app's own screens (Home, Settings) beside the generic drawing of every panel type.

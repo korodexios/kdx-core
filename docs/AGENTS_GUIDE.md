@@ -547,7 +547,7 @@ order = 40                   # lower comes first; ties by module name
 
 [[ui.panels]]
 id = "tasks"                 # ^[a-z][a-z0-9_-]*$, unique inside the module
-type = "table"              # table | keyvalue | log | text | form | actions | settings | embed
+type = "table"              # table | keyvalue | log | text | form | actions | settings | embed | reader
 title = "Latest tasks"
 source = "/api/v1/queue"    # a control-plane route under /api/v1/ (GET)
 path = "tasks"              # dotted key into the JSON answer
@@ -600,6 +600,7 @@ and a button, so its own module shows on Home from the first run.
 | `actions` | `buttons = [{ id, label, command, args, confirm, danger }]` | buttons that run commands |
 | `settings` | `module = "name"` or `group = "core.log"` | a typed form of the declared config keys (see 8.2) |
 | `embed` | `src = "/player/"`, `height` (120-2000, default 360, or `"fill"`), `bare = true` with `"fill"`: no title bar | a page of a static mount of yours, in a sandboxed same-origin iframe (see below) |
+| `reader` | `source`, `path` (default `items`), `item`, `detail`, `empty`, `actions` | a list beside the whole text of the chosen item, its answers in a bar that stays in sight (see below) |
 
 An `overview` route answers what `kernel/ui_overview.py` builds; a wrong part raises `OverviewError`
 with its name. Bars of one kind share one scale, so 24 GB is twice as long as 12, and every state
@@ -740,6 +741,71 @@ whose column holds one of the listed values (compared as text, case matters; at 
 that is not an error. The row's actions cell is always drawn, so the columns keep their place. A
 `when` of another shape is reported and dropped (the button then shows on every row). `detail = { source =
 "/api/v1/queue?id={id}", path = "task" }` opens a key/value view of a route from a row. The view draws a long text (over 200 characters or with a line break) as a wrapped, scrolling block and folds a list or object away; `kinds = { body = "text", title = "line" }` in `detail` forces one field either way.
+
+`kinds = { body = "markdown" }` draws that field as Markdown.
+
+**Texts to read and answer (`reader`).** Notes, proposals, messages or translated pages do not fit a
+table: use a `reader`. The list stands on the left, the text beside it; where the screen has under
+700 px of its own (a phone, a narrow pane) they are two screens with a way back. The module sends data only:
+
+```toml
+[[ui.panels]]
+id = "review"
+type = "reader"
+title = "Review"
+source = "/api/v1/desk/notes"
+detail = { source = "/api/v1/desk/note?id={id}" }   # required: the text of one item
+empty = "Nothing waits for you"                     # the sentence of an empty list
+
+[[ui.panels.actions]]        # the keys of a row action (when, form, fields), plus ask and done
+id = "approve"
+label = "Approve"
+command = "desk decide"
+args = { id = "{id}", answer = "yes" }
+confirm = true
+ask = "Write it to the wiki?"        # the question, asked in the bar
+done = "The note is in the wiki."    # said once the command succeeded
+```
+
+```python
+from kdx_core.kernel.ui_reader import document, item, items_payload
+
+def notes(self, request):            # GET /api/v1/desk/notes
+    return items_payload(
+        item(n.id, n.title, note=n.first_line, by=n.author, at=n.epoch, state="waiting")
+        for n in self.waiting()
+    )
+
+def note(self, request):             # GET /api/v1/desk/note?id=
+    return document(self.text(request.argument("id")), warning="")   # kind="text": as written
+```
+
+- The helpers raise `ReaderError` on two items with one id, an unknown state, more than 2000 items or a
+  text over 2,000,000 characters. `state` is `error`, `waiting`, `warning`, `running`, `ok` or `done`
+  and is always drawn with its word.
+- A route that answers in another shape needs no change: `item = { key = "ref", title = "name",
+  state = "status", states = { open = "waiting" } }` names its columns, `path` the list, and `detail`
+  takes `path` and `kind` (`markdown`, the default, or `text`).
+- The first action without `danger` is the one coloured button. A `danger` action stands apart and
+  always asks. `secret` is not read here; use `form = true`. After an answer the screen says what
+  happened and offers the next item; a refusal is shown in the command's own words.
+- The open item is in the address (`#/desk/review/<id>`), so a link opens it and Back returns. `J` and
+  `K` move through the list; the filter ignores case and accents.
+- Markdown is drawn from DOM nodes: HTML in the text stays text, no picture is loaded, only `http(s)`
+  links work.
+
+**A page of your own without a build.** `/api/v1/ui/client.js` is an ES module with what such a page
+needs from the daemon; inside an `embed` panel it does the handshake by itself:
+
+```js
+import { connect, api, run, signIn, signOut, markdown } from "/api/v1/ui/client.js";
+const me = await connect();                       // { name, role }, or null: show a sign-in form
+const { items } = await api("/api/v1/desk/notes");           // throws an ApiError with .status
+const said = await run("desk decide", ["n1", "yes"]);        // { ok, output }, a refusal too
+document.querySelector("main").replaceChildren(markdown("# Hello"));   // DOM nodes, never HTML
+```
+
+`/api/v1/ui/markdown.js` is the Markdown part alone, a plain script that sets `kdxMarkdown.draw(text)`.
 
 **The selected node.** A panel `source` (and a `detail` source, form `args` or button `args`) may hold `{node}`: the shell fills it with the id of the tree node chosen in the side list (URL-encoded in a route, empty until one is chosen) and draws the panel again when the choice changes, so `source = "/api/v1/kb/list?under={node}"` filters a table by the folder that was clicked. It is the only placeholder a panel `source` may hold.
 

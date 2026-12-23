@@ -8,6 +8,7 @@ import KeyValuePanel from "./KeyValuePanel.vue";
 import LogPanel from "./LogPanel.vue";
 import OverviewPanel from "./OverviewPanel.vue";
 import RunPanel from "./RunPanel.vue";
+import ReaderPanel from "./ReaderPanel.vue";
 import SettingsPanel from "./SettingsPanel.vue";
 import TablePanel from "./TablePanel.vue";
 import TextPanel from "./TextPanel.vue";
@@ -24,4 +25,5 @@ export const GENERIC: Record<PanelType, Component> = {
   settings: SettingsPanel,
   overview: OverviewPanel,
   run: RunPanel,
+  reader: ReaderPanel,
 };

@@ -8,5 +8,6 @@ export * from "./frame";
 export * from "./media";
 export * from "./overview";
 export * from "./progress";
+export * from "./reader";
 export * from "./run";
 export * from "./types";

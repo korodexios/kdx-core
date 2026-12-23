@@ -115,6 +115,8 @@ PANEL_KEYS = (
     "cancel",
     "retry",
 )
+OWN_KEYS = {"reader": ("item", "empty")}
+"""Keys only one type of panel reads."""
 _IDENT = re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
 _PATH = re.compile(r"^[A-Za-z0-9_.\-]{0,128}$")
 
@@ -182,7 +184,8 @@ def area(declaration: Mapping[str, Any], entry: dict[str, Any], build: Any, rout
 
 def panel_extras(raw: Mapping[str, Any], panel: dict[str, Any], build: Any, ident: str) -> None:
     """Add a panel's terminal line and side-list heading, and report keys nobody reads."""
-    unknown_keys(raw, PANEL_KEYS, "panel", build, ident)
+    own = OWN_KEYS.get(str(raw.get("type")), ())
+    unknown_keys(raw, (*PANEL_KEYS, *own), "panel", build, ident)
     terminal = line(raw.get("terminal"), "terminal", build, ident)
     if terminal:
         panel["terminal"] = terminal  # a command line: never translated
