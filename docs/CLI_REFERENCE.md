@@ -868,6 +868,8 @@ kdx config set modules.x.api_key --stdin   # standard/strict: sealed in kdx.loca
 kdx secrets list [--json]                  # sealed and clear-text secret keys, never values
 kdx secrets seal                           # move clear-text secrets from kdx.local.yml
 kdx secrets unseal                         # move them back (before moving a machine)
+kdx secrets move OLD.KEY NEW.KEY           # a setting got a new name: seal its secret under it
+kdx secrets rekey                          # the project folder got a new name: use its master key
 kdx secrets reset --confirm                # the master key is lost: delete the vault
 kdx backup key                             # strict: the backup key file and recovery phrase
 kdx backup restore COPY TARGET [--key FILE | --phrase "..."]    # --phrase - asks for it
@@ -1181,6 +1183,8 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx secrets list` | `--json` |
 | `kdx secrets seal` | - |
 | `kdx secrets unseal` | - |
+| `kdx secrets move` | `OLD.KEY`, `NEW.KEY` |
+| `kdx secrets rekey` | - |
 | `kdx secrets reset` | `--confirm` |
 | `kdx audit` | `-n` / `--lines`, `--user`, `--action`, `--json` |
 | `kdx jobs list` | `--json`, `--target`, `--token` |

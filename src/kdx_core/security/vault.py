@@ -132,10 +132,31 @@ class Vault:
             raise self._shut(closed)
         cipher = self._cipher(document["key"], create=not staying)
         for key, value in items.items():
-            nonce = secrets.token_bytes(NONCE_BYTES)
-            sealed = cipher.encrypt(nonce, json.dumps(value).encode(), str(key).encode())
-            document["entries"][str(key)] = base64.b64encode(nonce + sealed).decode()
+            document["entries"][str(key)] = _sealed(cipher, str(key), value)
         self._save(document)
+
+    def move(self, old: str, new: str) -> None:
+        """Seal the value of *old* again under *new*: an entry opens only under its own name."""
+        document = self._document()
+        entries = document["entries"]
+        if new in entries:
+            raise VaultError(f"{new} is sealed already", hint=f"kdx config unset {new}")
+        if old not in entries:
+            raise VaultError(f"{old} is not sealed", hint="'kdx secrets list' shows the names")
+        cipher = self._cipher(document["key"], create=False)
+        try:
+            entries[new] = _sealed(cipher, new, _open(cipher, old, entries[old]))
+        except ValueError as exc:
+            raise self._shut([old]) from exc
+        del entries[old]
+        self._save(document)
+
+    def rekey(self, name: str) -> None:
+        """Seal every value again under the master key *name*, made when it is missing."""
+        opened = self.values()  # before a key is made: a vault that does not open changes nothing
+        cipher = self._cipher(name, create=True)
+        entries = {key: _sealed(cipher, key, value) for key, value in opened.items()}
+        self._save({**self._document(), "key": name, "entries": entries})
 
     def remove(self, keys: Iterable[str]) -> list[str]:
         """Drop *keys*; return the ones that were there. The file goes once it is empty."""
@@ -151,6 +172,14 @@ class Vault:
 
     def _save(self, document: dict[str, Any]) -> None:
         atomic_write_text(self.path, json.dumps(document, indent=1, sort_keys=True), private=True)
+
+
+def _sealed(cipher: AESGCM, key: str, value: Any) -> str:
+    """Return *value* sealed under *key*."""
+    nonce = secrets.token_bytes(NONCE_BYTES)
+    return base64.b64encode(
+        nonce + cipher.encrypt(nonce, json.dumps(value).encode(), key.encode())
+    ).decode()
 
 
 def _open(cipher: AESGCM, key: str, sealed: object) -> Any:

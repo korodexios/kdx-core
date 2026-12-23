@@ -301,6 +301,16 @@ page tries.
 4. Encrypted backups: copy `~/.config/kdx/<name>.backup.key` and `.backup.pub` too, or keep
    using the recovery phrase for restores.
 
+## After a rename
+
+A sealed secret opens only under the name of its setting, and the vault only with the master key
+named after the project folder. Neither has to be typed in again:
+
+- a setting or a module got a new name: `kdx secrets move modules.old.api_key modules.new.api_key`;
+- the project folder got a new name: `kdx secrets rekey`. The vault went on opening with the old
+  key, but anything new (queued secrets at `strict`, the backup key) is named after the new folder.
+  The old key file stays, because older copies of the vault need it.
+
 ## A lost master key
 
 `kdx doctor` reports `secret-vault: kdx.local.vault does not open` and the program keeps
