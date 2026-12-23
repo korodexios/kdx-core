@@ -2257,3 +2257,27 @@ msgstr "Zostaw włączone"
 
 msgid "Yes, cancel"
 msgstr "Tak, anuluj"
+
+msgid "{n} runs, {low} to {high}"
+msgstr "Przebiegi: {n}, od {low} do {high}"
+
+msgid "Not saved yet: {n}"
+msgstr "Niezapisane zmiany: {n}"
+
+msgid "Changes that are not saved"
+msgstr "Zmiany, które nie są zapisane"
+
+msgid "Discard changes"
+msgstr "Odrzuć zmiany"
+
+msgid "after a restart"
+msgstr "po ponownym uruchomieniu"
+
+msgid "nothing"
+msgstr "nic"
+
+msgid "on"
+msgstr "włączone"
+
+msgid "off"
+msgstr "wyłączone"

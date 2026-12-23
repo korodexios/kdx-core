@@ -2256,3 +2256,27 @@ msgstr ""
 
 msgid "Yes, cancel"
 msgstr ""
+
+msgid "{n} runs, {low} to {high}"
+msgstr ""
+
+msgid "Not saved yet: {n}"
+msgstr ""
+
+msgid "Changes that are not saved"
+msgstr ""
+
+msgid "Discard changes"
+msgstr ""
+
+msgid "after a restart"
+msgstr ""
+
+msgid "nothing"
+msgstr ""
+
+msgid "on"
+msgstr ""
+
+msgid "off"
+msgstr ""

@@ -38,6 +38,8 @@ SHELL_SCRIPTS = (
     "shell-menus.js",
     "shell-overview.js",
     "shell-run.js",
+    "shell-table.js",
+    "shell-config.js",
     "shell-frame.js",
 )
 

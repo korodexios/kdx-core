@@ -2257,3 +2257,27 @@ msgstr "Laisser tourner"
 
 msgid "Yes, cancel"
 msgstr "Oui, annuler"
+
+msgid "{n} runs, {low} to {high}"
+msgstr "Passages : {n}, de {low} à {high}"
+
+msgid "Not saved yet: {n}"
+msgstr "Non enregistré : {n}"
+
+msgid "Changes that are not saved"
+msgstr "Modifications non enregistrées"
+
+msgid "Discard changes"
+msgstr "Abandonner les modifications"
+
+msgid "after a restart"
+msgstr "après un redémarrage"
+
+msgid "nothing"
+msgstr "rien"
+
+msgid "on"
+msgstr "activé"
+
+msgid "off"
+msgstr "désactivé"

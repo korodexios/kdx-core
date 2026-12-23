@@ -2257,3 +2257,27 @@ msgstr "Dejarlo en marcha"
 
 msgid "Yes, cancel"
 msgstr "Sí, cancelar"
+
+msgid "{n} runs, {low} to {high}"
+msgstr "Ejecuciones: {n}, de {low} a {high}"
+
+msgid "Not saved yet: {n}"
+msgstr "Sin guardar: {n}"
+
+msgid "Changes that are not saved"
+msgstr "Cambios sin guardar"
+
+msgid "Discard changes"
+msgstr "Descartar cambios"
+
+msgid "after a restart"
+msgstr "tras reiniciar"
+
+msgid "nothing"
+msgstr "nada"
+
+msgid "on"
+msgstr "activado"
+
+msgid "off"
+msgstr "desactivado"

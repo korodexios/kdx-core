@@ -2257,3 +2257,27 @@ msgstr "Weiterlaufen lassen"
 
 msgid "Yes, cancel"
 msgstr "Ja, abbrechen"
+
+msgid "{n} runs, {low} to {high}"
+msgstr "Läufe: {n}, von {low} bis {high}"
+
+msgid "Not saved yet: {n}"
+msgstr "Noch nicht gespeichert: {n}"
+
+msgid "Changes that are not saved"
+msgstr "Nicht gespeicherte Änderungen"
+
+msgid "Discard changes"
+msgstr "Änderungen verwerfen"
+
+msgid "after a restart"
+msgstr "nach einem Neustart"
+
+msgid "nothing"
+msgstr "nichts"
+
+msgid "on"
+msgstr "ein"
+
+msgid "off"
+msgstr "aus"

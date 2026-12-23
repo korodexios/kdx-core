@@ -2257,3 +2257,27 @@ msgstr "Nechať bežať"
 
 msgid "Yes, cancel"
 msgstr "Áno, zrušiť"
+
+msgid "{n} runs, {low} to {high}"
+msgstr "Behov: {n}, od {low} do {high}"
+
+msgid "Not saved yet: {n}"
+msgstr "Neuložené zmeny: {n}"
+
+msgid "Changes that are not saved"
+msgstr "Zmeny, ktoré nie sú uložené"
+
+msgid "Discard changes"
+msgstr "Zahodiť zmeny"
+
+msgid "after a restart"
+msgstr "po reštarte"
+
+msgid "nothing"
+msgstr "nič"
+
+msgid "on"
+msgstr "zapnuté"
+
+msgid "off"
+msgstr "vypnuté"

@@ -1181,7 +1181,6 @@
       case "form": renderForm(content, panel, area); return;
       case "actions": renderActions(content, panel); return;
       case "embed": renderEmbed(content, panel); return;
-      case "settings": await renderSettings(content, panel, area); return;
       default:
         if (K.renderers && K.renderers[panel.type]) { await K.renderers[panel.type](content, panel, area); return; }
         content.replaceChildren(el("p", { class: "muted", text: tf("Unknown panel type {type}.", { type: panel.type }) }));
@@ -1260,6 +1259,7 @@
     if (value === null || value === undefined) return el("td", { plain: "-" });
     const text = fmt(value);
     switch (column.kind) {
+      case "bar": case "dots": return K.table.cell(column, value);
       case "prose": return proseNode(text);
       case "open": return openNode(column, text, area);
       case "chip": { // a state word: translated when known; a value no state names stays uncoloured
@@ -1352,7 +1352,7 @@
   function renderTable(content, panel, rows, area) {
     const list = Array.isArray(rows) ? rows : Object.entries(rows).map(([name, value]) => ({ name, value }));
     const declared = (panel.columns && panel.columns.length) ? panel.columns : Object.keys(list[0] || {}).map((key) => ({ key, label: key }));
-    const columns = K.rows.withStatus(declared, panel.status); // chip and row read one state (shell-rows.js)
+    const columns = K.table.scaled(K.rows.withStatus(declared, panel.status), list); // chip and row read one state (shell-rows.js)
     const inspect = (row) => ({ area, panel, technical: panel.technical, show: panel.show, key: K.rows.rowKey(columns, row), labels: K.labelsOf(columns), kinds: K.rows.kindsOf(columns) });
     // this panel's row is in the inspector: show the row with the same key as it is now, or clear it
     const followInspector = () => {
@@ -1399,10 +1399,11 @@
       });
       return cell;
     };
-    const head = el("tr", {}, [...columns.map((c) => el("th", { text: c.label || c.key })), ...(extra ? [el("th")] : [])]);
+    const sortBy = (by) => { content.sortBy = by; renderTable(content, panel, rows, area); }; // this window's order (shell-table.js)
+    const head = el("tr", {}, [...columns.map((c) => K.table.header(c, content.sortBy, sortBy)), ...(extra ? [el("th")] : [])]);
     // a table that declares `status` gets a View menu; what it does is the person's choice (shell-rows.js)
     const view = panel.status && area ? K.rows.viewOf(area, panel) : null;
-    const shown = view ? K.rows.sortRows(list, panel.status, view.sort) : list;
+    const shown = K.table.sorted(view ? K.rows.sortRows(list, panel.status, view.sort) : list, content.sortBy);
     const body = shown.map((row) => {
       // below 900 px the CSS makes this row a card: the same DOM, the column label in data-label, focusable
       const open = () => renderInspector(Object.entries(row), inspect(row));
@@ -1414,7 +1415,7 @@
       if (view && view.highlight) K.rows.markRow(tr, panel.status, row);
       return tr;
     });
-    const tools = view ? [el("div", { class: "table-tools" }, [K.rows.viewMenu(area, panel, view, () => renderTable(content, panel, rows, area))])] : [];
+    const tools = [el("div", { class: "table-tools" }, [K.table.picker(columns, content.sortBy, sortBy), ...(view ? [K.rows.viewMenu(area, panel, view, () => renderTable(content, panel, rows, area))] : [])])];
     keepFocus(top, () => top.replaceChildren(...tools, el("div", { class: "scroll-x" }, [el("table", { class: "rows" }, [el("thead", {}, [head]), el("tbody", { class: view && view.highlight ? "tinted" : "" }, body)])])));
     followInspector();
   }
@@ -1730,68 +1731,6 @@
     form.append(box);
     label.focus();
     label.select();
-  }
-
-  // typed form of the declared config keys; one admin-only POST saves them to the local layer
-  async function renderSettings(content, panel, area) {
-    const query = new URLSearchParams();
-    if (panel.module) query.set("module", panel.module);
-    if (panel.group) query.set("group", panel.group);
-    const payload = await api(`${panel.source}?${query}`);
-    const mayEdit = can("admin");
-    const prefix = panel.module ? `modules.${panel.module}.` : "";
-    const inputs = new Map();
-    const result = el("div", { class: "settings-result" });
-    const rows = (payload.keys || []).map((item) => {
-      const name = prefix && item.key.startsWith(prefix) ? item.key.slice(prefix.length) : item.key;
-      const id = `s-${item.key}`;
-      let input;
-      if (item.type === "bool") { input = el("input", { id, type: "checkbox" }); input.checked = item.value === true; }
-      else if (item.choices && item.choices.length) { input = el("select", { id }, item.choices.map((c) => el("option", { value: c, plain: c }))); input.value = item.value == null ? "" : String(item.value); }
-      else if (item.type === "int" || item.type === "float") { input = el("input", { id, type: "number", step: item.type === "float" ? "any" : "1", min: item.minimum != null ? String(item.minimum) : null, max: item.maximum != null ? String(item.maximum) : null }); input.value = item.value == null ? "" : String(item.value); }
-      else if (item.sealed) { input = el("input", { id, type: "password", autocomplete: "new-password", placeholder: t("sealed: type a new value to replace it") }); }
-      else { input = el("input", { id, type: "text" }); input.value = Array.isArray(item.value) ? item.value.join(", ") : (item.value == null ? "" : typeof item.value === "object" ? JSON.stringify(item.value) : String(item.value)); }
-      input.disabled = !mayEdit || !item.editable;
-      inputs.set(item.key, { input, item });
-      const badges = el("span", { class: "row" }, [
-        el("span", { class: "chip", plain: item.layer }),
-        el("span", { class: `chip state-${item.live ? "ok" : "warning"}`, text: item.live ? "applies live" : "needs restart" }),
-        ...(item.overridden ? [el("span", { class: "chip state-error", text: "overridden by environment or CLI" })] : []),
-        ...(item.secret ? [el("span", { class: `chip state-${item.sealed ? "ok" : "error"}`, text: item.sealed ? "secret: kept encrypted" : "secret: set it in .env" })] : []),
-      ]);
-      const unset = el("button", { type: "button", class: "plain", text: "Reset", hidden: !String(item.layer).startsWith("local") || !mayEdit, onclick: () => submit({}, [item.key]) });
-      return el("div", { class: "field" }, [el("label", { for: id, text: name }), input, el("small", { class: "muted", text: item.description || "" }), badges, unset]);
-    });
-    const changes = () => {
-      const set = {};
-      inputs.forEach(({ input, item }, key) => {
-        if (input.disabled) return;
-        let value;
-        if (item.type === "bool") value = input.checked;
-        else if (input.value.trim() === "") return;
-        else if (item.type === "int" || item.type === "float") value = Number(input.value);
-        else if (item.type === "list") value = input.value.split(",").map((part) => part.trim()).filter(Boolean);
-        else value = input.value;
-        if (JSON.stringify(value) !== JSON.stringify(item.value)) set[key] = value;
-      });
-      return set;
-    };
-    async function submit(set, unset) {
-      const { ok, payload: answer } = await call("/api/v1/ui/config/edit", { method: "POST", body: { set, unset } });
-      if (!ok) { result.replaceChildren(el("p", { class: "error", text: [answer.error, answer.hint].filter(Boolean).join(" - ") })); return; }
-      const words = { live: "applied now", restart: "saved; needs a restart", shadowed: "saved, but a higher layer still wins", saved: "saved" };
-      const lines = answer.keys.map((row) => el("p", { class: row.applied === "shadowed" ? "error" : "muted", plain: `${row.key}: ${t(words[row.applied] || row.applied)}` }));
-      toast("Settings saved");
-      await renderSettings(content, panel, area);
-      content.append(...lines);
-    }
-    const save = el("button", { type: "button", text: "Save changes", disabled: !mayEdit, onclick: async () => {
-      const set = changes();
-      if (!Object.keys(set).length) { toast("Nothing changed"); return; }
-      try { await submit(set, []); } catch (error) { toast(error.message, true); }
-    } });
-    content.replaceChildren(...(rows.length ? rows : [el("p", { class: "muted", text: "No declared settings." })]),
-      el("div", { class: "row" }, [save, ...(mayEdit ? [] : [el("span", { class: "muted", text: "Saving needs the admin role." })])]), result);
   }
 
   // a generic view for System: scalars as key/value, arrays of objects as tables

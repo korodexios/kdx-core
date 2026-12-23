@@ -334,14 +334,14 @@ def _number(value: Any) -> float | None:
 
 
 def schema_from_mapping(
-    data: Mapping[str, Any] | Iterable[Mapping[str, Any]],
+    data: Mapping[str, Any] | Iterable[Mapping[str, Any] | ConfigField],
     /,
     *,
     module: str = "",
 ) -> ConfigSchema:
     """Build a schema from manifest tables, the shape a kdx_module.toml can carry.
 
-    Accepts a list of field tables, or a mapping of key to either a compact type
+    Accepts a list of fields or field tables, or a mapping of key to either a compact type
     string ('int') or a field table, so a manifest never invents a second language.
     """
     fields: list[ConfigField] = []
@@ -359,7 +359,9 @@ def schema_from_mapping(
                     fields.append(ConfigField(key=str(key), kind=_kind(value)))
     else:
         for entry in data:
-            if isinstance(entry, Mapping):
+            if isinstance(entry, ConfigField):
+                fields.append(entry)
+            elif isinstance(entry, Mapping):
                 key = str(entry.get("key") or "").strip()
                 if key:
                     fields.append(_field_from_table(key, entry))

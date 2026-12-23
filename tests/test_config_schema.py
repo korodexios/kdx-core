@@ -309,3 +309,11 @@ def test_dotenv_layer_reports_alias_provenance(tmp_path: Path) -> None:
     bad.write_text("not a pair\n", encoding="utf-8")
     with pytest.raises(ConfigFileError):
         load_dotenv_layer(bad)
+
+
+def test_a_plain_list_of_fields_is_a_declaration() -> None:
+    limit = ConfigField("limit", kind=ConfigKind.INT, default=3)
+    label = {"key": "label", "type": "str"}
+    schema = schema_from_mapping([limit, label], module="bench")
+    assert schema.fields[0] is limit
+    assert [field.key for field in schema.fields] == ["limit", "label"]

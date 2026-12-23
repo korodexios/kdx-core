@@ -7,7 +7,8 @@ renderer plays or shows it, loading the path itself with the session cookie and 
 header token, and never follows another host. ``prose`` is human text: wrapped, paragraphs kept
 (blank lines), clipped at six lines with a "more" button. ``open`` needs ``opens = "panel"`` or
 ``"module:panel"``: the cell is a button that opens that panel (a target the shell does not know
-is drawn as plain text).
+is drawn as plain text). ``bar`` draws a number with its length beside the others of the column,
+``dots`` a list of numbers (single runs) on one scale with the middle one in digits.
 
 Any panel may also say ``refresh_on = ["queue.", "player.track"]``: bus event name prefixes
 (``"*"`` is every event) that make a renderer load it again when such an event arrives on
@@ -33,6 +34,8 @@ CELL_KINDS = (
     "media",
     "prose",
     "open",
+    "bar",
+    "dots",
 )
 MAX_TOPICS = 8
 _PATH = re.compile(r"^[A-Za-z0-9_.\-]{0,128}$")
