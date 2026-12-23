@@ -1174,6 +1174,14 @@ msgstr "Solo tareas en este estado."
 msgid "Only the first N strings [all]."
 msgstr "Solo los primeros N textos [todos]."
 
+#: cli/guide.py
+msgid "Only the headings of the sections."
+msgstr "Solo los títulos de las secciones."
+
+#: cli/guide.py
+msgid "Only the lines with TEXT, below their sections."
+msgstr "Solo las líneas con TEXT, bajo sus secciones."
+
 #: cli/users.py
 msgid "Only this kind of action."
 msgstr "Solo este tipo de acción."
@@ -1185,6 +1193,10 @@ msgstr "Solo este idioma."
 #: cli/language.py
 msgid "Only this message domain."
 msgstr "Solo este dominio de mensajes."
+
+#: cli/guide.py
+msgid "Only this section: its number, or words of its heading."
+msgstr "Solo esta sección: su número o palabras de su título."
 
 #: cli/users.py
 msgid "Only this user's records."
@@ -1353,6 +1365,10 @@ msgstr "Muestra la URL de la consola en lugar de abrir un navegador."
 #: cli/conventions.py
 msgid "Print the conventions every kdx project follows."
 msgstr "Imprime las convenciones que sigue todo proyecto kdx."
+
+#: cli/guide.py
+msgid "Print the core's guide for AI agents, or its command reference (cli)."
+msgstr "Muestra la guía del núcleo para agentes de IA, o la referencia de comandos (cli)."
 
 #: cli/remote.py
 msgid "Print the daemon's audit records (admin)."
@@ -2301,6 +2317,10 @@ msgstr "después"
 #: kernel/ui_tier_data.py
 msgid "agents and developers should work with the most widely known UI stack"
 msgstr "agentes y desarrolladores deben trabajar con la pila de UI más conocida"
+
+#: cli/guide.py
+msgid "agents: the contract of the core; cli: every command and setting."
+msgstr "agents: el contrato del núcleo; cli: todos los comandos y ajustes."
 
 #: cli/proposal.py
 msgid "already sent: {url} (--again sends it once more)"

@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `kdx-core` |
 | Import root | `kdx_core` |
 | Console script | `kdx` |
-| Version | `0.21.1` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.22.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface, cryptography for sealed secrets and backups) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` |
 | Env prefix | `KDX_` |
@@ -593,11 +593,35 @@ and a button, so its own module shows on Home from the first run.
 | `table` | `source`, `path`, `columns`, `actions`, `detail` | rows of an array of objects, typed cells, per-row buttons |
 | `keyvalue` | `source`, `path` | one object as label/value pairs |
 | `log` | `source`, `path` | lines of text |
+| `overview` | `source`, `path` | is everything all right: one sentence, bars drawn to one scale, the latest events (see below) |
 | `text` | `text` | static text |
 | `form` | `command`, `args`, `fields` | a form built from the command's declared `CliArgument`s |
 | `actions` | `buttons = [{ id, label, command, args, confirm, danger }]` | buttons that run commands |
 | `settings` | `module = "name"` or `group = "core.log"` | a typed form of the declared config keys (see 8.2) |
 | `embed` | `src = "/player/"`, `height` (120-2000, default 360, or `"fill"`), `bare = true` with `"fill"`: no title bar | a page of a static mount of yours, in a sandboxed same-origin iframe (see below) |
+
+An `overview` route answers what `kernel/ui_overview.py` builds; a wrong part raises `OverviewError`
+with its name. Bars of one kind share one scale, so 24 GB is twice as long as 12, and every state
+is drawn as a word too:
+
+```python
+from kdx_core.kernel.ui_overview import bar, event, overview, part
+
+return overview(
+    "Card A is nearly full",             # what a person reads first
+    state="warning",                     # error | waiting | warning | running | ok | done
+    bars=[bar("Card A", 24 * GIB, [part("Model", 18 * GIB, state="running")], kind="bytes")],
+    events=[event("Scans waited for memory", at=time.time(), state="waiting")],
+)                                        # at=... when the numbers were read, now by default
+```
+
+**Home** starts with what needs a person, worst first: modules that failed, failed checks and
+scheduled tasks, cards in the states `error`, `waiting` or `warning`, cards whose route failed,
+areas with such counts. With none it says "Nothing needs you". So give a card `states`: a number
+without them never asks for anybody. Cards with 0 or no value are folded, and so are the program's
+own numbers; the table of modules is in System. `core.ui.console_home: library/loans`
+(`area/panel`, live) puts a screen of yours first on Home, in the console and in the `react` and
+`vue` tiers; Home's own overview stays the second screen.
 
 An `embed` panel needs a mount registered with `context.register_static_dir(prefix, dir,
 embeddable=True)`; without it the browser refuses to frame the page. A mount that holds files

@@ -1174,6 +1174,14 @@ msgstr "Pouze úlohy v tomto stavu."
 msgid "Only the first N strings [all]."
 msgstr "Pouze prvních N textů [všechny]."
 
+#: cli/guide.py
+msgid "Only the headings of the sections."
+msgstr "Jen nadpisy částí."
+
+#: cli/guide.py
+msgid "Only the lines with TEXT, below their sections."
+msgstr "Jen řádky, které obsahují TEXT, pod názvem jejich části."
+
 #: cli/users.py
 msgid "Only this kind of action."
 msgstr "Pouze tento druh akce."
@@ -1185,6 +1193,10 @@ msgstr "Pouze tento jazyk."
 #: cli/language.py
 msgid "Only this message domain."
 msgstr "Pouze tato doména zpráv."
+
+#: cli/guide.py
+msgid "Only this section: its number, or words of its heading."
+msgstr "Jen tato část: její číslo nebo slova z nadpisu."
 
 #: cli/users.py
 msgid "Only this user's records."
@@ -1353,6 +1365,10 @@ msgstr "Vypíše adresu konzole místo otevření prohlížeče."
 #: cli/conventions.py
 msgid "Print the conventions every kdx project follows."
 msgstr "Vypíše konvence, které dodržuje každý projekt kdx."
+
+#: cli/guide.py
+msgid "Print the core's guide for AI agents, or its command reference (cli)."
+msgstr "Vypíše příručku jádra pro AI agenty nebo přehled příkazů (cli)."
 
 #: cli/remote.py
 msgid "Print the daemon's audit records (admin)."
@@ -2301,6 +2317,10 @@ msgstr "po"
 #: kernel/ui_tier_data.py
 msgid "agents and developers should work with the most widely known UI stack"
 msgstr "agenti a vývojáři mají pracovat s nejznámějším UI stackem"
+
+#: cli/guide.py
+msgid "agents: the contract of the core; cli: every command and setting."
+msgstr "agents: pravidla a rozhraní jádra; cli: všechny příkazy a nastavení."
 
 #: cli/proposal.py
 msgid "already sent: {url} (--again sends it once more)"

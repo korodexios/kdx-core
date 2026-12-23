@@ -18,10 +18,10 @@ kdx <command> [subcommand] [flags]
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
 | uv tool | `uv tool install kdx-core` | a global `kdx` on PATH, no project involved; the package is `kdx-core`, only the command is `kdx` |
-| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.21.1,<0.22` |
+| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.22.0,<0.23` |
 | pipx, or venv + pip | `pipx install kdx-core`; `python3 -m venv .venv && .venv/bin/pip install kdx-core` | the fallback when uv is absent - and it fails on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
-| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.21.1"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
-| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.21.1"` | the same over ssh |
+| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.22.0"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
+| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.22.0"` | the same over ssh |
 
 A consumer project pins the chassis with uv: `uv lock` records the resolved version in
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
@@ -382,9 +382,9 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 `docs/AGENTS_GUIDE.md`, `docs/ARCHITECTURE.md`, `.agents/skills/`, a first module, and
 smoke tests. It passes `make check` on arrival.
 
-The chassis dependency comes from PyPI (`kdx-core>=0.21.1,<0.22`): from the version that wrote the
+The chassis dependency comes from PyPI (`kdx-core>=0.22.0,<0.23`): from the version that wrote the
 seed up to the next one that may break it. `--chassis-source git` pins the release tag instead
-(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.21.1`), which needs `git` at
+(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.22.0`), which needs `git` at
 install time; an unknown choice is refused with a hint. The seed prints its next step:
 `uv sync --extra dev && uv run <name> run`, with `pip install -e '.[dev]' && <name> run` as the
 fallback without uv.
@@ -505,6 +505,7 @@ kdx status --target http://HOST:18123 --token my-static-lan-key
 | Least role that may read the console (`viewer`, `contributor`, `operator`, `admin`) | `core.ui.console_role` (default `viewer`) | `KDX_CORE__UI__CONSOLE_ROLE` | `kdx config set` |
 | Page `/` leads to, a path of this daemon such as `/app/` | `core.ui.home` (default `""`: none) | `KDX_CORE__UI__HOME` | `kdx config set` |
 | The console page `/ui/`; `false`: `404`, and `kdx ui` opens `core.ui.home` (themes, sign-in, routes and commands stay) | `core.ui.console` (default `true`) | `KDX_CORE__UI__CONSOLE` | `kdx config set` |
+| The panel Home opens with, `area/panel` such as `tickets/queue` | `core.ui.console_home` (default `""`: Home's own overview) | `KDX_CORE__UI__CONSOLE_HOME` | `kdx config set` |
 | How many menus a page has: `two`, `one`, `tabs` (areas in a row) or `none` | `core.ui.frame` (default `two`) | `KDX_CORE__UI__FRAME` | `kdx config set` |
 | The second menu: `auto` hides it while it holds one item, `always` keeps it | `core.ui.side_list` (default `auto`) | `KDX_CORE__UI__SIDE_LIST` | `kdx config set` |
 | A port of its own for the console (`0`: the main port) | `core.ui.port` (default `0`) | `KDX_CORE__UI__PORT` | `kdx config set` |
@@ -1366,6 +1367,7 @@ these with `kdx config set KEY VALUE`, in `kdx.yml` or as `KDX_CORE__...`.
 | `core.security.level` | `"standard"` |
 | `core.supervision.enabled` | `true` |
 | `core.ui.console` | `true` |
+| `core.ui.console_home` | `""` |
 | `core.ui.console_role` | `"viewer"` |
 | `core.ui.frame` | `"two"` |
 | `core.ui.home` | `""` |

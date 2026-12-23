@@ -40,7 +40,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new() } catch { }  # so ✓ and diacritics display
-$ReleaseSource = "kdx-core==0.21.1"
+$ReleaseSource = "kdx-core==0.22.0"
 
 if (-not $Language) {
     $Language = if ((Get-UICulture).TwoLetterISOLanguageName -eq "sk") { "sk" } else { "en" }

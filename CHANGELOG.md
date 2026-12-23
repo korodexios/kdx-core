@@ -5,6 +5,35 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-23
+
+### Added
+
+- Home, in the console and in the `react` and `vue` templates, says first what needs a person: modules, checks and
+  scheduled tasks that failed, cards that wait or could not be read, worst first and one click from their screen, or
+  "Nothing needs you".
+- The panel type `overview`: one sentence about the state, bars whose length is the real size, the latest events.
+  `kdx_core.kernel.ui_overview` builds and checks the answer of its route.
+- `core.ui.console_home: area/panel` puts a screen of the project first on Home. It applies without a restart;
+  `kdx doctor` and the page name a panel that does not exist.
+- `kdx guide` prints the core's whole contract (`docs/AGENTS_GUIDE.md`) as the installed version has it, and
+  `kdx guide cli` the command reference, both without a network: `--contents` lists the sections, `--section 8` (or
+  words of the heading) prints one, `--search TEXT` the lines with TEXT, with their numbers, below their sections. The
+  wheel carries both files. Over MCP they are the resources `kdx://core/guide` and `kdx://core/cli`.
+
+### Changed
+
+- Home folds cards with 0 or no value and the program's own numbers, and has no table of modules any more; it is in
+  System. It reads its numbers again every 30 s.
+- The guide, `AGENTS.md` and playbook that `kdx init` writes name `kdx guide` and the address of the guide at the
+  version's tag, where they named "the upstream docs" without an address. An existing project gets the playbook with
+  `kdx docs update`; its own `docs/AGENTS_GUIDE.md` is named as different and replaced only after a yes.
+- `guide` is a reserved command name: a module of that name must be renamed.
+
+### Fixed
+
+- Cards of the `react` and `vue` templates follow range keys (`states = { ">0" = "waiting" }`), as the console did.
+
 ## [0.21.1] - 2026-12-23
 
 ### Fixed

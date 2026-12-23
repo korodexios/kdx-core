@@ -17,7 +17,7 @@ clients that talk to the same core and never reimplement it.
 - **Bootstrap:** uv (Astral) owns the environment - `uv venv`, `uv sync --extra dev`,
   `uv run kdx ...`, `uv tool install kdx-core`, `uv lock` for a consumer's own pins
 - **Dependencies:** `pyyaml` (config files), `rich` (the wizard layer)
-- **Release:** `v0.21.1`, core API frozen at `v2`
+- **Release:** `v0.22.0`, core API frozen at `v2`
 
 **Install:** `uv tool install kdx-core` (or `pipx install kdx-core`), then `kdx init my_service`.
 In a copy of this repository `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) is a guided,
@@ -106,11 +106,11 @@ Install the chassis from [PyPI](https://pypi.org/project/kdx-core/), entirely wi
 uv tool install kdx-core         # a global kdx on PATH
 uv add kdx-core                  # a dependency of your project ('uv pip install kdx-core' without one)
 uv lock                          # records the exact version
-uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.21.1"   # the same from the release tag
+uv tool install "git+https://github.com/korodexios/kdx-core.git@v0.22.0"   # the same from the release tag
 ```
 
 The package is called `kdx-core`; only the command is called `kdx`. While the version is `0.x`, a new
-middle number may break a project, so cap it: `kdx-core>=0.21.1,<0.22`.
+middle number may break a project, so cap it: `kdx-core>=0.22.0,<0.23`.
 
 Without uv, `python3 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"`
 still works - until the interpreter is PEP 668 `EXTERNALLY-MANAGED` and ships no `pip` and
@@ -248,6 +248,9 @@ Everything below works from the terminal first; the web console is only an add-o
   page. A program on another machine can get a token for one module only (`kdx users add NAME
   --role contributor --only /api/v1/inbox`). `core.ui.console: false` turns the console off and leaves
   your page the themes, the sign-in and the data.
+- **Home says what needs you.** One sentence first: what failed or waits, worst first, one click from its
+  screen, or "Nothing needs you". Empty numbers are folded. The `overview` screen does the same for your own
+  data, with bars drawn to scale; `core.ui.console_home` puts a screen of yours first.
 - **As many menus as you need.** `core.ui.frame`: two menus, one, the areas in a row, or none for a
   wall display. The second menu hides by itself while it would hold one item.
 - **One theme for every page.** Five built-in themes, your own in `themes/` (colours, font, corners,
