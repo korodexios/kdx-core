@@ -10,7 +10,14 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Final, cast
 
-from ...cli.render import dump_json, print_key_values, print_section, tr, write_status
+from ...cli.render import (
+    dump_json,
+    print_key_values,
+    print_section,
+    tr,
+    write_error,
+    write_status,
+)
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
@@ -23,6 +30,7 @@ from ...kernel.scheduler import ScheduledTask
 from ...security.backup_key import backup_recipient
 from ...units import format_bytes
 from ...validate import parse_size
+from .counts import cancelled, finished, so_far
 from .engine import (
     EXCLUDE_HINT,
     BackupError,
@@ -953,9 +961,7 @@ def _plan_command(request: CliRequest) -> int:
     try:
         plan = module.plan(**_overrides(request))
     except BackupError as exc:
-        write_status(str(exc), tag=TAG_ERROR)
-        if exc.hint:
-            write_status(exc.hint, tag=TAG_NOTE)
+        write_error(exc)
         return int(ExitCode.ERROR)
     if request.flag("as_json"):
         dump_json(plan.as_dict())
@@ -968,15 +974,7 @@ def _plan_command(request: CliRequest) -> int:
 
 def _report_progress(result: BackupResult, total: int) -> None:
     """Say how far a long copy has come; the terminal and a followed job both see it."""
-    write_status(
-        tr(
-            "{copied}/{total} file(s), {size} so far",
-            copied=result.copied,
-            total=total,
-            size=format_bytes(result.bytes_copied),
-        ),
-        tag=TAG_NOTE,
-    )
+    write_status(so_far(result, total), tag=TAG_NOTE)
     sys.stdout.flush()
 
 
@@ -1026,19 +1024,11 @@ def _run_command(request: CliRequest) -> int:
     print_section("Backup result")
     print_key_values(describe_result(result))
     if result.cancelled:
-        write_status(
-            tr(
-                "cancelled after {copied} file(s); the partial copy stays at {target}",
-                copied=result.copied,
-                target=result.plan.target,
-            ),
-            tag=TAG_NOTE,
-        )
+        write_status(cancelled(result), tag=TAG_NOTE)
         return _exit_code(result)
     if result.errors:
         return _say_incomplete(result)
-    done, tag = ("would be copied", TAG_NOTE) if result.dry_run else ("copied", TAG_OK)
-    write_status(f"{result.copied} file(s) {done}", tag=tag)
+    write_status(finished(result), tag=TAG_NOTE if result.dry_run else TAG_OK)
     return int(ExitCode.SUCCESS)
 
 

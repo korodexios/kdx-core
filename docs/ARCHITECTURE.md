@@ -430,7 +430,7 @@ operator moves `state_dir`, a `time.sleep()` loop with no shutdown path.
   `locks/`); `durable_dir` is the project role (`data/` by default) and does not move when the
   runtime role does; `data_dir` stays the module-data role. `ensure_directories()` prepares all
   of them at `initialize()`, before any module runs, so no module has to mkdir anything. A command
-  that only reads (`doctor`, `status`, `config show`) makes none: whoever writes the first file makes
+  that starts no module (`config show`, `users list`, `--help`) makes none: whoever writes the first file makes
   its folder (`owner_only.private_parents`), and the log folder comes with the first warning.
 - **Named locks.** One registry per chassis, one file per name, an `flock` on the descriptor
   plus a JSON payload naming the live holder. Which primitive takes that lock -

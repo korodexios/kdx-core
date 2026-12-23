@@ -30,6 +30,7 @@ from ...fsio import atomic_write_text
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
 from ...kernel.contract import Module
 from ...kernel.mcp import McpResource
+from .counts import unchanged, written
 from .documents import SCOPES, wiki_resources
 from .export import apply_export, bundle, plan_export
 from .pages import (
@@ -746,10 +747,7 @@ class WikiModule(Module):
         if request.flag("as_json"):
             dump_json({**plan.as_dict(), "done": done})
         else:
-            write_line(
-                f"{TAG_OK} "
-                + tr("{count} change(s) written to {path}", count=len(done), path=plan.folder)
-            )
+            write_line(f"{TAG_OK} {written(len(done), plan.folder)}")
         return int(ExitCode.SUCCESS)
 
 
@@ -769,7 +767,7 @@ def _print_plan(plan: dict[str, Any]) -> None:
     ):
         for item in plan[key]:
             write_line(f"{tag} {key}: {item}")
-    write_line(f"{TAG_NOTE} " + tr("{count} file(s) unchanged", count=len(plan["unchanged"])))
+    write_line(f"{TAG_NOTE} {unchanged(len(plan['unchanged']))}")
 
 
 def _drop_legacy_index(directory: Path) -> None:

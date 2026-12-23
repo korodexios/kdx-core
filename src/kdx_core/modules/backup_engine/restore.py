@@ -11,12 +11,13 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from ...cli.render import tr, write_line
+from ...cli.render import ntr, tr, write_error, write_line
 from ...cli.typed_value import typed_value
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...exceptions import KdxError
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ...owner_only import private_dir
+from ...said import said
 from ...security.backup_key import restore_secret, show_key
 from .marker import INCOMPLETE_MARKER, MARKERS, PLAIN_MARKER, SEALED_MARKER, is_incomplete
 
@@ -62,22 +63,34 @@ def encryption_commands(module_name: str) -> tuple[CliCommand, ...]:
     )
 
 
+def _refuse(copy: Path, target: Path) -> None:
+    """Say why *copy* cannot be restored into *target* before anything is written."""
+    if not copy.is_dir():
+        raise RestoreError(said("{path} is not a backup copy folder", path=copy))
+    if is_incomplete(copy):
+        raise RestoreError(
+            said("{path} did not finish ({marker})", path=copy, marker=INCOMPLETE_MARKER),
+            hint=said("restore an older copy"),
+        )
+    if target.exists() and not target.is_dir():
+        raise RestoreError(
+            said("{path} is not a folder", path=target), hint=said("name a new or empty folder")
+        )
+    if target.exists() and any(target.iterdir()):
+        raise RestoreError(
+            said("{path} is not empty", path=target), hint=said("name a new or empty folder")
+        )
+    if target.resolve().is_relative_to(copy.resolve()):
+        raise RestoreError(
+            said("{path} is inside the copy", path=target), hint=said("name a folder outside it")
+        )
+
+
 def restore_tree(copy: Path, target: Path, secret: bytes | None) -> int:
     """Restore *copy* into *target*; return the number of files written."""
     from ...security.age import SUFFIX, decrypt_file
 
-    if not copy.is_dir():
-        raise RestoreError(f"{copy} is not a backup copy folder")
-    if is_incomplete(copy):
-        raise RestoreError(
-            f"{copy} did not finish ({INCOMPLETE_MARKER})", hint="restore an older copy"
-        )
-    if target.exists() and not target.is_dir():
-        raise RestoreError(f"{target} is not a folder", hint="name a new or empty folder")
-    if target.exists() and any(target.iterdir()):
-        raise RestoreError(f"{target} is not empty", hint="name a new or empty folder")
-    if target.resolve().is_relative_to(copy.resolve()):
-        raise RestoreError(f"{target} is inside the copy", hint="name a folder outside it")
+    _refuse(copy, target)
     files = [
         path
         for path in sorted(copy.rglob("*"))
@@ -88,7 +101,8 @@ def restore_tree(copy: Path, target: Path, secret: bytes | None) -> int:
     encrypted = _encrypted(copy, files)
     if encrypted and secret is None:
         raise RestoreError(
-            "this copy is encrypted", hint='pass --key FILE or --phrase "..." (kdx backup key)'
+            said("this copy is encrypted"),
+            hint=said('pass --key FILE or --phrase "..." (kdx backup key)'),
         )
     for path in files:
         folder = private_dir(target / path.relative_to(copy).parent)
@@ -149,19 +163,27 @@ def _restore_command(request: CliRequest) -> int:
             Path(str(request.option("copy"))), Path(str(request.option("target"))), secret
         )
     except KdxError as exc:
-        write_line(f"{TAG_ERROR} {exc.message}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
+        write_error(exc)
         return int(ExitCode.ERROR)
     except (OSError, ValueError) as exc:
         write_line(f"{TAG_ERROR} {exc}")
         return int(ExitCode.ERROR)
     write_line(
         f"{TAG_OK} "
-        + tr("{count} file(s) restored into {target}", count=count, target=request.option("target"))
+        + ntr(
+            "{count} file restored into {target}",
+            "{count} files restored into {target}",
+            count,
+            target=request.option("target"),
+        )
     )
     if left := sum(1 for _ in Path(str(request.option("target"))).rglob("*.age")):
         write_line(
-            f"{TAG_NOTE} " + tr("{count} .age file(s) were restored as they are", count=left)
+            f"{TAG_NOTE} "
+            + ntr(
+                "{count} .age file was restored as it is",
+                "{count} .age files were restored as they are",
+                left,
+            )
         )
     return int(ExitCode.SUCCESS)

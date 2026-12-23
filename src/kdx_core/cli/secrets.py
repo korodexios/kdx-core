@@ -18,7 +18,7 @@ from ..security.keystore import KeyStoreError
 from ..security.sealing import clear_secrets, editing, seal_local, unseal_local
 from ..security.vault import VAULT_NAME, Vault, VaultError
 from .config_edit import local_file
-from .render import dump_json, print_table, tr, write_line
+from .render import dump_json, ntr, print_table, tr, write_error, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
@@ -82,9 +82,7 @@ def _run(request: CliRequest, act: Callable[[Chassis], int]) -> int:
     try:
         return act(_chassis(request))
     except (VaultError, KeyStoreError, ConfigEditError) as exc:
-        write_line(f"{TAG_ERROR} {exc.args[0]}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
+        write_error(exc)
         return int(ExitCode.ERROR)
 
 
@@ -123,7 +121,9 @@ def _seal(request: CliRequest) -> int:
     def act(chassis: Chassis) -> int:
         with editing(chassis.paths):
             moved = seal_local(local_file(chassis))
-        write_line(f"{TAG_OK} " + tr("{count} secret(s) sealed", count=len(moved)))
+        write_line(
+            f"{TAG_OK} " + ntr("{count} secret sealed", "{count} secrets sealed", len(moved))
+        )
         return 0
 
     return _run(request, act)
@@ -133,7 +133,14 @@ def _unseal(request: CliRequest) -> int:
     def act(chassis: Chassis) -> int:
         with editing(chassis.paths):
             moved = unseal_local(local_file(chassis))
-        write_line(f"{TAG_OK} " + tr("{count} secret(s) back in clear text", count=len(moved)))
+        write_line(
+            f"{TAG_OK} "
+            + ntr(
+                "{count} secret back in clear text",
+                "{count} secrets back in clear text",
+                len(moved),
+            )
+        )
         return 0
 
     return _run(request, act)

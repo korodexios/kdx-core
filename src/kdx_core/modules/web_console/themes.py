@@ -16,7 +16,15 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
 
-from ...cli.render import dump_json, print_key_values, print_section, print_table, tr, write_line
+from ...cli.render import (
+    dump_json,
+    ntr,
+    print_key_values,
+    print_section,
+    print_table,
+    tr,
+    write_line,
+)
 from ...config.schema import ConfigField, ConfigKind
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
@@ -297,7 +305,12 @@ class ThemeDesk:
             ]
             print_table(table, headers=("Pair", "Ratio", "Need", ""))
             ok = tr("every pair meets {level}", level=level)
-            bad = tr("{n} pair(s) below {level}", n=len(failed), level=level)
+            bad = ntr(
+                "{count} pair below {level}",
+                "{count} pairs below {level}",
+                len(failed),
+                level=level,
+            )
             write_line(f"{TAG_ERROR} {bad}" if failed else f"{TAG_OK} {ok}")
         return int(ExitCode.SUCCESS if not failed else ExitCode.ERROR)
 
@@ -332,9 +345,10 @@ def _check_page(request: CliRequest, page: Path) -> int:
     rows += [(item.file, item.line, words[item.kind], item.value) for item in shapes]
     table = [(file, str(line), kind, value) for file, line, kind, value in sorted(rows)]
     print_table(table, ("File", "Line", "", ""))
-    note = tr(
-        "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)",
-        n=len(rows),
+    note = ntr(
+        "{count} value written by hand stays the same in every theme; use var(--kdx-...)",
+        "{count} values written by hand stay the same in every theme; use var(--kdx-...)",
+        len(rows),
     )
     write_line(f"{TAG_NOTE} {note}")
     return int(ExitCode.SUCCESS)

@@ -521,7 +521,11 @@ owner = "kdx"
 | `priority` | int | `100` | negative raises a manifest error |
 | `depends_on` | list[str] | `[]` | a module that names an unknown, failed or cyclic one is not started (`failed`, an error in `kdx doctor`) |
 | `requires_core` | specifier | none | unmet gate records "needs core ..." and skips |
+| `owner`, `tags` | str, list[str] | none | for people; nothing reads them |
 | `[metadata]` | table | `{}` | free-form; never validated, never required |
+
+`kdx doctor` names any other key of `[module]`: a warning when it looks like a misspelled one
+(`depend_on`), else a note that data of your own belongs in `[metadata]`.
 
 - No manifest is legal: discovery falls back to the directory name and `MODULE`.
 - A manifest that fails to parse, a package that fails to import, and a class that
@@ -718,7 +722,8 @@ with `request_locale(context, request, domain)` from `kdx_core.kernel`: `?locale
 request's `Accept-Language` matched against the locales of *domain* (the shell sends the person's
 page language on every call), else a `core.locale` that someone set (the default for people who
 chose nothing), else the chassis language;
-`translate(message, domain, locale, context)` answers in it (the source text when missing).
+`translate(message, domain, locale, context)` answers in it (the source text when missing). In a
+command, `ntr(one, many, n)` counts and `said()` marks the text of an error: docs/TRANSLATING.md.
 Called outside the shell's `api()` (`fetch`, `curl`), a module route gets the caller's own
 browser `Accept-Language` before `core.locale`; the page routes put `core.locale` above the raw
 header.

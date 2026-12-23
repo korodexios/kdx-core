@@ -33,7 +33,7 @@ from ..security.level import policy_for
 from ..security.sealing import save_edit
 from ..security.vault import VAULT_NAME
 from .first_account_prompt import announce_lan
-from .render import dump_json, print_key_values, print_table, tr, write_line
+from .render import dump_json, print_key_values, print_table, tr, write_error, write_line
 from .typed_value import VALUE_ARGS, typed_value
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -287,9 +287,7 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
     try:
         report = apply_edits(chassis, sets=sets, unsets=unsets, module=module)
     except ConfigEditError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
+        write_error(exc)
         return int(ExitCode.USAGE_ERROR)
     reloaded, declared = _daemon_reload(request, chassis), editable_keys(chassis)
     for row in report["keys"]:
@@ -350,8 +348,7 @@ def _set_command(request: CliRequest) -> int:
     try:
         value = typed_value(request, key, request.option("value"))
     except ConfigEditError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        write_line(f"{TAG_NOTE} {exc.hint}")
+        write_error(exc)
         return int(ExitCode.USAGE_ERROR)
     code = _run_edit(request, sets={key: value}, unsets=[])
     if code == int(ExitCode.SUCCESS) and key in ("core.ipc.host", "core.ui.host"):

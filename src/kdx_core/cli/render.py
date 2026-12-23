@@ -13,12 +13,14 @@ from typing import Any, TypeVar
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, tags_for
 from ..kernel.i18n_extract import PLACEHOLDER_VALUES
 from ..kernel.rpc_output import capture_active
+from ..said import Said
 from .json_answer import ANSWER
 
 _TAGS = frozenset({TAG_ERROR, TAG_NOTE, TAG_OK, "[?]", "[!]", "[i]"})
 
 
 _translator: Callable[..., str] | None = None
+_plural: Callable[..., str] | None = None
 _ParserT = TypeVar("_ParserT", bound=ArgumentParser)
 
 
@@ -26,16 +28,18 @@ _DIRECTION = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 """Codes that reverse the text after them, so a line reads as something it is not."""
 
 
-def set_translator(translator: Callable[..., str] | None) -> None:
+def set_translator(
+    translator: Callable[..., str] | None, plural: Callable[..., str] | None = None
+) -> None:
     """Install (or, with None, remove) the function that translates fixed UI text.
 
     Only text the chassis wrote itself passes through it: section titles, key labels,
     table headers, the fixed words yes/no, and whole static messages. Values, JSON, and
     anything dynamic are never touched, so a machine reading stdout sees the same bytes
-    in every language.
+    in every language. *plural* does the same for counted sentences (``ntr``).
     """
-    global _translator
-    _translator = translator
+    global _translator, _plural
+    _translator, _plural = translator, plural
 
 
 def translated_help(parser: _ParserT) -> _ParserT:
@@ -66,13 +70,37 @@ def tr(message: str, /, **fields: Any) -> str:
     """Return *message* translated and filled with *fields*; the source text when untranslated.
 
     Use it for a sentence with values in it: the sentence is the translatable unit and
-    the values stay out of the catalogue ('{count} string(s) left for {locale}').
+    the values stay out of the catalogue ('{path} is up to date'); a counted one is ``ntr``.
     """
     if _translator is not None:
         return _translator(message, **fields)
     if not fields:
         return message
     return message.format(**{key: str(value) for key, value in fields.items()})
+
+
+def ntr(one: str, many: str, count: int, /, **fields: Any) -> str:
+    """Return a counted sentence in the form *count* takes in the reader's language.
+
+    ``ntr("{count} file copied", "{count} files copied", n)``: both English sentences are
+    written out, the other languages have as many forms as they need. *count* fills ``{count}``.
+    """
+    if _plural is not None:
+        return _plural(one, many, count, **fields)
+    return plain(one if count == 1 else many, **{"count": count, **fields})
+
+
+def told(text: str) -> str:
+    """Return an error's text (see ``said``) in the reader's language, for stdout only."""
+    return tr(text.template, **text.fields) if isinstance(text, Said) else _tr(str(text))
+
+
+def write_error(error: BaseException) -> None:
+    """Say on stdout what went wrong and what helps, in the reader's language."""
+    text = getattr(error, "message", None) or (error.args[0] if error.args else error)
+    write_line(f"{TAG_ERROR} {told(text if isinstance(text, str) else str(text))}")
+    if hint := getattr(error, "hint", None):
+        write_line(f"{TAG_NOTE} {told(hint)}")
 
 
 def _tr(text: str) -> str:
@@ -256,6 +284,7 @@ __all__ = [
     "dump_json",
     "format_bool",
     "format_ms",
+    "ntr",
     "print_key_values",
     "print_section",
     "print_table",
@@ -265,6 +294,8 @@ __all__ = [
     "render_table",
     "set_translator",
     "tags_for",
+    "told",
+    "write_error",
     "write_line",
     "write_status",
 ]

@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from ..constants import TAG_ERROR, TAG_NOTE, ExitCode
+from ..constants import TAG_NOTE, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.users import USERS_FILE_NAME, UserStore
 from .first_account_prompt import (
@@ -16,7 +16,7 @@ from .first_account_prompt import (
     prompt_first_account,
     valid_host,
 )
-from .render import print_key_values, tr, write_line, write_status
+from .render import print_key_values, tr, write_error, write_line, write_status
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .init_project import ProjectTemplate
@@ -150,9 +150,7 @@ def _init_command(request: CliRequest) -> int:
         target = Path(target_text).expanduser() if target_text else Path.cwd() / project.package
         result = init_project(target, project, force=bool(request.flag("force")))
     except ProjectError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
+        write_error(exc)
         return int(ExitCode.ERROR)
     _report(project, result.root, len(result.files))
     if is_loopback(host):

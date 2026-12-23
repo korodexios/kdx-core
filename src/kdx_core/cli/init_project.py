@@ -15,11 +15,12 @@ from pathlib import Path
 from typing import Any
 
 from ..kernel.ui_tiers import PACKAGE_MANAGERS, tier_names
+from ..said import said
 from ..security.host_state import HOST_STATE
 from ..version import __version__ as CORE_VERSION
 from .chassis_source import CHASSIS_SOURCE_DEFAULT, CHASSIS_SOURCES, chassis_dependency
 from .container import container_files
-from .project_name import validate_project_name
+from .project_name import one_of, one_tier, validate_project_name
 from .seed_quality import coverage_config, pre_commit_config, rules_test, size_ratchet_test
 from .seed_web import ci_tail
 from .ui_app import (
@@ -193,46 +194,45 @@ def project_from_inputs(
     validated = validate_project_name(name)
     if not validated.ok:
         raise ProjectError(
-            f"{validated.message} (expected {validated.expected})",
-            hint="use letters, digits, '-' or '_', starting with a letter, e.g. 'demo_app'",
+            validated.message,
+            hint=said("use letters, digits, '-' or '_', starting with a letter, e.g. 'demo_app'"),
         )
     package = str(validated.value)
     key = ecosystem_key(ecosystem)
     if ecosystem and not key:
         raise ProjectError(
-            f"unknown ecosystem {ecosystem!r}", hint="choose 'python' or 'fullstack'"
+            said("unknown ecosystem {name}", name=repr(ecosystem)), hint=one_of(ECOSYSTEMS)
         )
     tier = str(ui).strip().lower()
     if tier and tier not in tier_names():
         raise ProjectError(
-            f"unknown ui tier {ui!r}",
-            hint="choose "
-            + " or ".join(repr(name) for name in tier_names())
-            + "; 'kdx ui guide' explains when to pick each",
+            said("unknown ui tier {name}", name=repr(ui)), hint=one_tier(tier_names())
         )
     if tier and key == "python" and ecosystem and tier != "none":
         raise ProjectError(
-            f"--ui {tier} contradicts --ecosystem python",
-            hint="drop --ecosystem, or use --ecosystem fullstack",
+            said("{one} contradicts {other}", one=f"--ui {tier}", other="--ecosystem python"),
+            hint=said("drop --ecosystem, or use --ecosystem fullstack"),
         )
     if tier == "none" and key == "fullstack":
         raise ProjectError(
-            "--ui none contradicts --ecosystem fullstack",
-            hint="drop --ecosystem, or pick a --ui tier other than 'none'",
+            said("{one} contradicts {other}", one="--ui none", other="--ecosystem fullstack"),
+            hint=said("drop --ecosystem, or pick a --ui tier other than 'none'"),
         )
     manager = str(pm).strip().lower()
     if manager and manager not in PACKAGE_MANAGERS:
         raise ProjectError(
-            f"unknown package manager {pm!r}", hint="choose " + ", ".join(PACKAGE_MANAGERS)
+            said("unknown package manager {name}", name=repr(pm)), hint=one_of(PACKAGE_MANAGERS)
         )
     if manager and tier not in APP_TIERS:
-        raise ProjectError("--pm only applies to an app tier", hint="add --ui react or --ui vue")
+        raise ProjectError(
+            said("--pm only applies to an app tier"), hint=said("add --ui react or --ui vue")
+        )
     key = key or ("fullstack" if tier not in ("", "none") else "python")
     source = str(chassis_source).strip().lower() or CHASSIS_SOURCE_DEFAULT
     if source not in CHASSIS_SOURCES:
         raise ProjectError(
-            f"unknown chassis source {chassis_source!r}",
-            hint="choose " + " or ".join(repr(key) for key in CHASSIS_SOURCES),
+            said("unknown chassis source {name}", name=repr(chassis_source)),
+            hint=one_of(CHASSIS_SOURCES),
         )
     title = " ".join(part.capitalize() for part in package.split("_")) or package
     return ProjectTemplate(
@@ -277,10 +277,7 @@ def prompt_project(
         )
         validated = validate_project_name(answer)
     if not validated.ok:
-        raise ProjectError(
-            f"{validated.message} (expected {validated.expected})",
-            hint="pass the name: kdx init my_service",
-        )
+        raise ProjectError(validated.message, hint=said("pass the name: kdx init my_service"))
     package = str(validated.value)
     author_value = str(author).strip()
     if not author_value:
@@ -317,18 +314,19 @@ def init_project(target: Path, project: ProjectTemplate, *, force: bool = False)
     files = build_files(project)
     if destination.exists() and not force:
         if not destination.is_dir():
-            raise ProjectError(f"{destination} is a file", hint="give --path a folder")
+            raise ProjectError(
+                said("{path} is a file", path=destination), hint=said("give --path a folder")
+            )
         existing = [
             entry.name
             for entry in destination.iterdir()
             if entry.name not in IGNORED_WHEN_CHECKING and not _made_just_now(entry)
         ]
         if existing:
-            sample = ", ".join(sorted(existing)[:4])
-            tail = ", ..." if len(existing) > 4 else ""
+            names = ", ".join(sorted(existing)[:4]) + (", ..." if len(existing) > 4 else "")
             raise ProjectError(
-                f"{destination} already holds files ({sample}{tail})",
-                hint="pass --force to write into it anyway",
+                said("{path} already holds files ({names})", path=destination, names=names),
+                hint=said("pass --force to write into it anyway"),
             )
     destination.mkdir(parents=True, exist_ok=True)
     written: list[str] = []

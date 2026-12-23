@@ -23,7 +23,7 @@ from ..kernel.database import (
     split_statements,
     validate_database_name,
 )
-from .render import dump_json, print_key_values, print_table, tr, write_line
+from .render import dump_json, print_key_values, print_table, tr, write_error, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
@@ -113,9 +113,7 @@ def _database(request: CliRequest) -> Database:
 
 
 def _fail(error: KdxError) -> int:
-    write_line(f"{TAG_ERROR} {error}")
-    if getattr(error, "hint", None):
-        write_line(f"{TAG_NOTE} {error.hint}")
+    write_error(error)
     return int(ExitCode.ERROR)
 
 

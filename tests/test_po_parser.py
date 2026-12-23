@@ -14,7 +14,8 @@ def test_a_plural_entry_does_not_swallow_its_continuation_lines() -> None:
         'msgid "one"\nmsgid_plural ""\n"many"\nmsgstr[0] ""\n"jeden"\n\n'
         'msgid "next"\nmsgstr "dalsi"\n'
     )
-    assert pairs(text) == [("next", "dalsi")]
+    assert pairs(text) == [("one", ""), ("next", "dalsi")]
+    assert (parse_po(text)[0].plural, parse_po(text)[0].forms) == ("many", ("jeden",))
 
 
 def test_a_context_never_replaces_the_plain_entry() -> None:

@@ -16,7 +16,7 @@ from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.ipc import DISCOVERY_NAME, IpcDiscovery
 from ..kernel.reset import DEFAULT_KEEP, ResetError, ResetPlan, apply_reset, plan_reset, spare
-from .render import dump_json, print_table, tr, write_line
+from .render import dump_json, ntr, print_table, tr, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ..kernel.chassis import Chassis
@@ -106,9 +106,10 @@ def _reset(request: CliRequest) -> int:
     if ux.is_interactive() and not as_json:
         _show(plan, as_json=False, applied=False)
         if not ux.confirm(
-            tr(
-                "Delete {count} item(s) ({size} bytes)?",
-                count=len(plan.entries),
+            ntr(
+                "Delete {count} item ({size} bytes)?",
+                "Delete {count} items ({size} bytes)?",
+                len(plan.entries),
                 size=plan.total_bytes,
             ),
             default=False,
@@ -119,17 +120,19 @@ def _reset(request: CliRequest) -> int:
     if as_json:
         dump_json({"plan": plan.as_dict(), "result": result.as_dict(), "applied": True})
     else:
-        write_line(
-            f"{TAG_OK} "
-            + tr(
-                "removed {count} item(s), freed {size} bytes",
-                count=result.removed,
-                size=result.freed,
-            )
-        )
+        write_line(f"{TAG_OK} {_removed(result.removed, result.freed)}")
         for failure in result.failures:
             write_line(f"{TAG_ERROR} {failure}")
     return int(ExitCode.ERROR) if result.failures else int(ExitCode.SUCCESS)
+
+
+def _removed(count: int, freed: int) -> str:
+    return ntr(
+        "removed {count} item, freed {size} bytes",
+        "removed {count} items, freed {size} bytes",
+        count,
+        size=freed,
+    )
 
 
 def _show(plan: ResetPlan, *, as_json: bool, applied: bool) -> int:
@@ -156,9 +159,10 @@ def _show(plan: ResetPlan, *, as_json: bool, applied: bool) -> int:
         )
     write_line(
         f"{TAG_NOTE} "
-        + tr(
-            "{count} item(s), {size} bytes; run kdx reset --apply to delete them",
-            count=len(plan.entries),
+        + ntr(
+            "{count} item, {size} bytes; run kdx reset --apply to delete it",
+            "{count} items, {size} bytes; run kdx reset --apply to delete them",
+            len(plan.entries),
             size=plan.total_bytes,
         )
     )

@@ -613,7 +613,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         chassis = Chassis.create(_options(pre_args))
         context = chassis.context
         context.registry, context.chassis = chassis.registry, chassis
-        set_translator(context.translate)
+        set_translator(context.translate, context.translate_plural)
 
         flags = global_flags()
         parser = build_root_parser(flags)

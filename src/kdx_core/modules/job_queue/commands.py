@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from ...cli.render import dump_json, print_table, tr, write_line
+from ...cli.render import dump_json, ntr, print_table, tr, write_line
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...kernel.cli_contract import CliRequest
 from ...kernel.queue import JobQueue, QueueTask
@@ -100,7 +100,10 @@ def purge_tasks(request: CliRequest) -> int:
     if request.flag("as_json"):
         dump_json({"removed": removed})
     else:
-        write_line(f"{TAG_OK} " + tr("{count} finished task(s) removed", count=removed))
+        write_line(
+            f"{TAG_OK} "
+            + ntr("{count} finished task removed", "{count} finished tasks removed", removed)
+        )
     return int(ExitCode.SUCCESS)
 
 
