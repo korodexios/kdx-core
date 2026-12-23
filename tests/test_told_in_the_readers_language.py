@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import pytest
@@ -26,7 +26,7 @@ def slovak(text: str, /, **fields: Any) -> str:
 
 
 def test_a_text_remembers_how_it_was_made() -> None:
-    text = said("{path} is a file", path=Path("/x"))
+    text = said("{path} is a file", path=PurePosixPath("/x"))
     assert text == "/x is a file" and isinstance(text, Said)
     assert text.template == "{path} is a file" and text.fields == {"path": "/x"}
     assert json.dumps({"error": text}) == '{"error": "/x is a file"}'

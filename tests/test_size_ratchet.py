@@ -35,7 +35,7 @@ FILES: dict[str, int] = {
     "kernel/locks.py": 561,
     "kernel/mcp.py": 513,
     "kernel/module_reload.py": 401,
-    "kernel/process.py": 415,
+    "kernel/process.py": 414,
     "kernel/queue.py": 412,
     "kernel/registry.py": 752,
     "kernel/scheduler.py": 595,

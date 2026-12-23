@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from kdx_core.kernel.process import ProcessSupervisor
-from kdx_core.kernel.windows_children import Known, descendants
 
 LEAVES_ONE_BEHIND = """
 import pathlib, subprocess, sys, time
@@ -70,16 +69,3 @@ def test_a_child_that_left_nothing_behind_costs_no_wait() -> None:
 def test_run_json_takes_it_too() -> None:
     code = "print('{}')"
     assert ProcessSupervisor().run_json([sys.executable, "-c", code], end_whole_group=True) == {}
-
-
-def test_descendants_are_found_through_a_parent_that_has_ended() -> None:
-    table = [Known(11, 10), Known(12, 11), Known(20, 1), Known(13, 12), Known(10, 1)]
-    born = {11: 105.0, 12: 106.0, 13: 107.0}
-    assert descendants(table, 10, 100.0, born.get) == [11, 12, 13]
-
-
-def test_an_older_process_with_a_reused_parent_id_is_left_alone() -> None:
-    table = [Known(11, 10), Known(12, 11), Known(14, 10), Known(10, 14)]
-    born = {11: 50.0, 14: 101.0}
-    assert descendants(table, 10, 100.0, born.get) == [14]  # 11 is older than the child itself
-    assert descendants(table, 10, 100.0, lambda _pid: None) == []  # unknown age: not ours to end

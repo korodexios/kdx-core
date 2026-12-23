@@ -5,9 +5,10 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
-## [0.23.0] - 2026-12-23
+## [0.22.0] - 2026-12-23
 
-Two more screens a project only declares: pages in a structure, and a search.
+Screens a project only declares: Home that says what needs a person, an overview, a reader, pages in a structure,
+a search, a running job.
 
 ### Added
 
@@ -19,18 +20,6 @@ Two more screens a project only declares: pages in a structure, and a search.
 - `document(text, title=...)` names a text opened by its address; `kdxMarkdown.draw(text, title)` and `markdown(text,
   title)` of `client.js` leave out a first heading that repeats the title.
 - `scripts/pages_check.py` and `scripts/search_check.py` go through both screens in a browser.
-
-### Fixed
-
-- A text of a `reader` that begins with its own title showed it twice.
-- `scripts/cli-walkthrough.sh` counted the examples of `kdx users grant` and `revoke` as failures.
-
-## [0.22.0] - 2026-12-23
-
-Screens a project only declares: Home that says what needs a person, an overview, a reader, a running job.
-
-### Added
-
 - Home, in the console and in the `react` and `vue` templates, says first what needs a person: modules, checks and
   scheduled tasks that failed, cards that wait or could not be read, worst first and one click from their screen, or
   "Nothing needs you".

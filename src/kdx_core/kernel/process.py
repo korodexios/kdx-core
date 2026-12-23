@@ -27,7 +27,7 @@ from typing import Any, Final, Unpack
 from ..config.url_secrets import mask_url_credentials
 from ..exceptions import KdxError
 from .audit import redact_detail
-from .process_group import finish, group_flags
+from .process_group import Job, finish, gather, group_flags
 from .process_options import JsonOptions, RunOptions, RunPlan, child_environment
 
 __all__ = [
@@ -92,6 +92,7 @@ class _Running:
     process: subprocess.Popen[str]
     started: float = field(default_factory=time.monotonic)
     cancel: threading.Event = field(default_factory=threading.Event)
+    job: Job | None = None
 
 
 class _Streams:
@@ -108,11 +109,9 @@ class _Streams:
 
 def _wait(running: _Running, timeout: float | None) -> bool:
     """Wait for the child, its cancel flag or the time limit; True when it timed out."""
-    deadline = None if timeout is None else running.started + float(timeout)
-    while running.process.poll() is None:
-        if running.cancel.is_set():
-            return False
-        if deadline is not None and time.monotonic() >= deadline:
+    deadline = float("inf") if timeout is None else running.started + float(timeout)
+    while running.process.poll() is None and not running.cancel.is_set():
+        if time.monotonic() >= deadline:
             return True
         time.sleep(POLL)
     return False
@@ -155,12 +154,12 @@ class ProcessSupervisor:
         argv = tuple(os.fspath(part) for part in command)
         running = self._launch(argv, plan)
         streams = _Streams(plan.tail_lines)
-        about = {"pid": running.process.pid, "command": safe_argv(argv)}
-        self._log(plan.level, f"process {running.name!r} started", **about)
+        said = f"process {running.name!r} started"
+        self._log(plan.level, said, pid=running.process.pid, command=safe_argv(argv))
         threads = self._attach(running, plan, streams)
         timed_out = _wait(running, plan.timeout)
         cancelled = running.cancel.is_set() and running.process.poll() is None
-        returncode = finish(running.process, whole_group=plan.end_whole_group)
+        returncode = finish(running.process, whole_group=plan.end_whole_group, job=running.job)
         for thread in threads:
             thread.join(timeout=2.0)
         with self._guard:
@@ -196,14 +195,14 @@ class ProcessSupervisor:
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                **group_flags(),
+                **group_flags(suspended=plan.end_whole_group),
             )
         except (OSError, ValueError) as exc:
             raise ProcessError(
                 f"cannot start {label!r}: {exc}",
                 hint=f"check that {argv[0]!r} is installed and on PATH, and that cwd exists",
             ) from exc
-        running = _Running(label, argv, process)
+        running = _Running(label, argv, process, job=gather(process, plan.end_whole_group))
         with self._guard:
             self._running[id(running)] = running
         return running

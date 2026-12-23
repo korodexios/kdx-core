@@ -140,7 +140,7 @@ def test_what_is_no_source(wrong: str) -> None:
         (200, ["1.4.0"], "JSON object"),
         (200, {"version": "tomorrow"}, "names no version"),
         (200, {}, "names no version"),
-        (200, b" " * (sources.MAX_BYTES + 5), "JSON object"),
+        pytest.param(200, b" " * (sources.MAX_BYTES + 5), "JSON object", id="too-long"),
     ],
 )
 def test_an_answer_that_is_none(shelf: Shelf, status: int, answer: Any, says: str) -> None:
