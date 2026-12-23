@@ -30,6 +30,7 @@ from ...fsio import atomic_write_text
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
 from ...kernel.contract import Module
 from ...kernel.mcp import McpResource
+from .documents import SCOPES, wiki_resources
 from .export import apply_export, bundle, plan_export
 from .pages import (
     INDEX_MARKER,
@@ -52,7 +53,6 @@ from .pages import (
 )
 from .sources import ingest_source
 
-SCOPES = ("public", "internal")
 DEFAULT_DIRS = {"public": "docs/wiki", "internal": "docs-dev/wiki"}
 LINES_ARG = CliArgument(
     ("-n", "--lines"),
@@ -169,30 +169,7 @@ class WikiModule(Module):
 
     def mcp_resources(self) -> list[McpResource]:
         """Offer each scope's index and schema to MCP clients, read fresh every time."""
-        resources = []
-        for scope in SCOPES:
-            directory = self.directory(scope)
-            if not directory.is_dir():
-                continue
-            resources.append(
-                McpResource(
-                    uri=f"kdx://wiki/{scope}",
-                    name=f"Wiki index ({scope})",
-                    description=f"Every {scope} wiki page with its summary, type and languages.",
-                    read=_reader(lambda scope=scope: self.index_text(scope)),
-                )
-            )
-            schema = directory / SCHEMA_NAME
-            if schema.is_file():
-                resources.append(
-                    McpResource(
-                        uri=f"kdx://wiki/{scope}/schema",
-                        name=f"Wiki schema ({scope})",
-                        description="The conventions of this wiki: read before writing a page.",
-                        read=_reader(lambda path=schema: path.read_text(encoding="utf-8")),
-                    )
-                )
-        return resources
+        return wiki_resources(self.directory, self.index_text)
 
     def index_text(self, scope: str) -> str:
         return render_index(self.pages(scope), scope, self.languages())
@@ -818,13 +795,6 @@ def _slugify(text: str) -> str:
 
 def _list(value: Any) -> list[str]:
     return [item.strip() for item in str(value or "").split(",") if item.strip()]
-
-
-def _reader(read: Any) -> Any:
-    def call() -> str:
-        return str(read())
-
-    return call
 
 
 MODULE = WikiModule()

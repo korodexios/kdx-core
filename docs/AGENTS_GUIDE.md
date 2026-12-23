@@ -1263,7 +1263,8 @@ uv run kdx status       # live report from a running daemon over the control pla
   CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf or Cline rule files.
 - **Do** declare a secret whose key name does not say so with `ConfigField(secret=True)`.
 - **Do** record measurements through `context.metrics` (Prometheus names, bounded labels);
-  an optional `mcp_resources()` hook returning `McpResource` items offers documents to agents.
+  an optional `mcp_resources()` hook returning `McpResource` items offers documents to agents
+  (`role=`, default `viewer`: the least role that may list and read one).
 - **Do** keep project knowledge in the wiki (`kdx wiki`), and turn a gap in the core into a
   proposal (`kdx proposal new`, MCP `kdx_proposal_draft`); only the owner sends it.
 

@@ -26,6 +26,7 @@ from typing import Any, Final
 from ..exceptions import part_failures
 from .cli_contract import CliArgument, CliCommand
 from .mcp_outcomes import describe_outcomes, outcomes_by_path, reporting_outcomes
+from .mcp_resource import McpResource, visible_resources
 from .users import ROLES, role_rank
 
 __all__ = [
@@ -123,33 +124,14 @@ class McpTool:
         return entry
 
 
-@dataclass(frozen=True, slots=True)
-class McpResource:
-    """One readable document an agent may load into its context (rules, status, ...)."""
-
-    uri: str
-    name: str
-    description: str
-    read: Callable[[], str]
-    mime_type: str = "text/markdown"
-
-    def declaration(self) -> dict[str, Any]:
-        """Return the entry 'resources/list' answers with."""
-        return {
-            "uri": self.uri,
-            "name": self.name,
-            "description": self.description,
-            "mimeType": self.mime_type,
-        }
-
-
 @dataclass(slots=True)
 class McpServer:
     """The transport-free MCP server: one decoded JSON-RPC message in, one reply out.
 
     *tools* and *resources* are providers, asked on every list and call, so a module
     loaded or a role changed since the last request is seen at once. *role* is the
-    caller's role; a tool above it is neither listed nor callable.
+    caller's role; a tool above it is neither listed nor callable, a resource above it
+    neither listed nor readable.
     """
 
     tools: Callable[[], Sequence[McpTool]]
@@ -219,7 +201,11 @@ class McpServer:
         if method == "tools/call":
             return self._call_tool(params)
         if method == "resources/list":
-            return {"resources": [item.declaration() for item in self.resources()]}
+            return {
+                "resources": [
+                    item.declaration() for item in visible_resources(self.resources(), self.role())
+                ]
+            }
         if method == "resources/templates/list":
             return {"resourceTemplates": []}
         if method == "resources/read":
@@ -270,7 +256,7 @@ class McpServer:
 
     def _read_resource(self, params: Mapping[str, Any]) -> dict[str, Any]:
         uri = str(params.get("uri") or "")
-        for resource in self.resources():
+        for resource in visible_resources(self.resources(), self.role()):
             if resource.uri == uri:
                 return {
                     "contents": [

@@ -33,7 +33,7 @@ FILES: dict[str, int] = {
     "kernel/ipc_handler.py": 668,
     "kernel/ipc_wire.py": 509,
     "kernel/locks.py": 561,
-    "kernel/mcp.py": 527,
+    "kernel/mcp.py": 513,
     "kernel/module_reload.py": 401,
     "kernel/process.py": 418,
     "kernel/queue.py": 412,
@@ -49,7 +49,7 @@ FILES: dict[str, int] = {
     "modules/web_console/module.py": 710,
     "modules/web_console/personal_commands.py": 417,
     "modules/webhooks/module.py": 513,
-    "modules/wiki/module.py": 830,
+    "modules/wiki/module.py": 800,
     "modules/wiki/pages.py": 537,
     "paths.py": 533,
 }

@@ -164,6 +164,8 @@ cannot order.
   and so do rpc commands, the MCP tools and each event of an open feed (`kernel/event_access.py`).
   Routes of chassis modules belong to the console unless `APPLICATION_ROUTES` names them, so a
   new one starts closed. A user limited to paths (`kernel/token_paths.py`) is stopped first of all.
+  An MCP resource names a role of its own (`McpResource.role`, default `viewer`): a caller below
+  it is neither offered the document nor given it.
 - **Browser guard** - a request whose `Origin` header is not the daemon's own origin is
   refused with `403`, and on a loopback bind so is a `Host` that is not a loopback name.
   The first stops a foreign web page POSTing a CORS "simple" request at `127.0.0.1`; the

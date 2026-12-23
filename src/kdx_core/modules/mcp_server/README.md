@@ -29,7 +29,9 @@ chassis. The HTTP endpoint needs a token (`X-Kdx-Token` or `Authorization: Beare
   and a `viewer` command under an unmarked group is `operator` too, so mark both.
 - Resources: `kdx://playbook`, `kdx://conventions`, and, when the files exist,
   `kdx://project/agents` (AGENTS.md) and `kdx://project/brief` (docs/BRIEF.md), plus what
-  modules offer through an optional `mcp_resources()` hook (the wiki's `kdx://wiki/public`).
+  modules offer through an optional `mcp_resources()` hook (the wiki's `kdx://wiki/public`). A resource
+  may name a role (`McpResource(role="operator")`, default `viewer`); below it the document is
+  neither listed nor read. `kdx://wiki/internal` asks for operator.
 
 The agent acts with `--role` (default `modules.mcp.role`, `operator`). Over HTTP the role is
 the token's: a viewer token sees read-only tools only.

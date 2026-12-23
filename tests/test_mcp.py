@@ -163,6 +163,26 @@ def test_resources_list_and_read() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("caller", "seen"),
+    [("viewer", ["kdx://a"]), ("contributor", ["kdx://a"]), ("operator", ["kdx://a", "kdx://b"])],
+)
+def test_a_resource_is_for_its_role_and_above(caller: str, seen: list[str]) -> None:
+    resources = [
+        McpResource(uri="kdx://a", name="a", description="A", read=lambda: "# A"),
+        McpResource(uri="kdx://b", name="b", description="B", read=lambda: "# B", role="operator"),
+        McpResource(uri="kdx://c", name="c", description="C", read=lambda: "# C", role="nobody"),
+    ]
+    server = McpServer(tools=lambda: [], resources=lambda: resources, role=lambda: caller)
+    listed = server.handle(rpc("resources/list"))["result"]["resources"]
+    assert [item["uri"] for item in listed] == seen
+    for resource in resources:
+        reply = server.handle(rpc("resources/read", {"uri": resource.uri}))
+        assert ("result" in reply) == (resource.uri in seen)
+        if "error" in reply:  # the same words as for one that does not exist
+            assert reply["error"]["message"].startswith("unknown resource")
+
+
 # -- the CLI contract as tools ----------------------------------------------------------
 
 
