@@ -203,11 +203,11 @@ def test_card_and_chip_carry_ranges() -> None:
 def test_the_shell_tries_the_exact_key_then_ranges_and_never_throws_on_other_values() -> None:
     static = CORE / "modules/web_console/static"
     rows = (static / "shell-rows.js").read_text(encoding="utf-8")
-    builtin = (static / "shell-builtin.js").read_text(encoding="utf-8")
+    overview = (static / "shell-overview.js").read_text(encoding="utf-8")
     lookup = re.search(r"function stateOf\(value, map, ranges\) \{(.*?)\n  \}", rows, re.S)
     assert lookup is not None
     body = lookup.group(1)
     assert body.index("own") < body.index("ranges") < body.index("STATE_WORDS")
     assert "Number.isFinite" in rows and "trim()" in rows
-    assert "K.rows.stateOf(value, card.states, card.ranges)" in builtin
-    assert "(card.states || {})[String(value)]" not in builtin
+    assert "K.rows.stateOf(value, card.states, card.ranges)" in overview
+    assert "(card.states || {})[String(value)]" not in overview

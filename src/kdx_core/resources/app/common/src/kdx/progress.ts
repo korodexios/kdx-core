@@ -27,6 +27,9 @@ export interface RunButton {
   args: Record<string, Scalar>;
 }
 
+/** How long it still takes, without the seconds a guess does not have. */
+export const roughly = (seconds: number): string => (seconds < 90 ? `${Math.round(seconds)} s` : `${Math.round(seconds / 60)} min`);
+
 /** Whether there is still something to cancel. */
 export const moves = (data: RunData): boolean => data.state === "running" || data.state === "waiting";
 

@@ -6,6 +6,7 @@
 
 (window.kdxShellParts = window.kdxShellParts || []).push((K) => {
   const { el, t, tf } = K;
+  const roughly = (seconds) => (seconds < 90 ? `${Math.round(seconds)} s` : `${Math.round(seconds / 60)} min`); // a guess has no seconds
   const MOVES = ["running", "waiting"];
 
   function skeleton(content) {
@@ -28,7 +29,7 @@
       fill.style.width = `${done}%`;
       nodes.push(el("div", { class: "run-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(done)), "aria-label": "How far it is" }, [fill]));
     }
-    if (data.left !== undefined) nodes.push(el("p", { class: "muted", plain: tf("About {time} left", { time: K.fmtDuration(data.left) }) }));
+    if (data.left !== undefined) nodes.push(el("p", { class: "muted", plain: tf("About {time} left", { time: roughly(data.left) }) }));
     return nodes;
   }
 

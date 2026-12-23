@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { STATE_WORDS, argvFrom, donePercent, formatted, moves, runArgs, runCommand } from "./kdx";
+import { STATE_WORDS, argvFrom, donePercent, moves, roughly, runArgs, runCommand } from "./kdx";
 import type { PanelSpec, RunButton, RunData } from "./kdx";
 import { useApp, useT } from "./state";
 
@@ -22,7 +22,7 @@ export function Run({ data, panel }: { data: RunData; panel: PanelSpec }) {
     setBusy(false);
   };
   const percent = donePercent(data);
-  const left = data.left === undefined ? "" : t("About {time} left").replace("{time}", formatted(data.left, "duration") ?? "");
+  const left = data.left === undefined ? "" : t("About {time} left").replace("{time}", roughly(data.left));
   return (
     <div className="run-panel">
       <p className={`big-sentence state-${data.state}`} role="status">{data.sentence}</p>

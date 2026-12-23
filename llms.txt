@@ -594,6 +594,7 @@ and a button, so its own module shows on Home from the first run.
 | `keyvalue` | `source`, `path` | one object as label/value pairs |
 | `log` | `source`, `path` | lines of text |
 | `overview` | `source`, `path` | is everything all right: one sentence, bars drawn to one scale, the latest events (see below) |
+| `run` | `source`, `path`, `cancel`, `retry` | work somebody waits for: a sentence, a bar, the steps in words, the log folded (see below) |
 | `text` | `text` | static text |
 | `form` | `command`, `args`, `fields` | a form built from the command's declared `CliArgument`s |
 | `actions` | `buttons = [{ id, label, command, args, confirm, danger }]` | buttons that run commands |
@@ -614,6 +615,35 @@ return overview(
     events=[event("Scans waited for memory", at=time.time(), state="waiting")],
 )                                        # at=... when the numbers were read, now by default
 ```
+
+A `run` panel shows one job. Its route answers what `kernel/ui_run.py` builds; `cancel` and `retry`
+are commands of yours, and their arguments may name the job (`{id}`) and the failed step (`{step}`).
+The screen reads again every 3 s unless `refresh` says otherwise:
+
+```toml
+[[ui.panels]]
+id = "work"
+type = "run"
+source = "/api/v1/scans/run"
+cancel = { command = "scans cancel", args = { job = "{id}" } }
+retry = { command = "scans retry", args = { job = "{id}", step = "{step}" } }
+```
+
+```python
+from kdx_core.kernel.ui_run import progress, run, step
+
+return run(
+    "Reading page 7 of 12",
+    [step("load", "Load 12 pages", state="done"),
+     step("ocr", "Read the text", state="running", note="page 7 of 12"),   # state="error", reason="..."
+     step("build", "Build the document")],                                 # no state: not yet
+    job="job-12",
+    bar=progress(6, 12, left=300, keeps="Six finished pages stay.", log=last_lines),
+)
+```
+
+Cancel asks first and says `keeps`; a step in the state `error` stays open with its `reason` and
+offers "Try again from here". Give `left` only when there is something to count it from.
 
 **Home** starts with what needs a person, worst first: modules that failed, failed checks and
 scheduled tasks, cards in the states `error`, `waiting` or `warning`, cards whose route failed,

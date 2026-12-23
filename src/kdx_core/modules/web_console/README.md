@@ -44,7 +44,7 @@ of its own. Built-in; discovered from `kdx_core/modules/web_console/`.
   and `kdx ui theme list|show|set|check`. `/ui/` is the one-window shell (ribbon, side
   list, panels, split panes); the classic console is `/ui/console.html` and `modules.web_console.frontend`
   (`shell` | `console`) picks which one `/ui/` serves; `core.ui.console: false` serves neither.
-  Home and the `overview` panels are `static/shell-overview.js`; `core.ui.console_home` names a panel Home
+  Home and the `overview` panels are `static/shell-overview.js`, `run` panels `static/shell-run.js`; `core.ui.console_home` names a panel Home
   opens with. `core.ui.frame` says how many menus the shell has (`static/shell-menus.js`). `--shell` and `--console` open either by name. With a live daemon it opens the page; with
   none it boots the chassis in the foreground and opens the console once the control plane
   is up. No token goes into the address: the daemon issues a one-time code (60 s, one use,

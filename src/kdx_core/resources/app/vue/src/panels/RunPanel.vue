@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
-import { STATE_WORDS, argvFrom, donePercent, formatted, moves, runArgs, runCommand } from "../kdx";
+import { STATE_WORDS, argvFrom, donePercent, moves, roughly, runArgs, runCommand } from "../kdx";
 import type { PanelSpec, RunButton, RunData } from "../kdx";
 import { useSource } from "../source";
 import { store, t } from "../state";
@@ -13,7 +13,7 @@ const { data, error, loading } = useSource(() => props.panel);
 const view = computed(() => data.value as RunData | undefined);
 const percent = computed(() => (view.value ? donePercent(view.value) : null));
 const small = computed(() =>
-  view.value?.left === undefined ? "" : t("About {time} left").replace("{time}", formatted(view.value.left, "duration") ?? ""),
+  view.value?.left === undefined ? "" : t("About {time} left").replace("{time}", roughly(view.value.left)),
 );
 const asking = ref(false);
 const busy = ref(false);

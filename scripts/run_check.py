@@ -128,7 +128,7 @@ def look(report: Report, browser: Any, url: str, home: Path, look_of: str, out: 
     page.goto(f"{url}#/scans/work")
     page.wait_for_selector(".run-steps")
     shown = page.locator(".run-panel").inner_text()
-    for words in ("Reading page 7 of 12", "Done", "Running", "Not yet", "About 5 min"):
+    for words in ("Reading page 7 of 12", "Done", "Running", "Not yet", "About 5 min left"):
         report.expect(words in shown, f"{look_of}: the screen says {words!r}")
     bar = page.locator(".run-bar")
     report.expect(bar.get_attribute("aria-valuenow") == "50", f"{look_of}: the bar is at half")
