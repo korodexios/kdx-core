@@ -95,7 +95,7 @@ def test_uninstall_of_a_wrong_name_leaves_the_running_service_alone(
     assert "is not registered; nothing was changed" in out
     assert "kdx service uninstall --service shop\n" in out
     assert "kdx service uninstall --service shop-boot --system" in out
-    assert all("is-active" in call for call in fake.calls), "only asked"
+    assert all({"is-active", "show"} & set(call) for call in fake.calls), "only asked"
     assert (linux / "shop.service").exists()
 
 
@@ -116,6 +116,49 @@ def test_uninstall_with_nothing_registered_still_succeeds(
     manager(monkeypatch)
     assert main([*base_args(project_root), "service", "uninstall"]) == 0
     assert "was not registered" in capsys.readouterr().out
+
+
+def scheduler(monkeypatch: pytest.MonkeyPatch, load: str, active: str) -> list[list[str]]:
+    """A systemd that knows (or not) the unit; like the real one it reloads whatever happens."""
+    calls: list[list[str]] = []
+
+    def run(argv: Sequence[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(list(argv))
+        if "show" in argv:
+            return subprocess.CompletedProcess(
+                argv, 0, f"LoadState={load}\nActiveState={active}\n", ""
+            )
+        missing = load == "not-found" and "daemon-reload" not in argv
+        return subprocess.CompletedProcess(argv, int(missing), "", "Unit does not exist")
+
+    monkeypatch.setattr(service_module, "run_command", run)
+    return calls
+
+
+def test_uninstall_of_a_service_that_is_not_there_changes_nothing(
+    chassis, project_root: Path, linux: Path, capsys, monkeypatch
+) -> None:
+    calls = scheduler(monkeypatch, "not-found", "inactive")
+    monkeypatch.setattr(service_module, "_stop_daemon", lambda _chassis: pytest.fail("stopped"))
+    argv = [*base_args(project_root), "service", "uninstall", "--service", "nothere"]
+    assert main(argv) == 0
+    out = capsys.readouterr().out
+    assert "nothere.service was not registered; nothing to remove" in out
+    assert "no longer starts" not in out
+    assert all("show" in call for call in calls), "only asked"
+
+
+@pytest.mark.parametrize(
+    ("load", "active"), [("not-found", "active"), ("not-found", "failed"), ("loaded", "inactive")]
+)
+def test_a_unit_that_is_still_loaded_or_lies_elsewhere_is_removed(
+    chassis, project_root: Path, linux: Path, capsys, monkeypatch, load: str, active: str
+) -> None:
+    calls = scheduler(monkeypatch, load, active)
+    argv = [*base_args(project_root), "service", "uninstall", "--service", "gone"]
+    assert main(argv) == 0
+    assert "gone.service removed" in capsys.readouterr().out
+    assert any("disable" in call for call in calls)
 
 
 def test_status_and_install_name_the_other_service(

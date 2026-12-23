@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ..constants import TAG_ERROR, TAG_NOTE
+from ..constants import TAG_ERROR, TAG_NOTE, ExitCode
 from . import launchd_plist
 from . import systemd_unit as units
 from .render import tr, write_line
@@ -214,10 +214,31 @@ def tell(others: Iterable[Registered]) -> None:
         )
 
 
-def refuse_wrong_name(name: str, others: Sequence[Registered]) -> None:
-    """Say that *name* is not registered while *others* are, and that nothing was changed."""
+def is_known(plan: ServicePlan, run: Runner) -> bool:
+    """Return True when the service manager knows the service of *plan*, running or not.
+
+    systemd keeps a unit whose file is gone while it runs or has failed: that one counts. A
+    manager that cannot be asked may know it; the removal then says what is wrong with it.
+    """
+    query = plan.status
+    if plan.platform == "linux":
+        query = (*query[:-2], "show", "-p", "LoadState", "-p", "ActiveState", query[-1])
+    try:
+        answer = run(query)
+    except (OSError, subprocess.SubprocessError):
+        return True
+    lines = set((answer.stdout or "").split())
+    return answer.returncode == 0 and not {"LoadState=not-found", "ActiveState=inactive"} <= lines
+
+
+def nothing_to_remove(name: str, others: Sequence[Registered]) -> int:
+    """Say that *name* is not registered; an error when *others* run the project instead."""
+    if not others:
+        write_line(f"{TAG_NOTE} " + tr("{name} was not registered; nothing to remove", name=name))
+        return int(ExitCode.SUCCESS)
     write_line(f"{TAG_ERROR} " + tr("{name} is not registered; nothing was changed", name=name))
     tell(others)
+    return int(ExitCode.ERROR)
 
 
 def advise_registration(others: Sequence[Registered], system: bool) -> None:

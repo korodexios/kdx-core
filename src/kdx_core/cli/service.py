@@ -342,9 +342,8 @@ def _uninstall(request: CliRequest) -> int:
     if known.refuse_foreign(plan, Path(_chassis(request).paths.root), _runner(request)):
         return int(ExitCode.ERROR)
     on_disk = plan.platform != "windows" and plan.definition_path.exists()
-    if not on_disk and not _answers(request, plan) and (others := _others(request, plan)):
-        known.refuse_wrong_name(plan.name, others)
-        return int(ExitCode.ERROR)
+    if not on_disk and not known.is_known(plan, _runner(request)):
+        return known.nothing_to_remove(plan.name, _others(request, plan))
     if _stop_daemon(_chassis(request)):
         write_line(f"{TAG_OK} asked the running daemon to stop cleanly")
     run = _runner(request)

@@ -23,7 +23,7 @@ FILES: dict[str, int] = {
     "cli/init_project.py": 1638,
     "cli/language.py": 583,
     "cli/proposal.py": 498,
-    "cli/service.py": 405,
+    "cli/service.py": 404,
     "config/layered.py": 848,
     "kernel/chassis.py": 1500,
     "kernel/contract.py": 411,
