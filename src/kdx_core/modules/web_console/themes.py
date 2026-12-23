@@ -5,8 +5,9 @@ nothing, or ``system``, gets the project's pair - ``modules.web_console.theme`` 
 system, ``theme_light`` on a light one - and so does a page nobody is signed in to.
 
 ``GET /api/v1/ui/theme.css`` is that theme as a stylesheet any page of the daemon links, before
-and after signing in. It holds colours and nothing else: no theme name, no list, no path, no
-problem, because it answers without a token.
+and after signing in. It holds tokens and nothing else: no theme name, no list, no path, no
+problem, because it answers without a token. ``GET /api/v1/ui/ui.css`` beside it holds the ready
+parts (buttons, chips, cards, rows, bars, fields) that use those tokens; it is the same for all.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from ...config.schema import ConfigField, ConfigKind
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ...kernel.ipc import IpcRequest, IpcResponse, IpcRoute
-from ...kernel.ui_page_colors import page_colors
+from ...kernel.ui_page_colors import page_colors, page_shapes
 from ...kernel.ui_theme import (
     DEFAULT_LIGHT,
     DEFAULT_THEME,
@@ -43,6 +44,8 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 THEME_PATH: Final[str] = "/api/v1/ui/theme"
 THEME_CSS_PATH: Final[str] = "/api/v1/ui/theme.css"
+PARTS_CSS_PATH: Final[str] = "/api/v1/ui/ui.css"
+PARTS_FILE: Final[Path] = Path(__file__).with_name("static") / "ui.css"
 SYSTEM_THEME: Final[str] = "system"
 _ACCENT: Final[re.Pattern[str]] = re.compile(r"^#[0-9a-fA-F]{6}$")
 _CSS_HEADERS: Final[tuple[tuple[str, str], ...]] = (
@@ -128,7 +131,7 @@ class ThemeDesk:
     # -- routes ----------------------------------------------------------------------
 
     def routes(self) -> tuple[IpcRoute, ...]:
-        """Return the theme as JSON for a signed-in page, and as a stylesheet for any page."""
+        """Return the theme as JSON, and the stylesheets any page links, signed in or not."""
         return (
             IpcRoute(
                 path=THEME_PATH,
@@ -145,6 +148,14 @@ class ThemeDesk:
                 auth=False,
                 content_type="text/css; charset=utf-8",
                 summary="the same theme as a stylesheet a page links; no token needed",
+            ),
+            IpcRoute(
+                path=PARTS_CSS_PATH,
+                handler=_serve_parts,
+                module=self._module.name,
+                auth=False,
+                content_type="text/css; charset=utf-8",
+                summary="ready parts in that look (.kdx-btn, .kdx-card ...); no token needed",
             ),
         )
 
@@ -182,7 +193,8 @@ class ThemeDesk:
                 CliCommand(
                     name="check",
                     help="Check the contrast of a theme or of a theme file (--level AAA for the "
-                    "7:1 bar), or list the colours a page writes by hand (--page).",
+                    "7:1 bar), or list the colours, corners and fonts a page writes by hand "
+                    "(--page).",
                     module_name=self._module.name,
                     handler=self._check,
                     show_in_wizard=False,
@@ -290,6 +302,11 @@ class ThemeDesk:
         return int(ExitCode.SUCCESS if not failed else ExitCode.ERROR)
 
 
+def _serve_parts(_request: IpcRequest) -> IpcResponse:
+    headers = (("Cache-Control", "no-cache"),)
+    return IpcResponse(PARTS_FILE.read_bytes(), "text/css; charset=utf-8", headers=headers)
+
+
 def _accent(value: Any) -> dict[str, str]:
     """Return the tokens of the person's own accent colour ('kdx ui look'), {} without one."""
     if not isinstance(value, str) or not _ACCENT.match(value):
@@ -299,17 +316,27 @@ def _accent(value: Any) -> dict[str, str]:
 
 
 def _check_page(request: CliRequest, page: Path) -> int:
-    """List the colours *page* writes by hand; they are advice, so the exit code stays 0."""
-    found = page_colors(page)
+    """List what *page* writes by hand; it is advice, so the exit code stays 0."""
+    colors, shapes = page_colors(page), page_shapes(page)
     if request.flag("as_json"):
-        dump_json({"page": str(page), "colors": [item.as_dict() for item in found]})
+        found = [item.as_dict() for item in colors], [item.as_dict() for item in shapes]
+        dump_json({"page": str(page), "colors": found[0], "shapes": found[1]})
         return int(ExitCode.SUCCESS)
-    if not found:
-        write_line(f"{TAG_OK} " + tr("every colour of this page follows the theme"))
+    if not colors and not shapes:
+        write_line(
+            f"{TAG_OK} " + tr("every colour, corner and font of this page follows the theme")
+        )
         return int(ExitCode.SUCCESS)
-    print_table([(item.file, str(item.line), item.color) for item in found], ("File", "Line", ""))
-    words = "{n} colour(s) written by hand stay the same in every theme; use var(--kdx-...)"
-    write_line(f"{TAG_NOTE} " + tr(words, n=len(found)))
+    words = {"corner": tr("corner"), "text size": tr("text size"), "font": tr("font")}
+    rows = [(item.file, item.line, tr("colour"), item.color) for item in colors]
+    rows += [(item.file, item.line, words[item.kind], item.value) for item in shapes]
+    table = [(file, str(line), kind, value) for file, line, kind, value in sorted(rows)]
+    print_table(table, ("File", "Line", "", ""))
+    note = tr(
+        "{n} value(s) written by hand stay the same in every theme; use var(--kdx-...)",
+        n=len(rows),
+    )
+    write_line(f"{TAG_NOTE} {note}")
     return int(ExitCode.SUCCESS)
 
 
@@ -328,7 +355,8 @@ CHECK_ARGS = (
         ("--page",),
         dest="page",
         metavar="PATH",
-        help="A page's file or folder: list its colours outside a :root fallback.",
+        help="A page's file or folder: list its colours, corners and fonts outside a :root "
+        "fallback.",
     ),
     CliArgument(
         ("--level",),

@@ -1,7 +1,8 @@
 """Themes: one token set that every console of every project reads.
 
-A theme is a small set of colour tokens, written as CSS custom properties (``--kdx-bg``) in a
-``.css`` file or as a ``.json`` object, the way an Obsidian snippet restyles an app. Three
+A theme is a small set of tokens (colours, corners, the font), written as CSS custom properties
+(``--kdx-bg``) in a ``.css`` file or as a ``.json`` object, the way an Obsidian snippet restyles
+an app. Three
 sources, later ones win by name: the built-in themes, ``<project>/themes/`` and the person's
 own folder under ``data/ui/themes/``. A file that sets only some tokens inherits the rest
 from the built-in ``graphite`` theme; a file with a colour that is not ``#rgb`` / ``#rrggbb``
@@ -21,6 +22,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .ui_theme_values import DEFAULT_FONT, SHAPES, button_corner, clean_value, value_problem
+
 TOKENS = (
     "bg",
     "panel",
@@ -36,21 +39,24 @@ TOKENS = (
     "error",
     "running",
 )
-OPTIONAL = ("raise", "love", "veil", "radius")
+OPTIONAL = ("raise", "love", "veil", *SHAPES)
 """Tokens a theme may leave out; :func:`complete` then derives them from its other colours.
 
 ``raise``: a surface above a panel (a menu, a dialog). ``love``: the heart of a favourite.
 ``veil``: what dims the page behind a dialog, the one colour that may be see-through
-(``#rrggbbaa``). ``radius``: how round a card's corners are, a length (``8px``, ``0.5rem``).
+(``#rrggbbaa``).
+
+:data:`SHAPES` are what else a look is made of. ``radius``: how round a card's corners are
+(``8px``, ``0.5rem``); smaller and larger parts follow it. ``font``: font names, a comma list; a
+theme never loads a font file. ``font-size``: the size of ordinary text; headings and notes follow
+it. ``btn-radius``, ``btn-border``: the corners and the frame of a button. ``btn-weight``: how bold
+the main button's text is. ``shadow``: the colour of the shadow under a menu or a dialog,
+see-through like ``veil`` (``#0000``: none).
 """
 DEFAULT_THEME = "graphite"
 DEFAULT_LIGHT = "light"
 MAX_THEME_BYTES = 16 * 1024
 SUFFIXES = (".css", ".json")
-_COLOR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
-_VEIL = re.compile(r"^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
-_LENGTH = re.compile(r"^(\d{1,3}(?:\.\d{1,3})?)(px|rem)$|^0$")
-MAX_RADIUS = {"px": 48.0, "rem": 3.0}
 _NAME = re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
 _DECLARATION = re.compile(r"--kdx-([a-z][a-z-]*)\s*:\s*([^;}]+?)\s*(?:;|(?=\}))")
 
@@ -212,18 +218,6 @@ def root_rule(tokens: Mapping[str, str], indent: str = "") -> str:
     return "\n".join(indent + line for line in body) + "\n"
 
 
-def _value_problem(name: str, text: str) -> str:
-    """Return what the value of token *name* must be when *text* is not that, else ''."""
-    if name == "radius":
-        found = _LENGTH.match(text)
-        if found and (not found[1] or float(found[1]) <= MAX_RADIUS[found[2]]):
-            return ""
-        return "a length like 8px or 0.5rem (at most 48px or 3rem)"
-    if name == "veil":
-        return "" if _VEIL.match(text) else "a colour like #000000 or, see-through, #00000099"
-    return "" if _COLOR.match(text) else "a colour like #1e1d25"
-
-
 def _clean_tokens(raw: Mapping[str, Any], where: str) -> dict[str, str]:
     tokens: dict[str, str] = {}
     for name, value in raw.items():
@@ -235,9 +229,9 @@ def _clean_tokens(raw: Mapping[str, Any], where: str) -> dict[str, str]:
             )
             raise ThemeError(f"{where}: unknown token {name!r}; {fix}")
         text = str(value).strip()
-        if problem := _value_problem(str(name), text):
+        if problem := value_problem(str(name), text):
             raise ThemeError(f"{where}: {name} must be {problem}, not {text!r}")
-        tokens[str(name)] = text.lower()
+        tokens[str(name)] = clean_value(str(name), text)
     return tokens
 
 
@@ -272,7 +266,19 @@ def derived(tokens: Mapping[str, str]) -> dict[str, str]:
     """Return the :data:`OPTIONAL` tokens a theme gets when it does not set them."""
     panel, sel = _channels(tokens["panel"]), _channels(tokens["sel"])
     between = "".join(f"{round((a + b) / 2):02x}" for a, b in zip(panel, sel, strict=True))
-    return {"raise": f"#{between}", "love": tokens["error"], "veil": "#00000073", "radius": "8px"}
+    radius = tokens.get("radius", "8px")
+    return {
+        "raise": f"#{between}",
+        "love": tokens["error"],
+        "veil": "#00000073",
+        "radius": radius,
+        "font": DEFAULT_FONT,
+        "font-size": "14px",
+        "btn-radius": button_corner(radius),
+        "btn-weight": "600",
+        "btn-border": "1px",
+        "shadow": "#00000066",
+    }
 
 
 def _channels(color: str) -> list[int]:

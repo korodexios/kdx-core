@@ -75,7 +75,7 @@ def test_optional_tokens_have_their_own_rules() -> None:
         '{"radius": "8px;} body{x"}',
         '{"radius": "calc(1px)"}',
         '{"veil": "black"}',
-        '{"shadow": "#000"}',
+        '{"glow": "#000"}',
     ):
         with pytest.raises(ThemeError):
             parse_theme(bad, ".json", "t")

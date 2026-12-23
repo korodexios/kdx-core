@@ -2,7 +2,8 @@ body {
   margin: 15vh auto 0;
   max-width: 34rem;
   padding: 0 16px;
-  font: 16px/1.5 system-ui, sans-serif;
+  font-family: var(--kdx-font, system-ui, sans-serif);
+  line-height: 1.5;
   background: var(--kdx-bg, Canvas);
   color: var(--kdx-text, CanvasText);
 }

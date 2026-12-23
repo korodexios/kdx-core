@@ -52,6 +52,7 @@ APPLICATION_ROUTES: Final[frozenset[str]] = frozenset(
         "/api/v1/ui/i18n",
         "/api/v1/ui/theme",
         "/api/v1/ui/theme.css",
+        "/api/v1/ui/ui.css",
         # open, but carrying only what the caller may see
         "/api/v1/mcp",
         "/api/v1/ui/events",

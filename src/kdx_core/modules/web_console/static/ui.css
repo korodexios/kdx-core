@@ -1,0 +1,92 @@
+/* Ready parts for any page of this daemon: buttons, chips, cards, lists, bars, fields.
+   Link it after the theme:
+
+     <link rel="stylesheet" href="/api/v1/ui/theme.css">
+     <link rel="stylesheet" href="/api/v1/ui/ui.css">
+
+   Every class starts with kdx-, so nothing here touches a page that does not ask for it. Colours,
+   corners, the font and the buttons' shape come from the theme's --kdx-* tokens; what is written
+   here is structure (what wraps, how big a touch target is, how focus shows), which no theme can
+   change. */
+.kdx-page {
+  margin: 0;
+  background: var(--kdx-bg);
+  color: var(--kdx-text);
+  font: var(--kdx-font-size)/1.45 var(--kdx-font);
+}
+.kdx-muted { color: var(--kdx-muted); }
+
+/* buttons: one main button on a screen; what deletes stands apart and asks again */
+.kdx-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
+  min-height: 32px; max-width: 100%; padding: 4px 14px; border: var(--kdx-btn-border) solid var(--kdx-line);
+  border-radius: var(--kdx-btn-radius); background: transparent; color: var(--kdx-text);
+  font: inherit; text-decoration: none; cursor: pointer;
+}
+.kdx-btn:hover { background: var(--kdx-sel); }
+.kdx-btn-main, .kdx-btn-main:hover {
+  background: var(--kdx-accent); border-color: var(--kdx-accent); color: var(--kdx-on-accent);
+  font-weight: var(--kdx-btn-weight);
+}
+.kdx-btn-danger { color: var(--kdx-error); border-color: var(--kdx-error); }
+.kdx-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* a state in a word; the colour only repeats it */
+.kdx-chip {
+  display: inline-block; padding: 1px 8px; border: 1px solid var(--kdx-line); border-radius: 999px;
+  color: var(--kdx-muted); font-size: .86em; white-space: nowrap;
+}
+.kdx-chip-ok { color: var(--kdx-ok); border-color: var(--kdx-ok); }
+.kdx-chip-waiting { color: var(--kdx-waiting); border-color: var(--kdx-waiting); }
+.kdx-chip-warning { color: var(--kdx-warning); border-color: var(--kdx-warning); }
+.kdx-chip-error { color: var(--kdx-error); border-color: var(--kdx-error); }
+.kdx-chip-running { color: var(--kdx-running); border-color: var(--kdx-running); }
+
+.kdx-card {
+  box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--kdx-line);
+  border-radius: var(--kdx-radius); background: var(--kdx-panel);
+}
+/* a surface above the page: a menu, a dialog */
+.kdx-raised { background: var(--kdx-raise); box-shadow: 0 12px 36px var(--kdx-shadow); }
+
+/* a list of rows a person picks from: a link or a button is the row itself */
+.kdx-list { margin: 0; padding: 0; list-style: none; }
+.kdx-row {
+  display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 36px;
+  padding: 6px 12px; border: 0; border-bottom: 1px solid var(--kdx-line); background: transparent;
+  color: var(--kdx-text); font: inherit; text-align: left; text-decoration: none; overflow-wrap: anywhere;
+}
+a.kdx-row, button.kdx-row { cursor: pointer; }
+a.kdx-row:hover, button.kdx-row:hover { background: var(--kdx-sel); }
+.kdx-row[aria-current="page"], .kdx-row[aria-current="true"], .kdx-row[aria-selected="true"] {
+  background: var(--kdx-sel); box-shadow: inset 3px 0 0 var(--kdx-accent);
+}
+
+/* a bar of tools above or below the content; it wraps instead of running off a phone */
+.kdx-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-sizing: border-box; padding: 8px 12px;
+  background: var(--kdx-panel); border-bottom: 1px solid var(--kdx-line);
+}
+.kdx-grow { flex: 1; }
+
+/* a label above its input, a note below it */
+.kdx-field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; max-width: 560px; }
+.kdx-field small { color: var(--kdx-muted); }
+.kdx-field input:not([type="checkbox"], [type="radio"]), .kdx-field select, .kdx-field textarea {
+  box-sizing: border-box; width: 100%; min-height: 34px; padding: 4px 10px; border: 1px solid var(--kdx-line);
+  border-radius: calc(var(--kdx-radius) * .75); background: var(--kdx-bg); color: var(--kdx-text); font: inherit;
+}
+.kdx-field input[type="checkbox"], .kdx-field input[type="radio"] { align-self: flex-start; accent-color: var(--kdx-accent); }
+
+.kdx-btn:focus-visible, .kdx-row:focus-visible, .kdx-field :focus-visible {
+  outline: 2px solid var(--kdx-accent); outline-offset: 1px;
+}
+.kdx-row:focus-visible { outline-offset: -2px; }
+
+/* a finger needs 44 px, and a phone zooms into an input whose text is smaller than 16 px */
+@media (max-width: 699px), (pointer: coarse) {
+  .kdx-btn, .kdx-row { min-height: 44px; }
+  .kdx-field input:not([type="checkbox"], [type="radio"]), .kdx-field select, .kdx-field textarea {
+    min-height: 44px; font-size: max(16px, var(--kdx-font-size));
+  }
+}

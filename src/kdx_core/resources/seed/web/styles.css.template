@@ -1,7 +1,7 @@
 /* Minimal chrome for the chassis status page. */
 :root {
   color-scheme: light dark;
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--kdx-font, system-ui, sans-serif);
 }
 body {
   background: var(--kdx-bg, Canvas);
@@ -14,7 +14,7 @@ a {
   color: var(--kdx-accent, LinkText);
 }
 h1 {
-  font-size: 1.4rem;
+  font-size: 1.4em;
   margin-bottom: 0.25rem;
 }
 .hint {
@@ -22,7 +22,7 @@ h1 {
 }
 #report {
   border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  border-radius: 0.5rem;
+  border-radius: var(--kdx-radius, 0.5rem);
   padding: 1rem;
   white-space: pre-wrap;
 }
@@ -31,21 +31,4 @@ h1 {
   gap: 0.75rem;
   max-width: 20rem;
   margin: 1rem 0;
-}
-#sign-in label {
-  display: grid;
-  gap: 0.25rem;
-}
-#sign-in input,
-#sign-in button {
-  font: inherit;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--kdx-line, GrayText);
-  border-radius: 0.5rem;
-  background: var(--kdx-panel, Field);
-  color: inherit;
-}
-#sign-in button {
-  background: var(--kdx-accent, ButtonFace);
-  color: var(--kdx-on-accent, ButtonText);
 }

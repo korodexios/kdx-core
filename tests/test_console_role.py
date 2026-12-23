@@ -70,6 +70,7 @@ APPLICATION = {
     "/api/v1/ui/theme",
     "/api/v1/ui/theme.css",
     "/api/v1/ui/token-policy",
+    "/api/v1/ui/ui.css",
 }
 ADMIN_ANYWAY = {"/api/v1/reload", "/api/v1/shutdown"}  # the port hides them, their role is admin
 READS_GET = (

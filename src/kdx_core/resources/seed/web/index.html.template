@@ -4,16 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@TITLE@ - chassis status</title>
-    <link rel="stylesheet" href="./src/styles.css" />
+    <!-- the look of the console: its theme, then ready parts (.kdx-btn, .kdx-field ...) -->
     <link rel="stylesheet" href="/api/v1/ui/theme.css" />
+    <link rel="stylesheet" href="/api/v1/ui/ui.css" />
+    <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
     <h1>@TITLE@</h1>
     <p class="hint">Served at <code>/app/</code>; the console is <code>@SCRIPT@ ui</code>.</p>
     <form id="sign-in" hidden>
-      <label>Name <input name="name" autocomplete="username" required /></label>
-      <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
-      <button>Sign in</button>
+      <label class="kdx-field">Name <input name="name" autocomplete="username" required /></label>
+      <label class="kdx-field">Password <input name="password" type="password" autocomplete="current-password" required /></label>
+      <button class="kdx-btn kdx-btn-main">Sign in</button>
     </form>
     <pre id="report" role="status">loading...</pre>
     <script type="module" src="./src/main.js"></script>
