@@ -23,6 +23,7 @@ def test_one_shot_commands_keep_the_console_quiet(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     (tmp_path / "kdx.yml").write_text("name: quiet\n", encoding="utf-8")
+    (tmp_path / "var" / "log").mkdir(parents=True)  # a project that has run: its log has a home
     err = _run(capsys, tmp_path, "config", "show")
     assert "chassis prepared" not in err and "chassis stopped" not in err
     log = (tmp_path / "var" / "log" / "kdx.log").read_text(encoding="utf-8")

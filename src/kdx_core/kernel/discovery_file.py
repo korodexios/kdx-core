@@ -14,6 +14,7 @@ import socket
 from pathlib import Path
 
 from ..fsio import atomic_write_text
+from ..owner_only import private_parents
 from .ipc_client import IpcDiscovery
 
 
@@ -34,7 +35,7 @@ class Announcement:
         """
         if self._path is None:
             return
-        self._path.parent.mkdir(parents=True, exist_ok=True)
+        private_parents(self._path.parent)
         found = IpcDiscovery.load(self._path)
         if found is not None and found.pid != os.getpid() and _listens(found):
             self._earlier = found

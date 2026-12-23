@@ -7,8 +7,7 @@ the same OS-level advisory lock on its own file under ``state_dir/locks``, so a
 held name blocks only its own name, a crashed owner never leaves the name stuck,
 and the payload still names the live owner for the operator.
 
-Nothing here knows what a lock protects: the name is the whole contract, which is
-exactly what keeps the chassis generic.
+Nothing here knows what a lock protects: the name is the whole contract.
 """
 
 from __future__ import annotations
@@ -30,6 +29,7 @@ from ..constants import (
     LOCK_POLL_INTERVAL,
 )
 from ..exceptions import LockTimeoutError
+from ..owner_only import private_parents
 from ..paths import is_lock_file_name, lock_name
 from .instance_lock import LockHolder, lock_descriptor, pid_alive, unlock_descriptor
 from .lock_owners import _LockHandle, wait_until_free
@@ -103,7 +103,7 @@ class NamedLock:
         """
         if self._descriptor is not None:
             return self
-        self._path.parent.mkdir(parents=True, exist_ok=True)
+        private_parents(self._path.parent)
         descriptor = os.open(str(self._path), os.O_RDWR | os.O_CREAT, 0o600)
         started = time.monotonic()
         deadline: float | None

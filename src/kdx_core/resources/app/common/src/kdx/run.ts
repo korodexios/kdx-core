@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, ApiError } from "./api";
 
 export interface RunResult {
   ok: boolean;
@@ -11,6 +11,9 @@ interface Job {
   error?: string;
   exit_code?: number | null;
 }
+
+const RETRY_MS = 2000; // the job runs on while the daemon does not answer
+const LOST_MS = 30000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -41,7 +44,7 @@ async function followed(
   );
   if (!started.ok || !started.job) return { ok: false, output: started.error ?? "refused" };
   for (;;) {
-    const job = await api<Job>(`/api/v1/jobs?id=${encodeURIComponent(started.job.id)}`);
+    const job = await jobState(started.job.id);
     if (job.state === "running" || job.state === "cancelling") {
       onOutput?.(job.output ?? "");
       await sleep(500);
@@ -49,5 +52,21 @@ async function followed(
     }
     const text = `${job.output ?? ""}${job.error ?? ""}` || "(no output)";
     return { ok: job.state === "done", output: text };
+  }
+}
+
+// one failed request is not the end of a job: ask for half a minute before giving up. A daemon that
+// answers and does not know the job, or the person, will not know them later either.
+async function jobState(id: string): Promise<Job> {
+  const since = Date.now();
+  for (;;) {
+    try {
+      return await api<Job>(`/api/v1/jobs?id=${encodeURIComponent(id)}`);
+    } catch (failure) {
+      const status = failure instanceof ApiError ? failure.status : 0;
+      const final = status >= 400 && status < 500 && status !== 429;
+      if (final || Date.now() - since > LOST_MS) throw failure;
+      await sleep(RETRY_MS);
+    }
   }
 }

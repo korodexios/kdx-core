@@ -273,6 +273,7 @@
 
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const narrow = () => window.matchMedia("(max-width: 699px)").matches;
+  const drawer = () => window.matchMedia("(max-width: 899px)").matches; // the side list lies over the page
 
   // ---- layout (sizes, hidden panes, ribbon mode) kept on the daemon ----------------
 
@@ -362,7 +363,7 @@
   }
 
   function togglePane(pane) {
-    if (pane === "side" && narrow() && !$("side").hidden) { $("app").classList.toggle("hide-side"); return; }
+    if (pane === "side" && drawer() && !$("side").hidden) { $("app").classList.toggle("hide-side"); return; }
     if (pane === "side") { K.menus.toggle(); return; }
     if (pane === "inspector" && window.matchMedia("(max-width: 1099px)").matches) { $("app").classList.toggle("show-inspector"); return; }
     if (pane === "split") {
@@ -591,7 +592,7 @@
     if (last) activate(last.key); else if (first) openPanel(area, first); else renderEmpty();
     // on a phone the list opens only when there is something to choose; one screen just shows
     const choices = panelsOf(area).length + ((area.entry && area.entry.sections) || []).length;
-    if (narrow()) $("app").classList.toggle("hide-side", choices < 2);
+    if (drawer()) $("app").classList.toggle("hide-side", choices < 2);
   }
 
   // ---- panels of an area (module panels, System, Settings) ----------------------------
@@ -747,7 +748,7 @@
       const panel = ((area.entry && area.entry.panels) || []).find((p) => p.id === node.opens);
       if (panel) openPanel(area, panel); else refreshNodePanels(area);
     } else refreshNodePanels(area);
-    if (narrow()) $("app").classList.add("hide-side");
+    if (drawer()) $("app").classList.add("hide-side");
   }
 
   // a panel whose source holds {node} shows a different answer for each chosen node
@@ -781,7 +782,7 @@
     }
     if (!state.tabs.some((tab) => tab.key === key)) state.tabs.push({ key, area: area.id, panel, title: panel.title || panel.id });
     activate(key);
-    if (narrow()) $("app").classList.add("hide-side"); // a panel picked from the list takes the page
+    if (drawer()) $("app").classList.add("hide-side"); // a panel picked from the list takes the page
   }
 
   const shownTabs = () => state.tabs.filter((tab) => tab.area === state.area || tab.key === state.active || tab.key === state.activeB);
@@ -824,7 +825,7 @@
   function writeRoute(key) {
     const tab = state.tabs.find((item) => item.key === key);
     const route = tab ? `#/${encodeURIComponent(tab.area)}/${encodeURIComponent(tab.panel.id)}` : `#/${encodeURIComponent(state.area || "")}`;
-    if (location.hash !== route) history.replaceState(null, "", location.pathname + location.search + route);
+    K.address.write(route);
   }
 
   function readRoute() {
@@ -840,9 +841,11 @@
     if (!route || !state.manifest) return false;
     const area = areas().find((item) => item.id === route.area);
     if (!area) return false;
-    if (state.area !== area.id) selectArea(area.id);
-    const panel = route.panel && panelsOf(area).find((item) => item.id === route.panel);
-    if (panel) openPanel(area, panel);
+    K.address.quietly(() => {
+      if (state.area !== area.id) selectArea(area.id);
+      const panel = route.panel && panelsOf(area).find((item) => item.id === route.panel);
+      if (panel) openPanel(area, panel);
+    });
     return true;
   }
 
@@ -1423,6 +1426,8 @@
 
   const ROLE_RANK = { viewer: 0, operator: 1, admin: 2 };
   const JOB_POLL_MS = 500;
+  const JOB_RETRY_MS = 2000; // the job runs on while the daemon does not answer
+  const JOB_LOST_MS = 30000;
   const CONFIRM_MS = 5000;
 
   function can(role) {
@@ -1486,10 +1491,18 @@
   }
 
   async function followJob(id, card) {
-    for (;;) {
+    for (let lost = 0; ;) {
       let job;
-      try { job = await api(`/api/v1/jobs?id=${encodeURIComponent(id)}`); }
-      catch (error) { finishCard(card, card.output.textContent, `lost track of ${id}: ${error.message}`, true); return; }
+      try { job = await api(`/api/v1/jobs?id=${encodeURIComponent(id)}`); lost = 0; }
+      catch (error) {
+        lost = lost || Date.now();
+        // a daemon that answers and does not know the job, or the person, will not know them later
+        const final = error instanceof AuthError || (error.status >= 400 && error.status < 500 && error.status !== 429);
+        if (final || Date.now() - lost > JOB_LOST_MS) { finishCard(card, card.output.textContent, `lost track of ${id}: ${error.message}`, true); return; }
+        card.meta.textContent = `${id} · ${t("no answer, trying again")}`;
+        await new Promise((resolve) => setTimeout(resolve, JOB_RETRY_MS));
+        continue;
+      }
       if (job.state === "running" || job.state === "cancelling") {
         card.output.textContent = job.output || "running…";
         card.meta.textContent = `${id} · ${t(job.state)} ${job.seconds}s${job.user ? ` · by ${job.user}` : ""}`;
@@ -1944,9 +1957,9 @@
     renderRibbon();
     const start = (state.prefs.settings || {}).start_area || "home";
     const first = start === "last" ? wanted : start;
-    if (!followRoute()) selectArea(all.some((a) => a.id === first) ? first : all[0].id);
+    if (!followRoute()) K.address.quietly(() => selectArea(all.some((a) => a.id === first) ? first : all[0].id));
     (K.afterBoot || []).forEach((hook) => { try { hook(); } catch (error) { toast(error.message, true); } });
-    if (narrow()) $("app").classList.add("hide-side"); // start on the content, the list is a tap away
+    if (drawer()) $("app").classList.add("hide-side"); // start on the content, the list is a tap away
     await refreshStatus();
     try { await refreshCounts(); } catch (error) { /* a bubble never blocks the shell */ }
     // signing in again (after a sign-out, or with a link) boots once more: one timer is enough
@@ -2097,8 +2110,8 @@
   });
   $("btn-list").append(icon("list", 20));
   $("btn-list").addEventListener("click", () => $("app").classList.remove("hide-side"));
-  document.querySelector(".center").addEventListener("click", () => { if (narrow()) $("app").classList.add("hide-side"); });
-  document.querySelector(".crumbs").addEventListener("click", () => { if (narrow()) $("app").classList.remove("hide-side"); });
+  document.querySelector(".center").addEventListener("click", () => { if (drawer()) $("app").classList.add("hide-side"); });
+  document.querySelector(".crumbs").addEventListener("click", () => { if (drawer()) $("app").classList.remove("hide-side"); });
   $("side-back").addEventListener("click", () => $("app").classList.add("hide-side"));
   // a narrower window keeps the current tab in view and says when the row runs on
   window.addEventListener("resize", () => {
@@ -2116,7 +2129,7 @@
   $("brand-logo").append(icon("logo", 20));
   $("skip").addEventListener("click", () => surfaceOf(state.focus).focus());
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && narrow() && !$("app").classList.contains("hide-side") && $("palette").hidden) $("app").classList.add("hide-side");
+    if (event.key === "Escape" && drawer() && !$("app").classList.contains("hide-side") && $("palette").hidden) $("app").classList.add("hide-side");
   });
   $("brand").addEventListener("click", () => { if (state.manifest) selectArea(areas()[0].id); }); // the first area, Home unless moved
   markStatic();

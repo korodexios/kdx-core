@@ -297,7 +297,6 @@ class Chassis:
                 [str(item) for item in config.get_list("core.modules.extra_paths")]
             )
         )
-        paths.ensure_directories()
         if config.get_bool("core.cli.interactive", True) and not stdin_is_tty():
             config = config.with_cli_overrides({"core.cli.interactive": False})
 
@@ -436,6 +435,7 @@ class Chassis:
         imported. A later `collect_cli(argparse_surface)` replays the same commands.
         """
         self._require_state(ChassisState.PREPARED, ChassisState.NEW)
+        self.paths.ensure_directories()
         self.registry.initialize_all(self.context)
         self.registry.collect_headless()
         self.state = ChassisState.FAILED if self._failed_modules() else ChassisState.INITIALIZED

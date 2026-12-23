@@ -243,12 +243,13 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   // one menu or two, a row of areas, or none: the project says it (core.ui.frame)
   const menus = menusOf(area, prefs.layout, manifest?.frame, onPhone);
 
-  const go = (areaId: string, panelId = "") => {
+  // step: a screen the person opened is one step for Back; the start and the address are not
+  const go = (areaId: string, panelId = "", step = true) => {
     const target = areas.find((item) => item.id === areaId) ?? areas[0];
     if (!target) return;
     const changed = target.id !== where.area;
     setWhere({ area: target.id, panel: panelId });
-    writeRoute(target.id, (target.panels.find((item) => item.id === panelId) ?? target.panels[0])?.id ?? "");
+    writeRoute(target.id, (target.panels.find((item) => item.id === panelId) ?? target.panels[0])?.id ?? "", step);
     // on a phone the list opens only when there is a choice to make
     setSideOpen(changed && narrow() && target.panels.length > 1);
     if (changed) void save({ layout: { area: target.id } }).catch(() => undefined);
@@ -258,13 +259,13 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   useEffect(() => {
     if (!manifest || !ready || where.area) return;
     const start = startArea(areas, prefs, window.location.hash);
-    go(start.area, start.panel);
+    go(start.area, start.panel, false);
   }, [manifest, ready]); // once: later moves come from clicks and the address
 
   useEffect(() => {
     const onHash = () => {
       const route = readRoute(window.location.hash);
-      if (route) go(route.area, route.panel);
+      if (route) go(route.area, route.panel, false);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);

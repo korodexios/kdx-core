@@ -12,6 +12,7 @@ import threading
 import urllib.error
 import urllib.request
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
@@ -734,6 +735,20 @@ def test_a_socket_that_closes_mid_response_does_not_end_the_control_plane(
     assert status == 200, "the control plane answers the next client"
     assert ("warning", "ipc socket closed mid-response") in server.logger.lines
     assert server.running is True
+    server.stop()
+
+
+@pytest.mark.parametrize("where", ["stream", "websocket"])
+def test_a_reader_that_leaves_an_open_stream_is_no_warning(tmp_path: Path, where: str) -> None:
+    """Every closed console tab ends its event stream like this."""
+    server, _ = make_server(tmp_path)
+    server.logger = RecordingLogger()
+    handler = object.__new__(ipc_handler._ControlHandler)
+    handler.server = SimpleNamespace(kdx_ipc=server)  # type: ignore[assignment]
+    handler._note_socket_gone(BrokenPipeError(32, "Broken pipe"), where)
+    handler._note_socket_gone(BrokenPipeError(32, "Broken pipe"), "response 200")
+    said = ("ipc socket closed mid-response",)
+    assert server.logger.lines[-2:] == [("debug", *said), ("warning", *said)]
     server.stop()
 
 

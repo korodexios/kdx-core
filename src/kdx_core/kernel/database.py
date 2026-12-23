@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from ..exceptions import KdxError
-from ..owner_only import private_database, private_file
+from ..owner_only import private_database, private_file, private_parents
 
 _UNREADABLE = (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB)
 """What SQLite answers when the file itself is broken."""
@@ -160,7 +160,7 @@ class Database:
     def connect(self, *, readonly: bool = False) -> Iterator[sqlite3.Connection]:
         """Yield a connection (rows are ``sqlite3.Row``); autocommit unless a transaction runs."""
         if not readonly:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
+            private_parents(self._path.parent)
         elif not self._path.is_file():
             raise DatabaseError(
                 f"database {self.name!r} does not exist yet",

@@ -29,6 +29,7 @@ from .. import jsonio
 from ..config.layered import redact_value
 from ..config.secret_names import is_secret_key
 from ..config.url_secrets import mask_url_credentials
+from ..owner_only import private_parents
 from ..paths import restrict_to_owner
 from .typed_secrets import Strict, hide_undeclared, known_flags, mask_tokens
 from .users import Caller
@@ -95,7 +96,7 @@ class AuditLog:
     def _append(self, line: str) -> None:
         self._rotate_if_full(len(line))
         fresh = not self.path.exists()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        private_parents(self.path.parent)
         if fresh:  # owner-only before the first record, not after it
             self.path.touch(mode=0o600)
             restrict_to_owner(self.path)

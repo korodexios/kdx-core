@@ -16,7 +16,8 @@ import pathlib, subprocess, sys, time
 beat = "import pathlib, signal, sys, time\\n"
 if sys.platform != "win32":
     beat += "signal.signal(signal.SIGTERM, signal.SIG_IGN)\\n"
-beat += "while True:\\n    pathlib.Path(sys.argv[1]).write_text(str(time.time()))\\n    time.sleep(0.05)"
+beat += "while True:\\n    pathlib.Path(sys.argv[1]).write_text(str(time.time()))\\n"
+beat += "    time.sleep(0.05)"
 quiet = {"stdin": -3, "stdout": -3, "stderr": -3}
 subprocess.Popen([sys.executable, "-c", beat, sys.argv[1]], **quiet)
 while not pathlib.Path(sys.argv[1]).exists():

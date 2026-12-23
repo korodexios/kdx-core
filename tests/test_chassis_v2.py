@@ -229,6 +229,7 @@ def test_state_and_data_dirs_are_prepared(project_root: Path) -> None:
     )
     chassis = make_chassis(project_root)
     try:
+        chassis.initialize()
         assert (project_root / "state").is_dir()
         assert (project_root / "state" / "lib").is_dir()
         assert chassis.paths.lock_file == project_root / "state" / "chassis.lock"

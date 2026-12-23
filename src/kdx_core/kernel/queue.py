@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Final
 
 from ..exceptions import part_failures
-from ..owner_only import private_database
+from ..owner_only import private_database, private_parents
 from .database import enable_wal
 from .instance_lock import pid_alive
 from .proc_start import started_after
@@ -137,7 +137,7 @@ class JobQueue:
     @contextlib.contextmanager
     def _connect(self, *, create: bool = True) -> Iterator[sqlite3.Connection]:
         if create:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
+            private_parents(self._path.parent)
             if not self._path.is_file():
                 # The file went away under a live queue ('kdx reset', a manual delete):
                 # the schema this instance once created must be created again.

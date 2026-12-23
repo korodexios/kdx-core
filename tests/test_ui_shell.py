@@ -36,6 +36,7 @@ SHELL_SCRIPTS = (
     "shell-settings.js",
     "shell-signin.js",
     "shell-menus.js",
+    "shell-address.js",
     "shell-frame.js",
 )
 

@@ -17,6 +17,7 @@ from .caller_check import throttled
 from .client_origin import client_address
 from .console_access import EVERY_DOOR, through_door
 from .core_routes import serve_jobs, serve_rpc
+from .foreign_page import foreign_page
 from .http_errors import FaultAnswer, PlainErrors
 from .http_files import (
     IpcFile,
@@ -86,6 +87,7 @@ class _ControlServer(TrackedHTTPServer):
 
 
 NO_STORE = (("Cache-Control", "no-store"),)
+_OPEN_ENDED = ("stream", "websocket")
 _TEARDOWN_ERRNOS = frozenset({errno.EBADF, errno.EPIPE, errno.ECONNRESET, errno.ECONNABORTED})
 
 
@@ -172,8 +174,8 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
         ipc, bound = server.kdx_ipc, str(server.server_address[0])
         ipc.count_request()
         host, origin = self.headers.get("Host"), self.headers.get("Origin")
-        refusal = ipc.cross_origin_refusal(host, origin, bound)
-        if refusal is not None:
+        foreign = foreign_page(ipc, self._peer(), self.headers, method)
+        if refusal := ipc.cross_origin_refusal(host, origin, bound) or foreign:
             hint = (
                 "call the control plane from the CLI, curl, or a page the daemon serves "
                 "itself; list a separate web app's origin in core.ipc.cors_origins"
@@ -646,16 +648,14 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
     def _note_socket_gone(self, exc: OSError, where: str) -> None:
         """Say once that the socket closed underneath this response.
 
-        A control plane that is stopping has decided to stop talking: a client that is
-        still mid-request is the expected ending, so it is logged at debug level. The same
-        socket error while the plane is running is worth one line to the operator.
+        DEBUG when expected: a plane that is stopping, a stream its reader closed (a console tab).
         """
         ipc = getattr(self.server, "kdx_ipc", None)
         logger = getattr(ipc, "logger", None)
         if logger is None:
             return
         running = bool(getattr(ipc, "running", True))
-        level = logger.warning if running else logger.debug
+        level = logger.warning if running and where not in _OPEN_ENDED else logger.debug
         message = "ipc socket closed mid-response" if running else "ipc socket closed at shutdown"
         level(message, path=redacted(getattr(self, "path", "")), where=where, error=str(exc))
 

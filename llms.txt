@@ -1143,7 +1143,9 @@ recovery steps. A module gets all of it by following these rules:
 - Browsers cannot drive the daemon: a request whose `Origin` is not the daemon's own, or
   (on a loopback bind) whose `Host` is not a loopback name, is refused with `403`. This
   stops cross-site POSTs and DNS rebinding; the CLI, curl, and a page the daemon serves
-  itself are unaffected. An empty token matches nothing. On a LAN bind, list the names
+  itself are unaffected. A daemon that knows it is reached over `https` (its own TLS, a trusted
+  proxy, `core.ui.public_url`) also refuses an `http` page of the same name, and a write that a
+  browser marks `Sec-Fetch-Site: cross-site` without an `Origin`. An empty token matches nothing. On a LAN bind, list the names
   clients dial in `core.ipc.allowed_hosts` and any other `Host` is refused as well; every
   response carries `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff` and
   `Referrer-Policy: no-referrer` unless the handler set its own.

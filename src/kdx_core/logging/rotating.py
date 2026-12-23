@@ -5,10 +5,13 @@ from __future__ import annotations
 import contextlib
 import logging
 import os
+import sys
 from logging.handlers import RotatingFileHandler
+from pathlib import Path
 from typing import Any
 
-from ..owner_only import private_file
+from ..constants import TAG_NOTE
+from ..owner_only import private_file, private_parents
 
 
 class ReopeningRotatingFileHandler(RotatingFileHandler):
@@ -18,7 +21,26 @@ class ReopeningRotatingFileHandler(RotatingFileHandler):
     chassis keeps its descriptor open. Without this handler the chassis would
     keep appending into the archive. The handler compares the file behind its
     stream with the file at the configured path and reopens when they diverge.
+
+    The first record worth a folder makes the log folder: a one-shot command that only says it
+    started and stopped leaves nothing behind in a folder it was merely run in.
     """
+
+    _told = False
+
+    def emit(self, record: logging.LogRecord) -> None:
+        folder = Path(self.baseFilename).parent
+        if self.stream is None and not folder.is_dir():
+            if record.levelno < logging.WARNING:
+                return
+            try:
+                private_parents(folder)
+            except OSError as exc:  # the console still has the line; say why the file has not
+                if not self._told:
+                    self._told = True
+                    sys.stderr.write(f"{TAG_NOTE} no log file: {folder}: {exc.strerror}\n")
+                return
+        super().emit(record)
 
     def _externally_rotated(self) -> bool:
         stream = self.stream

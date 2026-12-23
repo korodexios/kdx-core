@@ -37,6 +37,7 @@ from typing import Any, Final
 
 from .. import jsonio
 from ..fsio import atomic_write_text
+from ..owner_only import private_parents
 from .locks import NamedLock
 from .passwords import check_strength, hash_password
 from .token_paths import clean_paths
@@ -361,7 +362,7 @@ class UserStore:
     def _editing(self) -> Iterator[None]:
         """Hold the thread lock and the cross-process file lock, on a fresh read."""
         with self._lock:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
+            private_parents(self.path.parent)
             guard = self.file_lock()
             guard.acquire(timeout=WRITE_LOCK_TIMEOUT)
             try:
@@ -392,7 +393,7 @@ class UserStore:
         self._stamp = stamp
 
     def _write(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        private_parents(self.path.parent)
         atomic_write_text(self.path, records_text(self._users.values()), private=True)
         stat = self.path.stat()
         self._stamp = (stat.st_ino, stat.st_mtime_ns, stat.st_size)

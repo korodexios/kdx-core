@@ -22,6 +22,7 @@ from typing import Any
 from .. import jsonio
 from ..constants import ENCODING, INSTANCE_LOCK_NAME
 from ..exceptions import InstanceLockError
+from ..owner_only import private_parents
 from .windows_pid import pid_alive_windows as _pid_alive_windows
 
 
@@ -214,7 +215,7 @@ class InstanceLock:
         """Take the lock, or raise InstanceLockError naming the live owner."""
         if self._descriptor is not None:
             return self
-        self._path.parent.mkdir(parents=True, exist_ok=True)
+        private_parents(self._path.parent)
         try:
             descriptor = os.open(str(self._path), os.O_RDWR | os.O_CREAT, 0o600)
         except OSError as exc:
@@ -230,8 +231,7 @@ class InstanceLock:
             if holder is not None and holder.is_alive:
                 raise InstanceLockError(
                     f"another chassis daemon already owns {self._path.parent}: {holder.describe()}",
-                    hint="Stop that daemon first; two daemons on one root share one "
-                    "state directory and one control plane.",
+                    hint="Stop that daemon first: one root has one daemon and one control plane.",
                 ) from exc
             raise InstanceLockError(
                 f"the instance lock at {self._path} is held by a process this chassis "
