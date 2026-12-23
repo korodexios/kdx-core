@@ -75,6 +75,6 @@ def test_template_done_state_uses_the_shell_grey() -> None:
 
 def test_tour_bubble_keeps_clear_of_the_modules_heading() -> None:
     help_js = (STATIC / "shell-help.js").read_text(encoding="utf-8")
-    builtin = (STATIC / "shell-builtin.js").read_text(encoding="utf-8")
-    assert '"data-tour-clear": ""' in builtin
+    overview = (STATIC / "shell-overview.js").read_text(encoding="utf-8")
+    assert '"data-tour-clear": ""' in overview
     assert "[data-tour-clear]" in help_js

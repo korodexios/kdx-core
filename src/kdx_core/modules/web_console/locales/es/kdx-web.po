@@ -2202,10 +2202,10 @@ msgid "Hide it while it holds one item"
 msgstr "Ocultarla mientras tenga un solo elemento"
 
 msgid "Needs you: {n}"
-msgstr "Te necesita: {n}"
+msgstr "Requiere atención: {n}"
 
 msgid "Nothing needs you"
-msgstr "Nada te necesita"
+msgstr "Nada requiere atención"
 
 msgid "Empty: {n}"
 msgstr "Vacíos: {n}"
