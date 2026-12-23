@@ -1,9 +1,16 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { mayShowToEveryone, say, showToEveryone, splitTechnical } from "./kdx";
+import { drawMarkdown, mayShowToEveryone, say, showToEveryone, splitTechnical } from "./kdx";
 import type { CellKind, FieldPlace, Pairs } from "./kdx";
 import { show } from "./cells";
 import { useApp, useT } from "./state";
+
+/** A text nobody has checked, drawn as DOM nodes and never as HTML (src/kdx/markdown.js). */
+function Markdown({ text }: { text: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.replaceChildren(drawMarkdown(text)), [text]);
+  return <div ref={box} className="md" />;
+}
 
 /** The fields of one record: what people read, then a closed fold with ids, ETags and hashes. */
 export function FieldList({ place, pairs, kinds = {}, labels = {} }: {
@@ -22,7 +29,7 @@ export function FieldList({ place, pairs, kinds = {}, labels = {} }: {
     <tr key={name}>
       <th scope="row">{labels[name] ?? name}</th>
       <td>
-        {technical ? <code>{show(value, kinds[name])}</code> : show(value, kinds[name])}
+        {technical ? <code>{show(value, kinds[name])}</code> : kinds[name] === "markdown" ? <Markdown text={show(value)} /> : show(value, kinds[name])}
         {technical && mayShowToEveryone(place, name) ? (
           <button type="button" className="small" aria-label={say(t("Show {field} to everyone"), { field: name })} onClick={() => void keep(name)}>
             {t("Show to everyone")}

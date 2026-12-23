@@ -35,8 +35,18 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   for older copies of the vault.
 - `kdx doctor` notes (`page-not-served`) a `web/index.html` of the project that no module serves.
 
+- The `react` and `vue` templates draw what the console draws: bubbles on the areas and screens, tables with
+  `status` (coloured chips, the View menu, kept in `layout.views` for both), row buttons with `when`, `confirm`,
+  `secret` and `form = true`, the `detail` of a row, ids and hashes under "Technical details", and status colours in
+  Settings. The Users screen therefore works in the app for an admin.
+- Forms of the templates draw `kind = "textarea"`, a field's `label` and `hidden`, and name a required field that is
+  empty. `web/src/kdx/testing.ts` is a made-up daemon for the tests of a project's own screens.
+
 ### Changed
 
+- On a phone the tables of the templates are cards, one per row, as in the console.
+- `FormPanel`, `TablePanel` and `KeyValuePanel` of the `react` template moved from `panels.tsx` to files of their own
+  (`form.tsx`, `table.tsx`, `technical.tsx`; the cells are in `cells.tsx`). An existing project keeps its own copy.
 - The settings screen lists what you changed, old value and new, before anything is saved, and says what needs a
   restart. "Discard changes" takes it back.
 - `updates` is a command and a module of the core. A project with a command of that name has to rename its own
@@ -45,6 +55,7 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Fixed
 
+- The `vue` template loaded a table again after every saved preference; it does so only when its source changes.
 - A module whose `config_schema()` returns a plain list of `ConfigField` had its settings dropped without a word.
 
 ### For existing projects

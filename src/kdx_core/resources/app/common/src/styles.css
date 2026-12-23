@@ -276,3 +276,15 @@ tbody.tinted tr[class] > td:first-child { padding-left: 8px; box-shadow: inset 3
 }
 @media (min-width: 700px) { .narrow-only { display: none; } }
 button:disabled { opacity: .45; cursor: default; }
+
+/* tables: a header sorts; small charts in a cell */
+th > .sort { display: inline-flex; gap: 4px; margin: 0; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; min-height: 0; cursor: pointer; }
+th > .sort:hover { color: var(--kdx-accent); }
+.sort .arrow { min-width: 1em; }
+.sort-pick { display: none; }
+.cell-chart { white-space: nowrap; }
+.cell-chart .n { display: inline-block; min-width: 4em; margin-right: 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.mini-bar, .mini-dots { display: inline-block; position: relative; width: 6em; height: 12px; vertical-align: middle; background: var(--kdx-sel); border-radius: 3px; }
+.mini-bar { overflow: hidden; }
+.mini-bar i { display: block; height: 100%; background: var(--kdx-accent); }
+.mini-dots i { position: absolute; top: 3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--kdx-accent); opacity: .65; }

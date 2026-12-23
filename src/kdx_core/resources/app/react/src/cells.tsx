@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { formatted, mediaKind, mediaPath, mediaSource, STATE_ICONS, valueState } from "./kdx";
+import { chartOf, formatted, mediaKind, mediaPath, mediaSource, say, STATE_ICONS, valueState } from "./kdx";
 import type { CellKind, ColumnSpec, State } from "./kdx";
 import { useT } from "./state";
 
@@ -64,6 +64,20 @@ export function Cell({ column, value }: { column: ColumnSpec; value: unknown }) 
   const t = useT();
   if (column.kind === "media") return <Media value={value} />;
   if (column.kind === "code") return <pre className="block">{show(value)}</pre>;
+  const chart = chartOf(column, value);
+  if (chart) {
+    const words = say(t("{n} runs, {low} to {high}"), { n: String(chart.runs), low: chart.low, high: chart.high });
+    return (
+      <span className="cell-chart">
+        <span className="n">{chart.number}</span>
+        {chart.dots ? (
+          <span className="mini-dots" role="img" aria-label={words} title={words}>{chart.dots.map((at, index) => <i key={index} style={{ left: `${at}%` }} />)}</span>
+        ) : (
+          <span className="mini-bar" aria-hidden="true"><i style={{ width: `${chart.bar}%` }} /></span>
+        )}
+      </span>
+    );
+  }
   if (column.kind !== "chip") return <>{show(value, column.kind)}</>;
   // a chip is a state word: shown in the page's language, the data stays English
   const state = valueState(value, column.states);

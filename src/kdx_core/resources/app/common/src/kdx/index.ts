@@ -2,6 +2,7 @@
 export * from "./api";
 export * from "./argv";
 export * from "./auth";
+export * from "./charts";
 export * from "./counts";
 export * from "./events";
 export * from "./format";

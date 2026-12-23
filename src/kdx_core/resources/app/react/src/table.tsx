@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import {
-  api, appliesTo, argvFrom, askCounts, consoleAllows, dig, fillRow, rowArgs, rowPlan, rowState, rowTitle, runCommand, say,
-  sortRows, sortsOf, STATE_WORDS, viewChange, viewOf, withStatus,
+  api, appliesTo, argvFrom, askCounts, consoleAllows, dig, fillRow, nextSort, rowArgs, rowPlan, rowState, rowTitle, runCommand, say,
+  scaled, sortedBy, sortRows, sortsOf, STATE_WORDS, viewChange, viewOf, withStatus,
 } from "./kdx";
-import type { ButtonSpec, ColumnSpec, Pairs, PanelSpec, RowView, StatusSpec } from "./kdx";
+import type { ButtonSpec, ColumnSpec, Pairs, PanelSpec, RowView, HeaderSort, StatusSpec } from "./kdx";
 import { Cell, Output, StateIcon } from "./cells";
 import { FormPanel } from "./form";
 import type { PanelProps } from "./overrides";
@@ -38,6 +38,20 @@ function ViewMenu({ module, panel, status, view }: PanelProps & { status: Status
         {problem ? <p className="error" role="alert">{problem}</p> : null}
       </div>
     </details>
+  );
+}
+
+// On a phone the rows are cards without a header: the same choice is a list above them.
+function SortPick({ columns, by, onPick }: { columns: ColumnSpec[]; by: HeaderSort | null; onPick: (by: HeaderSort | null) => void }) {
+  const t = useT();
+  return (
+    <div className="sort-pick">
+      <select aria-label={t("Sort rows")} value={by ? `${by.down ? "▾" : "▴"}${by.key}` : ""}
+        onChange={(e) => onPick(e.target.value ? { key: e.target.value.slice(1), down: e.target.value[0] === "▾" } : null)}>
+        <option value="">{t("Original order")}</option>
+        {columns.filter((c) => c.key).flatMap((c) => ["▴", "▾"].map((arrow) => <option key={arrow + c.key} value={arrow + c.key}>{c.label} {arrow}</option>))}
+      </select>
+    </div>
   );
 }
 
@@ -117,9 +131,10 @@ export function RowTable({ module, panel, data, error, reload }: Rows) {
 
   const { status, detail, actions = [] } = panel;
   const all = Array.isArray(data) ? (data as unknown[]) : [];
-  const columns = withStatus(columnsOf(panel, all[0]), status);
+  const [by, setBy] = useState<HeaderSort | null>(null);
+  const columns = scaled(withStatus(columnsOf(panel, all[0]), status), all);
   const view = viewOf(prefs.layout, module, panel);
-  const rows = status ? sortRows(all, status, view.sort) : all;
+  const rows = sortedBy(status ? sortRows(all, status, view.sort) : all, by);
   const buttons = actions.length > 0 || detail !== undefined;
   const kinds = Object.fromEntries(columns.filter((c) => c.kind).map((c) => [c.key, c.kind!]));
   const labels = Object.fromEntries(columns.filter((c) => c.label).map((c) => [c.key, c.label]));
@@ -185,12 +200,17 @@ export function RowTable({ module, panel, data, error, reload }: Rows) {
     <>
       {error ? <p className="error">{error}</p> : null}
       {status && all.length ? <ViewMenu module={module} panel={panel} status={status} view={view} /> : null}
+      {all.length ? <SortPick columns={columns} by={by} onPick={setBy} /> : null}
       {error && data === undefined ? null : (
         <table className="rows">
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column.key}>{column.label}</th>
+                <th key={column.key} aria-sort={by?.key !== column.key ? "none" : by.down ? "descending" : "ascending"}>
+                  <button type="button" className="sort" onClick={() => setBy(nextSort(by, column.key))}>
+                    {column.label}<span className="arrow" aria-hidden="true">{by?.key !== column.key ? "" : by.down ? "▾" : "▴"}</span>
+                  </button>
+                </th>
               ))}
               {buttons ? <th /> : null}
             </tr>

@@ -2,10 +2,10 @@
 import { computed, nextTick, ref, shallowRef, watch } from "vue";
 
 import {
-  api, appliesTo, argvFrom, askCounts, consoleAllows, dig, fillRow, rowArgs, rowPlan, rowState, rowTitle, runCommand, say,
-  sortRows, STATE_WORDS, viewOf, withStatus,
+  api, appliesTo, argvFrom, askCounts, consoleAllows, dig, fillRow, nextSort, rowArgs, rowPlan, rowState, rowTitle, runCommand, say,
+  scaled, sortedBy, sortRows, STATE_WORDS, viewOf, withStatus,
 } from "../kdx";
-import type { ButtonSpec, CellKind, ColumnSpec, Pairs, PanelSpec, State } from "../kdx";
+import type { ButtonSpec, CellKind, ColumnSpec, Pairs, PanelSpec, HeaderSort, State } from "../kdx";
 import { useSource } from "../source";
 import { store, t } from "../state";
 import AskSecret from "./AskSecret.vue";
@@ -13,6 +13,7 @@ import FieldList from "./FieldList.vue";
 import FormPanel from "./FormPanel.vue";
 import RowButton from "./RowButton.vue";
 import RowCell from "./RowCell.vue";
+import SortPick from "./SortPick.vue";
 import StateIcon from "./StateIcon.vue";
 import ViewMenu from "./ViewMenu.vue";
 
@@ -31,10 +32,11 @@ const columns = computed<ColumnSpec[]>(() => {
     : first && typeof first === "object"
       ? Object.keys(first).map((key) => ({ key, label: key }))
       : [{ key: "", label: "value" }];
-  return withStatus(declared, props.panel.status);
+  return scaled(withStatus(declared, props.panel.status), all.value);
 });
 const view = computed(() => viewOf(store.prefs.layout, props.module, props.panel));
-const rows = computed(() => (props.panel.status ? sortRows(all.value, props.panel.status, view.value.sort) : all.value));
+const by = ref<HeaderSort | null>(null);
+const rows = computed(() => sortedBy(props.panel.status ? sortRows(all.value, props.panel.status, view.value.sort) : all.value, by.value));
 const actions = computed(() => props.panel.actions ?? []);
 const buttons = computed(() => actions.value.length > 0 || props.panel.detail !== undefined);
 const cell = (row: unknown, column: ColumnSpec) => (column.key ? dig(row, column.key) : row);
@@ -107,10 +109,15 @@ watch(opened, () => (openings.value += 1), { flush: "sync" });
 <template>
   <p v-if="error" class="error">{{ error }}</p>
   <ViewMenu v-if="panel.status && all.length" :module="module" :panel="panel" :status="panel.status" :view="view" />
+  <SortPick v-if="all.length" v-model="by" :columns="columns" />
   <table v-if="!error || data !== undefined" class="rows">
     <thead>
       <tr>
-        <th v-for="column in columns" :key="column.key">{{ column.label }}</th>
+        <th v-for="column in columns" :key="column.key" :aria-sort="by?.key !== column.key ? 'none' : by.down ? 'descending' : 'ascending'">
+          <button type="button" class="sort" @click="by = nextSort(by, column.key)">
+            {{ column.label }}<span class="arrow" aria-hidden="true">{{ by?.key !== column.key ? "" : by.down ? "▾" : "▴" }}</span>
+          </button>
+        </th>
         <th v-if="buttons"></th>
       </tr>
     </thead>

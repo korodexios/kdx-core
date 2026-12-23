@@ -56,7 +56,7 @@ test("the first item is open and in the address, an answer asks, runs and offers
   await settle();
   expect(sent).toEqual([{ command: "desk decide", args: { argv: ["a/1"] }, background: true }]);
   expect(wrapper.get(".reader-said").text()).toBe("It is in.");
-  expect(wrapper.get(".rd-go").text()).toBe("Next");
+  await vi.waitFor(() => expect(wrapper.get(".rd-go").text()).toBe("Next"));
   await wrapper.get(".rd-go").trigger("click");
   await settle();
   expect(wrapper.get("h2").text()).toBe("Fuse");

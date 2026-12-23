@@ -5,6 +5,7 @@ import { mayShowToEveryone, say, showToEveryone, splitTechnical } from "../kdx";
 import type { CellKind, FieldPlace, Pairs } from "../kdx";
 import { show } from "../source";
 import { store, t } from "../state";
+import MarkdownText from "./MarkdownText.vue";
 
 // The fields of one record: what people read, then a closed fold with ids, ETags and hashes.
 const props = defineProps<{ place: FieldPlace; pairs: Pairs; kinds?: Record<string, CellKind>; labels?: Record<string, string> }>();
@@ -25,7 +26,7 @@ const keep = (name: string) =>
     <tbody>
       <tr v-for="[name, value] in split.shown" :key="name">
         <th scope="row">{{ labels?.[name] ?? name }}</th>
-        <td>{{ show(value, kinds?.[name]) }}</td>
+        <td><MarkdownText v-if="kinds?.[name] === 'markdown'" :text="show(value)" /><template v-else>{{ show(value, kinds?.[name]) }}</template></td>
       </tr>
     </tbody>
   </table>

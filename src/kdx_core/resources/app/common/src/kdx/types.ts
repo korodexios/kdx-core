@@ -14,7 +14,7 @@ export type PanelType =
   | "overview"
   | "run"
   | "reader";
-export type CellKind = "text" | "chip" | "bytes" | "duration" | "time" | "link" | "code" | "media";
+export type CellKind = "text" | "chip" | "bytes" | "duration" | "time" | "link" | "code" | "media" | "bar" | "dots" | "markdown";
 export type Scalar = string | number | boolean;
 
 export interface ButtonSpec {
@@ -48,6 +48,7 @@ export interface ColumnSpec {
   label: string;
   kind?: CellKind;
   states?: Record<string, State>;
+  scale?: [number, number]; // of a "bar" or "dots" column, from its rows (charts.ts)
 }
 
 /** A table's `status`: the column with a row's state, the project's words mapped onto the six
@@ -88,7 +89,6 @@ export interface PanelSpec {
   height?: number | "fill";
   /** reader: the column each part of a row is read from, the text of one item, the sentence of an empty list. */
   item?: Partial<Record<"key" | "title" | "note" | "by" | "at" | "state", string>> & { states?: Record<string, State> };
-  detail?: { source: string; path: string; kind?: "markdown" | "text" };
   empty?: string;
   /** settings: the module or config group the panel edits. */
   module?: string;
@@ -105,7 +105,7 @@ export interface PanelSpec {
   technical?: string[];
   show?: string[];
   /** table: the route with one row's whole record ({column} is filled from the row), behind "Details". */
-  detail?: { source: string; path: string; kinds?: Record<string, CellKind>; technical?: string[]; show?: string[] };
+  detail?: { source: string; path: string; kind?: "text" | "markdown"; kinds?: Record<string, CellKind>; technical?: string[]; show?: string[] };
 }
 
 /** A Home card ([[ui.cards]]): one value from a route; a click opens the panel 'opens'. */

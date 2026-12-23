@@ -17,8 +17,7 @@ const ROOM = 700; // the same breakpoint as reader.css
 const PAGE = 200;
 const FILTER_FROM = 6;
 
-const again = ref(0);
-const { data, error, loading } = useSource(() => (again.value, props.panel));
+const { data, error, loading, reload } = useSource(() => props.panel);
 const root = ref<HTMLElement>();
 const heading = ref<HTMLElement>();
 const page = ref<HTMLElement>();
@@ -111,7 +110,7 @@ async function answer(action: ReaderAction) {
   const last = result.output.split("\n").map((line) => line.trim()).filter(Boolean).slice(-3).join(" ");
   said.value = { ok: result.ok, words: result.ok ? action.done || t("Done") : `${t("Not done.")} ${last}`, output: result.output };
   busy.value = false;
-  again.value += 1; // the item may have changed, or left the list
+  reload(); // the item may have changed, or left the list
 }
 function ask(action: ReaderAction) {
   said.value = null;
@@ -197,7 +196,7 @@ onBeforeUnmount(() => {
           <div class="reader-answers">
             <template v-if="asking && row">
               <p v-if="!asking.form" class="reader-said" role="status">{{ asking.ask || `${asking.label}?` }}</p>
-              <button type="button" class="rd-btn" @click="asking = null; again += 1">{{ asking.form ? t("Close") : t("Not now") }}</button>
+              <button type="button" class="rd-btn" @click="asking = null; reload()">{{ asking.form ? t("Close") : t("Not now") }}</button>
               <button v-if="!asking.form" type="button" :class="`rd-btn ${asking.danger ? 'rd-no' : 'rd-go'}`" @click="answer(asking)">{{ asking.label }}</button>
             </template>
             <p v-else-if="busy" class="reader-said" role="status" aria-busy="true">{{ t("running") }}</p>
