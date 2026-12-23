@@ -16,7 +16,6 @@ export const drawMarkdown = (text: string): DocumentFragment =>
   (globalThis as unknown as { kdxMarkdown: { draw(text: string): DocumentFragment } }).kdxMarkdown.draw(text);
 
 /** The word beside a state's colour (translated by the page). */
-export const STATE_WORDS: Record<State, string> = { error: "Error", waiting: "Waiting", warning: "Warning", running: "Running", ok: "OK", done: "Done" };
 
 const word = (value: unknown): string => (value === null || value === undefined ? "" : String(value));
 
