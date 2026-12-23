@@ -915,7 +915,8 @@ exit code the terminal would. A command a module marked `danger=True` (such as
 streams bus events live (routine ticks hidden by default). `kdx ui` never puts the token into the
 address: it opens `/ui/#login=<code>`, a code that works once within 60 s, and the page
 trades it for the HttpOnly session cookie. `kdx ui link [--user NAME] [--host HOST]` prints
-such a link for another device (another user's link needs an admin). Disable the console with `--disable-module web_console`, or keep it
+such a link for another device (another user's link needs an admin); `kdx ui pair [--user NAME]
+[--host HOST]` shows it as a QR code for a phone's camera. Disable the console with `--disable-module web_console`, or keep it
 from opening a browser with `modules.web_console.open_browser: false`.
 
 When the daemon listens on the network, `kdx ui` (and `kdx ui link`) prints every address
@@ -1277,6 +1278,7 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx ui add` | `TIER`, `--pm`, `--dry-run`, `--path`, `--json` |
 | `kdx ui types` | `--out`, `--check`, `--from`, `--target`, `--token` |
 | `kdx ui link` | `--user`, `--host`, `--page` |
+| `kdx ui pair` | `--user`, `--host` |
 | `kdx ui setup-code` | - |
 | `kdx ui users add` | `NAME`, `--role` |
 | `kdx ui users passwd` | `NAME` |

@@ -90,7 +90,11 @@ No token is ever put in a URL. For another person or another device:
 ```bash
 kdx ui link --user jana                 # prints a link with a fresh one-time code
 kdx ui link --host 192.168.1.20          # a link that works from another machine on the LAN
+kdx ui pair --user jana                 # the same link as a QR code: the phone's camera opens it
 ```
+
+The QR code holds the same one-time link, so the same rules end it; anyone who can photograph the
+screen within that minute could use it. It is shown in a terminal only.
 
 The session **slides**: each day of use extends it, it ends after the level's idle time, and
 it never outlives `core.ipc.ui_token_ttl` when that cap is set. A one-time code stands on the

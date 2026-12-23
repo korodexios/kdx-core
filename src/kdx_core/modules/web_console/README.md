@@ -39,7 +39,7 @@ of its own. Built-in; discovered from `kdx_core/modules/web_console/`.
   command's `remote` and `danger` flags: a `danger` command needs a second click, a
   `remote=False` one is shown as terminal-only.
 - CLI contributed: `kdx ui [--no-browser] [--shell|--console]`, `kdx ui link [--user NAME]
-  [--host HOST]`, `kdx ui manifest [--json]`,
+  [--host HOST]`, `kdx ui pair` (the same link as a QR code), `kdx ui manifest [--json]`,
   `kdx ui doctor|test|guide`, `kdx ui prefs show|patch|reset`, `kdx ui layout show|set|reset`
   and `kdx ui theme list|show|set|check`. `/ui/` is the one-window shell (ribbon, side
   list, panels, split panes); the classic console is `/ui/console.html` and `modules.web_console.frontend`

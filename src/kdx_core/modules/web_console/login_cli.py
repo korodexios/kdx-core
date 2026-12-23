@@ -73,15 +73,30 @@ def announce_link(url: str, refusal: str, opened: bool, urls: Sequence[str] = ()
     write_line(url)
 
 
-def _link_command(request: CliRequest) -> int:
+USER_ARG = CliArgument(
+    ("--user",),
+    dest="user",
+    metavar="NAME",
+    help="Sign in as this user (admin only) [yourself].",
+)
+HOST_ARG = CliArgument(
+    ("--host",),
+    dest="host",
+    metavar="HOST",
+    help="Address the other device reaches this machine by [first address listed].",
+)
+
+
+def fresh_link(request: CliRequest, command: str) -> tuple[str, str, list[str]] | None:
+    """Return (link, why not, every address) from the running daemon; None after saying why."""
     refuse_over_rpc(request)
     path = path_to_open(request.context.config, str(request.option("page") or ""))
     if not path:
-        return int(ExitCode.ERROR)
+        return None
     discovery = IpcDiscovery.load(request.context.paths.state_dir / DISCOVERY_NAME)
     if discovery is None or not discovery.is_process_alive():
-        tell_no_daemon(request.context.paths.root, "ui link")
-        return int(ExitCode.ERROR)
+        tell_no_daemon(request.context.paths.root, command)
+        return None
     from .addresses import reachable_for  # addresses builds on console_url above
 
     host = str(request.option("host") or "")
@@ -93,6 +108,14 @@ def _link_command(request: CliRequest) -> int:
     url, refusal = daemon_link(
         discovery, path, user=str(request.option("user") or ""), address=urls[0]
     )
+    return url, refusal, urls
+
+
+def _link_command(request: CliRequest) -> int:
+    made = fresh_link(request, "ui link")
+    if made is None:
+        return int(ExitCode.ERROR)
+    url, refusal, urls = made
     announce_link(url, refusal, opened=False, urls=urls)
     return int(ExitCode.ERROR) if refusal else int(ExitCode.SUCCESS)
 
@@ -106,18 +129,8 @@ def link_command(module_name: str) -> CliCommand:
         handler=_link_command,
         show_in_wizard=False,
         args=(
-            CliArgument(
-                ("--user",),
-                dest="user",
-                metavar="NAME",
-                help="Sign in as this user (admin only) [yourself].",
-            ),
-            CliArgument(
-                ("--host",),
-                dest="host",
-                metavar="HOST",
-                help="Address the other device reaches this machine by [first address listed].",
-            ),
+            USER_ARG,
+            HOST_ARG,
             CliArgument(
                 ("--page",), dest="page", metavar="PAGE", help="Page under /ui/ [the shell]."
             ),
