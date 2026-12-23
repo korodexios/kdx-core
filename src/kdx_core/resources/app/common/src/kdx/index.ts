@@ -6,5 +6,6 @@ export * from "./events";
 export * from "./format";
 export * from "./frame";
 export * from "./media";
+export * from "./reader";
 export * from "./run";
 export * from "./types";

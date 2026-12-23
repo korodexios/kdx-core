@@ -9,7 +9,8 @@ export type PanelType =
   | "form"
   | "actions"
   | "settings"
-  | "embed";
+  | "embed"
+  | "reader";
 export type CellKind = "text" | "chip" | "bytes" | "duration" | "time" | "link" | "code" | "media";
 export type Scalar = string | number | boolean;
 
@@ -20,6 +21,16 @@ export interface ButtonSpec {
   args: Record<string, Scalar>;
   confirm: boolean;
   danger: boolean;
+}
+
+/** One answer in the bar of a reader; `args` and `when` read the columns of the open item. */
+export interface ReaderAction extends ButtonSpec {
+  when?: Record<string, string[]>;
+  form?: boolean;
+  fields?: PanelSpec["fields"];
+  /** The question before it runs, and the sentence after. */
+  ask?: string;
+  done?: string;
 }
 
 export interface ColumnSpec {
@@ -60,6 +71,10 @@ export interface PanelSpec {
   /** embed: a path of a static mount on this daemon, and the frame height in pixels, or "fill" for the whole screen. */
   src?: string;
   height?: number | "fill";
+  /** reader: the column each part of a row is read from, the text of one item, the sentence of an empty list. */
+  item?: Partial<Record<"key" | "title" | "note" | "by" | "at" | "state", string>> & { states?: Record<string, State> };
+  detail?: { source: string; path: string; kind?: "markdown" | "text" };
+  empty?: string;
   /** settings: the module or config group the panel edits. */
   module?: string;
   group?: string;

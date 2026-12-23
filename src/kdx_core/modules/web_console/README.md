@@ -24,11 +24,14 @@ of its own. Built-in; discovered from `kdx_core/modules/web_console/`.
     follows the core route `GET /api/v1/events` instead (`kdx events`).
   - `GET /api/v1/ui/theme` - the active theme with its tokens and CSS, and the themes on offer.
   - `GET /api/v1/ui/theme.css` and `GET /api/v1/ui/ui.css` - the tokens and ready parts for any page.
+  - `GET /api/v1/ui/client.js` and `GET /api/v1/ui/markdown.js` (`page_scripts.py`, no sign-in) - the
+    client and the Markdown drawing for a page without a build.
   - `GET /api/v1/ui/i18n` - the shell's texts in the caller's language (domain `kdx-web`).
 - Module panels: `GET /api/v1/ui/manifest?locale=` returns the GUI every loaded module
   declares in its `[ui]` table (or `Module.ui_spec()`), validated by
   `kernel/ui_manifest.py`; `static/modules.js` draws one tab per module (table, keyvalue,
-  log, text, form, actions panels) with no per-module code. Bad panels are dropped and
+  log, text, form, actions panels) with no per-module code; `static/shell-reader.js` draws the
+  `reader` type (a list beside the whole text, `kernel/ui_reader.py`). Bad panels are dropped and
   listed under `issues`.
 - Preferences: `GET|PUT|PATCH|DELETE /api/v1/ui/prefs` keeps the caller's own choices
   (rename/hide/reorder, own shortcut buttons, remembered and pinned form values, last tab) in

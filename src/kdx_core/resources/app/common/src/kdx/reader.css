@@ -1,0 +1,99 @@
+/* The "reader" screen: a list beside the whole text, the answers in a bar that stays in sight.
+   The same file serves the console (shell-reader.js) and the vue and react templates
+   (src/kdx/reader.css). Colours and corners come only from the --kdx-* tokens. Its one breakpoint is the
+   room the screen itself has, 700 px, because menus and a split view take some from the window:
+   below it the list and the text are two screens with a way back. */
+.reader { container: reader / inline-size; position: relative; height: min(560px, 75vh); min-height: 0; overflow: hidden; border: 1px solid var(--kdx-line); border-radius: calc(var(--kdx-radius) * .75); }
+/* a screen of its own: the whole room under the title */
+.surface.filled > .title-row { margin-bottom: 0; }
+.surface.filled .reader { height: 100%; border: 0; border-radius: 0; }
+.panel.solo:has(> .reader) { max-width: none; padding: 0; border: 0; }
+.panel.solo .reader { height: calc(100vh - 170px); min-height: 420px; }
+.reader-body { display: grid; grid-template: minmax(0, 1fr) / minmax(220px, 300px) minmax(0, 1fr); height: 100%; }
+.reader button, .reader input { font: inherit; }
+
+.reader-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--kdx-line); background: var(--kdx-panel); }
+.reader-find { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--kdx-line); }
+.reader-find input { box-sizing: border-box; width: 100%; min-height: 36px; padding: 4px 10px; border: 1px solid var(--kdx-line); border-radius: calc(var(--kdx-radius) * .75); background: var(--kdx-bg); color: var(--kdx-text); }
+.reader-find small, .reader-side small { color: var(--kdx-muted); font-size: .86em; }
+.reader-list { flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.reader-list li { margin: 0; }
+.reader .reader-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; box-sizing: border-box; width: 100%; min-height: 52px; height: auto; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--kdx-line); border-radius: 0; background: transparent; color: var(--kdx-text); font-weight: 400; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.reader .reader-row:hover { background: var(--kdx-sel); }
+.reader .reader-row[aria-current="true"] { background: var(--kdx-sel); box-shadow: inset 3px 0 0 var(--kdx-accent); }
+.reader-row .reader-note { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.reader-empty { margin: 0; padding: 16px 12px; color: var(--kdx-muted); }
+
+.reader-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--kdx-bg); }
+.reader-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.reader-page { box-sizing: border-box; max-width: 46em; margin: 0 auto; padding: 20px 24px 32px; }
+.reader .reader-page > h2 { margin: 0 0 4px; font-size: 1.45em; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--kdx-text); overflow-wrap: anywhere; }
+.reader .reader-page > h2:focus { outline: none; } /* focused by the page, to be read out */
+.reader-about { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 16px; color: var(--kdx-muted); }
+.reader-warning { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--kdx-warning); border-left-width: 4px; border-radius: calc(var(--kdx-radius) * .75); }
+.reader-warning b { color: var(--kdx-warning); }
+.reader .rd-btn.reader-back { display: none; }
+
+/* a state is a word; the colour only repeats it */
+.reader-state { font-size: .86em; }
+.reader-state.state-ok { color: var(--kdx-ok); }
+.reader-state.state-waiting { color: var(--kdx-waiting); }
+.reader-state.state-warning { color: var(--kdx-warning); }
+.reader-state.state-error { color: var(--kdx-error); }
+.reader-state.state-running { color: var(--kdx-running); }
+.reader-state .state-word { display: inline-flex; align-items: center; gap: 4px; color: inherit; }
+
+/* the bar: a question or what happened on the left, one coloured button on the right */
+.reader-bar { flex: none; max-height: 60%; padding: 10px 16px; overflow-y: auto; border-top: 1px solid var(--kdx-line); background: var(--kdx-panel); }
+.reader-bar[hidden] { display: none; }
+.reader-answers { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.reader-said { flex: 1 1 14em; margin: 0; overflow-wrap: anywhere; }
+.reader-said.failed { color: var(--kdx-error); }
+.reader .rd-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 38px; height: auto; max-width: 100%; padding: 6px 16px; border: var(--kdx-btn-border) solid var(--kdx-line); border-radius: var(--kdx-btn-radius); background: transparent; color: var(--kdx-text); font-weight: 400; cursor: pointer; }
+.reader .rd-btn:hover { background: var(--kdx-sel); }
+.reader .rd-btn.rd-go, .reader .rd-btn.rd-go:hover { border-color: var(--kdx-accent); background: var(--kdx-accent); color: var(--kdx-on-accent); font-weight: var(--kdx-btn-weight); }
+.reader .rd-btn.rd-no { border-color: var(--kdx-error); color: var(--kdx-error); }
+.reader-answers .rd-apart { margin-right: auto; }
+.reader .rd-btn:disabled { opacity: .5; cursor: not-allowed; }
+.reader-output { margin-top: 8px; }
+.reader-output > summary { padding: 4px 0; color: var(--kdx-muted); cursor: pointer; }
+.reader-output pre { max-height: 14em; margin: 4px 0 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@container reader (max-width: 700px) {
+  .reader-body { grid-template-columns: minmax(0, 1fr); }
+  .reader-side { border-right: 0; }
+  [data-view="list"] > .reader-main, [data-view="item"] > .reader-side { display: none; }
+  .reader .rd-btn.reader-back { display: inline-flex; min-height: 44px; margin: -8px 0 8px -10px; padding: 0 12px; border: 0; color: var(--kdx-accent); }
+  .reader-page { padding: 16px 16px 24px; }
+  .reader .rd-btn, .reader-find input { min-height: 44px; }
+  .reader-answers .rd-btn { flex: 1 1 auto; }
+  .reader-answers .rd-apart { margin-right: 0; }
+  .reader-said { flex-basis: 100%; order: -1; }
+  .reader-output > summary { padding: 12px 0; }
+}
+
+/* a text drawn from Markdown (markdown.js), here and in a table's details */
+.md { line-height: 1.6; overflow-wrap: anywhere; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h3, .md h4, .md h5, .md h6 { margin: 1.4em 0 .4em; padding: 0; border: 0; color: var(--kdx-text); line-height: 1.3; letter-spacing: 0; text-transform: none; }
+.md h3 { font-size: 1.25em; }
+.md h4 { font-size: 1.12em; }
+.md h5, .md h6 { font-size: 1em; }
+.md p, .md ul, .md ol, .md pre, .md blockquote, .md-wide { margin: 0 0 .9em; }
+.md ul, .md ol { padding-left: 1.6em; }
+.md li { margin: .2em 0; }
+.md li > p { margin: 0; }
+.md li > ul, .md li > ol { margin: 0; }
+.md .md-task { list-style: none; }
+.md .md-task > input { float: left; width: 1em; min-height: 0; height: 1em; margin: .3em .5em 0 -1.5em; }
+.md blockquote { padding: 2px 0 2px 14px; border-left: 3px solid var(--kdx-line); color: var(--kdx-muted); }
+.md a { color: var(--kdx-accent); }
+.md code { padding: 1px 5px; border-radius: calc(var(--kdx-radius) * .4); background: var(--kdx-sel); font-size: .92em; }
+.md pre { padding: 10px 12px; overflow-x: auto; border: 1px solid var(--kdx-line); border-radius: calc(var(--kdx-radius) * .75); background: var(--kdx-panel); }
+.md pre code { padding: 0; background: none; white-space: pre; overflow-wrap: normal; }
+.md hr { margin: 1.4em 0; border: 0; border-top: 1px solid var(--kdx-line); }
+.md-wide { overflow-x: auto; }
+.md .md-wide table { width: max-content; max-width: none; border-collapse: collapse; }
+.md .md-wide :is(th, td) { max-width: 22em; padding: 6px 12px; border: 1px solid var(--kdx-line); text-align: left; vertical-align: top; overflow-wrap: normal; }
+.md-plain { white-space: pre-wrap; }

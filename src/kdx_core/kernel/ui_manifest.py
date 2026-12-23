@@ -41,14 +41,13 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import ui_actions, ui_cells, ui_embed, ui_extras, ui_fields, ui_status
+from . import ui_actions, ui_cells, ui_embed, ui_extras, ui_fields, ui_reader, ui_status
 
 MANIFEST_VERSION = 1
-PANEL_TYPES = ("table", "keyvalue", "log", "text", "form", "actions", "settings", "embed")
 ROUTE_PREFIX = "/api/v1/"
 NODE_PLACEHOLDER = "node"
 """``{node}`` in a panel source, detail source or argument: the id of the tree node selected."""
-DETAIL_KINDS = ("text", "line")
+DETAIL_KINDS = ("text", "line", "markdown")
 SETTINGS_SOURCE = "/api/v1/ui/config/schema"
 MAX_PANELS = 64
 MAX_SECTIONS = 8
@@ -239,8 +238,8 @@ def _panel(raw: Any, index: int, build: _Build, seen: set[str]) -> dict[str, Any
         build.issue("duplicate panel id", ident)
         return None
     kind = str(raw.get("type") or "")
-    if kind not in PANEL_TYPES:
-        build.issue(f"unknown panel type {kind!r}; use one of {', '.join(PANEL_TYPES)}", ident)
+    if kind not in _TYPES:
+        build.issue(f"unknown panel type {kind!r}; use one of {', '.join(_TYPES)}", ident)
         return None
     panel: dict[str, Any] = {
         "id": ident,
@@ -331,7 +330,7 @@ def _row_actions(raw: Any, build: _Build, ident: str) -> list[dict[str, Any]]:
 
 
 def _detail_kinds(raw: Any, build: _Build, ident: str) -> dict[str, str]:
-    """Return ``{field: "text"|"line"}``: ``text`` is always a wrapped block, ``line`` never."""
+    """Return ``{field: kind}``: ``text`` is always a wrapped block, ``line`` never."""
     if not isinstance(raw, Mapping):
         return {}
     kinds: dict[str, str] = {}
@@ -487,6 +486,7 @@ _TYPES: dict[str, Callable[[Mapping[str, Any], dict[str, Any], _Build, str], boo
     "actions": _actions,
     "settings": _settings,
     "embed": ui_embed.declare,
+    "reader": ui_reader.declare,
 }
 
 

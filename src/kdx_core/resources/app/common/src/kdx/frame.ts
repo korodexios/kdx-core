@@ -124,7 +124,7 @@ export const routeOf = (area: string, panel: string): string =>
 /** Write the deep link without a new history entry (the token fragment is already gone). */
 export function writeRoute(area: string, panel: string): void {
   const route = routeOf(area, panel);
-  if (window.location.hash !== route) window.history.replaceState(null, "", window.location.pathname + window.location.search + route);
+  if (window.location.hash !== route && !(panel && window.location.hash.startsWith(`${route}/`))) window.history.replaceState(null, "", window.location.pathname + window.location.search + route);
 }
 
 // ---- theme and look ------------------------------------------------------------------------

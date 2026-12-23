@@ -139,7 +139,7 @@ function go(areaId: string, panelId = "") {
   if (!target) return;
   writeRoute(target.id, panel.value?.id ?? "");
   // on a phone the list opens only when there is a choice to make
-  sideOpen.value = changed && narrow() && target.panels.length > 1;
+  sideOpen.value = changed && !panelId && narrow() && target.panels.length > 1;
   if (changed) void save({ layout: { area: target.id } }).catch(() => undefined);
 }
 

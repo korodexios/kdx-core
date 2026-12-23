@@ -36,6 +36,7 @@ from ...kernel.ui_theme import (
 )
 from ...kernel.users import current_caller
 from .caller_rules import prefs_user, project_file
+from .page_scripts import page_scripts
 from .personal_commands import PREFS_ARGS
 from .theme_choices import choices
 
@@ -157,6 +158,7 @@ class ThemeDesk:
                 content_type="text/css; charset=utf-8",
                 summary="ready parts in that look (.kdx-btn, .kdx-card ...); no token needed",
             ),
+            *page_scripts(self._module.name),
         )
 
     def _serve(self, request: IpcRequest) -> Any:

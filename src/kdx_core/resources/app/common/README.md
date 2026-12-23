@@ -39,6 +39,9 @@ drawing differs. Keep project code out of it, so a newer core can replace it as 
   host side for embed panels this app draws.
 - `events.ts` - `events()` streams `/api/v1/ui/events`; `onTopics()` is what a panel's
   `refresh_on` uses (one shared stream).
+- `reader.ts`, `reader.css` - the `reader` panel without a framework: rows, filter, the open item in the
+  address (`#/<area>/<panel>/<item>`); the drawing is `ReaderPanel.vue` or `reader.tsx`.
+- `markdown.js` - Markdown as DOM nodes; HTML in the text stays text, nothing is loaded from outside.
 - `media.ts` - `kind = "media"` cells: the path itself with the cookie, a blob with a header.
 - `schema.ts` - written by `@SCRIPT@ ui types --out web/src/kdx/schema.ts` from the live
   daemon's `/api/v1/schema`; a removed route then fails the type check.

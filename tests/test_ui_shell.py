@@ -37,6 +37,7 @@ SHELL_SCRIPTS = (
     "shell-signin.js",
     "shell-menus.js",
     "shell-frame.js",
+    "shell-reader.js",
 )
 
 # -- layout preferences ----------------------------------------------------------
