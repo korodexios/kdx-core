@@ -226,7 +226,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 89 | `v0.20.1`: `kdx service` leaves the service of another project alone, the console and `kdx locale` know the project's own message domain, the MCP address follows TLS and the bound host, `kdx docs` covers the agent guide, sign-in hints lead to the right folder | **delivered** |
 | 90 | `v0.21.0`: the data, the look and the console can each be used alone (`core.ui.console`, `ui.css`, theme tokens for the font, corners, buttons and shadow); a project picks how many menus its pages have (`core.ui.frame`), and the second one hides while it would hold one item | **delivered** |
 | 91 | `v0.21.1`: a changed setting keeps the comments of `kdx.local.yml`; the control plane comes back after a full disk; a deadline for request bodies; `kdx service uninstall` of nothing changes nothing | **delivered** |
-| 92 | `v0.22.0`: Home says first what needs a person; the `overview` screen; a project puts a screen of its own first on Home (`core.ui.console_home`); `kdx guide` prints the core's contract and command reference from the installed package | **delivered** |
+| 92 | `v0.22.0`: Home says first what needs a person; the `overview` screen; a project puts a screen of its own first on Home (`core.ui.console_home`); `kdx guide` prints the core's contract and command reference from the installed package; the `reader` and `run` screens, tables that sort and draw small charts, settings that list what changed; the templates draw what the console draws; `kdx ui pair`, the `updates` module, one right to read (`kdx users grant`), sealed secrets that move; counted sentences in every language | **delivered** |
 
 ## Next
 
