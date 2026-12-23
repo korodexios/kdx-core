@@ -7,7 +7,7 @@ from pathlib import Path
 
 from kdx_core.kernel.chassis import Chassis, ChassisOptions
 from kdx_core.kernel.ui_states import STATES
-from kdx_core.modules.web_console.module import STATIC_DIR
+from kdx_core.modules.web_console.front import STATIC_DIR
 from kdx_core.paths import AppPaths
 
 from .test_ipc import http_call

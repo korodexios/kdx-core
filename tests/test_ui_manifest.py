@@ -13,10 +13,10 @@ from kdx_core.constants import ExitCode
 from kdx_core.kernel.ipc import IpcRequest
 from kdx_core.kernel.ui_manifest import build_manifest
 from kdx_core.kernel.ui_prefs import PrefsError, PrefsStore, empty_prefs, validate_prefs
+from kdx_core.modules.web_console.front import STATIC_DIR
 from kdx_core.modules.web_console.module import (
     MANIFEST_PATH,
     PREFS_PATH,
-    STATIC_DIR,
 )
 
 from .test_ipc import base_args

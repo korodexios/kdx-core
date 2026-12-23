@@ -50,6 +50,7 @@ CORE_DEFAULTS: Final[dict[str, Any]] = {
     "core.ui.setup_code": True,
     "core.ui.show_fields": [],
     "core.ui.console_role": "viewer",
+    "core.ui.console": True,
     "core.ui.home": "",
     "core.ui.host": "",
     "core.ui.port": 0,

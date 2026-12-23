@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
+from ..config.ui_fields import front_page
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.audit import AUDIT_FILE_NAME, read_audit
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
@@ -191,7 +192,8 @@ def _show_token(request: CliRequest, name: str, role: str, token: str, verb: str
         + tr("{verb}; this token is shown only now - hand it over privately", verb=verb)
     )
     write_line(f"{TAG_NOTE} terminal: kdx status --target http://HOST:18123 --token TOKEN")
-    write_line(f"{TAG_NOTE} browser:  open http://HOST:18123/ui/ and paste the token")
+    if front := front_page(request.context.config):
+        write_line(f"{TAG_NOTE} browser:  open http://HOST:18123{front} and paste the token")
 
 
 def _add(request: CliRequest) -> int:

@@ -15,9 +15,9 @@ from kdx_core.cli.entry import main
 from kdx_core.kernel.chassis import Chassis
 from kdx_core.kernel.ipc import IpcRequest
 from kdx_core.kernel.po import PoEntry, parse_po
+from kdx_core.modules.web_console.front import STATIC_DIR
 from kdx_core.modules.web_console.module import (
     I18N_PATH,
-    STATIC_DIR,
     WEB_LOCALES_DIR,
     WebConsoleModule,
 )

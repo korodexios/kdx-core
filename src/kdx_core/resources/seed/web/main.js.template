@@ -1,5 +1,6 @@
 // Served at /app/ by modules/web_app; calls the control plane on its own origin and
-// reuses the console's sign-in (cookie or kept token). '#token=' works once, too.
+// reuses the console's sign-in (cookie or kept token). A link of 'kdx ui link' (#login=) signs in
+// once; '#token=' works once, too.
 const KEY = "kdx-console-token";
 const report = document.querySelector("#report");
 
@@ -17,6 +18,21 @@ function addressToken() {
   return token;
 }
 
+// the one-time code of a sign-in link is traded for the session cookie and leaves the address
+async function addressLogin() {
+  const code = new URLSearchParams(location.hash.slice(1)).get("login") || "";
+  if (!code) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  const answer = await post("/api/v1/ui/login", { code });
+  if (answer.ok) delete headers["X-Kdx-Token"];
+}
+
+const post = (path, body) => fetch(path, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
 const token = addressToken() || keptToken();
 
 const headers = token ? { "X-Kdx-Token": token } : {};
@@ -32,7 +48,10 @@ async function load() {
   const me = await ask("/api/v1/whoami");
   form.hidden = Boolean(me.name);
   if (!me.name) {
-    report.textContent = "Sign in with your name and password.";
+    const { setup_needed: first } = await ask("/api/v1/ui/sign-in");
+    report.textContent = first
+      ? "No account yet. In a terminal: @SCRIPT@ users add NAME --role admin --password"
+      : "Sign in with your name and password.";
     return;
   }
   // the daemon's state belongs to the console: only its roles read it, and only on its port
@@ -50,11 +69,7 @@ const start = () => load().catch((error) => { report.textContent = "chassis: " +
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const response = await fetch("/api/v1/ui/password-login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), remember: true }),
-  });
+  const response = await post("/api/v1/ui/password-login", { ...Object.fromEntries(new FormData(form)), remember: true });
   const answer = await response.json().catch(() => ({}));
   if (!response.ok) {
     report.textContent = answer.error || "answered HTTP " + response.status;
@@ -65,4 +80,5 @@ form.addEventListener("submit", async (event) => {
   await start();
 });
 
-start();
+window.addEventListener("hashchange", () => addressLogin().then(start));
+addressLogin().catch(() => {}).then(start);

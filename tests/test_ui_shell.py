@@ -362,7 +362,7 @@ def test_theme_commands_choose_check_and_print_css(project_root, capsys, tmp_pat
 
 
 def test_shell_page_ships_and_keeps_the_console_security_rules() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     for name in ("shell.html", "shell.js", "shell.css"):
         assert (STATIC_DIR / name).is_file(), name
@@ -391,7 +391,7 @@ def test_shell_page_ships_and_keeps_the_console_security_rules() -> None:
 
 
 def test_the_shell_holds_everything_the_classic_console_did() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     builtin = (STATIC_DIR / "shell-builtin.js").read_text(encoding="utf-8")
     for area in ('id: "home"', 'id: "commands"', 'id: "activity"', 'id: "system"'):
@@ -417,7 +417,7 @@ def test_the_shell_holds_everything_the_classic_console_did() -> None:
 
 
 def test_the_shell_helps_a_first_time_user() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     assert page.index('src="shell-help.js"') < page.index('src="shell.js"')
@@ -440,12 +440,12 @@ def test_start_area_and_tour_are_remembered_settings() -> None:
 
 def test_console_url_can_point_at_the_shell() -> None:
     from kdx_core.kernel.ipc import IpcDiscovery
+    from kdx_core.modules.web_console.front import SHELL_PAGE
     from kdx_core.modules.web_console.login_cli import console_url
-    from kdx_core.modules.web_console.module import SHELL_PAGE
 
     discovery = IpcDiscovery(pid=1, host="127.0.0.1", port=1234, token="tok", started_at=0.0)
     assert console_url(discovery).endswith("/ui/")
-    assert console_url(discovery, SHELL_PAGE).endswith("/ui/shell.html")
+    assert console_url(discovery, f"/ui/{SHELL_PAGE}").endswith("/ui/shell.html")
 
 
 def test_split_layout_is_validated_and_set_from_the_terminal(project_root, capsys) -> None:
@@ -527,7 +527,7 @@ def test_empty_panes_can_be_kept_and_any_screen_docked_at_the_bottom(project_roo
 
 
 def test_shell_files_stay_project_neutral_and_have_palette_split_and_language() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     script = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
@@ -540,7 +540,7 @@ def test_shell_files_stay_project_neutral_and_have_palette_split_and_language() 
 
 def test_shell_script_has_no_shorthand_property_for_an_undefined_variable() -> None:
     """A text-column cell once read `el("td", { plain })` with no such variable."""
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     script = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert "{ plain }" not in script
@@ -641,7 +641,7 @@ def test_page_nodes_edges() -> None:
 
 
 def test_shell_script_wires_node_paging_long_values_and_a_phone_layout() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     script = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     css = (STATIC_DIR / "shell.css").read_text(encoding="utf-8")
@@ -658,7 +658,7 @@ def test_shell_script_parses_when_node_is_installed() -> None:
     import shutil
     import subprocess
 
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     node_exe = shutil.which("node")
     if node_exe is None:
@@ -674,7 +674,7 @@ def test_shell_script_parses_when_node_is_installed() -> None:
 
 
 def test_shell_no_longer_links_a_classic_console_and_a_picked_panel_takes_the_narrow_page() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     script = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert 'href: "./"' not in script and 'location.href = "./"' not in script
@@ -804,7 +804,7 @@ def test_a_terminal_without_user_changes_what_the_owner_sees(project_root, capsy
 
 
 def test_the_shell_draws_every_personal_choice() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     assert page.index('src="shell-settings.js"') < page.index('src="shell.js"')
@@ -824,7 +824,7 @@ def test_the_shell_draws_every_personal_choice() -> None:
 
 
 def test_the_frame_has_a_view_menu_connection_details_and_a_useful_status_bar() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     assert page.index('src="shell-frame.js"') < page.index('src="shell.js"')
@@ -880,7 +880,7 @@ def test_a_weak_accent_is_named_with_its_contrast(project_root, capsys) -> None:
 
 
 def test_the_shell_can_be_used_with_a_keyboard_and_a_screen_reader() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     for needle in ('id="skip"', 'role="tabpanel"', 'aria-label="Open screens"'):
@@ -903,7 +903,7 @@ def test_the_shell_can_be_used_with_a_keyboard_and_a_screen_reader() -> None:
 
 def test_the_sign_in_page_is_wired_for_people() -> None:
     """The gate's forms, their accessibility, the link without F5 and the boot hook."""
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     assert page.index('src="shell-signin.js"') < page.index('src="shell.js"')
@@ -939,7 +939,7 @@ def test_the_sign_in_page_is_wired_for_people() -> None:
 
 def test_the_sign_in_page_holds_the_keyboard() -> None:
     """Behind the sign-in page nothing takes focus and no shortcut opens a hidden overlay."""
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     gate = shell[shell.index("function showGate") : shell.index("async function refreshStatus")]
@@ -958,7 +958,7 @@ def _function_body(source: str, name: str) -> str:
 
 
 def test_shell_refreshes_counts_after_a_command() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     run = _function_body(shell, "runCommand")
@@ -975,7 +975,7 @@ def test_shell_refreshes_counts_after_a_command() -> None:
 
 
 def test_row_actions_are_drawn_only_where_they_apply() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
@@ -990,7 +990,7 @@ def test_row_actions_are_drawn_only_where_they_apply() -> None:
 
 
 def test_forms_for_people_fold_hidden_arguments_and_name_a_missing_required_one() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     detail = (STATIC_DIR / "shell-detail.js").read_text(encoding="utf-8")
@@ -1009,7 +1009,7 @@ def test_forms_for_people_fold_hidden_arguments_and_name_a_missing_required_one(
 
 
 def test_narrow_tables_become_cards() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
@@ -1028,7 +1028,7 @@ def test_narrow_tables_become_cards() -> None:
 
 
 def test_builtin_tables_are_cards_too() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     builtin = (STATIC_DIR / "shell-builtin.js").read_text(encoding="utf-8")
     table = _function_body(builtin, "tableOf")
@@ -1037,7 +1037,7 @@ def test_builtin_tables_are_cards_too() -> None:
 
 
 def test_inspector_speaks_like_the_table() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     # the row's column kinds reach the inspector; the same formatters draw them
@@ -1060,7 +1060,7 @@ def test_inspector_speaks_like_the_table() -> None:
 
 
 def test_inspected_row_is_keyed_by_area_module_panel_and_key() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     render = _function_body(shell, "renderInspector")
@@ -1074,7 +1074,7 @@ def test_inspected_row_is_keyed_by_area_module_panel_and_key() -> None:
 
 
 def test_action_buttons_do_not_inspect_their_row() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     cell = _function_body(shell, "renderTable").split("const actionCell")[1].split("const head")[0]
@@ -1083,7 +1083,7 @@ def test_action_buttons_do_not_inspect_their_row() -> None:
 
 def test_form_fields_say_words_and_passwords_take_the_servers_length() -> None:
     from kdx_core.kernel.passwords import MAX_LENGTH
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
     from kdx_core.modules.web_console.sign_in_shared import MAX_FIELD
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
@@ -1105,7 +1105,7 @@ def test_form_fields_say_words_and_passwords_take_the_servers_length() -> None:
 
 
 def test_a_time_is_drawn_in_the_page_language_and_a_cell_of_a_kind_stays_on_one_line() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")

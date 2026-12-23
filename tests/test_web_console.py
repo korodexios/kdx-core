@@ -16,6 +16,7 @@ from kdx_core.kernel.chassis import Chassis
 from kdx_core.kernel.cli_contract import CliArgument, CliRequest
 from kdx_core.kernel.ipc import IpcDiscovery, IpcRequest
 from kdx_core.modules.web_console import module as web_module
+from kdx_core.modules.web_console.front import STATIC_DIR
 from kdx_core.modules.web_console.login_cli import console_url
 from kdx_core.modules.web_console.module import (
     CATALOG_PATH,
@@ -23,7 +24,6 @@ from kdx_core.modules.web_console.module import (
     EVENTS_PATH,
     I18N_PATH,
     LOGS_PATH,
-    STATIC_DIR,
     WebConsoleModule,
     describe_argument,
 )
@@ -186,7 +186,7 @@ def test_ui_opens_the_live_daemon(project_root, capsys, monkeypatch) -> None:
         assert main([*base_args(project_root), "ui"]) == int(ExitCode.SUCCESS)
         assert len(opened) == 1 and opened[0].startswith(console_url(discovery) + "#login=")
         out = capsys.readouterr().out
-        assert "opened the web console" in out
+        assert "opened the page in your browser" in out
         assert discovery.token not in out  # the printed line carries no secret
 
         assert main([*base_args(project_root), "ui", "--no-browser"]) == int(ExitCode.SUCCESS)

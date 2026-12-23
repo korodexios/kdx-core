@@ -5,7 +5,8 @@
 //   - the header goes out only while a token is held; an empty header is never sent
 //   - a 401 to a request that carried the header drops that token (it is never sent again) and
 //     the request is retried once without it, so a valid session cookie can answer
-//   - "#token=" is read once and removed from the address bar
+//   - "#token=" is read once and removed from the address bar; so is "#login=", the one-time code
+//     of 'kdx ui link', which is traded for the session cookie
 //   - inside an embed panel the page asks its host once, with one listener and at most one
 //     question outstanding
 
@@ -14,6 +15,7 @@ import type { SignInInfo } from "./types";
 export const TOKEN_HEADER = "X-Kdx-Token";
 export const POLICY_URL = "/api/v1/ui/token-policy";
 export const SESSION_URL = "/api/v1/ui/session";
+export const LOGIN_URL = "/api/v1/ui/login";
 export const EMBED_READY = "kdx-embed-ready";
 export const EMBED_TOKEN = "kdx-embed-token";
 export const EMBED_PROTOCOL = 1;
@@ -104,15 +106,40 @@ function notify(): void {
 }
 
 /** The token the address carried ("#token=..."), removed from the address bar on the way. */
-export function takeHashToken(): string {
+export const takeHashToken = (): string => takeHash("token");
+
+function takeHash(name: string): string {
   const hash = new URLSearchParams(window.location.hash.slice(1));
-  const token = hash.get("token") ?? "";
-  if (!token) return "";
-  hash.delete("token");
+  const value = hash.get(name) ?? "";
+  if (!value) return "";
+  hash.delete(name);
   const rest = hash.toString();
   history.replaceState(null, "", window.location.pathname + window.location.search + (rest ? `#${rest}` : ""));
-  return token;
+  return value;
 }
+
+/** Trade the one-time code of a sign-in link for the session; a spent one leaves the sign-in form. */
+async function redeemLink(): Promise<boolean> {
+  const code = takeHash("login");
+  if (!code) return false;
+  const response = await fetch(LOGIN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code }),
+    cache: "no-store",
+    credentials: "same-origin",
+  }).catch(() => null);
+  if (!response?.ok) return false;
+  clearStored(); // whoever was signed in here before, the link says who it is now
+  state.token = "";
+  state.cookie = true;
+  return true;
+}
+
+// a link opened in a tab that already shows the page changes only the part after "#"
+const linkOpened = () => {
+  if (window.location.hash.startsWith("#login=")) window.location.reload();
+};
 
 export function mode(): AuthMode {
   return state.token ? "token" : state.cookie ? "cookie" : "none";
@@ -219,6 +246,11 @@ export function acceptAnswer(answer: EmbedAnswer): AuthMode {
  */
 export async function initAuth(): Promise<AuthMode> {
   await loadPolicy();
+  window.addEventListener("hashchange", linkOpened);
+  if (await redeemLink()) {
+    notify();
+    return mode();
+  }
   const fromHash = takeHashToken();
   if (fromHash) {
     await signIn(fromHash);

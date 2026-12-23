@@ -86,7 +86,7 @@ def test_vue_is_a_tier_everywhere_an_agent_looks() -> None:
 
 
 def test_the_client_and_the_shell_speak_embed_protocol_v1() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     auth = (APP_ROOT / "common" / "src" / "kdx" / "auth.ts").read_text(encoding="utf-8")
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
@@ -234,7 +234,7 @@ def test_refresh_on_names_event_prefixes_and_is_checked() -> None:
 
 
 def test_a_media_column_is_kept_and_the_shell_draws_it_safely() -> None:
-    from kdx_core.modules.web_console.module import STATIC_DIR
+    from kdx_core.modules.web_console.front import STATIC_DIR
 
     panel, issues = _panel(columns=[{"key": "file", "kind": "media"}, "name"])
     assert panel["columns"][0] == {"key": "file", "label": "file", "kind": "media"} and not issues

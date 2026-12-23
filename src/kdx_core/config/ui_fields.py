@@ -14,6 +14,8 @@ from typing import Any
 
 CONSOLE_ROLE_KEY = "core.ui.console_role"
 CONSOLE_ROLES = ("viewer", "contributor", "operator", "admin")
+CONSOLE_KEY = "core.ui.console"
+CONSOLE_PAGE = "/ui/"
 HOME_KEY = "core.ui.home"
 SHOW_FIELDS_KEY = "core.ui.show_fields"
 MAX_SHOW_FIELDS = 200
@@ -34,6 +36,19 @@ def home_problem(value: Any) -> str:
     if text and (climbs or not _HOME.match(text)):
         return f"{HOME_KEY}: {text[:60]!r} is not a page of this daemon such as '/app/'"
     return ""
+
+
+def console_on(config: Any) -> bool:
+    """Return False when core.ui.console turns the console's own page (/ui/) off."""
+    return bool(config.get_bool(CONSOLE_KEY, True))
+
+
+def front_page(config: Any) -> str:
+    """Return the page people are sent to: the console, or without it core.ui.home ('' for none)."""
+    if console_on(config):
+        return CONSOLE_PAGE
+    home = config.get(HOME_KEY, "")
+    return "" if home_problem(home) else str(home or "").strip()
 
 
 def ui_problem(key: str, value: Any) -> str:

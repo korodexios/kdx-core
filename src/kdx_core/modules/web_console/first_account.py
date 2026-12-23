@@ -35,6 +35,7 @@ from ...kernel.user_records import damaged_message
 from ...kernel.users import OWNER_NAME, USERS_FILE_NAME, UserStore
 from .addresses import reachable_for
 from .caller_rules import refuse_over_rpc
+from .front import page_path, tell_account_command
 from .login_cli import link_command
 from .no_daemon import tell_no_daemon
 from .sign_in_settings import sign_in_settings
@@ -310,7 +311,9 @@ def announce_setup(context: CoreContext, setup: SetupCode) -> None:
             raw=True,
         )
         return
-    url = reachable_for(context, discovery)[0]
+    if not (path := page_path(context.config)):
+        return tell_account_command()
+    url = reachable_for(context, discovery, path)[0]
     wants = context.config.get_bool("core.ui.setup_code", True)
     if wants:
         line = tr("first account: open {url} — code {code}", url=url, code=spaced(setup.current()))

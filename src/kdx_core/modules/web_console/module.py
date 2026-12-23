@@ -59,7 +59,8 @@ from .caller_rules import prefs_user, refuse_over_rpc
 from .console_checks import console_checks
 from .describe import describe_argument
 from .first_account import SetupCode, sign_in_commands
-from .login_cli import UI_PREFIX, announce_link, daemon_link, local_link
+from .front import FRONTENDS, SHELL_PAGE, path_to_open, shell_mounts
+from .login_cli import announce_link, daemon_link, local_link
 from .login_link import LoginCodes
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
 from .password_login import SignInLimiter, sign_in_routes
@@ -78,11 +79,8 @@ AUDIT_PATH = "/api/v1/ui/audit"
 I18N_PATH = "/api/v1/ui/i18n"
 MANIFEST_PATH = "/api/v1/ui/manifest"
 PREFS_PATH = "/api/v1/ui/prefs"
-SHELL_PAGE = "shell.html"
-FRONTENDS = {"shell": SHELL_PAGE, "console": SHELL_PAGE}  # since 0.9.0 both: the shell
 EVENT_QUEUE_SIZE = 500
 KEEPALIVE_SECONDS = 15.0
-STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEFAULT_LOG_LINES = 200
 MAX_LOG_LINES = 5000
 READY_WAIT_SECONDS = 30.0
@@ -159,9 +157,8 @@ class WebConsoleModule(Module):
         )
 
     def static_dirs(self) -> tuple[IpcStaticMount, ...]:
-        """Serve the page's files; they hold no secret, so they need no token."""
-        page = FRONTENDS.get(self.config.get_str("frontend", "shell"), SHELL_PAGE)
-        return (IpcStaticMount(UI_PREFIX, directory=STATIC_DIR, console=True, index_names=(page,)),)
+        """Serve the console's page, unless core.ui.console turns it off."""
+        return shell_mounts(self.require_context().config, self.config.get_str("frontend", "shell"))
 
     def ipc_routes(self) -> tuple[IpcRoute, ...]:
         """Answer the page's reads: the command catalog, the log tail, the config."""
@@ -657,10 +654,13 @@ class WebConsoleModule(Module):
         refuse_over_rpc(request)
         context = request.context
         open_browser = self.config.get_bool("open_browser", True) and not request.flag("no_browser")
-        page = SHELL_PAGE if request.flag("shell") or request.flag("console") else ""
+        shell = request.flag("shell") or request.flag("console")
+        path = path_to_open(context.config, SHELL_PAGE if shell else "", shell=shell)
+        if not path:
+            return int(ExitCode.ERROR)
         discovery = IpcDiscovery.load(context.paths.state_dir / DISCOVERY_NAME)
         if discovery is not None and discovery.is_process_alive():
-            self._announce(*daemon_link(discovery, page), open_browser, discovery, page)
+            self._announce(*daemon_link(discovery, path), open_browser, discovery, path)
             return 0
         chassis = request.options.get("chassis") or context.chassis
         if chassis is None:
@@ -672,7 +672,7 @@ class WebConsoleModule(Module):
             return 1
         threading.Thread(
             target=self._announce_when_ready,
-            args=(chassis, open_browser, page),
+            args=(chassis, open_browser, path),
             name="kdx-ui-announce",
             daemon=True,
         ).start()
@@ -684,26 +684,26 @@ class WebConsoleModule(Module):
             chassis.signals.request_shutdown()
         return int(chassis.shutdown())
 
-    def _announce_when_ready(self, chassis: Any, open_browser: bool, page: str = "") -> None:
+    def _announce_when_ready(self, chassis: Any, open_browser: bool, path: str) -> None:
         """Wait for the control plane this process is starting, then announce it."""
         deadline = time.monotonic() + READY_WAIT_SECONDS
         while time.monotonic() < deadline:
             server = getattr(chassis, "ipc", None)
             discovery = getattr(server, "discovery", None) if server is not None else None
             if discovery is not None and getattr(server, "running", False):
-                self._announce(*local_link(self, discovery, page), open_browser, discovery, page)
+                self._announce(*local_link(self, discovery, path), open_browser, discovery, path)
                 return
             if getattr(getattr(chassis, "state", None), "value", "") == "stopped":
                 return
             time.sleep(READY_POLL_SECONDS)
         self.logger.warning("web console never saw the control plane come up")
 
-    def _announce(self, url: str, refusal: str, open_browser: bool, found: Any, page: str) -> None:
+    def _announce(self, url: str, refusal: str, open_browser: bool, found: Any, path: str) -> None:
         """Print where the console lives and, unless told not to, open it (a one-time link)."""
         opened = bool(open_browser and (self.opener or webbrowser.open)(url))
-        announce_link(url, refusal, opened, reachable_for(self.require_context(), found, page))
+        announce_link(url, refusal, opened, reachable_for(self.require_context(), found, path))
         if opened:
-            write_line(f"{TAG_OK} opened the web console in your browser")
+            write_line(f"{TAG_OK} opened the page in your browser")
         sys.stdout.flush()
 
 

@@ -76,6 +76,25 @@ test("a refused request without a header is not retried", async () => {
   expect(calls.filter((call) => call.url.endsWith("/api/v1/status"))).toHaveLength(1);
 });
 
+test("the one-time code of a sign-in link is traded for the session and leaves the address", async () => {
+  localStorage.setItem("kdx-console-token", JSON.stringify({ token: "old", exp: 0 }));
+  history.replaceState(null, "", "/app/#login=one-time");
+  serve((url) => (url.endsWith("token-policy") ? policy(true) : { status: 200, body: { authenticated: true } }));
+  const { auth } = await load();
+  expect(await auth.initAuth()).toBe("cookie");
+  expect(calls.find((call) => call.url === auth.LOGIN_URL)?.method).toBe("POST");
+  expect(window.location.hash).toBe("");
+  expect(localStorage.getItem("kdx-console-token")).toBeNull();
+});
+
+test("a spent sign-in link signs nobody in and still leaves the address", async () => {
+  history.replaceState(null, "", "/app/#login=spent");
+  serve((url) => (url.endsWith("token-policy") ? policy(true) : { status: 401, body: { error: "spent" } }));
+  const { auth } = await load();
+  expect(await auth.initAuth()).toBe("none");
+  expect(window.location.hash).toBe("");
+});
+
 test("#token= is read once and removed from the address", async () => {
   history.replaceState(null, "", "/app/?x=1#token=abc&tab=queue");
   serve((url) => (url.endsWith("token-policy") ? policy(false) : { status: 200 }));

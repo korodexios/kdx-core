@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 from kdx_core.kernel.http_files import PAGE_POLICY
-from kdx_core.modules.web_console.module import STATIC_DIR
+from kdx_core.modules.web_console.front import STATIC_DIR
 
 from .test_console_token import TOKEN, TOKEN_HEADER, build, call
 from .test_form_words import LOCALES, _pairs

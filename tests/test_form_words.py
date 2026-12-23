@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from kdx_core.kernel.cli_contract import CliArgument, CliCommand
-from kdx_core.modules.web_console.module import STATIC_DIR
+from kdx_core.modules.web_console.front import STATIC_DIR
 
 MODULES = STATIC_DIR.parent.parent
 LOCALES = STATIC_DIR.parent / "locales"

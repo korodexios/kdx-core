@@ -10,7 +10,7 @@ import pytest
 
 from kdx_core.cli.entry import main
 from kdx_core.kernel.ui_prefs import PrefsError, PrefsStore, validate_prefs
-from kdx_core.modules.web_console.module import STATIC_DIR
+from kdx_core.modules.web_console.front import STATIC_DIR
 
 from .test_ipc import base_args
 

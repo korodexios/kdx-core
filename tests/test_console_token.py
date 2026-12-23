@@ -12,9 +12,7 @@ import pytest
 
 from kdx_core.kernel.chassis import Chassis, ChassisOptions
 from kdx_core.kernel.ipc import TOKEN_HEADER, IpcRequest
-from kdx_core.modules.web_console.module import (
-    STATIC_DIR,
-)
+from kdx_core.modules.web_console.front import STATIC_DIR
 from kdx_core.modules.web_console.token_session import (
     SESSION_PATH,
     TOKEN_POLICY_PATH,

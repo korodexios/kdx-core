@@ -33,7 +33,7 @@ def test_a_wildcard_bind_lists_the_lan_address_then_loopback(lan: None) -> None:
 
 def test_an_ipv6_address_is_bracketed(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(addresses, "machine_addresses", lambda: ["2001:db8::10"])
-    found = reachable_urls(discovery(bound="::"), "", "shell.html")
+    found = reachable_urls(discovery(bound="::"), "", "/ui/shell.html")
     assert found[0] == "http://[2001:db8::10]:18123/ui/shell.html"
 
 
@@ -133,5 +133,5 @@ def test_an_ipv4_wildcard_lists_only_ipv4(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_a_public_url_with_a_path_keeps_it() -> None:
-    found = reachable_urls(discovery(), "https://example.org/kdx", "shell.html")
+    found = reachable_urls(discovery(), "https://example.org/kdx", "/ui/shell.html")
     assert found[0] == "https://example.org/kdx/ui/shell.html"

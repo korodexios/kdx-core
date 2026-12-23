@@ -13,9 +13,10 @@ import socket
 import threading
 from typing import Any
 
+from ...config.ui_fields import CONSOLE_PAGE
 from ...kernel.ipc_client import IpcDiscovery
 from ...kernel.ipc_wire import is_wildcard_host
-from .login_cli import UI_PREFIX, console_url
+from .login_cli import console_url
 from .sign_in_settings import sign_in_settings
 
 LOOKUP_SECONDS = 1.0
@@ -61,26 +62,26 @@ def machine_addresses() -> list[str]:
     return kept
 
 
-def reachable_urls(discovery: IpcDiscovery, public_url: str, page: str = "") -> list[str]:
+def reachable_urls(discovery: IpcDiscovery, public_url: str, path: str = CONSOLE_PAGE) -> list[str]:
     """Return the console addresses to hand out, best first; the loopback one is last.
 
     A wildcard bind lists every address of this machine; a bind to one address lists that
     address alone. *public_url* (``core.ui.public_url``) leads whenever it is set.
     """
-    urls = [f"{public_url.rstrip('/')}{UI_PREFIX}/{page}"] if public_url else []
+    urls = [f"{public_url.rstrip('/')}{path}"] if public_url else []
     bound = discovery.bound_host or discovery.host
     if is_wildcard_host(bound):
         v4_only = ":" not in bound  # 0.0.0.0, not ::
         urls += [
-            console_url(discovery, page, host)
+            console_url(discovery, path, host)
             for host in machine_addresses()
             if not (v4_only and ":" in host)
         ]
-    urls.append(console_url(discovery, page))
+    urls.append(console_url(discovery, path))
     return urls
 
 
-def reachable_for(context: Any, discovery: IpcDiscovery, page: str = "") -> list[str]:
+def reachable_for(context: Any, discovery: IpcDiscovery, path: str = CONSOLE_PAGE) -> list[str]:
     """Return ``reachable_urls`` with the public address read from the config of *context*."""
     public_url = sign_in_settings(context.config, context.logs).public_url
-    return reachable_urls(discovery, public_url, page)
+    return reachable_urls(discovery, public_url, path)

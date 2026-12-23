@@ -17,7 +17,8 @@ from kdx_core.kernel.ui_manifest import build_manifest
 from kdx_core.kernel.ui_prefs import PrefsError, PrefsStore, validate_prefs
 from kdx_core.kernel.ui_status import TECHNICAL_PATTERNS
 from kdx_core.modules.web_console import technical_fields
-from kdx_core.modules.web_console.module import CONFIG_EDIT_PATH, STATIC_DIR
+from kdx_core.modules.web_console.front import STATIC_DIR
+from kdx_core.modules.web_console.module import CONFIG_EDIT_PATH
 
 from .test_status_demo import demo_chassis
 from .test_web_console import console_of, ipc_chassis
