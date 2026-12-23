@@ -2108,6 +2108,10 @@ msgstr "Obnovovací fráze, kterou ukázal 'kdx backup key'; '-' se na ni zeptá
 msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
 msgstr "Složku web/ statické úrovně servíruje založený modul web_app na /app/ na vlastním portu démona. Volejte /api/v1/* z této stránky; control plane jiné originy odmítá, takže samostatný dev server se k němu nedostane."
 
+#: modules/updates/module.py
+msgid "The source was not asked yet"
+msgstr "Zdroje se ještě nikdo nezeptal"
+
 #: modules/wiki/module.py
 msgid "The source: an article, PDF, transcript, notes."
 msgstr "Zdroj: článek, PDF, přepis, poznámky."
@@ -2195,6 +2199,14 @@ msgstr "Ověří deklarovanou sadu souborů projektu bez jejího přepsání."
 #: modules/updates/module.py
 msgid "Version"
 msgstr "Verze"
+
+#: modules/updates/module.py
+msgid "Version {installed} is the newest"
+msgstr "Verze {installed} je nejnovější"
+
+#: modules/updates/module.py
+msgid "Version {newest} is available, this is {installed}"
+msgstr "K dispozici je verze {newest}, toto je {installed}"
 
 #: kernel/ui_tier_data.py
 msgid "Vite + React + TypeScript app in web/ that draws the module manifest."

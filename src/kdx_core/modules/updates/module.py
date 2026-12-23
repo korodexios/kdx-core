@@ -22,6 +22,7 @@ from ...kernel.diagnostics import DiagnosticCheck, DiagnosticSeverity
 from ...kernel.i18n import N_
 from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.project import PROJECT_VERSION_KEY, project_identity
+from ...kernel.ui_overview import event, overview
 from ...kernel.version_match import version_satisfies
 from ...validate import parse_duration
 from ...version import parse_version
@@ -29,6 +30,7 @@ from .source import SourceError, address_of, read_newest
 
 UPDATES_PATH = "/api/v1/updates"
 COUNTS_PATH = "/api/v1/updates/counts"
+SCREEN_PATH = "/api/v1/updates/screen"
 AVAILABLE = "updates.available"
 STATE_NAME = "last.json"
 DEFAULT_EVERY = "1d"
@@ -241,6 +243,24 @@ class UpdatesModule(Module):
             ),
         )
 
+    def screen(self) -> dict[str, Any]:
+        """Return the answer of the area's screen: one sentence, and what the newest one brings."""
+        view, say = self.view(), self.require_context().translate
+        # release notes come from outside: one plain line each, however they are written
+        lines = ("".join(filter(str.isprintable, line)) for line in view["notes"].splitlines())
+        notes = [event(line.strip()[:160]) for line in lines if line.strip()]
+        fields = {"newest": view["newest"], "installed": view["installed"]}
+        if not view["installed"]:
+            sentence, state = say(NO_VERSION), "warning"
+        elif view["available"]:
+            told = N_("Version {newest} is available, this is {installed}")
+            sentence, state = say(told, **fields), "waiting"
+        elif view["newest"]:
+            sentence, state = say(N_("Version {installed} is the newest"), **fields), "ok"
+        else:
+            sentence, state = say(N_("The source was not asked yet")), "ok"
+        return overview(sentence, state=state, events=notes, at=view["checked_at"] or None)
+
     def ui_spec(self) -> Any:
         """Give the console an area once a source is set: the card, the versions, the button."""
         if not self._text("source"):
@@ -248,9 +268,9 @@ class UpdatesModule(Module):
         panels: list[dict[str, Any]] = [
             {
                 "id": "version",
-                "type": "keyvalue",
+                "type": "overview",
                 "title": N_("Version"),
-                "source": UPDATES_PATH,
+                "source": SCREEN_PATH,
                 "refresh": 60,
                 "terminal": "kdx updates show",
             }
@@ -268,9 +288,9 @@ class UpdatesModule(Module):
                 {
                     "id": "newest",
                     "label": N_("Newer version available"),
-                    "source": UPDATES_PATH,
-                    "path": "available",
-                    "states": {"true": "waiting", "false": "ok"},
+                    "source": COUNTS_PATH,
+                    "path": "waiting",
+                    "states": {">0": "waiting"},
                     "opens": "version",
                 }
             ],
@@ -289,6 +309,12 @@ class UpdatesModule(Module):
                 handler=lambda _request: self.view(),
                 module=self.name,
                 summary="the installed and the newest version of this application",
+            ),
+            IpcRoute(
+                path=SCREEN_PATH,
+                handler=lambda _request: self.screen(),
+                module=self.name,
+                summary="the area's screen: whether a newer version waits, in a sentence",
             ),
             IpcRoute(
                 path=COUNTS_PATH,

@@ -47,6 +47,7 @@ CONSOLE = {  # path -> the role it needs by itself
     "/api/v1/queue/retry": "operator",
     "/api/v1/updates": "viewer",
     "/api/v1/updates/counts": "viewer",
+    "/api/v1/updates/screen": "viewer",
     "/api/v1/backup/plan": "viewer",
     "/api/v1/backup/retention": "viewer",
 }

@@ -278,3 +278,31 @@ def test_the_commands(project_root: Path, shelf: Shelf, capsys: pytest.CaptureFi
     shelf.status = 500
     code, out = kdx("updates", "check")
     assert code == 1 and "HTTP 500" in out
+
+
+def test_the_screen_says_in_a_sentence_whether_there_is_a_newer_version(
+    project_root: Path, started: Any
+) -> None:
+    module = module_of(started(project_root, source="pears/shop"))
+    assert module.screen()["sentence"] == "The source was not asked yet"
+    kept = {
+        "source": "pears/shop",
+        "version": "9.0.0",
+        "notes": "Pears\n\x1b\n" + "x" * 900,
+        "checked_at": 5.0,
+    }
+    module._keep(kept)
+    installed = module.view()["installed"]
+    told = module.screen()
+    assert told["sentence"] == f"Version 9.0.0 is available, this is {installed}"
+    assert (told["state"], told["at"]) == ("waiting", 5.0)
+    assert [row["text"] for row in told["events"]] == ["Pears", "x" * 160]
+    module._keep({**kept, "version": installed})
+    assert module.screen()["sentence"] == f"Version {installed} is the newest"
+    assert module.screen()["state"] == "ok"
+
+
+def test_home_folds_the_card_until_a_newer_version_waits(project_root: Path, started: Any) -> None:
+    card = module_of(started(project_root, source="pears/shop")).ui_spec()["cards"][0]
+    assert card["path"] == "waiting"  # 0 is folded away on Home
+    assert card["states"] == {">0": "waiting"}

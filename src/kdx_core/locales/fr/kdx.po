@@ -2107,6 +2107,10 @@ msgstr "La phrase de récupération affichée par 'kdx backup key' ; '-' la dema
 msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
 msgstr "Le module web_app généré sert le web/ du niveau statique sur /app/, sur le port même du démon. Appelez /api/v1/* depuis cette page ; le plan de contrôle refuse les autres origines, un serveur de développement séparé ne l'atteint donc pas."
 
+#: modules/updates/module.py
+msgid "The source was not asked yet"
+msgstr "La source n'a pas encore été interrogée"
+
 #: modules/wiki/module.py
 msgid "The source: an article, PDF, transcript, notes."
 msgstr "La source : un article, un PDF, une transcription, des notes."
@@ -2194,6 +2198,14 @@ msgstr "Vérifie l'ensemble de fichiers déclaré du projet sans le réécrire."
 #: modules/updates/module.py
 msgid "Version"
 msgstr "Version"
+
+#: modules/updates/module.py
+msgid "Version {installed} is the newest"
+msgstr "La version {installed} est la plus récente"
+
+#: modules/updates/module.py
+msgid "Version {newest} is available, this is {installed}"
+msgstr "La version {newest} est disponible, celle-ci est la {installed}"
 
 #: kernel/ui_tier_data.py
 msgid "Vite + React + TypeScript app in web/ that draws the module manifest."

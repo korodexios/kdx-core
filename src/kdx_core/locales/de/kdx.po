@@ -2107,6 +2107,10 @@ msgstr "Die Wiederherstellungsphrase, die 'kdx backup key' gezeigt hat; '-' frag
 msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
 msgstr "Das angelegte Modul web_app liefert das web/ der statischen Stufe unter /app/ auf dem eigenen Port des Daemons aus. Rufen Sie /api/v1/* von dieser Seite auf; die Control Plane lehnt andere Origins ab, ein separater Dev-Server erreicht sie also nicht."
 
+#: modules/updates/module.py
+msgid "The source was not asked yet"
+msgstr "Die Quelle wurde noch nicht gefragt"
+
 #: modules/wiki/module.py
 msgid "The source: an article, PDF, transcript, notes."
 msgstr "Die Quelle: ein Artikel, PDF, Transkript, Notizen."
@@ -2194,6 +2198,14 @@ msgstr "Prüft die deklarierte Dateimenge des Projekts, ohne sie neu zu schreibe
 #: modules/updates/module.py
 msgid "Version"
 msgstr "Version"
+
+#: modules/updates/module.py
+msgid "Version {installed} is the newest"
+msgstr "Version {installed} ist die neueste"
+
+#: modules/updates/module.py
+msgid "Version {newest} is available, this is {installed}"
+msgstr "Version {newest} ist verfügbar, dies ist {installed}"
 
 #: kernel/ui_tier_data.py
 msgid "Vite + React + TypeScript app in web/ that draws the module manifest."

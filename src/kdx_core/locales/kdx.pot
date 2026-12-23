@@ -2106,6 +2106,10 @@ msgstr ""
 msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
 msgstr ""
 
+#: modules/updates/module.py
+msgid "The source was not asked yet"
+msgstr ""
+
 #: modules/wiki/module.py
 msgid "The source: an article, PDF, transcript, notes."
 msgstr ""
@@ -2192,6 +2196,14 @@ msgstr ""
 
 #: modules/updates/module.py
 msgid "Version"
+msgstr ""
+
+#: modules/updates/module.py
+msgid "Version {installed} is the newest"
+msgstr ""
+
+#: modules/updates/module.py
+msgid "Version {newest} is available, this is {installed}"
 msgstr ""
 
 #: kernel/ui_tier_data.py
