@@ -811,7 +811,7 @@ reports a cooling limiter and a spent daily budget.
 kdx queue submit render --payload '{"id": 7}' [--max-attempts 3] [--delay 60] [--json]
 kdx queue list [--state queued|running|done|failed|cancelled] [-n 50] [--json]
 kdx queue show 7 [--json]
-kdx queue cancel 7                                 # only a queued task can be recalled
+kdx queue cancel 7                                 # a running one is asked to stop
 kdx queue retry 7                                  # failed or cancelled -> queued, attempts reset
 kdx queue purge --days 30
 ```

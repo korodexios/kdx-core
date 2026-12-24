@@ -218,10 +218,8 @@ class JobQueue:
             try:
                 current = self._one(db, task_id)
                 if current.state == "running":  # a late report never revives a settled task
-                    retry = (
-                        not (permanent or current.stopping)
-                        and current.attempts < current.max_attempts
-                    )
+                    last = permanent or current.stopping
+                    retry = not last and current.attempts < current.max_attempts
                     wait = min(MAX_BACKOFF, backoff * 2 ** min(32, max(0, current.attempts - 1)))
                     db.execute(
                         REQUEUE if retry else STOPPED if current.stopping else FAILED,
@@ -282,7 +280,8 @@ class JobQueue:
         with self._guard, self._connect() as db:
             cursor = db.execute(
                 "UPDATE tasks SET state='queued', attempts=0, run_after=?, error=NULL,"
-                " finished_at=NULL, cancel_requested=0 WHERE id=? AND state IN ('failed', 'cancelled')",
+                " finished_at=NULL, cancel_requested=0"
+                " WHERE id=? AND state IN ('failed', 'cancelled')",
                 (float(self._clock()), task_id),
             )
             return cursor.rowcount > 0

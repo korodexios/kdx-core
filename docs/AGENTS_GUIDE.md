@@ -778,6 +778,11 @@ A command with `outcome_codes` ends as done for each of them, also as a backgrou
 answer names the code). `done` may then be a table by that name, `SUCCESS` for a plain end:
 `done = { SUCCESS = "The note is in the wiki.", HELD = "It waits for a second person." }`.
 
+A link in the text to another item needs its place said by the module:
+`document(text, links={"seal.md": "desk/library/7", "Seal": "desk/library/7"})` makes `[seal](seal.md)`
+and `[[Seal]]` open that item (`area/panel` or `area/panel/item` of this console). An address that is
+not named stays words, so a text nobody checked cannot send a person anywhere by itself.
+
 ```python
 from kdx_core.kernel.ui_reader import document, item, items_payload
 
@@ -1714,7 +1719,10 @@ task = queue.submit("render", {"id": 7}, max_attempts=3)
   due tasks (`modules.job_queue.workers` at once) and serves `GET|POST /api/v1/queue`,
   `POST /api/v1/queue/cancel|retry` (viewer reads, operator writes); `kdx queue
   list|show|submit|cancel|retry|purge` works against the same file. A process runs only the
-  kinds it registered a handler for. This is separate from `kdx jobs`, which are in-memory
+  kinds it registered a handler for. `queue.cancel(id)` answers `"cancelled"` for a queued task and
+  `"stopping"` for a running one: its handler asks `task.cancel_requested()` between two pieces of
+  work and returns, and the task ends as `cancelled`, with its result and without a retry. A
+  handler that never asks runs to its end. `phase` of a task says `stopping` meanwhile. This is separate from `kdx jobs`, which are in-memory
   background RPC commands that end with the daemon.
 
 ### 16.6 Durable database - only when it earns its place
