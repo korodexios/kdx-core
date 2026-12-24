@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from kdx_core.kernel.queue import STATES as QUEUE_STATES
 from kdx_core.kernel.ui_states import SEVERITY, STATES, ranges_of, states_map
 from kdx_core.kernel.ui_theme import ThemeError, parse_theme
 from kdx_core.kernel.ui_tree import TreeError, node, nodes_payload
@@ -95,12 +96,7 @@ def test_an_old_theme_token_is_refused_with_the_new_name(old: str, new: str) -> 
 
 def test_every_queue_state_has_its_state_in_the_job_list() -> None:
     """The queue's own statuses and the job_queue manifest agree: orange waits, red fails."""
-    kernel = CORE / "kernel"
-    queue = "".join(
-        (kernel / name).read_text(encoding="utf-8") for name in ("queue.py", "queue_schema.py")
-    )
-    produced = set(re.findall(r"state='(\w+)'", queue))
-    assert produced == {"queued", "running", "done", "failed", "cancelled"}
+    assert set(QUEUE_STATES) == {"queued", "running", "done", "failed", "cancelled"}
     manifest = tomllib.loads((CORE / "modules/job_queue/kdx_module.toml").read_text("utf-8"))
     columns = next(p for p in manifest["ui"]["panels"] if p["id"] == "tasks")["columns"]
     chip = next(c for c in columns if isinstance(c, dict) and c["key"] == "phase")

@@ -43,7 +43,7 @@ enabled = true
 requires_core = ">=0.1"
 [ui]
 title = "Shelf"
-icon = "book"
+icon = "document"
 [[ui.panels]]
 id = "notes"
 type = "reader"
@@ -68,17 +68,15 @@ id = "options"
 type = "settings"
 title = "Options"
 module = "shelf"
-[[static]]
-prefix = "/shelf"
-directory = "web"
 """
 MODULE = '''"""A demo module."""
 import time
+from pathlib import Path
 
 from kdx_core.config.schema import ConfigField, ConfigKind
 from kdx_core.kernel.cli_contract import CliArgument, CliCommand
 from kdx_core.kernel.contract import Module
-from kdx_core.kernel.ipc import IpcResponse, IpcRoute
+from kdx_core.kernel.ipc import IpcResponse, IpcRoute, IpcStaticMount
 from kdx_core.kernel.ui_reader import document, item, items_payload
 
 TEXTS = {
@@ -96,12 +94,15 @@ class Shelf(Module):
         return (ConfigField("limit", kind=ConfigKind.INT, default=3, label="How many at once"),)
 
     def start(self):
-        self.require_context().queue.register("slow", self.slow)
+        self.require_context().queue.handle("slow", self.slow)
 
     def slow(self, task):
         while not task.cancel_requested():
             time.sleep(0.1)
-        time.sleep(2)
+        time.sleep(7)  # longer than the list needs to read itself again
+
+    def static_dirs(self):
+        return (IpcStaticMount("/shelf", directory=Path(__file__).parent / "web"),)
 
     def ipc_routes(self):
         place = "shelf/notes/n2"
@@ -123,7 +124,7 @@ class Shelf(Module):
         )
 
     def register_cli(self, surface):
-        surface.add(
+        surface.add_command(
             CliCommand(
                 name="shelf",
                 help="Notes.",
@@ -177,7 +178,7 @@ def reader(report: Report, page: Any, url: str, size: str, out: Path) -> None:
 
 def details(report: Report, page: Any, url: str, size: str, out: Path) -> None:
     page.goto(f"{url}#/shelf/parts")
-    page.get_by_role("button", name="Details").first.click()
+    page.get_by_role("button", name="Podrobnosti").first.click()
     shown = page.locator(".detail")
     shown.get_by_text("made", exact=False).first.wait_for()
     page.wait_for_timeout(200)
@@ -202,9 +203,7 @@ def queue(report: Report, page: Any, url: str, home: Path, out: Path) -> None:
     print(kdx(home, "queue", "cancel", "1").stdout.strip())
     page.wait_for_selector(":text('zastavuje sa')", timeout=15000)
     page.screenshot(path=str(out / "desk-stopping.png"))
-    page.wait_for_function(
-        "() => !document.body.innerText.includes('zastavuje sa')", timeout=20000
-    )
+    page.wait_for_function("() => !document.body.innerText.includes('zastavuje sa')", timeout=20000)
     report.expect('"cancelled"' in kdx(home, "queue", "list", "--json").stdout, "it was cancelled")
 
 
@@ -291,7 +290,10 @@ def main() -> int:
         os.killpg(daemon.pid, signal.SIGTERM)
         daemon.wait(timeout=30)
         shutil.rmtree(home, ignore_errors=True)
-    return report.finish() if hasattr(report, "finish") else int(bool(report.problems))
+    for problem in report.problems:
+        print(f"[x] {problem}")
+    print(f"{len(report.problems)} problem(s)")
+    return 1 if report.problems else 0
 
 
 if __name__ == "__main__":

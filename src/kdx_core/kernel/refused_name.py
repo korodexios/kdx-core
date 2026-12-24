@@ -38,7 +38,8 @@ _HEADERS: Final[tuple[tuple[str, str], ...]] = (
 _STYLE: Final[str] = (
     ":root{color-scheme:light dark}"
     "body{font:16px/1.5 system-ui,sans-serif;max-width:42rem;margin:12vh auto;padding:0 1rem}"
-    "pre{padding:.75rem 1rem;border:1px solid;border-radius:6px;overflow:auto;user-select:all}"
+    "pre{padding:.75rem 1rem;border:1px solid;border-radius:6px;white-space:pre-wrap;"
+    "overflow-wrap:anywhere;user-select:all}"
 )
 
 
