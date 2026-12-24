@@ -83,7 +83,7 @@ class RetentionReport:
         }
 
 
-def _copies(dest: Path) -> list[tuple[float, Path]]:
+def standing_copies(dest: Path) -> list[tuple[float, Path]]:
     """Return (moment, folder) of every backup copy directly inside *dest*, oldest first.
 
     Only a folder whose own name is a backup stamp counts, a same-second sibling
@@ -119,7 +119,7 @@ def prune_copies(
     still open) is reported and stays; the sweep moves on rather than failing over one folder.
     """
     report = PruneReport()
-    copies = _copies(dest) if days > 0 else []
+    copies = standing_copies(dest) if days > 0 else []
     spared = _spared(copies)
     cutoff = time.time() - days * SECONDS_PER_DAY
     for stamp, folder in copies:
@@ -139,7 +139,7 @@ def prune_copies(
 
 def count_copies(report: RetentionReport, dest: Path) -> None:
     """Fill in the copies standing in *dest*: how many, how large, how old, how many expired."""
-    copies = _copies(dest)
+    copies = standing_copies(dest)
     finished = [(at, folder) for at, folder in copies if not is_incomplete(folder)]
     report.incomplete = len(copies) - len(finished)
     report.copies_standing = len(finished)

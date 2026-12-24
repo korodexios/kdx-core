@@ -724,7 +724,7 @@ def test_an_initialized_module_reports_a_task_it_never_declared(tmp_path: Path) 
         assert module.health()["prune_interval_seconds"] == 60.0
         rows = {check.name: check for check in module.diagnostics()}
         assert rows["retention"].severity is DiagnosticSeverity.INFO
-        assert "waits for the chassis to start" in rows["retention"].message
+        assert "runs in the daemon" in rows["retention"].message
     finally:
         chassis.shutdown()
 

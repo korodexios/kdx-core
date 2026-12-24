@@ -15,6 +15,18 @@ from pathlib import Path
 from typing import Any
 
 
+def own_folders(config: Any, paths: Any) -> tuple[Path, Path]:
+    """Return the configured source and destination: a relative one is the project's.
+
+    Read against the project root wherever the command runs, or 'kdx --home P backup run' typed
+    in another folder would copy that folder's ``data`` without a word.
+    """
+    root = Path(paths.root)
+    source = config.get_str("source", str(root))
+    dest = config.get_str("dest", str(paths.data_dir / "backups"))
+    return root / Path(source).expanduser(), root / Path(dest).expanduser()
+
+
 def _inside(path: Path, folder: Path) -> bool:
     return path == folder or folder in path.parents
 

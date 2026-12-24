@@ -45,9 +45,10 @@ from .engine import (
     shortfall,
 )
 from .planning import OverBudget
-from .remote_paths import confined
+from .remote_paths import confined, own_folders
 from .restore import encryption_commands
 from .retention import PruneReport, RetentionReport, count_copies, describe_retention, prune_copies
+from .sweep import clock_check, first_delay
 from .withheld import withheld_files, withhold
 
 DEFAULT_EXCLUDES = (".git", ".venv", "__pycache__", "var", "node_modules", "*.pyc", "*.log")
@@ -117,9 +118,7 @@ class BackupEngineModule(Module):
         self._prune_last_run = None
         self._prune_last_removed = 0
         self._prune_reclaimed_bytes = 0
-        default_dest = str(context.paths.data_dir / "backups")
-        self._source = Path(str(self.config.get_str("source", str(context.paths.root))))
-        self._dest = Path(str(self.config.get_str("dest", default_dest)))
+        self._source, self._dest = own_folders(self.config, context.paths)
         include = self.config.get_list("include", ["*"])
         exclude = self.config.get_list("exclude", list(DEFAULT_EXCLUDES))
         self._include = tuple(str(item) for item in include) or ("*",)
@@ -151,13 +150,13 @@ class BackupEngineModule(Module):
                     "source",
                     kind=ConfigKind.PATH,
                     default=".",
-                    description="Tree to copy; the chassis default is the project root.",
+                    description="Tree to copy; a relative path starts at the project root.",
                 ),
                 ConfigField(
                     "dest",
                     kind=ConfigKind.PATH,
                     default="backups",
-                    description="Where timestamped copies land, under the data directory.",
+                    description="Where copies land; a relative path starts at the project root.",
                 ),
                 ConfigField(
                     "include",
@@ -585,8 +584,7 @@ class BackupEngineModule(Module):
 
         A sweep is a task, not a thread: the chassis clock decides when it is due, and the
         copy it starts takes the same named lock a manual 'kdx backup run' takes, so the two
-        primitives are proven together. The first sweep lands one interval out, so booting
-        never opens with a copy.
+        primitives are proven together. The first one counts from the newest copy there is.
         """
         context = self.context
         if context is None or self._schedule_interval <= 0.0:
@@ -594,6 +592,7 @@ class BackupEngineModule(Module):
         task = context.scope(self.name).schedule(
             interval_seconds=self._schedule_interval,
             callback=self._sweep_backup,
+            first_delay=first_delay(self._dest, self._schedule_interval),
             name=SWEEP_TASK,
             module=self.name,
         )
@@ -791,32 +790,8 @@ class BackupEngineModule(Module):
             )
         task = self._prune_task
         if task is None:
-            scheduler = self.context.scheduler if self.context is not None else None
-            if scheduler is None:
-                return DiagnosticCheck(
-                    name="retention",
-                    message=f"retention sweep every {every} s has no clock to run on",
-                    severity=DiagnosticSeverity.WARNING,
-                    hint="set core.scheduler.enabled to true, or leave prune_interval at 0",
-                    module=self.name,
-                )
-            if not scheduler.running:
-                # 'kdx doctor' initializes the modules it inspects and never starts them:
-                # the clock exists, the task simply was never declared, and blaming the
-                # chassis for that would be a warning an operator cannot act on.
-                return DiagnosticCheck(
-                    name="retention",
-                    message=f"retention sweep every {every} s waits for the chassis to start",
-                    hint="the module declares its maintenance task in start(); boot it to run",
-                    module=self.name,
-                )
-            return DiagnosticCheck(
-                name="retention",
-                message=f"retention sweep every {every} s declared no task on a running clock",
-                severity=DiagnosticSeverity.WARNING,
-                hint="restart the module to declare the sweep again",
-                module=self.name,
-            )
+            what = f"retention sweep every {every} s"
+            return clock_check(self, "retention", what, "prune_interval")
         scheduler = self.context.scheduler if self.context is not None else None
         live = scheduler is not None and scheduler.task(task.name) is task
         if not live:
@@ -859,19 +834,8 @@ class BackupEngineModule(Module):
             )
         task = self._sweep_task
         if task is None:
-            if self.context is None:
-                return DiagnosticCheck(
-                    name="sweep",
-                    message=f"automatic sweep every {every} s waits for a chassis",
-                    module=self.name,
-                )
-            return DiagnosticCheck(
-                name="sweep",
-                message=f"automatic sweep every {every} s has no clock to run on",
-                severity=DiagnosticSeverity.WARNING,
-                hint="set core.scheduler.enabled to true, or leave schedule_interval at 0",
-                module=self.name,
-            )
+            what = f"automatic sweep every {every} s"
+            return clock_check(self, "sweep", what, "schedule_interval")
         scheduler = self.context.scheduler if self.context is not None else None
         live = scheduler is not None and scheduler.task(task.name) is task
         if not live:
