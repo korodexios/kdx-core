@@ -241,6 +241,14 @@ def run(
                 "console",
                 lambda m: page.problems.append(f"console: {m.text}") if m.type == "error" else None,
             )
+            page.on(
+                "response",
+                lambda r: (
+                    print(f"[i] 400: {r.request.method} {r.url} {r.request.post_data}")
+                    if r.status == 400
+                    else None
+                ),
+            )
             if clock:
                 page.clock.install()
             return page
@@ -1510,7 +1518,13 @@ def run(
                     )
                     page.reload()
                     open_settings_look(page)
-                    set_colour(page, "error", "#ffff00")
+                    if faint:
+                        set_colour(page, "error", "#ffff00")
+                    else:  # it is saved: the next theme must not overtake that
+                        with page.expect_response(
+                            lambda r: r.url.endswith("/ui/prefs") and r.request.method == "PATCH"
+                        ):
+                            set_colour(page, "error", "#ffff00")
                     shown = page.locator(".contrast-note:visible").count() == 1
                     report.expect(
                         shown == faint,
