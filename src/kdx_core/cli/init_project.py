@@ -823,8 +823,7 @@ def _docs_agents_guide(project: ProjectTemplate) -> str:
         "  cannot join.",
         "- **Don't** commit @BT@var/@BT@, @BT@.env@BT@, or @BT@kdx.local.yml@BT@.",
         "",
-        "The core's whole contract: @BT@kdx guide@BT@ (@BT@--contents@BT@ lists it), or",
-        f"<https://github.com/korodexios/kdx-core/blob/v{project.core_version}/docs/AGENTS_GUIDE.md>.",
+        "The whole contract of the core: @BT@kdx guide@BT@ (@BT@--contents@BT@ lists it).",
     ]
     return "\n".join(lines).replace("@BT@", chr(96))
 

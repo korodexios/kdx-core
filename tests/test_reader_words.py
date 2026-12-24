@@ -6,8 +6,11 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from kdx_core.kernel import i18n_extract
 from kdx_core.kernel.ui_manifest import build_manifest
+from kdx_core.kernel.ui_reader import MAX_LINKS, ReaderError, document
 
 UI = """[ui]
 title = "Desk"
@@ -91,3 +94,23 @@ def test_extract_reads_exactly_what_the_manifest_translates(tmp_path: Path) -> N
         known_commands={"review approve", "review drop"},
     )
     assert set(asked) == set(collected(tmp_path))
+
+
+def test_a_text_says_which_of_its_addresses_are_screens_here() -> None:
+    links = {"seal.md": "desk/library/a b/1", "Seal": "desk/library"}
+    assert document("[seal](seal.md)", links=links)["links"] == links
+    assert "links" not in document("[seal](seal.md)")
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["https://example.org/x", "//example.org/x", "desk", "/desk/library", "Desk/library", "desk/"],
+)
+def test_a_link_leads_to_a_screen_of_this_console_only(target: str) -> None:
+    with pytest.raises(ReaderError, match="area/panel"):
+        document("text", links={"seal.md": target})
+
+
+def test_the_number_of_links_is_limited() -> None:
+    with pytest.raises(ReaderError, match="links"):
+        document("text", links={str(at): "desk/library" for at in range(MAX_LINKS + 1)})

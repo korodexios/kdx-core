@@ -36,6 +36,11 @@ export const amount = (value: number, kind: OverviewBar["kind"]): string =>
 
 export const used = (bar: OverviewBar): number => bar.parts.reduce((sum, part) => sum + part.value, 0);
 
+/** "8 GB of 24 GB"; the size alone when its parts fill it, or it has none. */
+export const barText = (bar: OverviewBar, t: (text: string) => string): string =>
+  used(bar) === bar.total ? amount(bar.total, bar.kind)
+    : t("{used} of {total}").replace("{used}", amount(used(bar), bar.kind)).replace("{total}", amount(bar.total, bar.kind));
+
 /** How long a bar is, in percent of the longest of its kind: 24 GB is twice as long as 12. */
 export function barWidth(bar: OverviewBar, bars: OverviewBar[]): number {
   const longest = Math.max(0, ...bars.filter((other) => other.kind === bar.kind).map((other) => other.total));

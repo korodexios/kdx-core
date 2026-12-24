@@ -23,7 +23,8 @@ Routes that answer in another shape say so: ``path`` is the key of the list (``i
 names the columns (``{ key, title, note, by, at, state, states }``), and ``detail`` takes ``path``
 and ``kind`` (``markdown`` or ``text``). The first action that is not ``danger`` is the screen's
 one coloured button; a ``danger`` one stands apart and always asks. The shell draws Markdown from
-DOM nodes: no HTML of the text, no pictures from outside, only ``http(s)`` links.
+DOM nodes: no HTML of the text, no pictures from outside, only ``http(s)`` links. A link to another
+item works when ``document(..., links={"seal.md": "desk/library/7"})`` names it.
 """
 
 from __future__ import annotations
@@ -49,6 +50,8 @@ MAX_ITEMS = 2000
 MAX_KEY = 200
 MAX_LINE = 300
 MAX_TEXT = 2_000_000
+MAX_LINKS = 5000
+_SCREEN = re.compile(r"^[a-z][a-z0-9_-]{0,63}/[a-z][a-z0-9_-]{0,63}(/.+)?$")
 COLUMN = re.compile(r"^[A-Za-z0-9_.\-]{1,128}$")
 
 
@@ -102,12 +105,31 @@ def items_payload(items: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     return {DEFAULT_PATH: rows}
 
 
+def _links(links: Mapping[str, str]) -> dict[str, str]:
+    """Return *links* checked: each leads to a screen of this console and nowhere else."""
+    if len(links) > MAX_LINKS:
+        raise ReaderError(f"a text has at most {MAX_LINKS} links of its own, not {len(links)}")
+    found = {_line(name, "the address of a link"): str(target) for name, target in links.items()}
+    for name, target in found.items():
+        if len(target) > MAX_LINE or not _SCREEN.match(target):
+            raise ReaderError(f"link {name!r}: {target!r} is not area/panel or area/panel/item")
+    return found
+
+
 def document(
-    text: str, *, kind: str = "markdown", warning: str = "", title: str = ""
+    text: str,
+    *,
+    kind: str = "markdown",
+    warning: str = "",
+    title: str = "",
+    links: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Return the text of one item; *warning* stands above it, before a person decides.
 
     *title* names an item that is opened by its address and is not in the list (``search``).
+    *links* says which address in the Markdown is which screen: ``{"seal.md": "desk/library/7"}``
+    makes ``[seal](seal.md)`` open that item, ``{"Seal": ...}`` does it for ``[[Seal]]``. Any other
+    address stays words.
     """
     if kind not in KINDS:
         raise ReaderError(f"kind {kind!r} is not one of {', '.join(KINDS)}")
@@ -118,6 +140,8 @@ def document(
         found["warning"] = _line(warning, "the warning")
     if title:
         found["title"] = _line(title, "the title")
+    if links:
+        found["links"] = _links(links)
     return found
 
 

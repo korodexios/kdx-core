@@ -43,7 +43,7 @@ function withoutThisPage(modules: ModuleSpec[]): ModuleSpec[] {
 function homePanels(modules: ModuleSpec[], t: (text: string) => string, named = ""): PanelSpec[] {
   const [from, id] = named.split("/");
   const own = modules.find((entry) => entry.module === from)?.panels.find((panel) => panel.id === id);
-  const overview = builtinPanel(own?.id === "overview" ? "summary" : "overview", "home", t("Overview"));
+  const overview = builtinPanel(own?.id === "overview" ? "summary" : "overview", "home", own?.title === t("Overview") ? t("Summary") : t("Overview"));
   return own ? [{ ...own, from }, overview] : [overview];
 }
 

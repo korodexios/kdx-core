@@ -33,7 +33,7 @@
     });
     const words = parts.map((part) => el("li", {}, [el("span", { plain: part.label }), el("b", { plain: amount(part.value, bar.kind) }), part.state ? K.rows.stateWord(part.state) : null].filter(Boolean)));
     return el("section", { class: "ov-bar" }, [
-      el("h2", {}, [el("span", { plain: bar.label }), el("small", { class: "muted", plain: tf("{used} of {total}", { used: amount(used, bar.kind), total: amount(total, bar.kind) }) })]),
+      el("h2", {}, [el("span", { plain: bar.label }), el("small", { class: "muted", plain: used === total ? amount(total, bar.kind) : tf("{used} of {total}", { used: amount(used, bar.kind), total: amount(total, bar.kind) }) })]),
       track, words.length ? el("ul", { class: "ov-parts" }, words) : null, bar.note ? el("p", { class: "muted", plain: bar.note }) : null,
     ].filter(Boolean));
   }
@@ -200,7 +200,7 @@
     const [areaId, panelId] = String((state.manifest || {}).console_home || "").split("/");
     const entry = ((state.manifest || {}).modules || []).find((item) => item.module === areaId);
     const own = entry && (entry.panels || []).find((panel) => panel.id === panelId);
-    const overview = { id: own && own.id === "overview" ? "summary" : "overview", type: "home", title: t("Overview"), refresh: HOME_EVERY };
+    const overview = { id: own && own.id === "overview" ? "summary" : "overview", type: "home", title: own && own.title === t("Overview") ? t("Summary") : t("Overview"), refresh: HOME_EVERY };
     return own ? [{ ...own, from: areaId }, overview] : [overview];
   };
 

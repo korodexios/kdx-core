@@ -149,7 +149,7 @@ class JobQueueModule(Module):
                     ),
                     CliCommand(
                         name="cancel",
-                        help="Cancel a queued task (a running one cannot be recalled).",
+                        help="Cancel a queued task, or ask a running one to stop.",
                         module_name=self.name,
                         handler=cancel_task,
                         args=(ID_ARG, JSON_ARG),
@@ -192,7 +192,7 @@ class JobQueueModule(Module):
                 handler=self._cancel_route,
                 methods=("POST",),
                 module=self.name,
-                summary="cancel a queued task",
+                summary="cancel a queued task or ask a running one to stop",
             ),
             IpcRoute(
                 path=f"{QUEUE_PATH}/retry",
@@ -371,7 +371,7 @@ class JobQueueModule(Module):
     def _cancel_route(self, request: IpcRequest) -> Any:
         task_id = _int(request.argument("id"))
         done = self.require_context().job_queue().cancel(task_id)
-        return {"id": task_id, "cancelled": done}
+        return {"id": task_id, "cancelled": done == "cancelled", "stopping": done == "stopping"}
 
     def _retry_route(self, request: IpcRequest) -> Any:
         task_id = _int(request.argument("id"))

@@ -29,7 +29,7 @@ test("a job is followed on after a failed request, and given up when nobody know
     vi.stubGlobal("fetch", answers(json(started), new Error("network down"), json({ error: "busy" }, 503), json(done)));
     const followed = runCommand("demo", []);
     await vi.runAllTimersAsync();
-    expect(await followed).toEqual({ ok: true, output: "ready" });
+    expect(await followed).toEqual({ ok: true, output: "ready", outcome: "" });
     vi.stubGlobal("fetch", answers(json(started), json({ error: "unknown job" }, 404)));
     expect(await runCommand("demo", [])).toEqual({ ok: false, output: "unknown job" });
   } finally {

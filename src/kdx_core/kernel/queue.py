@@ -21,6 +21,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Final
 
@@ -29,6 +30,7 @@ from ..owner_only import private_database, private_parents
 from .database import enable_wal
 from .instance_lock import pid_alive
 from .proc_start import started_after
+from .queue_schema import FAILED, INTERRUPTED, MIGRATIONS, REQUEUE, SCHEMA, STOPPED
 from .queue_task import PermanentJobError, QueueTask, error_text, payload_text, result_text, task_of
 
 __all__ = ["ACTIVE_STATES", "FINAL_STATES", "STATES", "JobQueue", "PermanentJobError", "QueueTask"]
@@ -40,33 +42,6 @@ DEFAULT_MAX_ATTEMPTS: Final[int] = 3
 MAX_ATTEMPTS: Final[int] = 1000
 DEFAULT_BACKOFF: Final[float] = 30.0
 MAX_BACKOFF: Final[float] = 3600.0
-_REQUEUE = "UPDATE tasks SET state='queued', run_after=?, error=? WHERE id=?"
-_FAILED = "UPDATE tasks SET state='failed', finished_at=?, error=? WHERE id=?"
-
-_SCHEMA = """
-CREATE TABLE IF NOT EXISTS tasks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    kind TEXT NOT NULL,
-    payload TEXT NOT NULL DEFAULT 'null',
-    state TEXT NOT NULL DEFAULT 'queued',
-    attempts INTEGER NOT NULL DEFAULT 0,
-    max_attempts INTEGER NOT NULL DEFAULT 3,
-    run_after REAL NOT NULL DEFAULT 0,
-    created_at REAL NOT NULL,
-    started_at REAL,
-    finished_at REAL,
-    result TEXT,
-    error TEXT,
-    user TEXT NOT NULL DEFAULT '',
-    owner TEXT NOT NULL DEFAULT ''
-);
-CREATE INDEX IF NOT EXISTS tasks_state ON tasks (state, run_after);
-"""
-
-_MIGRATIONS: Final[tuple[tuple[str, str], ...]] = (
-    ("owner", "ALTER TABLE tasks ADD COLUMN owner TEXT NOT NULL DEFAULT ''"),
-)
-"""Columns a queue file written by an older chassis lacks, and how to add them."""
 
 
 def worker_identity() -> str:
@@ -149,9 +124,9 @@ class JobQueue:
         try:
             if create and not self._ready:
                 enable_wal(connection)
-                connection.executescript(_SCHEMA)
+                connection.executescript(SCHEMA)
                 present = {row["name"] for row in connection.execute("PRAGMA table_info(tasks)")}
-                for column, statement in _MIGRATIONS:
+                for column, statement in MIGRATIONS:
                     if column not in present:
                         connection.execute(statement)
                 self._ready = True
@@ -219,13 +194,13 @@ class JobQueue:
             self.fail(task.id, f"the payload does not open: {type(exc).__name__}: {exc}")
             return None
 
-    def complete(self, task_id: int, result: Any = None) -> None:
-        """Mark a running task done and keep *result*."""
+    def complete(self, task_id: int, result: Any = None, *, stopped: bool = False) -> None:
+        """Mark a running task done (cancelled when it *stopped* early) and keep *result*."""
         with self._guard, self._connect() as db:
             db.execute(
-                "UPDATE tasks SET state='done', finished_at=?, result=?, error=NULL WHERE"
+                "UPDATE tasks SET state=?, finished_at=?, result=?, error=NULL WHERE"
                 " id=? AND state='running'",
-                (self._clock(), result_text(result), task_id),
+                ("cancelled" if stopped else "done", self._clock(), result_text(result), task_id),
             )
 
     def fail(
@@ -234,7 +209,8 @@ class JobQueue:
         """Record a failed attempt: requeue with exponential backoff, or fail for good.
 
         A task goes back to ``queued`` while it has attempts left and the failure is not
-        *permanent*; the wait doubles with every attempt, capped at one hour.
+        *permanent*; the wait doubles with every attempt, capped at one hour. One that was
+        asked to stop ends as ``cancelled`` instead.
         """
         now = float(self._clock())
         with self._guard, self._connect() as db:
@@ -242,10 +218,13 @@ class JobQueue:
             try:
                 current = self._one(db, task_id)
                 if current.state == "running":  # a late report never revives a settled task
-                    retry = not permanent and current.attempts < current.max_attempts
+                    retry = (
+                        not (permanent or current.stopping)
+                        and current.attempts < current.max_attempts
+                    )
                     wait = min(MAX_BACKOFF, backoff * 2 ** min(32, max(0, current.attempts - 1)))
                     db.execute(
-                        _REQUEUE if retry else _FAILED,
+                        REQUEUE if retry else STOPPED if current.stopping else FAILED,
                         (now + wait if retry else now, error_text(error), task_id),
                     )
                 db.execute("COMMIT")
@@ -271,37 +250,39 @@ class JobQueue:
             for row in rows:
                 if _owner_alive(str(row["owner"] or ""), row["started_at"]):
                     continue
-                if int(row["attempts"]) < int(row["max_attempts"]):
-                    db.execute(
-                        "UPDATE tasks SET state='queued', error='interrupted by a restart'"
-                        " WHERE id=? AND state='running'",
-                        (row["id"],),
-                    )
-                else:
-                    db.execute(
-                        "UPDATE tasks SET state='failed', finished_at=?,"
-                        " error='interrupted by a restart on its last attempt'"
-                        " WHERE id=? AND state='running'",
-                        (float(self._clock()), row["id"]),
-                    )
+                state, error = "queued", "interrupted by a restart"
+                if row["cancel_requested"]:
+                    state = "cancelled"
+                elif int(row["attempts"]) >= int(row["max_attempts"]):
+                    state, error = "failed", f"{error} on its last attempt"
+                ended = None if state == "queued" else float(self._clock())
+                db.execute(INTERRUPTED, (state, ended, error, row["id"]))
                 recovered += 1
         return recovered
 
-    def cancel(self, task_id: int) -> bool:
-        """Cancel a queued task; a running one cannot be recalled, so False."""
+    def cancel(self, task_id: int) -> str:
+        """Cancel a queued task ("cancelled"), ask a running one to stop ("stopping"), or "".
+
+        A running task ends early only when its handler looks at ``task.cancel_requested()``.
+        """
         with self._guard, self._connect() as db:
-            cursor = db.execute(
+            waiting = db.execute(
                 "UPDATE tasks SET state='cancelled', finished_at=? WHERE id=? AND state='queued'",
                 (float(self._clock()), task_id),
             )
-            return cursor.rowcount > 0
+            if waiting.rowcount > 0:
+                return "cancelled"
+            running = db.execute(
+                "UPDATE tasks SET cancel_requested=1 WHERE id=? AND state='running'", (task_id,)
+            )
+            return "stopping" if running.rowcount > 0 else ""
 
     def retry(self, task_id: int) -> bool:
         """Queue a failed or cancelled task again with a fresh attempt count."""
         with self._guard, self._connect() as db:
             cursor = db.execute(
                 "UPDATE tasks SET state='queued', attempts=0, run_after=?, error=NULL,"
-                " finished_at=NULL WHERE id=? AND state IN ('failed', 'cancelled')",
+                " finished_at=NULL, cancel_requested=0 WHERE id=? AND state IN ('failed', 'cancelled')",
                 (float(self._clock()), task_id),
             )
             return cursor.rowcount > 0
@@ -382,15 +363,23 @@ class JobQueue:
         handler = self._handlers.get(task.kind)
         if handler is None:  # pragma: no cover - claim() only takes registered kinds
             return lambda: self.fail(task.id, f"no handler for {task.kind!r}", permanent=True)
+        seen: list[bool] = []  # the handler looked, and was told to stop
+
+        def asked() -> bool:
+            with contextlib.suppress(OSError, sqlite3.Error):  # not readable now: ask again
+                now = None if seen else self.get(task.id)
+                seen.extend([True] if now is not None and now.stopping else [])
+            return bool(seen)
+
         try:
-            result = handler(task)
+            result = handler(replace(task, ask=asked))
         except part_failures() as exc:  # sys.exit() in a handler ends the task, no more
             error, permanent = f"{type(exc).__name__}: {exc}", isinstance(exc, PermanentJobError)
             return lambda: self.fail(task.id, error, permanent=permanent, backoff=backoff)
-        return lambda: self._done(task.id, result)
+        return lambda: self._done(task.id, result, stopped=bool(seen))
 
-    def _done(self, task_id: int, result: Any) -> QueueTask:
-        self.complete(task_id, result)
+    def _done(self, task_id: int, result: Any, *, stopped: bool) -> QueueTask:
+        self.complete(task_id, result, stopped=stopped)
         if (settled := self.get(task_id)) is None:
             raise RuntimeError(f"queue task {task_id} vanished after complete() wrote it")
         return settled

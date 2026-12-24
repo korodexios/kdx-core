@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 
-import { answersFor, argsFrom, doneWords, filledFrom, filtered, itemInAddress, keyOf, stateOf, textOf, writeItem } from "./reader";
+import { answersFor, argsFrom, doneWords, filledFrom, filtered, itemInAddress, keyOf, reasonIn, stateOf, textOf, writeItem } from "./reader";
 import type { PanelSpec, ReaderAction } from "./types";
 
 const action = (id: string, more: Partial<ReaderAction> = {}): ReaderAction => ({
@@ -38,9 +38,9 @@ test("one answer is the main one, a dangerous one stands apart, `when` leaves so
 });
 
 test("the text comes as a word or with its kind and a warning", () => {
-  expect(textOf(panel, "# Hi")).toEqual({ text: "# Hi", kind: "markdown", warning: "", title: "" });
-  expect(textOf(panel, { text: "Hi", kind: "text", warning: "Old.", title: "" })).toEqual({ text: "Hi", kind: "text", warning: "Old.", title: "" });
-  expect(textOf(panel, { text: null, kind: "html" })).toEqual({ text: "", kind: "text", warning: "", title: "" });
+  expect(textOf(panel, "# Hi")).toEqual({ text: "# Hi", kind: "markdown", warning: "", title: "", links: null });
+  expect(textOf(panel, { text: "Hi", kind: "text", warning: "Old.", title: "" })).toEqual({ text: "Hi", kind: "text", warning: "Old.", title: "", links: null });
+  expect(textOf(panel, { text: null, kind: "html" })).toEqual({ text: "", kind: "text", warning: "", title: "", links: null });
 });
 
 test("the open item is part of the address", () => {
@@ -59,4 +59,9 @@ test("an answer says the sentence of its result, and names a result without one"
   expect(doneWords(byResult, "NO_WORK", "Done")).toBe("Done (NO_WORK)");
   expect(doneWords(action("yes", { done: "Saved." }), "WAITS", "Done")).toBe("Saved.");
   expect(doneWords(action("yes"), undefined, "Done")).toBe("Done");
+});
+
+test("a refusal says its reason, not the details below it", () => {
+  expect(reasonIn("checking\n[!] the note changed\n  id 7\n  hash ab\n  at 10:00\n")).toBe("the note changed");
+  expect(reasonIn("one\ntwo\nthree\nfour")).toBe("two three four");
 });

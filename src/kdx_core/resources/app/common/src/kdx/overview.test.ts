@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { declaredAreas } from "./frame";
 import type { Area } from "./frame";
-import { amount, barWidth, needsYou, partWidth } from "./overview";
+import { amount, barText, barWidth, needsYou, partWidth } from "./overview";
 import type { OverviewBar } from "./overview";
 import type { ModuleSpec, PanelSpec, Status } from "./types";
 
@@ -40,4 +40,16 @@ test("Home opens with the panel the project named", () => {
   expect(home("desk/overview").map((item) => item.id)).toEqual(["overview", "summary"]);
   expect(home("desk/gone")).toHaveLength(1);
   expect(home()).toHaveLength(1);
+});
+
+test("a bar its parts fill says its size once", () => {
+  expect(barText(bar(628, "number", 628), same)).toBe("628");
+  expect(barText(bar(628, "number", 14), same)).toBe("14 of 628");
+});
+
+test("Home never offers two screens of one name", () => {
+  const panel = { id: "main", type: "overview", title: "Overview" } as unknown as PanelSpec;
+  const modules = [{ module: "desk", title: "Desk", panels: [panel] }] as unknown as ModuleSpec[];
+  const home = declaredAreas(modules, same, "desk/main").find((area) => area.id === "home");
+  expect(home?.panels.map((item) => item.title)).toEqual(["Overview", "Summary"]);
 });

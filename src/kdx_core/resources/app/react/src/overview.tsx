@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { STATE_WORDS, amount, barWidth, cardValue, formatted, needsYou, partWidth, unreadCard, urgent, used } from "./kdx";
+import { STATE_WORDS, amount, barText, barWidth, cardValue, formatted, needsYou, partWidth, unreadCard, urgent } from "./kdx";
 import type { Area, CardValue, OverviewData, Status } from "./kdx";
 import { useT } from "./state";
 
@@ -15,7 +15,7 @@ export function Overview({ data }: { data: OverviewData }) {
           <h2>
             {bar.label}{" "}
             <small className="muted">
-              {t("{used} of {total}").replace("{used}", amount(used(bar), bar.kind)).replace("{total}", amount(bar.total, bar.kind))}
+              {barText(bar, t)}
             </small>
           </h2>
           <div className="ov-track" aria-hidden="true" style={{ width: `${barWidth(bar, data.bars)}%` }}>

@@ -29,7 +29,7 @@ def list_tasks(request: CliRequest) -> int:
         return int(ExitCode.SUCCESS)
     print_table(
         [
-            [str(t.id), t.kind, t.state, f"{t.attempts}/{t.max_attempts}", t.error or "-"]
+            [str(t.id), t.kind, t.phase, f"{t.attempts}/{t.max_attempts}", t.error or "-"]
             for t in tasks
         ],
         headers=("id", "kind", "state", "attempts", "error"),
@@ -83,9 +83,13 @@ def _report(request: CliRequest, done: bool, message: str) -> int:
 
 def cancel_task(request: CliRequest) -> int:
     task_id = int(request.option("task_id"))
-    if _queue(request).cancel(task_id):
+    done = _queue(request).cancel(task_id)
+    if done == "stopping":
+        told = tr("task {id} is running; it was asked to stop", id=task_id)
+        return _report(request, True, told)
+    if done:
         return _report(request, True, tr("task {id} cancelled", id=task_id))
-    return _report(request, False, tr("task {id} is not queued", id=task_id))
+    return _report(request, False, tr("task {id} is neither queued nor running", id=task_id))
 
 
 def retry_task(request: CliRequest) -> int:

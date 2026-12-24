@@ -7,13 +7,16 @@ import { dig } from "./api";
 import { routeOf } from "./frame";
 import type { PanelSpec, ReaderAction, Scalar, State } from "./types";
 
+/** An address in a text -> "area/panel/item" of this app (`links` of document()). */
+export type Links = Record<string, string> | null;
+
 export type Row = Record<string, unknown>;
 
 const STATES: readonly State[] = ["error", "waiting", "warning", "running", "ok", "done"];
 
-/** The whole text as DOM nodes, without a first heading that repeats *title*: never HTML, nothing loaded from outside, only http(s) links. */
-export const drawMarkdown = (text: string, title = ""): DocumentFragment =>
-  (globalThis as unknown as { kdxMarkdown: { draw(text: string, title: string): DocumentFragment } }).kdxMarkdown.draw(text, title);
+/** The whole text as DOM nodes, without a first heading that repeats *title*: never HTML, nothing loaded from outside, only http(s) links and those *links* names. */
+export const drawMarkdown = (text: string, title = "", links: Links = null): DocumentFragment =>
+  (globalThis as unknown as { kdxMarkdown: { draw(text: string, title: string, links: Links): DocumentFragment } }).kdxMarkdown.draw(text, title, links);
 
 const word = (value: unknown): string => (value === null || value === undefined ? "" : String(value));
 
@@ -67,11 +70,19 @@ export function doneWords(action: ReaderAction, outcome: string | undefined, fal
   return own || (outcome ? `${fallback} (${outcome})` : fallback);
 }
 
+/** Why a command was refused: the lines it marked "[!]", else its last words. */
+export function reasonIn(output: string): string {
+  const lines = output.split("\n").map((line) => line.trim()).filter(Boolean);
+  const marked = lines.filter((line) => line.startsWith("[!]")).map((line) => line.slice(3).trim());
+  return (marked.length ? marked.slice(0, 2) : lines.slice(-3)).join(" ").slice(0, 400);
+}
+
 export interface ReaderText {
   text: string;
   kind: "markdown" | "text";
   warning: string;
   title: string; // of an item opened by its address
+  links: Links;
 }
 
 /** The answer of the detail route: the text itself, or { text, kind, warning }. */
@@ -79,7 +90,7 @@ export function textOf(panel: PanelSpec, payload: unknown): ReaderText {
   const found = dig(payload, panel.detail?.path ?? "");
   const answer = (found !== null && typeof found === "object" ? found : { text: found }) as Partial<ReaderText>;
   const kind = answer.kind ?? panel.detail?.kind;
-  return { text: word(answer.text), kind: kind === "markdown" ? kind : "text", warning: word(answer.warning), title: word(answer.title) };
+  return { text: word(answer.text), kind: kind === "markdown" ? kind : "text", warning: word(answer.warning), title: word(answer.title), links: answer.links ?? null };
 }
 
 // ---- the address of an item: #/<area>/<panel>/<item> ------------------------------------------

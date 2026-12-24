@@ -2,7 +2,8 @@
 //
 // Safe for a text nobody has checked: the text only ever becomes text nodes, never HTML; a picture
 // is a link with its name, so nothing is loaded from outside; a link is followed only when it is
-// http(s), in a new tab without a referrer. Time grows with the length of the text and nothing
+// http(s), in a new tab without a referrer, or when the module named it (*links*: an address in the
+// text -> "area/panel/item" of this console), in the same tab. Time grows with the length of the text and nothing
 // else: every search for a closing mark is remembered (seeker), and nesting ends at DEPTH.
 //
 // Draws headings, paragraphs, lists (nested, with check boxes), quotes, code, tables, rules, bold,
@@ -38,7 +39,25 @@
   const PUNCTUATION = /[!-/:-@[-`{-~]/;
   const STYLES = [["**", "strong"], ["__", "strong"], ["~~", "del"], ["*", "em"], ["_", "em"]];
 
+  let named = {}; // *links* of the text being drawn
+
+  // the route of an address the module named: "seal.md" or "seal.md#part" -> "#/desk/library/7"
+  function screenOf(address) {
+    const known = [address, address.split("#", 1)[0]].find((name) => name && Object.hasOwn(named, name));
+    if (known === undefined) return "";
+    const [area, panel, ...item] = String(named[known]).split("/");
+    return `#/${[area, panel, ...(item.length ? [item.join("/")] : [])].map(encodeURIComponent).join("/")}`;
+  }
+
   function link(parent, href, label, depth) {
+    const route = screenOf(href);
+    if (route) {
+      const own = make("a");
+      own.href = route;
+      inline(own, label || href, depth + 1, true);
+      parent.append(own);
+      return true;
+    }
     let url = null;
     try { url = new URL(href); } catch (error) { /* not an address */ }
     if (!url || !/^https?:$/.test(url.protocol)) return false;
@@ -51,6 +70,14 @@
     if (!node.textContent.trim()) node.textContent = href;
     parent.append(node);
     return true;
+  }
+
+  // text[at] is "[[": [[Name]] or [[Name|label]], read only when *links* holds the name
+  function wiki(parent, text, at, seek, depth) {
+    const end = seek("]]", at + 2);
+    if (end < 0 || end - at > 400) return 0;
+    const [name, label] = text.slice(at + 2, end).split("|", 2).map((part) => part.trim());
+    return name && screenOf(name) && link(parent, name, label || name, depth) ? end + 2 : 0;
   }
 
   // text[at] is "[": [label](address "title"); returns where it ends, 0 when it is no link
@@ -128,7 +155,7 @@
       if (ch === "`" || ch === "*" || ch === "_" || ch === "~" || ch === "[" || ch === "!" || ch === "h" || ch === "<") {
         const piece = document.createDocumentFragment();
         if (ch === "`") next = coded(piece, text, at, seek);
-        else if (ch === "[") next = linked ? 0 : bracket(piece, text, at, seek, depth);
+        else if (ch === "[") next = linked ? 0 : (text[at + 1] === "[" && wiki(piece, text, at, seek, depth)) || bracket(piece, text, at, seek, depth);
         else if (ch === "!") next = !linked && text[at + 1] === "[" ? bracket(piece, text, at + 1, seek, depth) : 0;
         else if (ch === "h" || ch === "<") {
           const from = ch === "<" ? at + 1 : at;
@@ -307,7 +334,8 @@
   }
 
   // *title* stands above the text already: a first heading that repeats it is left out
-  function draw(text, title = "") {
+  function draw(text, title = "", links = null) {
+    named = links || {};
     const whole = String(text === null || text === undefined ? "" : text).replace(/\r\n?/g, "\n").replace(/\t/g, "    ");
     const made = document.createDocumentFragment();
     blocks(made, whole.slice(0, LONGEST).split("\n"), 1);

@@ -77,3 +77,28 @@ test.each(
   expect(drawMarkdown(fill(piece)).childNodes.length).toBeGreaterThanOrEqual(0);
   expect(performance.now() - at).toBeLessThan(4000);
 });
+
+const linked = (text: string, links: Record<string, string>) => {
+  const box = document.createElement("div");
+  box.append(drawMarkdown(text, "", links));
+  return box;
+};
+
+test("an address the module named leads to that item, in the same tab", () => {
+  const links = { "seal.md": "desk/library/a b/1", Seal: "desk/library" };
+  const box = linked("[the **seal**](seal.md) [part](seal.md#size) [[Seal]] [[Seal|this one]]", links);
+  const found = [...box.querySelectorAll("a")];
+  expect(found.map((node) => [node.getAttribute("href"), node.textContent])).toEqual([
+    ["#/desk/library/a%20b%2F1", "the seal"], ["#/desk/library/a%20b%2F1", "part"],
+    ["#/desk/library", "Seal"], ["#/desk/library", "this one"],
+  ]);
+  expect(found.every((node) => !node.target)).toBe(true);
+});
+
+test("an address nobody named stays words, also one that every object has", () => {
+  const box = linked("[pump](pump.md) [odd](constructor) [[Pump]] [[Pump|here]]", { "seal.md": "desk/library" });
+  expect(box.querySelector("a")).toBeNull();
+  expect(box.textContent).toBe("pump odd [[Pump]] [[Pump|here]]");
+  drawMarkdown("[seal](seal.md)", "", { "seal.md": "desk/library" });
+  expect(linked("[seal](seal.md)", {}).querySelector("a")).toBeNull(); // the table of one text is not kept
+});

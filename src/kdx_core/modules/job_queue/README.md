@@ -25,7 +25,7 @@ task was submitted by `kdx queue submit` or over the control plane.
 | --- | --- | --- |
 | `/api/v1/queue` | GET | list (`?state=queued&limit=50`), or one task (`?id=7`) |
 | `/api/v1/queue` | POST | submit `{"kind", "payload", "max_attempts", "delay"}` |
-| `/api/v1/queue/cancel` | POST | cancel a queued task `{"id": 7}` |
+| `/api/v1/queue/cancel` | POST | cancel a queued task, ask a running one to stop `{"id": 7}` |
 | `/api/v1/queue/retry` | POST | queue a failed or cancelled task again `{"id": 7}` |
 
 ## CLI

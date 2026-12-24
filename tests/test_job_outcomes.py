@@ -15,11 +15,17 @@ HELD, NOTHING = 31, 10
 
 def review(code: int) -> CliCommand:
     child = CliCommand(
-        name="approve", help="Approve.", module_name="desk", handler=lambda _r: code,
+        name="approve",
+        help="Approve.",
+        module_name="desk",
+        handler=lambda _r: code,
         outcome_codes={HELD: "WAITS"},
     )
     return CliCommand(
-        name="review", help="Review.", module_name="desk", subcommands=(child,),
+        name="review",
+        help="Review.",
+        module_name="desk",
+        subcommands=(child,),
         outcome_codes={NOTHING: "NO_WORK"},
     )
 

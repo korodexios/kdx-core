@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { STATE_WORDS, amount, barWidth, formatted, partWidth, used } from "../kdx";
+import { STATE_WORDS, amount, barText, barWidth, formatted, partWidth } from "../kdx";
 import type { OverviewData, PanelSpec } from "../kdx";
 import { useSource } from "../source";
 import { t } from "../state";
@@ -20,7 +20,7 @@ const view = computed(() => data.value as OverviewData | undefined);
     <section v-for="bar in view.bars" :key="bar.label" class="ov-bar">
       <h2>
         {{ bar.label }}
-        <small class="muted">{{ t("{used} of {total}").replace("{used}", amount(used(bar), bar.kind)).replace("{total}", amount(bar.total, bar.kind)) }}</small>
+        <small class="muted">{{ barText(bar, t) }}</small>
       </h2>
       <div class="ov-track" aria-hidden="true" :style="{ width: `${barWidth(bar, view.bars)}%` }">
         <i v-for="part in bar.parts" :key="part.label" :class="part.state && `state-${part.state}`" :title="part.label" :style="{ width: `${partWidth(part, bar)}%` }"></i>

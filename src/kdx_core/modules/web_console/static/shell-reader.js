@@ -156,13 +156,13 @@
   async function readText(reader, row) {
     const found = dig(await api(K.fillRow(reader.panel.detail.source, row, true)), reader.panel.detail.path);
     const answer = found !== null && typeof found === "object" ? found : { text: found };
-    return { text: word(answer.text), kind: answer.kind || reader.panel.detail.kind, warning: word(answer.warning), title: word(answer.title) };
+    return { text: word(answer.text), kind: answer.kind || reader.panel.detail.kind, warning: word(answer.warning), title: word(answer.title), links: answer.links || null };
   }
 
   function textNodes(answer, title) {
     const body = el("div", { class: answer.kind === "markdown" ? "md" : "md md-plain" });
     if (!answer.text.trim()) body.append(el("p", { class: "muted", text: "Nothing to show." }));
-    else body.append(answer.kind === "markdown" ? window.kdxMarkdown.draw(answer.text, title) : answer.text);
+    else body.append(answer.kind === "markdown" ? window.kdxMarkdown.draw(answer.text, title, answer.links) : answer.text);
     return [answer.warning ? el("p", { class: "reader-warning" }, [el("b", { plain: `${t("Warning")}. ` }), el("span", { plain: answer.warning })]) : null, body].filter(Boolean);
   }
 
@@ -276,7 +276,11 @@
   const argsOf = (action, row) => Object.fromEntries(Object.entries(action.args || {}).map(([name, value]) => [name, typeof value === "string" ? K.fillRow(value, row, false) : value]));
 
   // the command's own last words: a refusal says why
-  const reasonIn = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean).slice(-3).join(" ").slice(0, 400);
+  function reasonIn(text) {
+    const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
+    const marked = lines.filter((line) => line.startsWith("[!]")).map((line) => line.slice(3).trim());
+    return (marked.length ? marked.slice(0, 2) : lines.slice(-3)).join(" ").slice(0, 400);
+  }
 
   // `done` is one sentence, or one for each result by its name; a result without a sentence is named
   function doneWords(action, outcome) {

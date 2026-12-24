@@ -44,6 +44,13 @@ def test_a_fresh_guide_is_current_also_one_core_version_later(shop: Path, capsys
     assert code == 0 and states(out)[GUIDE] == "current"
 
 
+def test_the_guide_names_the_version_of_the_core_in_its_table_only() -> None:
+    """A link with the version would stay behind when the core moves on (proposal 053)."""
+    lines = [line for line in shipped().split("\n") if __version__ in line]
+    assert len(lines) == 1 and lines[0].startswith("| Chassis |")
+    assert "`kdx guide`" in shipped()
+
+
 def test_a_guide_that_differs_is_named_and_does_not_fail_the_check(shop: Path, capsys) -> None:
     path = shop / GUIDE
     old = path.read_text(encoding="utf-8").replace("KdxError", "KorodexiosError")

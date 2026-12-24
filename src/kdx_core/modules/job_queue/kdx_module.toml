@@ -55,7 +55,7 @@ path = "tasks"
 columns = [
   "id",
   "kind",
-  { key = "state", kind = "chip", states = { queued = "waiting", running = "running", done = "done", failed = "error", cancelled = "done" } },
+  { key = "phase", label = "state", kind = "chip", states = { queued = "waiting", running = "running", stopping = "warning", done = "done", failed = "error", cancelled = "done" } },
   "attempts",
   { key = "created_at", label = "created", kind = "time" },
   "error",

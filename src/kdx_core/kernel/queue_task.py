@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any, Final
 
 MAX_TEXT: Final[int] = 4000
@@ -34,6 +35,22 @@ class QueueTask:
     user: str
     owner: str = ""
     """'host:pid' of the process that claimed the task last; empty until claimed."""
+    stopping: bool = False
+    """Somebody asked this task to stop while it ran, as of when it was read."""
+    ask: Callable[[], bool] | None = field(default=None, repr=False, compare=False)
+
+    def cancel_requested(self) -> bool:
+        """Return True once somebody asked this task to stop; for its handler, between steps.
+
+        It reads the queue file, so ask between two pieces of work, not in a tight loop. A
+        handler that returns after a True ends the task as ``cancelled``, with its result.
+        """
+        return self.stopping if self.ask is None else self.ask()
+
+    @property
+    def phase(self) -> str:
+        """The state as a person reads it: ``stopping`` for a running task asked to stop."""
+        return "stopping" if self.stopping and self.state == "running" else self.state
 
     def as_dict(self) -> dict[str, Any]:
         """Return the task as JSON."""
@@ -42,6 +59,8 @@ class QueueTask:
             "kind": self.kind,
             "payload": self.payload,
             "state": self.state,
+            "phase": self.phase,
+            "cancel_requested": self.stopping,
             "attempts": self.attempts,
             "max_attempts": self.max_attempts,
             "run_after": round(self.run_after, 3),
@@ -80,6 +99,7 @@ def task_of(row: sqlite3.Row) -> QueueTask:
         error=row["error"],
         user=str(row["user"] or ""),
         owner=str(row["owner"] or ""),
+        stopping="cancel_requested" in row.keys() and bool(row["cancel_requested"]),  # noqa: SIM118
     )
 
 
