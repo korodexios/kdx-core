@@ -45,7 +45,7 @@ dials:
 core:
   ipc:
     host: 0.0.0.0
-    allowed_hosts: [kdx-box.lan]   # IP addresses always work; a DNS name must be listed
+    allowed_hosts: [kdx-box.lan]   # list every name and IP address clients dial
     tls: true                      # 'kdx tls init'; then use https:// in n8n
 ```
 
@@ -120,7 +120,7 @@ genuine delivery passed, and the same delivery sent again, a forged signature an
 | --- | --- | --- |
 | `401` | no token, or a wrong one | check the Header Auth credential: `Authorization` / `Bearer <token>` |
 | `403 ... needs the operator role` | the token's role is too low | `kdx users role n8n-ops operator`, or use the right token |
-| `403 Host ... is not in core.ipc.allowed_hosts` | n8n dials a name the daemon does not know | add that name to `core.ipc.allowed_hosts`, then `kdx reload` |
+| `403 Host ... is not in core.ipc.allowed_hosts` | n8n dials a name the daemon does not know | `kdx ui domain NAME` on the server |
 | connection refused | the daemon listens on 127.0.0.1 only | `core.ipc.host: 0.0.0.0` (with `allowed_hosts` and TLS) |
 | n8n: `webhook "POST kdx-events" is not registered` | the workflow is not active | activate it; use the production URL |
 | n8n: `Cannot find module 'crypto'` | the Code node may not load `crypto` | start n8n with `NODE_FUNCTION_ALLOW_BUILTIN=crypto` |

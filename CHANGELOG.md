@@ -5,6 +5,66 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-25
+
+What a person sees after a click says what happened: words for each result, links between items, a task that stops
+when asked, settings with names, and one command for a domain.
+
+### Added
+
+- A command's declared `outcome_codes` end its job as `done`, with the name of the result in `outcome`. The `done` of
+  a `reader` action may be a table with words for each of them (`done = { SUCCESS = "Sealed.", WAITS = "It waits for
+  a second person." }`). `run()` of `client.js` returns `outcome` too.
+- Links between items: `document(text, links={"seal.md": "area/panel/item"})` of `kdx_core.kernel.ui_reader` makes a
+  link in a text open that item in the console; `[[Name]]` and `[[Name|label]]` work the same way.
+- `kdx queue cancel` asks a running task to stop. The handler asks `task.cancel_requested()` between two
+  pieces of work and returns; the list says "stopping" meanwhile. A handler that never asks runs to its end.
+- `kdx ui domain NAME [--proxy ADDRESS] [--http]` lets people reach the daemon by a name. It adds to
+  `core.ipc.allowed_hosts` and `core.ipc.trusted_proxies`, sets `core.ui.public_url`, and drops nothing already listed.
+- A browser that opens the daemon by a name it does not know gets a page in the reader's language with that command.
+  Programs still get JSON.
+- `core.ipc.allowed_hosts`, `core.ipc.trusted_proxies` and `core.ui.public_url` apply without a restart, and
+  `kdx config set` says so.
+- `ConfigField(label=...)`: the name of a setting, shown instead of its key. Labels and descriptions of settings are
+  translated; `kdx locale extract` collects them, and the core's own are in all six languages.
+- `config_schema()` may declare settings from the rows a module stores: it is asked again whenever settings are listed
+  or edited. `scope.save_settings({...})` lets a module change its own settings with the checks, sealing, audit and
+  reload of `kdx config set`.
+- `file(path)` in `client.js`: a picture or a PDF behind the sign-in, as `{ blob, name }`.
+- `kinds` in a table's `detail` take `time` and `code`.
+- The `react` and `vue` templates show the words of the project's modules in the reader's language, and the app's own
+  from `src/locales/<language>/app.json`, on the sign-in page too.
+- `kdx doctor` says when automatic backups are set but no scheduler runs here to make them.
+
+### Fixed
+
+- "Details" of a table row scroll into view; under a long table nothing seemed to happen.
+- A second screen on Home is called "Summary" when the project's own is already called "Overview".
+- A refused action of a `reader` shows the reason, not the first line of the output.
+- `kdx locale extract` collects the `ask` and `done` words of `reader` actions.
+- Backup folders written as relative paths start at the project, wherever the command runs. The first automatic backup
+  counts from the newest copy, so a daemon that restarts often still makes one.
+- The guide a new project gets no longer links to one version of the documentation; `kdx guide` prints the installed
+  one.
+- The console names its icon, so a browser no longer asks for a missing `/favicon.ico`.
+- The documentation says that a list in `core.ipc.allowed_hosts` must name the IP addresses people use as well. It
+  said that addresses always work.
+
+### For existing projects
+
+- Raise the cap: `kdx-core>=0.23.0,<0.24`.
+- `JobQueue.cancel()` returns `"cancelled"`, `"stopping"` or `""` instead of True or False. `if queue.cancel(id)` works
+  as before; a comparison with `True` does not.
+- A job that ended with a declared outcome code is `done` now, not `failed`. A program that looked for `failed` reads
+  `outcome`.
+- The backup settings `source` and `dest`, when relative, are read against the project folder. If your daemon
+  started somewhere else on purpose, write the full path.
+- The error of a refused `Host` names `kdx ui domain`; a script that searched it for `kdx config set` needs the new
+  text.
+- `from kdx_core.said import said` is the import of the function; `from kdx_core import said` gives the module.
+- An app made with `--ui react` or `--ui vue` keeps its own copy of the template. For the words of the modules take
+  `web/src/kdx/` and `web/src/state.*` from a fresh `kdx init`, and call `learn(manifest)` where the app loads it.
+
 ## [0.22.0] - 2026-12-23
 
 Screens a project only declares: Home that says what needs a person, an overview, a reader, pages in a structure,

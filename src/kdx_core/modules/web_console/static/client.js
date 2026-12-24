@@ -1,10 +1,11 @@
 // What a page of the project needs from the daemon, without a build:
 //
 //     <script type="module">
-//       import { connect, api, run, markdown } from "/api/v1/ui/client.js";
+//       import { connect, api, file, run, markdown } from "/api/v1/ui/client.js";
 //       const me = await connect();               // {name, role}, or null: nobody is signed in
 //       const { items } = await api("/api/v1/desk/notes");
 //       const said = await run("desk decide", ["n1", "yes"]);   // {ok, output}
+//       const { blob, name } = await file("/api/v1/desk/report");   // a picture, a PDF to save
 //       document.querySelector("main").replaceChildren(markdown("# Hello"));
 //     </script>
 //
@@ -43,8 +44,29 @@ async function request(path, { method = "GET", body, signal } = {}) {
 export async function api(path, init) {
   const answer = await request(path, init);
   const payload = await answer.json().catch(() => ({}));
-  if (!answer.ok) throw new ApiError(answer.status, payload.error || `HTTP ${answer.status}`, Number(answer.headers.get("Retry-After")) || 0);
+  if (!answer.ok) throw refusal(answer, payload);
   return payload;
+}
+
+const refusal = (answer, payload) =>
+  new ApiError(answer.status, payload.error || `HTTP ${answer.status}`, Number(answer.headers.get("Retry-After")) || 0);
+
+// filename*=UTF-8''p%C3%A1n.pdf wins over filename="pan.pdf"; without either the path names the file
+function fileName(said, path) {
+  const [, coded] = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(said) || [];
+  const [, quoted, bare] = /filename\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;]+))/i.exec(said) || [];
+  let name = quoted !== undefined ? quoted.replace(/\\(.)/g, "$1") : (bare || "").trim();
+  try {
+    name = decodeURIComponent(coded || "") || name || decodeURIComponent(path.split(/[?#]/)[0].split("/").pop());
+  } catch { /* a broken escape: keep what there is */ }
+  return name.split(/[\\/]/).pop() || "file";
+}
+
+/** A file of the daemon behind the sign-in: {blob, name}; throws an ApiError like api(). */
+export async function file(path) {
+  const answer = await request(path);
+  if (!answer.ok) throw refusal(answer, await answer.json().catch(() => ({})));
+  return { blob: await answer.blob(), name: fileName(answer.headers.get("Content-Disposition") || "", path) };
 }
 
 // the console that frames this page hands its session over; asked once, answered by it alone

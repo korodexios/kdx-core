@@ -157,6 +157,10 @@ msgstr "AI agenti"
 msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
 msgstr "Barva zvýraznění, například #5b3fd1 ('none': barva motivu)."
 
+#: modules/webhooks/module.py
+msgid "Accept POST /api/v1/webhooks/inbound from contributors."
+msgstr "Přijímat POST /api/v1/webhooks/inbound od přispěvatelů."
+
 #: cli/entry.py
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr "Přijmout výchozí hodnoty a nikdy se neptat (zjistí se i při běhu mimo terminál)."
@@ -164,6 +168,10 @@ msgstr "Přijmout výchozí hodnoty a nikdy se neptat (zjistí se i při běhu m
 #: modules/updates/module.py
 msgid "Actions"
 msgstr "Akce"
+
+#: kernel/refused_name.py
+msgid "Add --http when the address is not https. Then load this page again."
+msgstr "Pokud adresa nemá https, přidejte --http. Potom tuto stránku načtěte znovu."
 
 #: modules/web_console/kdx_module.toml
 msgid "Add a person"
@@ -237,9 +245,17 @@ msgstr "Ptát se před ničivými akcemi modulů."
 msgid "Ask for a console password (twice) and set it."
 msgstr "Zeptá se na heslo do konzole (dvakrát) a nastaví ho."
 
+#: modules/system_info/module.py
+msgid "Ask the platform for the CPU model string."
+msgstr "Ptát se platformy na název modelu procesoru."
+
 #: modules/updates/module.py
 msgid "Ask the source now."
 msgstr "Zeptat se zdroje hned."
+
+#: modules/webhooks/module.py
+msgid "Attempts per delivery before it counts as failed."
+msgstr "Počet pokusů, po kterých se doručení považuje za neúspěšné."
 
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
@@ -282,8 +298,8 @@ msgid "Cancel"
 msgstr "Zrušit"
 
 #: modules/job_queue/module.py
-msgid "Cancel a queued task (a running one cannot be recalled)."
-msgstr "Zruší úlohu ve frontě (běžící nelze odvolat)."
+msgid "Cancel a queued task, or ask a running one to stop."
+msgstr "Zruší úlohu ve frontě nebo požádá běžící, aby se zastavila."
 
 #: cli/entry.py
 msgid "Certificate to trust when calling a remote https control plane."
@@ -528,6 +544,10 @@ msgstr[2] "Smazat {count} položek ({size} bajtů)?"
 msgid "Destination directory for copies."
 msgstr "Cílový adresář pro kopie."
 
+#: modules/wiki/module.py
+msgid "Developer wiki, kept out of git."
+msgstr "Vývojářská wiki, která není v gitu."
+
 #: cli/commands.py
 msgid "Diagnostics"
 msgstr "Diagnostika"
@@ -700,6 +720,10 @@ msgstr "Soubor"
 msgid "Filesystem path to inspect."
 msgstr "Cesta v souborovém systému ke kontrole."
 
+#: modules/system_info/module.py
+msgid "Filesystem the disk section reports on."
+msgstr "Souborový systém, o kterém mluví část o disku."
+
 #: modules/wiki/module.py
 msgid "Find pages holding every word of the query."
 msgstr "Najde stránky, které obsahují všechna slova dotazu."
@@ -708,6 +732,14 @@ msgstr "Najde stránky, které obsahují všechna slova dotazu."
 msgid "Finish or roll back every transaction a crash left in flight."
 msgstr "Dokončí nebo vrátí zpět každou transakci, kterou pád nechal rozpracovanou."
 
+#: modules/job_queue/module.py
+msgid "Finished tasks older than this many days are purged (0: keep)."
+msgstr "Dokončené úlohy starší než tento počet dní se odstraní (0: ponechat)."
+
+#: modules/job_queue/module.py
+msgid "First retry delay in seconds; it doubles with every attempt."
+msgstr "Sekundy do prvního opakování; s každým pokusem se zdvojnásobí."
+
 #: modules/wiki/module.py
 msgid "Folder in the target [the project name]."
 msgstr "Složka v cíli [název projektu]."
@@ -715,6 +747,10 @@ msgstr "Složka v cíli [název projektu]."
 #: cli/entry.py
 msgid "Follow poll interval for 'kdx logs' [0.5]."
 msgstr "Interval čtení pro 'kdx logs' při sledování [0.5]."
+
+#: modules/backup_engine/module.py
+msgid "Follow symlinks while walking the source tree."
+msgstr "Při procházení zdrojového stromu sledovat symbolické odkazy."
 
 #: cli/jobs.py
 msgid "Follow the daemon's live events (Ctrl+C to stop)."
@@ -764,7 +800,11 @@ msgstr "Přidat existujícímu projektu úroveň GUI (soubory, které zapíše '
 msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
 msgstr "Dejte každému modulu ikonu, jednořádkovou nápovědu, karty na Domů ([[ui.cards]]) a u každého panelu řádek 'terminal'; 'kdx ui manifest' pojmenuje každou chybu i s opravou."
 
-#: modules/web_console/first_account.py
+#: modules/webhooks/module.py
+msgid "HMAC-SHA256 key that signs every delivery (empty: unsigned)."
+msgstr "Klíč HMAC-SHA256, kterým se podepisuje každé doručení (prázdný: bez podpisu)."
+
+#: modules/web_console/sign_in_cli.py
 msgid "HTTP {status}"
 msgstr "HTTP {status}"
 
@@ -783,6 +823,10 @@ msgstr "Nástroje modulu heartbeat."
 #: modules/web_console/personal_commands.py
 msgid "Height of the bottom panel in pixels."
 msgstr "Výška spodního panelu v pixelech."
+
+#: modules/mcp_server/module.py
+msgid "Highest role 'kdx mcp serve' acts with (admin opens danger)."
+msgstr "Nejvyšší role, se kterou jedná 'kdx mcp serve' (admin otevírá nebezpečné příkazy)."
 
 #: modules/mcp_server/module.py
 msgid "Highest role the agent acts with [modules.mcp.role, operator]."
@@ -820,6 +864,10 @@ msgstr "Kolik záznamů zobrazit [50]."
 msgid "How many to show."
 msgstr "Kolik zobrazit."
 
+#: modules/updates/module.py
+msgid "How often to ask, such as 1d or 12h; off: only on request."
+msgstr "Jak často se ptát, například 1d nebo 12h; off: jen na požádání."
+
 #: modules/mcp_server/kdx_module.toml
 msgid "How to connect"
 msgstr "Jak připojit"
@@ -831,6 +879,10 @@ msgstr "Jak poznáte, že to funguje? Pozorovatelné výsledky, oddělené „;�
 #: cli/proposal.py
 msgid "I have read the text: send it without asking."
 msgstr "Text jsem si přečetl: pošli ho bez ptaní."
+
+#: kernel/refused_name.py
+msgid "If {address} is your proxy (HAProxy, nginx, Caddy), run this instead:"
+msgstr "Pokud je {address} váš proxy server (HAProxy, nginx, Caddy), spusťte místo toho toto:"
 
 #: cli/jobs.py
 msgid "Include routine ticks, heartbeats, and scheduler runs."
@@ -888,6 +940,10 @@ msgstr "Udržuje soubory s pravidly všech AI agentů v souladu s AGENTS.md."
 msgid "Keep opened screens as tabs (on) or show one screen at a time (off)."
 msgstr "Ponechat otevřené obrazovky jako taby (on), nebo ukazovat jednu obrazovku najednou (off)."
 
+#: modules/backup_engine/module.py
+msgid "Keep stamped copies for this many days; 0 keeps every copy."
+msgstr "Kopie s časovou značkou uchovat tento počet dní; 0 uchová všechny."
+
 #: kernel/ui_tiers.py
 msgid "Keep the choice in docs/BRIEF.md so the next agent does not have to guess."
 msgstr "Volbu zapište do docs/BRIEF.md, aby další agent nemusel hádat."
@@ -895,6 +951,10 @@ msgstr "Volbu zapište do docs/BRIEF.md, aby další agent nemusel hádat."
 #: cli/docs_sync.py
 msgid "Keep the documents 'kdx init' seeded in step with the installed core."
 msgstr "Udržuje dokumenty, které 'kdx init' nasadil, v souladu s nainstalovaným jádrem."
+
+#: modules/web_console/module.py
+msgid "Kept for older configs: since 0.9.0 both values serve the one shell, which holds everything the classic console did."
+msgstr "Ponecháno pro starší konfigurace: od verze 0.9.0 obě hodnoty otevřou totéž rozhraní, které obsahuje vše z klasické konzole."
 
 #: cli/reset.py
 msgid "Kind"
@@ -908,6 +968,10 @@ msgstr "Jazyk"
 msgid "Language code, such as de or pt_BR."
 msgstr "Kód jazyka, například de nebo pt_BR."
 
+#: modules/wiki/module.py
+msgid "Language of a page without a suffix, and of new pages."
+msgstr "Jazyk stránky bez přípony a nových stránek."
+
 #: cli/entry.py
 msgid "Language of messages, such as sk or sk_SK, or auto [en]."
 msgstr "Jazyk zpráv, například sk nebo sk_SK, nebo auto [en]."
@@ -915,6 +979,10 @@ msgstr "Jazyk zpráv, například sk nebo sk_SK, nebo auto [en]."
 #: modules/wiki/module.py
 msgid "Language suffix, e.g. en, sk, de [modules.wiki.default_language]."
 msgstr "Jazyková přípona, např. en, sk, de [modules.wiki.default_language]."
+
+#: modules/wiki/module.py
+msgid "Languages every page should exist in (file suffixes)."
+msgstr "Jazyky, ve kterých má existovat každá stránka (přípony souborů)."
 
 #: modules/job_queue/kdx_module.toml
 msgid "Latest tasks"
@@ -927,6 +995,14 @@ msgstr "Dovolit druhému démonu sdílet tento kořen jádra."
 #: cli/users_grant.py
 msgid "Let a user read one thing of the console beside their role."
 msgstr "Dovolí uživateli číst jednu věc z konzole vedle jeho role."
+
+#: modules/realtime/module.py
+msgid "Let contributors publish 'inbound.*' events over the socket."
+msgstr "Umožnit přispěvatelům publikovat události 'inbound.*' přes socket."
+
+#: modules/web_console/domain_cli.py
+msgid "Let people reach the daemon by a name: sets the three keys a domain needs."
+msgstr "Umožní lidem otevřít daemon pod jménem: nastaví tři klíče, které doména potřebuje."
 
 #: cli/entry.py
 msgid "Let unauthenticated clients POST /api/v1/shutdown."
@@ -1048,6 +1124,10 @@ msgstr "Logovat jen varování a chyby."
 msgid "Logging"
 msgstr "Logování"
 
+#: modules/mcp_server/offered.py
+msgid "MCP tools no agent is offered, by the names 'kdx mcp tools' lists."
+msgstr "Nástroje MCP, které se nenabízejí žádnému agentovi; jména vypíše 'kdx mcp tools'."
+
 #: modules/web_console/personal_commands.py
 msgid "Main surface in one pane (off) or two panes side by side or stacked."
 msgstr "Hlavní plocha v jednom panelu (off) nebo ve dvou vedle sebe nebo pod sebou."
@@ -1112,6 +1192,10 @@ msgstr "Moduly"
 msgid "Most rows to print [100]."
 msgstr "Nejvíce řádků k výpisu [100]."
 
+#: modules/job_queue/module.py
+msgid "Most tasks this process runs at once (0 runs none)."
+msgstr "Nejvíce úloh, které tento proces zpracuje najednou (0: žádné)."
+
 #: cli/secrets.py
 msgid "Move clear-text secrets from kdx.local.yml into the vault."
 msgstr "Přesune otevřená tajemství z kdx.local.yml do trezoru."
@@ -1131,6 +1215,14 @@ msgstr "Přejděte na 'static' pro jednu malou vlastní stránku, nebo na 'react
 #: cli/first_account_prompt.py
 msgid "Name of the first administrator"
 msgstr "Jméno prvního admina"
+
+#: modules/backup_engine/module.py
+msgid "Names a backup may copy."
+msgstr "Názvy, které záloha smí kopírovat."
+
+#: modules/backup_engine/module.py
+msgid "Names a backup never copies."
+msgstr "Názvy, které záloha nikdy nekopíruje."
 
 #: modules/web_console/themes.py
 msgid "Need"
@@ -1251,6 +1343,10 @@ msgstr "Operační systém"
 #: modules/web_console/view_commands.py
 msgid "Order of that table: original, waiting_first or oldest_first."
 msgstr "Pořadí té tabulky: original, waiting_first nebo oldest_first."
+
+#: modules/webhooks/module.py
+msgid "Outbound targets: 'URL' or 'PATTERN URL' (pattern '*' = all)."
+msgstr "Odchozí cíle: 'URL' nebo 'VZOR URL' (vzor '*' = vše)."
 
 #: modules/webhooks/module.py
 msgid "Outbound webhooks for bus events (n8n, Zapier, Make, Slack, ...)."
@@ -1384,7 +1480,7 @@ msgstr "Vypíše aktivní jazyk a odkud se jeho volba vzala."
 msgid "Print the chassis and core API version."
 msgstr "Vypíše verzi šasi a core API."
 
-#: modules/web_console/first_account.py
+#: modules/web_console/sign_in_cli.py
 msgid "Print the code that lets another device make the first account."
 msgstr "Vypíše kód, kterým může jiné zařízení vytvořit první účet."
 
@@ -1448,9 +1544,17 @@ msgstr "Název návrhu"
 msgid "Publish an 'inbound.NAME' event on the daemon's bus."
 msgstr "Publikuje událost 'inbound.NAME' na sběrnici démona."
 
+#: modules/system_info/module.py
+msgid "Publish host CPU, load, memory and disk as kdx_host_* metrics."
+msgstr "Zveřejňovat procesor, zátěž, paměť a disk počítače jako metriky kdx_host_*."
+
 #: cli/commands.py
 msgid "Publish one tick and stop (CI and smoke tests)."
 msgstr "Publikuje jeden tik a skončí (CI a rychlé testy)."
+
+#: modules/wiki/module.py
+msgid "Published wiki, committed with the project."
+msgstr "Zveřejněná wiki, uložená v gitu s projektem."
 
 #: modules/job_queue/kdx_module.toml
 msgid "Purge finished tasks"
@@ -1520,6 +1624,10 @@ msgstr "Opravdu smazat."
 msgid "Record the check in log.md."
 msgstr "Zapíše kontrolu do log.md."
 
+#: modules/backup_engine/module.py
+msgid "Refuse a source larger than this, e.g. '2G'; empty means none."
+msgstr "Odmítnout zdroj větší než tato velikost, např. '2G'; prázdné znamená bez limitu."
+
 #: cli/limiter.py
 msgid "Refuse every call of a limiter for a while (after a 429 or 503)."
 msgstr "Na chvíli odmítne každé volání limiteru (po chybě 429 nebo 503)."
@@ -1585,6 +1693,10 @@ msgid "Report keys nothing reads; exit 3 when a key is a typo."
 msgstr "Ohlásí klíče, které nic nečte; je-li klíč překlep, skončí kódem 3."
 
 #: modules/backup_engine/module.py
+msgid "Report the plan without copying anything."
+msgstr "Jen vypsat plán, nic nekopírovat."
+
+#: modules/backup_engine/module.py
 msgid "Report the retention window, standing copies, and sweep record."
 msgstr "Ohlásí okno uchovávání, platné kopie a záznam o čištění."
 
@@ -1599,6 +1711,10 @@ msgstr "Ukázat, co tento stroj zvládne pro GUI: Node, Bun, prohlížeče, disp
 #: modules/backup_engine/module.py
 msgid "Report what would be copied without writing."
 msgstr "Ohlásí, co by se zkopírovalo, bez zápisu."
+
+#: modules/metrics/module.py
+msgid "Require a token on /metrics (Prometheus sends it as a bearer)."
+msgstr "Vyžadovat token na /metrics (Prometheus ho posílá jako bearer)."
 
 #: cli/entry.py
 msgid "Require the chassis-level instance lock (default)."
@@ -1696,6 +1812,10 @@ msgstr "Spustit tyto příkazy teď?"
 msgid "Run this backup now"
 msgstr "Spustit tuto zálohu teď"
 
+#: kernel/refused_name.py
+msgid "Run this on the server, in the folder of this project:"
+msgstr "Spusťte toto na serveru, ve složce tohoto projektu:"
+
 #: modules/mcp_server/module.py
 msgid "Run tools here even when a daemon is running."
 msgstr "Spouští nástroje zde, i když běží démon."
@@ -1707,6 +1827,10 @@ msgstr "Běh"
 #: modules/web_console/module.py
 msgid "Same as --shell (one shell since 0.9.0)."
 msgstr "Totéž co --shell (od 0.9.0 je jeden shell)."
+
+#: modules/system_info/module.py
+msgid "Sample the load average on a watched background thread."
+msgstr "Měřit průměrnou zátěž ve sledovaném vlákně na pozadí."
 
 #: modules/updates/module.py
 msgid "Say whether a newer version of this application exists."
@@ -1736,6 +1860,30 @@ msgstr "Znovu zapečetí tajemství pod novým názvem jeho nastavení."
 msgid "Second menu: hidden while it holds one item (auto), or always there."
 msgstr "Druhé menu: skryté, dokud má jednu položku (auto), nebo vždy viditelné (always)."
 
+#: modules/mcp_server/module.py
+msgid "Seconds a delegated tool call may take on the daemon."
+msgstr "Kolik sekund smí trvat volání nástroje, které vykonává daemon."
+
+#: modules/job_queue/module.py
+msgid "Seconds an idle worker waits before looking for work again."
+msgstr "Kolik sekund čeká nečinný pracovník, než znovu hledá práci."
+
+#: modules/backup_engine/module.py
+msgid "Seconds between automatic sweeps; 0 leaves copying to the operator."
+msgstr "Sekundy mezi automatickými zálohami; 0 nechává kopírování na vás."
+
+#: modules/metrics/module.py
+msgid "Seconds between core.metrics.snapshot events (0: never)."
+msgstr "Sekundy mezi událostmi core.metrics.snapshot (0: nikdy)."
+
+#: modules/backup_engine/module.py
+msgid "Seconds between independent retention sweeps; 0 ages copies only after a copy lands, and needs auto_prune_days above 0 to sweep at all."
+msgstr "Sekundy mezi samostatnými čištěními starých kopií; 0 čistí jen po nové kopii a k čištění je třeba auto_prune_days větší než 0."
+
+#: modules/webhooks/module.py
+msgid "Seconds one delivery attempt may take."
+msgstr "Kolik sekund smí trvat jeden pokus o doručení."
+
 #: cli/systemd_unit.py
 msgid "Seconds systemd waits for a clean stop [30]."
 msgstr "Sekundy, které systemd čeká na čisté zastavení [30]."
@@ -1759,6 +1907,10 @@ msgstr "Pošle i tehdy, když poznámka už uvádí issue."
 #: modules/webhooks/module.py
 msgid "Send one signed test event to every target and report the answer."
 msgstr "Pošle každému cíli jednu podepsanou testovací událost a vypíše odpověď."
+
+#: modules/mcp_server/module.py
+msgid "Serve MCP Streamable HTTP on /api/v1/mcp."
+msgstr "Poskytovat MCP Streamable HTTP na /api/v1/mcp."
 
 #: cli/entry.py
 msgid "Serve the control plane over https (certificate from 'kdx tls init')."
@@ -2056,6 +2208,10 @@ msgstr "GUI je klient řídicí vrstvy (/api/v1/*); nikdy nedrží logiku jádra
 msgid "The GUI tier to add."
 msgstr "Úroveň GUI, která se má přidat."
 
+#: modules/updates/module.py
+msgid "The application's own command that updates it, such as update."
+msgstr "Vlastní příkaz aplikace, který ji aktualizuje, například update."
+
 #: modules/backup_engine/restore.py
 msgid "The backup copy folder."
 msgstr "Složka kopie zálohy."
@@ -2076,9 +2232,17 @@ msgstr "Soubor identity (AGE-SECRET-KEY-1...)."
 msgid "The key belongs to this module (modules.NAME.KEY)."
 msgstr "Klíč patří tomuto modulu (modules.NAME.KEY)."
 
+#: modules/web_console/domain_cli.py
+msgid "The name has no https."
+msgstr "Adresa nemá https."
+
 #: cli/secrets_rename.py
 msgid "The name it is sealed under now."
 msgstr "Název, pod kterým je zapečetěno teď."
+
+#: modules/web_console/domain_cli.py
+msgid "The name people type, e.g. kdx.lan."
+msgstr "Jméno, které lidé zadávají, např. kdx.lan."
 
 #: cli/secrets_rename.py
 msgid "The new name of the setting."
@@ -2100,13 +2264,25 @@ msgstr "Předchozí verze opět běží."
 msgid "The project wiki (LLM-wiki layout): public and internal, per language."
 msgstr "Wiki projektu (rozložení LLM-wiki): veřejná a interní, po jazycích."
 
+#: modules/web_console/domain_cli.py
+msgid "The proxy in front of it."
+msgstr "Proxy server před ním."
+
 #: modules/backup_engine/restore.py
 msgid "The recovery phrase 'kdx backup key' showed; '-' asks for it, or reads it from a pipe, so it stays out of the process list."
 msgstr "Obnovovací fráze, kterou ukázal 'kdx backup key'; '-' se na ni zeptá nebo ji přečte z roury, takže se nedostane do seznamu procesů."
 
+#: modules/web_console/themes.py
+msgid "The same on a light system."
+msgstr "Totéž na světlém systému."
+
 #: kernel/ui_tier_data.py
 msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
 msgstr "Složku web/ statické úrovně servíruje založený modul web_app na /app/ na vlastním portu démona. Volejte /api/v1/* z této stránky; control plane jiné originy odmítá, takže samostatný dev server se k němu nedostane."
+
+#: kernel/refused_name.py
+msgid "The server does not know the name {host}, so it does not answer to it. This protects it from pages that only pretend to be this server."
+msgstr "Server nezná jméno {host}, proto na něj neodpovídá. Chrání se tak před stránkami, které se za tento server jen vydávají."
 
 #: modules/updates/module.py
 msgid "The source was not asked yet"
@@ -2119,6 +2295,10 @@ msgstr "Zdroj: článek, PDF, přepis, poznámky."
 #: modules/web_console/view_commands.py
 msgid "The table --highlight and --sort are about."
 msgstr "Tabulka, ke které se vztahují --highlight a --sort."
+
+#: modules/web_console/themes.py
+msgid "The theme of everyone who chose none, on a dark system and where the system does not say (a built-in one or a file of themes/)."
+msgstr "Téma pro každého, kdo si žádné nevybral, na tmavém systému a tam, kde systém nic neříká (vestavěné nebo soubor z themes/)."
 
 #: cli/users.py
 msgid "The token opens only this path and what is below it (repeatable) [everything]."
@@ -2140,6 +2320,14 @@ msgstr "Název motivu, viz 'kdx ui theme list'."
 msgid "They sign in with the name and the password you set here. viewer reads, operator also runs commands, admin also manages people."
 msgstr "Přihlašují se jménem a heslem, které zde nastavíte. Pozorovatel (viewer) čte, operátor (operator) navíc spouští příkazy, admin navíc spravuje lidi."
 
+#: kernel/refused_name.py
+msgid "This address is not set up yet"
+msgstr "Tato adresa ještě není nastavena"
+
+#: modules/updates/module.py
+msgid "Token that reads a private GitHub repository."
+msgstr "Token, kterým se čte soukromý repozitář na GitHubu."
+
 #: modules/mcp_server/kdx_module.toml
 msgid "Tool"
 msgstr "Nástroj"
@@ -2155,6 +2343,10 @@ msgstr "Nástroje, které AI agent vidí"
 #: cli/txn.py
 msgid "Transaction id (see 'kdx txn list')."
 msgstr "ID transakce (viz 'kdx txn list')."
+
+#: modules/backup_engine/module.py
+msgid "Tree to copy; a relative path starts at the project root."
+msgstr "Strom ke kopírování; relativní cesta se počítá od kořene projektu."
 
 #: modules/job_queue/module.py
 msgid "Tries before the task is marked failed."
@@ -2247,6 +2439,18 @@ msgstr "Co má tato aplikace dělat a proč? (jedna věta)"
 #: cli/users_grant.py
 msgid "What to read: status, logs, metrics or config."
 msgstr "Co smí číst: status, logs, metrics nebo config."
+
+#: modules/backup_engine/module.py
+msgid "Where copies land; a relative path starts at the project root."
+msgstr "Kam se ukládají kopie; relativní cesta se počítá od kořene projektu."
+
+#: modules/updates/module.py
+msgid "Where the newest version is read: a GitHub repository (owner/name), or an address that answers {version, notes}."
+msgstr "Odkud se čte nejnovější verze: repozitář na GitHubu (vlastník/název) nebo adresa, která odpoví {version, notes}."
+
+#: modules/web_console/module.py
+msgid "Whether 'kdx ui' opens a browser or only prints the URL."
+msgstr "Zda 'kdx ui' otevře prohlížeč, nebo jen vypíše adresu."
 
 #: modules/updates/module.py
 msgid "Whether a newer version of this application exists."
@@ -3019,6 +3223,10 @@ msgstr "zadejte hodnotu: kdx daemon config set KEY VALUE"
 msgid "give the account the right to read it, or leave it out: 'kdx backup run --exclude PATTERN' or modules.backup_engine.exclude; until then no finished copy is removed"
 msgstr "dejte účtu právo ke čtení, nebo to vynechte: 'kdx backup run --exclude PATTERN' nebo modules.backup_engine.exclude; do té doby se žádná dokončená kopie neodstraní"
 
+#: modules/web_console/domain_cli.py
+msgid "give the name alone, without https:// and without a path"
+msgstr "zadejte jen jméno, bez https:// a bez cesty"
+
 #: cli/commands.py
 msgid "handler errors"
 msgstr "chyby obslužných funkcí"
@@ -3515,7 +3723,7 @@ msgstr "žádné řádky"
 msgid "no safe automatic change is possible; see 'kdx container doctor'"
 msgstr "bezpečná automatická změna není možná; viz 'kdx container doctor'"
 
-#: modules/web_console/first_account.py
+#: modules/web_console/sign_in_cli.py
 msgid "no setup needed: an admin exists"
 msgstr "nastavení není potřeba: admin již existuje"
 
@@ -4026,11 +4234,11 @@ msgstr "citlivé hodnoty jsou maskované; pro otevřený výpis přidej --reveal
 msgid "service"
 msgstr "služba"
 
-#: modules/web_console/first_account.py
+#: modules/web_console/sign_in_cli.py
 msgid "setup code: {code}"
 msgstr "kód pro nastavení: {code}"
 
-#: modules/web_console/first_account.py
+#: modules/web_console/sign_in_cli.py
 msgid "setup needed; no code is asked (core.ui.setup_code is off)"
 msgstr "je potřeba nastavení; kód se nevyžaduje (core.ui.setup_code je vypnuto)"
 
@@ -4187,12 +4395,16 @@ msgid "task {id} cancelled"
 msgstr "úloha {id} zrušena"
 
 #: modules/job_queue/commands.py
+msgid "task {id} is neither queued nor running"
+msgstr "úloha {id} není ve frontě ani neběží"
+
+#: modules/job_queue/commands.py
 msgid "task {id} is not failed or cancelled"
 msgstr "úloha {id} není selhaná ani zrušená"
 
 #: modules/job_queue/commands.py
-msgid "task {id} is not queued"
-msgstr "úloha {id} není ve frontě"
+msgid "task {id} is running; it was asked to stop"
+msgstr "úloha {id} běží; dostala požadavek, aby se zastavila"
 
 #: modules/job_queue/commands.py
 msgid "task {id} queued again"
@@ -4257,6 +4469,10 @@ msgstr "démon ukončil přenos (zastavuje se)"
 #: cli/reset.py
 msgid "the daemon is running; stop it first: kdx stop"
 msgstr "daemon běží; nejprve ho zastavte: kdx stop"
+
+#: modules/web_console/domain_cli.py
+msgid "the daemon listens on this machine only, and there it answers to no other name"
+msgstr "daemon naslouchá jen na tomto počítači a tam neodpovídá na žádné jiné jméno"
 
 #: cli/jobs.py
 msgid "the daemon refused the event feed (HTTP {code})"
@@ -4525,6 +4741,10 @@ msgstr "časování"
 #: cli/proposal.py
 msgid "title"
 msgstr "název"
+
+#: modules/web_console/domain_cli.py
+msgid "to open it to the network: {command}"
+msgstr "zpřístupnění v síti: {command}"
 
 #: cli/service_others.py
 msgid "to remove it: {command}"
@@ -4969,6 +5189,10 @@ msgstr "{locale}: odstraněno zastaralých: {count}"
 msgid "{mode} is not a kill mode: control-group | process | mixed | none"
 msgstr "{mode} není kill mode: control-group | process | mixed | none"
 
+#: kernel/module_settings.py
+msgid "{module} changes only its own settings, not {key}"
+msgstr "{module} mění jen vlastní nastavení, ne {key}"
+
 #: modules/web_console/users_screen.py
 msgid "{name} added as {role}; they can sign in with the password"
 msgstr "{name} byl(a) přidán(a) jako {role}; může se přihlásit heslem"
@@ -5000,6 +5224,10 @@ msgstr "{name} už používá jádro (vestavěný modul nebo příkaz)"
 #: cli/service_name.py
 msgid "{name} is no service name: use a-z, 0-9 and '-' (1-64)"
 msgstr "{name} není název služby: použijte a-z, 0-9 a '-' (1-64)"
+
+#: modules/web_console/domain_cli.py
+msgid "{name} is not a host name"
+msgstr "{name} není jméno počítače"
 
 #: cli/systemd_unit.py
 msgid "{name} is not a systemd unit name"
@@ -5221,6 +5449,10 @@ msgstr "{path}: aktuální"
 msgid "{program} could not run: {exc}"
 msgstr "{program} se nepodařilo spustit: {exc}"
 
+#: modules/web_console/domain_cli.py
+msgid "{proxy} is not an IP address or a network"
+msgstr "{proxy} není IP adresa ani síť"
+
 #: cli/reset.py
 msgid "{root} does not exist; nothing to clear there"
 msgstr "{root} neexistuje; není tam co čistit"
@@ -5249,6 +5481,9 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Aplikační úroveň (react, vue) čte uložené volby GUI (názvy, skryté panely, pořadí, poslední kartu) a zapisuje zapamatované hodnoty formulářů a připnuté výchozí hodnoty. Přejmenování, skrývání, pořadí a vlastní zkratková tlačítka se upravují ve vestavěné konzoli ('kdx ui', Přizpůsobit) nebo přes 'kdx ui prefs patch'; aplikace je pak zobrazí."
+
+#~ msgid "Cancel a queued task (a running one cannot be recalled)."
+#~ msgstr "Zruší úlohu ve frontě (běžící nelze odvolat)."
 
 #~ msgid "Check the contrast of a theme or of a theme file (--level AAA for the 7:1 bar), or list the colours a page writes by hand (--page)."
 #~ msgstr "Zkontroluje kontrast motivu nebo souboru motivu (--level AAA pro hranici 7:1), nebo vypíše barvy, které má stránka napsané ručně (--page)."
@@ -5342,6 +5577,9 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 
 #~ msgid "removed {count} item(s), freed {size} bytes"
 #~ msgstr "odstraněno {count} položek, uvolněno {size} bajtů"
+
+#~ msgid "task {id} is not queued"
+#~ msgstr "úloha {id} není ve frontě"
 
 #~ msgid "{copied}/{total} file(s), {size} so far"
 #~ msgstr "{copied}/{total} souborů, zatím {size}"

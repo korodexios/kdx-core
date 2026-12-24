@@ -2340,3 +2340,27 @@ msgstr ""
 
 msgid "What do you look for?"
 msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "stopping"
+msgstr ""
+
+msgid "built-in default"
+msgstr ""
+
+msgid "config file"
+msgstr ""
+
+msgid "local override file"
+msgstr ""
+
+msgid "environment"
+msgstr ""
+
+msgid "CLI argument"
+msgstr ""
+
+msgid "inherit sentinel"
+msgstr ""

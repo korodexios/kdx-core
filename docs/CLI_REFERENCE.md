@@ -18,10 +18,10 @@ kdx <command> [subcommand] [flags]
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
 | uv tool | `uv tool install kdx-core` | a global `kdx` on PATH, no project involved; the package is `kdx-core`, only the command is `kdx` |
-| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.22.0,<0.23` |
+| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.23.0,<0.24` |
 | pipx, or venv + pip | `pipx install kdx-core`; `python3 -m venv .venv && .venv/bin/pip install kdx-core` | the fallback when uv is absent - and it fails on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
-| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.22.0"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
-| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.22.0"` | the same over ssh |
+| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.23.0"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
+| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.23.0"` | the same over ssh |
 
 A consumer project pins the chassis with uv: `uv lock` records the resolved version in
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
@@ -388,9 +388,9 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 `docs/AGENTS_GUIDE.md`, `docs/ARCHITECTURE.md`, `.agents/skills/`, a first module, and
 smoke tests. It passes `make check` on arrival.
 
-The chassis dependency comes from PyPI (`kdx-core>=0.22.0,<0.23`): from the version that wrote the
+The chassis dependency comes from PyPI (`kdx-core>=0.23.0,<0.24`): from the version that wrote the
 seed up to the next one that may break it. `--chassis-source git` pins the release tag instead
-(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.22.0`), which needs `git` at
+(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.23.0`), which needs `git` at
 install time; an unknown choice is refused with a hint. The seed prints its next step:
 `uv sync --extra dev && uv run <name> run`, with `pip install -e '.[dev]' && <name> run` as the
 fallback without uv.
@@ -939,7 +939,10 @@ streams bus events live (routine ticks hidden by default). `kdx ui` never puts t
 address: it opens `/ui/#login=<code>`, a code that works once within 60 s, and the page
 trades it for the HttpOnly session cookie. `kdx ui link [--user NAME] [--host HOST]` prints
 such a link for another device (another user's link needs an admin); `kdx ui pair [--user NAME]
-[--host HOST]` shows it as a QR code for a phone's camera. Disable the console with `--disable-module web_console`, or keep it
+[--host HOST]` shows it as a QR code for a phone's camera. `kdx ui domain NAME [--proxy ADDRESS]
+[--http]` lets people reach the daemon by a name: it adds NAME to `core.ipc.allowed_hosts`, sets
+`core.ui.public_url` (`https://NAME`, `http://` with `--http`) and adds the proxy to
+`core.ipc.trusted_proxies`; a running daemon applies them at once. Disable the console with `--disable-module web_console`, or keep it
 from opening a browser with `modules.web_console.open_browser: false`.
 
 When the daemon listens on the network, `kdx ui` (and `kdx ui link`) prints every address
@@ -1304,6 +1307,7 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx ui types` | `--out`, `--check`, `--from`, `--target`, `--token` |
 | `kdx ui link` | `--user`, `--host`, `--page` |
 | `kdx ui pair` | `--user`, `--host` |
+| `kdx ui domain` | `NAME`, `--proxy`, `--http`, `--json` |
 | `kdx ui setup-code` | - |
 | `kdx ui users add` | `NAME`, `--role` |
 | `kdx ui users passwd` | `NAME` |

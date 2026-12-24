@@ -56,7 +56,17 @@ __all__ = [
 LOCAL_FILE_NAME: Final[str] = "kdx.local.yml"
 
 CORE_LIVE_KEYS: Final[frozenset[str]] = frozenset(
-    {"core.log.level", CONSOLE_ROLE_KEY, HOME_KEY, CONSOLE_HOME_KEY, FRAME_KEY, SIDE_LIST_KEY}
+    {
+        "core.log.level",
+        CONSOLE_ROLE_KEY,
+        HOME_KEY,
+        CONSOLE_HOME_KEY,
+        FRAME_KEY,
+        SIDE_LIST_KEY,
+        "core.ipc.allowed_hosts",
+        "core.ipc.trusted_proxies",
+        "core.ui.public_url",
+    }
 )
 """Chassis keys the running daemon applies on reload; every other chassis key is read at boot."""
 

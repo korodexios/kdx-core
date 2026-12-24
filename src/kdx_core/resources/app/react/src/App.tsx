@@ -173,7 +173,7 @@ const narrow = () => phone?.matches ?? false;
 
 function Shell({ onSignedIn }: { onSignedIn: () => void }) {
   const t = useT();
-  const { prefs, save, ready } = useApp();
+  const { prefs, save, ready, learn } = useApp();
   const [status, setStatus] = useState<Status | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -235,6 +235,7 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
     if (!reads) return;
     loadManifest(locale).then((found) => {
       keepConsole(found, me?.role);
+      learn(found);
       setManifest(found);
     }).catch(fail);
   }, [locale, reads]);

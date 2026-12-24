@@ -189,6 +189,10 @@ kdx ui setup-code        # prints the code again (on the daemon's machine, with 
 - Add the name people type to `core.ipc.allowed_hosts` too, or the daemon refuses the request
   (the DNS rebinding check).
 
+`kdx ui domain NAME --proxy ADDRESS` sets all three and keeps what is listed; the running daemon
+applies them at once. A browser that opens a name the daemon does not know gets a page with that
+command. The page names no listed name, no path and no machine, and nothing on it acts.
+
 ## Who sees the console
 
 The console (`/ui/`) is for the people who run a project, its own page (`/app/`) for the people

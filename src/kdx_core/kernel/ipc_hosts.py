@@ -16,6 +16,8 @@ import urllib.parse
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from .refused_name import RefusedName, command_for, refused_name
+
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 SESSION_COOKIE = "kdx_session"
 """Prefix of the HttpOnly session cookie (``kdx_session_<port>``, see ``ui_session``)."""
@@ -86,22 +88,18 @@ def host_refusal(host_text: str, *, loopback_bind: bool, allowed: Iterable[str])
     return None
 
 
-_PLAIN_NAME = re.compile(r"[a-z0-9._:\[\]-]+")
+_PLAIN_NAME = re.compile(r"[a-z0-9._:\[\]][a-z0-9._:\[\]-]*")
 
 
-def _refused_name(host_text: str, name: str, why: str) -> str:
+def _refused_name(host_text: str, name: str, why: str) -> RefusedName:
     """Return the refusal for *host_text* with the exact command that lets it in.
 
     The header is client-controlled: it is shown escaped (``repr``), and only a plain name is
     ever put into the command a person is told to run.
     """
-    shown = name if _PLAIN_NAME.fullmatch(name) else "<host>"
-    return (
-        f"Host {host_text!r} {why}. To allow it run: "
-        f"kdx config set core.ipc.allowed_hosts '[\"{shown}\"]' "
-        f"(add the names already listed; for a domain behind a proxy also set core.ui.public_url) "
-        "and 'kdx reload'"
-    )
+    shown = name if _PLAIN_NAME.fullmatch(name) else ""
+    text = f"Host {host_text!r} {why}. To allow it run on the server, in the project's folder: "
+    return refused_name(text + command_for(shown), shown)
 
 
 def origin_refusal(origin_text: str, host_text: str) -> str | None:

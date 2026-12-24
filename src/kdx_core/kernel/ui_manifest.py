@@ -47,7 +47,7 @@ MANIFEST_VERSION = 1
 ROUTE_PREFIX = "/api/v1/"
 NODE_PLACEHOLDER = "node"
 """``{node}`` in a panel source, detail source or argument: the id of the tree node selected."""
-DETAIL_KINDS = ("text", "line", "markdown")
+DETAIL_KINDS = ("text", "line", "markdown", "time", "code")
 SETTINGS_SOURCE = "/api/v1/ui/config/schema"
 MAX_PANELS = 64
 MAX_SECTIONS = 8

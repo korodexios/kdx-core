@@ -80,8 +80,7 @@ def test_a_refused_host_names_itself_and_the_fix(tmp_path: Path) -> None:
         assert code == 403
         text = str(body["error"])
         assert "core.ipc.allowed_hosts" in text and "kdx.example.org" in text
-        assert "kdx config set core.ipc.allowed_hosts" in text
-        assert "core.ui.public_url" in text
+        assert "kdx ui domain kdx.example.org" in text
     finally:
         server.stop()
 
@@ -91,7 +90,7 @@ def test_a_hostile_host_is_not_put_into_the_command(tmp_path: Path) -> None:
     try:
         _, body = raw_call(server, "/health", headers={"Host": "x'; rm -rf ~ #.org"})
         text = str(body["error"])
-        assert "rm -rf ~ #.org'" not in text.split("kdx config set", 1)[-1]
+        assert "rm -rf ~ #.org'" not in text.split("kdx ui domain", 1)[-1]
     finally:
         server.stop()
 

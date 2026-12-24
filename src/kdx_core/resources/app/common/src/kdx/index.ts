@@ -19,3 +19,4 @@ export * from "./statelook";
 export * from "./states";
 export * from "./technical";
 export * from "./types";
+export * from "./words";

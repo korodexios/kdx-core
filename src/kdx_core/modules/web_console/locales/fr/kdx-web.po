@@ -2340,3 +2340,27 @@ msgstr "Précédent"
 
 msgid "What do you look for?"
 msgstr "Que cherchez-vous ?"
+
+msgid "Summary"
+msgstr "Résumé"
+
+msgid "stopping"
+msgstr "en cours d'arrêt"
+
+msgid "built-in default"
+msgstr "valeur intégrée"
+
+msgid "config file"
+msgstr "fichier de configuration"
+
+msgid "local override file"
+msgstr "fichier local"
+
+msgid "environment"
+msgstr "variable d'environnement"
+
+msgid "CLI argument"
+msgstr "argument de la commande"
+
+msgid "inherit sentinel"
+msgstr "hérité de la couche inférieure"

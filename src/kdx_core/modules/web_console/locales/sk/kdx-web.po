@@ -2340,3 +2340,27 @@ msgstr "Predchádzajúca"
 
 msgid "What do you look for?"
 msgstr "Čo hľadáte?"
+
+msgid "Summary"
+msgstr "Súhrn"
+
+msgid "stopping"
+msgstr "zastavuje sa"
+
+msgid "built-in default"
+msgstr "vstavaná hodnota"
+
+msgid "config file"
+msgstr "konfiguračný súbor"
+
+msgid "local override file"
+msgstr "lokálny súbor"
+
+msgid "environment"
+msgstr "premenná prostredia"
+
+msgid "CLI argument"
+msgstr "argument príkazu"
+
+msgid "inherit sentinel"
+msgstr "dedí sa z nižšej vrstvy"

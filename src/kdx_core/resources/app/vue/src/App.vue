@@ -26,7 +26,7 @@ import { useCounts } from "./counts";
 import BubbleList from "./panels/BubbleList.vue";
 import PanelCard from "./panels/PanelCard.vue";
 import SignIn from "./SignIn.vue";
-import { loadMessages, loadState, save, store, t } from "./state";
+import { learn, loadMessages, loadState, save, store, t } from "./state";
 
 // The same frame as the built-in shell: areas on the left (Home, one per module, Settings),
 // the area's screens beside them, the chosen screen in the middle, a status bar below. The
@@ -72,6 +72,7 @@ function refreshStatus() {
 async function load() {
   locked.value = closed.value = false;
   error.value = "";
+  void loadMessages(locale.value); // the sign-in page speaks too
   // no answer at all: go on, the status says that the daemon is offline
   const found = await access().catch(() => null);
   me.value = found?.me ?? null;
@@ -82,7 +83,6 @@ async function load() {
   }
   await loadState();
   applyLook(store.prefs.settings);
-  void loadMessages(locale.value);
   loadTheme().then(() => applyLook(store.prefs.settings)).catch(() => undefined);
   if (closed.value) return;
   refreshStatus();
@@ -92,6 +92,7 @@ async function load() {
 const showManifest = (code: string) =>
   loadManifest(code).then((value) => {
     keepConsole(value, me.value?.role);
+    learn(value);
     manifest.value = value;
   }).catch(fail);
 

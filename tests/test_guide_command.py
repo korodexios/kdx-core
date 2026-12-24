@@ -9,7 +9,6 @@ import pytest
 
 from kdx_core.cli.entry import main
 from kdx_core.cli.guide import GuideError, guide_text, search, section, sections
-from kdx_core.version import __version__
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FILES = {"agents": "docs/AGENTS_GUIDE.md", "cli": "docs/CLI_REFERENCE.md"}
@@ -91,13 +90,12 @@ def test_an_agent_reads_both_over_mcp() -> None:
     assert found == {"kdx://core/guide": guide_text("agents"), "kdx://core/cli": guide_text("cli")}
 
 
-def test_a_new_project_names_the_command_and_the_address_of_its_version() -> None:
+def test_a_new_project_names_the_command_and_no_address_of_one_version() -> None:
     from kdx_core.cli.init_project import build_files, project_from_inputs
 
     seeded = build_files(project_from_inputs("my_desk"))
-    address = f"https://github.com/korodexios/kdx-core/blob/v{__version__}/docs/AGENTS_GUIDE.md"
     assert "`kdx guide`" in seeded["docs/AGENTS_GUIDE.md"]
-    assert address in seeded["docs/AGENTS_GUIDE.md"]
+    assert "/blob/v" not in seeded["docs/AGENTS_GUIDE.md"]
     assert "kdx guide" in seeded["AGENTS.md"]
     assert "kdx guide" in seeded["AGENT_PLAYBOOK.md"]
 

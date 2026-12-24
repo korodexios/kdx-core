@@ -58,7 +58,7 @@ from .addresses import reachable_for
 from .caller_rules import prefs_user, refuse_over_rpc
 from .console_checks import console_checks
 from .describe import describe_argument
-from .first_account import SetupCode, sign_in_commands
+from .first_account import SetupCode
 from .front import FRONTENDS, SHELL_PAGE, path_to_open, shell_mounts
 from .login_cli import announce_link, daemon_link, local_link
 from .login_link import LoginCodes
@@ -66,6 +66,7 @@ from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale
 from .password_login import SignInLimiter, sign_in_routes
 from .personal_commands import PREFS_ARGS, personal_commands
 from .settings_words import settings_payload
+from .sign_in_cli import sign_in_commands
 from .themes import THEME_FIELDS, ThemeDesk
 from .tier_commands import tier_commands
 from .token_session import token_routes

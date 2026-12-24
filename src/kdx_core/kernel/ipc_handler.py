@@ -58,6 +58,7 @@ from .ipc_wire import (
     normalize_route_path,
 )
 from .log_redact import redacted
+from .refused_name import refusal_hint, refusal_page
 from .request_gate import landing, refused, visible_contract
 from .request_tracker import TrackedHTTPServer
 from .ui_session import credentials, renewal_header, with_renewal
@@ -176,11 +177,10 @@ class _ControlHandler(FaultAnswer, PlainErrors, HeaderDeadline, CorsAnswer, Base
         host, origin = self.headers.get("Host"), self.headers.get("Origin")
         foreign = foreign_page(ipc, self._peer(), self.headers, method)
         if refusal := ipc.cross_origin_refusal(host, origin, bound) or foreign:
-            hint = (
-                "call the control plane from the CLI, curl, or a page the daemon serves "
-                "itself; list a separate web app's origin in core.ipc.cors_origins"
-            )
-            self._reply(403, {"error": refusal, "hint": hint})
+            if page := refusal_page(refusal, self._peer(), self.headers, method):
+                self._send(403, *page, body=method != "HEAD")
+                return
+            self._reply(403, {"error": refusal, "hint": refusal_hint(refusal, self._peer())})
             return
         self._cors = ipc.cors_origin(origin)
         if method == "OPTIONS":

@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `kdx-core` |
 | Import root | `kdx_core` |
 | Console script | `kdx` |
-| Version | `0.22.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.23.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface, cryptography for sealed secrets and backups) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` |
 | Env prefix | `KDX_` |
@@ -710,6 +710,11 @@ and `changePassword(old, next)` changes the person's own password. Each throws a
 take only a JSON body (`Content-Type: application/json`, else `415`); the helpers send it so.
 The seeded sign-in screens of the `vue` and `react` tiers use them.
 
+**The words of a `vue` or `react` app.** `t("text")` reads the daemon's catalogue, the words of the
+project's modules (they come with the manifest) and the app's own: `src/locales/<language>/app.json`,
+`{"Welcome to the shelf": "Vitajte pri poličke"}`. The app's own come first and are there before
+anybody signs in, in the browser's language until the daemon says which one the person chose.
+
 **Live panels.** `refresh_on = ["queue.", "player.track"]` on any panel names bus event prefixes;
 a renderer reloads the panel when a matching event arrives on `GET /api/v1/ui/events` (the shell
 and both app tiers share one stream for all such panels). It works beside `refresh`, needs no
@@ -749,7 +754,8 @@ that is not an error. The row's actions cell is always drawn, so the columns kee
 `when` of another shape is reported and dropped (the button then shows on every row). `detail = { source =
 "/api/v1/queue?id={id}", path = "task" }` opens a key/value view of a route from a row. The view draws a long text (over 200 characters or with a line break) as a wrapped, scrolling block and folds a list or object away; `kinds = { body = "text", title = "line" }` in `detail` forces one field either way.
 
-`kinds = { body = "markdown" }` draws that field as Markdown.
+`kinds = { body = "markdown" }` draws that field as Markdown, `time` and `code` draw it as such a
+column does (`kinds = { at = "time" }`).
 
 **Texts to read and answer (`reader`).** Notes, proposals, messages or translated pages do not fit a
 table: use a `reader`. The list stands on the left, the text beside it; where the screen has under
@@ -779,7 +785,7 @@ answer names the code). `done` may then be a table by that name, `SUCCESS` for a
 `done = { SUCCESS = "The note is in the wiki.", HELD = "It waits for a second person." }`.
 
 A link in the text to another item needs its place said by the module:
-`document(text, links={"seal.md": "desk/library/7", "Seal": "desk/library/7"})` makes `[seal](seal.md)`
+`document(text, links={"seal.md": "desk/library/7", "Seal": "desk/library/7"})` makes a Markdown link to `seal.md`
 and `[[Seal]]` open that item (`area/panel` or `area/panel/item` of this console). An address that is
 not named stays words, so a text nobody checked cannot send a person anywhere by itself.
 
@@ -865,10 +871,11 @@ def find(self, request):             # GET /api/v1/shop/find?q=
 needs from the daemon; inside an `embed` panel it does the handshake by itself:
 
 ```js
-import { connect, api, run, signIn, signOut, markdown } from "/api/v1/ui/client.js";
+import { connect, api, file, run, signIn, signOut, markdown } from "/api/v1/ui/client.js";
 const me = await connect();                       // { name, role }, or null: show a sign-in form
 const { items } = await api("/api/v1/desk/notes");           // throws an ApiError with .status
 const said = await run("desk decide", ["n1", "yes"]);        // { ok, output }, a refusal too
+const { blob, name } = await file("/api/v1/desk/report");    // a picture or a PDF behind the sign-in
 document.querySelector("main").replaceChildren(markdown("# Hello"));   // DOM nodes, never HTML
 ```
 
@@ -906,7 +913,8 @@ request's `Accept-Language` matched against the locales of *domain* (the shell s
 page language on every call), else a `core.locale` that someone set (the default for people who
 chose nothing), else the chassis language;
 `translate(message, domain, locale, context)` answers in it (the source text when missing). In a
-command, `ntr(one, many, n)` counts and `said()` marks the text of an error: docs/TRANSLATING.md.
+command, `ntr(one, many, n)` counts and `said()` marks the text of an error
+(`from kdx_core.said import said`): docs/TRANSLATING.md.
 Called outside the shell's `api()` (`fetch`, `curl`), a module route gets the caller's own
 browser `Accept-Language` before `core.locale`; the page routes put `core.locale` above the raw
 header.
@@ -934,6 +942,21 @@ names the field's description and choices. A running daemon reloads at once and 
 (read at boot; `ConfigField(live=False)`, or a module without a reload hook) or `shadowed` (the
 environment or the command line still wins over the file). Comments in a hand-edited
 `kdx.local.yml` do not survive a rewrite, which is why only that machine-local file is touched.
+
+A `ConfigField` may carry a `label`: what a person calls the setting, shown instead of the key.
+`label` and `description` are translated through the module's `[ui] i18n` domain, and
+`kdx locale extract` collects both. **Settings made of stored rows** (an address or a secret per
+row of the module's database): `config_schema()` may read the rows, it is asked again whenever
+settings are listed or edited, so a row added a moment ago has its keys without a restart. Before
+the module has its context it must answer with the fixed keys only. **A module changes its own
+settings** with its scope, from a route or a command alike:
+
+```python
+scope.save_settings({"pace": 5}, unset=("old",), caller=request.caller)   # {"reloaded": True, "keys": [...]}
+```
+
+The same checks, sealing, audit and reload as `kdx config set`; a wrong value raises
+`ConfigEditError` and nothing is written; keys of the core or of another module are refused.
 
 **Choosing a GUI tier.** Start with no GUI files: the built-in console already draws every
 module's `[ui]` panels. Run `kdx ui guide --json` for the tiers and when to pick each, and
@@ -1342,7 +1365,8 @@ recovery steps. A module gets all of it by following these rules:
   itself are unaffected. A daemon that knows it is reached over `https` (its own TLS, a trusted
   proxy, `core.ui.public_url`) also refuses an `http` page of the same name, and a write that a
   browser marks `Sec-Fetch-Site: cross-site` without an `Origin`. An empty token matches nothing. On a LAN bind, list the names
-  clients dial in `core.ipc.allowed_hosts` and any other `Host` is refused as well; every
+  clients dial (addresses too) in `core.ipc.allowed_hosts` and any other `Host` is refused as well;
+  a browser is then shown `kdx ui domain NAME [--proxy ADDRESS]`, the command that allows it. Every
   response carries `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff` and
   `Referrer-Policy: no-referrer` unless the handler set its own.
 - A body over the payload limit is `413` on every route, module routes included; the

@@ -25,6 +25,7 @@ from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..exceptions import KdxError
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.contract import Module
+from ..kernel.i18n import N_
 from ..kernel.ipc import RELOAD_PATH
 from ..kernel.module_settings import fresh_schemas, full_names
 from ..kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
@@ -256,22 +257,11 @@ def _record_edit(chassis: Chassis, caller: Caller | None, rows: list[dict[str, A
 
 
 _NOTES = {
-    "live": "applied now",
-    "restart": "saved; needs a restart to take effect",
-    "saved": "saved; applies on the next start or reload",
-    "shadowed": "saved, but a higher layer (environment or CLI) still wins",
+    "live": N_("applied now"),
+    "restart": N_("saved; needs a restart to take effect"),
+    "saved": N_("saved; applies on the next start or reload"),
+    "shadowed": N_("saved, but a higher layer (environment or CLI) still wins"),
 }
-
-
-def _note_text(applied: str) -> str:
-    """Return the human sentence for an outcome (the JSON keeps the English table above)."""
-    if applied == "live":
-        return tr("applied now")
-    if applied == "restart":
-        return tr("saved; needs a restart to take effect")
-    if applied == "shadowed":
-        return tr("saved, but a higher layer (environment or CLI) still wins")
-    return tr("saved; applies on the next start or reload")
 
 
 def _daemon_reload(request: CliRequest, chassis: Chassis) -> bool | None:
@@ -289,7 +279,8 @@ def _daemon_reload(request: CliRequest, chassis: Chassis) -> bool | None:
     return code < 400
 
 
-def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -> int:
+def run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -> int:
+    """Write the edit, have a running daemon apply it, and say per key what happened."""
     chassis = _chassis(request)
     module = str(request.option("module") or "").strip()
     try:
@@ -321,15 +312,20 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
                 file=str(Path(report["file"]).with_name(row["file"])),
             )
         )
-        write_line(f"{TAG_NOTE} " + _note_text(row["applied"]))
+        write_line(f"{TAG_NOTE} " + tr(_NOTES[row["applied"]]))
     _advice(chassis, report)
+    _say_reload(reloaded)
+    return int(ExitCode.SUCCESS)
+
+
+def _say_reload(reloaded: bool | None) -> None:
     if reloaded is None:
         later = tr("no daemon is running; the change applies on the next start")
         write_line(f"{TAG_NOTE} {later}")
-    elif reloaded is False:
-        refused = tr("the daemon refused the reload; run kdx reload as an admin")
-        write_line(f"{TAG_ERROR} {refused}")
-    return int(ExitCode.SUCCESS)
+    elif not reloaded:
+        write_line(
+            f"{TAG_ERROR} " + tr("the daemon refused the reload; run kdx reload as an admin")
+        )
 
 
 def _advice(chassis: Chassis, report: dict[str, Any]) -> None:
@@ -358,14 +354,14 @@ def _set_command(request: CliRequest) -> int:
     except ConfigEditError as exc:
         write_error(exc)
         return int(ExitCode.USAGE_ERROR)
-    code = _run_edit(request, sets={key: value}, unsets=[])
+    code = run_edit(request, sets={key: value}, unsets=[])
     if code == int(ExitCode.SUCCESS) and key in ("core.ipc.host", "core.ui.host"):
         announce_lan(value)
     return code
 
 
 def _unset_command(request: CliRequest) -> int:
-    return _run_edit(request, sets={}, unsets=[str(request.option("key"))])
+    return run_edit(request, sets={}, unsets=[str(request.option("key"))])
 
 
 def _schema_command(request: CliRequest) -> int:

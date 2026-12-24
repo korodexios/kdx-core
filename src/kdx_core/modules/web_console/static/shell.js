@@ -1388,6 +1388,7 @@
             const value = dig(await api(fillRow(panel.detail.source, row, true)), panel.detail.path);
             const pairs = value && typeof value === "object" ? Object.entries(value) : [["value", value]];
             detail.replaceChildren(pairList(pairs, Object.assign({}, K.rows.kindsOf(columns), panel.detail.kinds), { area, panel, technical: panel.detail.technical, show: panel.detail.show }), el("button", { type: "button", class: "plain", text: "Close", onclick: () => detail.replaceChildren() }));
+            detail.scrollIntoView({ block: "nearest" }); // under a long table nothing would seem to happen
           } catch (error) { toast(error.message, true); }
         } }));
       }

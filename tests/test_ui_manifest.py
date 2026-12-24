@@ -220,7 +220,7 @@ def test_routes_serve_the_manifest_and_the_callers_prefs(project_root) -> None:
         assert [action["id"] for action in tasks["actions"]] == ["retry", "cancel"]
         assert tasks["actions"][0]["args"] == {"task_id": "{id}"}
         assert tasks["detail"]["source"] == "/api/v1/queue?id={id}"
-        assert next(c for c in tasks["columns"] if c["key"] == "state")["kind"] == "chip"
+        assert next(c for c in tasks["columns"] if c["key"] == "phase")["kind"] == "chip"
 
         def call(method: str, payload: Any = None, **query: str) -> Any:
             return console._prefs_route(

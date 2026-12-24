@@ -230,6 +230,7 @@ core:
     allowed_hosts: [console.example.com]
 ```
 
+One command writes them: `kdx ui domain console.example.com --proxy 127.0.0.1`.
 [SECURITY.md](SECURITY.md) explains each of these.
 
 ## 6. Where to go next

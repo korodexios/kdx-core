@@ -89,7 +89,8 @@ write_line(ntr("{count} file copied to {target}", "{count} files copied to {targ
 
 `ntr` picks the form for `n` and fills `{count}` with it; write both English sentences out, never
 `file(s)`. An error is written once, in English, and shown in both languages: raise it with
-`said("{path} is a file", path=path)` (from `kdx_core.said`) as its message or hint. It is the
+`said("{path} is a file", path=path)` as its message or hint (`from kdx_core.said import said`; the
+function is in the module of the same name, `from kdx_core import said` is the module). It is the
 English string for logs, `--json` and stderr; `write_error(exc)` prints it and its hint on stdout in
 the reader's language.
 

@@ -44,7 +44,7 @@ list the names clients dial:
 core:
   ipc:
     host: 0.0.0.0
-    allowed_hosts: [n8n-host.lan, box.tailnet.ts.net]   # IP addresses always work
+    allowed_hosts: [n8n-host.lan, box.tailnet.ts.net]   # list the IP addresses clients dial too
     tls: true            # 'kdx tls init' creates the certificate
 ```
 

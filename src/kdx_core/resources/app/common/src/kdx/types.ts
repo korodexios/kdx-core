@@ -131,6 +131,8 @@ export interface ModuleSpec {
   panels: PanelSpec[];
   /** One line: what the area is for (Home, Help). */
   help?: string;
+  /** The module's own words ([ui] i18n) in the language asked for; t() reads them. */
+  messages?: Record<string, string>;
   position?: "top" | "bottom";
   cards?: CardSpec[];
   /** A route that answers a count per state: the area's bubble on the ribbon. */

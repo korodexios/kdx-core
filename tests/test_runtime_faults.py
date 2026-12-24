@@ -76,7 +76,7 @@ def test_an_ending_that_could_not_be_written_is_written_later(
     task = queue.submit("work")
     with monkeypatch.context() as patch:
 
-        def full(*_args: Any) -> None:
+        def full(*_args: Any, **_kwargs: Any) -> None:
             raise sqlite3.OperationalError("database or disk is full")
 
         patch.setattr(queue, "complete", full)

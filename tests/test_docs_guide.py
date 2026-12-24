@@ -45,7 +45,7 @@ def test_a_fresh_guide_is_current_also_one_core_version_later(shop: Path, capsys
 
 
 def test_the_guide_names_the_version_of_the_core_in_its_table_only() -> None:
-    """A link with the version would stay behind when the core moves on (proposal 053)."""
+    """A link with the version would stay behind when the core moves on."""
     lines = [line for line in shipped().split("\n") if __version__ in line]
     assert len(lines) == 1 and lines[0].startswith("| Chassis |")
     assert "`kdx guide`" in shipped()

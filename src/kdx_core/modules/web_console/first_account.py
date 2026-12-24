@@ -20,11 +20,10 @@ from collections.abc import Callable, Mapping
 from typing import Any, Final
 
 from ...cli.render import tr, write_line
-from ...constants import TAG_ERROR, TAG_NOTE, ExitCode
-from ...kernel.cli_contract import CliCommand, CliRequest
+from ...constants import TAG_ERROR, TAG_NOTE
 from ...kernel.client_origin import client_address, is_local
 from ...kernel.context import CoreContext
-from ...kernel.ipc import DISCOVERY_NAME, IpcDiscovery, IpcRequest, IpcResponse, IpcRoute
+from ...kernel.ipc import IpcRequest, IpcResponse, IpcRoute
 from ...kernel.ipc_hosts import is_loopback_host
 from ...kernel.passwords import PasswordError
 from ...kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
@@ -32,13 +31,9 @@ from ...kernel.signin_limit import SignInLimiter
 from ...kernel.user_names import AdminExists, UserError, UsersDamaged
 from ...kernel.user_passwords import has_admin
 from ...kernel.user_records import damaged_message
-from ...kernel.users import OWNER_NAME, USERS_FILE_NAME, UserStore
+from ...kernel.users import OWNER_NAME, UserStore
 from .addresses import reachable_for
-from .caller_rules import refuse_over_rpc
 from .front import page_path, tell_account_command
-from .login_cli import link_command
-from .no_daemon import tell_no_daemon
-from .pair_cli import pair_command
 from .sign_in_settings import sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
@@ -58,7 +53,7 @@ __all__ = [
     "code_required",
     "first_account_routes",
     "setup_open",
-    "sign_in_commands",
+    "spaced",
 ]
 SETUP_PATH: Final[str] = "/api/v1/ui/setup"
 SETUP_CODE_PATH: Final[str] = "/api/v1/ui/setup-code"
@@ -351,50 +346,3 @@ def announce_proxy(context: CoreContext) -> None:
     )
     write_line(f"{TAG_ERROR} {tr(SHARED_ADDRESS)}", stream=sys.stderr, raw=True)
     write_line(f"{TAG_NOTE} {tr(FIX, command=FIX_COMMAND)}", stream=sys.stderr, raw=True)
-
-
-def _setup_code_command(request: CliRequest) -> int:
-    refuse_over_rpc(request)
-    discovery = IpcDiscovery.load(request.context.paths.state_dir / DISCOVERY_NAME)
-    if discovery is None or not discovery.is_process_alive():
-        tell_no_daemon(request.context.paths.root, "ui setup-code")
-        return int(ExitCode.ERROR)
-    try:
-        status, body = discovery.request(SETUP_CODE_PATH)
-    except OSError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        return int(ExitCode.ERROR)
-    if status != 200 or not isinstance(body, dict):
-        reason = body.get("error") if isinstance(body, dict) else ""
-        write_line(f"{TAG_ERROR} {reason or tr('HTTP {status}', status=status)}")
-        return int(ExitCode.ERROR)
-    if body.get("damaged"):
-        users = request.context.paths.durable_dir / USERS_FILE_NAME
-        line = tr(
-            "{file} holds records that cannot be read; no first account is made until it is fixed",
-            file=users,
-        )
-        write_line(f"{TAG_ERROR} {line}")
-        return int(ExitCode.ERROR)
-    if not body.get("needed"):
-        write_line("no setup needed: an admin exists")
-    elif body.get("code"):
-        write_line(tr("setup code: {code}", code=spaced(str(body["code"]))))
-    else:
-        write_line("setup needed; no code is asked (core.ui.setup_code is off)")
-    return int(ExitCode.SUCCESS)
-
-
-def sign_in_commands(module_name: str) -> tuple[CliCommand, ...]:
-    """Return the terminal side of signing in: 'kdx ui link', 'pair' and 'setup-code'."""
-    return (
-        link_command(module_name),
-        pair_command(module_name),
-        CliCommand(
-            name="setup-code",
-            help="Print the code that lets another device make the first account.",
-            module_name=module_name,
-            handler=_setup_code_command,
-            show_in_wizard=False,
-        ),
-    )

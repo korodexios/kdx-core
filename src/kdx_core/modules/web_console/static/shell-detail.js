@@ -214,6 +214,7 @@
     if (value === null || value === undefined) return null;
     const plain = { time: K.fmtTime, bytes: K.fmtBytes, duration: K.fmtDuration }[kind];
     if (plain) return document.createTextNode(plain(value));
+    if (kind === "code" && String(value).trim()) return String(value).includes("\n") ? el("pre", { class: "block", plain: String(value) }) : el("code", { plain: String(value) });
     const text = kind === "prose" ? K.fmt(value) : "";
     return text.trim() ? proseBox(text) : null;
   }

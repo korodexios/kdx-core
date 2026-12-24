@@ -95,15 +95,19 @@ def test_an_old_theme_token_is_refused_with_the_new_name(old: str, new: str) -> 
 
 def test_every_queue_state_has_its_state_in_the_job_list() -> None:
     """The queue's own statuses and the job_queue manifest agree: orange waits, red fails."""
-    queue = (CORE / "kernel" / "queue.py").read_text(encoding="utf-8")
+    kernel = CORE / "kernel"
+    queue = "".join(
+        (kernel / name).read_text(encoding="utf-8") for name in ("queue.py", "queue_schema.py")
+    )
     produced = set(re.findall(r"state='(\w+)'", queue))
     assert produced == {"queued", "running", "done", "failed", "cancelled"}
     manifest = tomllib.loads((CORE / "modules/job_queue/kdx_module.toml").read_text("utf-8"))
     columns = next(p for p in manifest["ui"]["panels"] if p["id"] == "tasks")["columns"]
-    chip = next(c for c in columns if isinstance(c, dict) and c["key"] == "state")
+    chip = next(c for c in columns if isinstance(c, dict) and c["key"] == "phase")
     assert chip["states"] == {
         "queued": "waiting",
         "running": "running",
+        "stopping": "warning",
         "done": "done",
         "failed": "error",
         "cancelled": "done",
