@@ -278,6 +278,13 @@
   // the command's own last words: a refusal says why
   const reasonIn = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean).slice(-3).join(" ").slice(0, 400);
 
+  // `done` is one sentence, or one for each result by its name; a result without a sentence is named
+  function doneWords(action, outcome) {
+    if (typeof action.done === "string" && action.done) return action.done;
+    const own = (action.done || {})[outcome || "SUCCESS"];
+    return own || tf("Done: {action}", { action: action.label }) + (outcome ? ` (${outcome})` : "");
+  }
+
   async function answer(reader, row, action) {
     if (reader.busy) return;
     reader.busy = true;
@@ -290,7 +297,7 @@
     const failed = !card || card.classList.contains("failed");
     reader.output.hidden = !card;
     reader.output.open = false;
-    const words = failed ? `${t("Not done.")} ${card ? reasonIn(card.output.textContent) : ""}` : action.done || tf("Done: {action}", { action: action.label });
+    const words = failed ? `${t("Not done.")} ${card ? reasonIn(card.output.textContent) : ""}` : doneWords(action, card.dataset.outcome);
     await after(reader, said(words, failed));
   }
 

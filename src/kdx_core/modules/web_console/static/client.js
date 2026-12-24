@@ -96,9 +96,10 @@ export async function signOut() {
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 /**
- * Run a command as a job and wait for it: {ok, output}. *args* is what a terminal would take;
+ * Run a command as a job and wait for it: {ok, output, outcome}. *args* is what a terminal would take;
  * *secrets* ({password: "..."}) go in the body by name, never among the arguments. A refusal is
- * the command's answer too, so it is returned, not thrown.
+ * the command's answer too, so it is returned, not thrown. *outcome* names a result code the
+ * command declares ("WAITS"); it is empty after a plain success.
  */
 export async function run(command, args = [], { secrets = {}, onOutput = () => {} } = {}) {
   try {
@@ -106,7 +107,7 @@ export async function run(command, args = [], { secrets = {}, onOutput = () => {
     if (!started.ok || !started.job) return { ok: false, output: started.error || "refused" };
     for (;;) {
       const job = await api(`/api/v1/jobs?id=${encodeURIComponent(started.job.id)}`);
-      if (job.state !== "running" && job.state !== "cancelling") return { ok: job.state === "done", output: `${job.output || ""}${job.error || ""}` };
+      if (job.state !== "running" && job.state !== "cancelling") return { ok: job.state === "done", outcome: job.outcome || "", output: `${job.output || ""}${job.error || ""}` };
       onOutput(job.output || "");
       await sleep(POLL_MS);
     }

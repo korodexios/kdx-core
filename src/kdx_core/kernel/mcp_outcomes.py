@@ -1,8 +1,8 @@
-"""Exit codes a command declares as results: how an MCP tool reports them."""
+"""Exit codes a command declares as results: how an MCP tool and a job report them."""
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from .cli_contract import CliCommand
@@ -32,6 +32,16 @@ def outcomes_by_path(commands: Iterable[CliCommand]) -> dict[str, dict[int, str]
         seen.add(top.name)
         visit(top, top.name, {})
     return found
+
+
+def outcomes_on_path(top: CliCommand, words: Sequence[str]) -> dict[int, str]:
+    """Return the outcome codes of the command *words* name, *words[0]* being *top* itself."""
+    command: CliCommand | None = top
+    codes = dict(top.outcome_codes)
+    for word in words[1:]:
+        command = command.find(word) if command is not None else None
+        codes.update(command.outcome_codes if command is not None else {})
+    return codes
 
 
 def describe_outcomes(outcomes: Mapping[int, str]) -> str:

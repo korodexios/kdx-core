@@ -945,7 +945,7 @@ class Chassis:
                 exit_code = result.get("exit_code")
                 finished(
                     f"{'cancelled' if job.cancel.is_set() else 'finished'} exit {exit_code}",
-                    {"ok": int(exit_code or 0) == 0, "exit_code": exit_code},
+                    {"ok": job.is_result(exit_code), "exit_code": exit_code},
                 )
                 return result
 
@@ -1060,7 +1060,7 @@ class Chassis:
         payload["argv"] = pending_argv
         args = payload
         if job is not None:
-            job.command = " ".join(walked)
+            job.resolved(top, walked)
         handler = target.handler
         if handler is None:
             raise LookupError(f"{name} is a command group; name one of its subcommands")

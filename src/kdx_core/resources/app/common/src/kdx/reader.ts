@@ -60,6 +60,13 @@ export function answersFor(panel: PanelSpec, row: Row): { main?: ReaderAction; o
   return { main, others, danger: offered.filter((action) => action.danger) };
 }
 
+/** What an answer says once it is done: its sentence, or the one for this result (`SUCCESS` for a plain end). */
+export function doneWords(action: ReaderAction, outcome: string | undefined, fallback: string): string {
+  if (typeof action.done === "string" && action.done) return action.done;
+  const own = typeof action.done === "object" ? action.done[outcome || "SUCCESS"] : "";
+  return own || (outcome ? `${fallback} (${outcome})` : fallback);
+}
+
 export interface ReaderText {
   text: string;
   kind: "markdown" | "text";

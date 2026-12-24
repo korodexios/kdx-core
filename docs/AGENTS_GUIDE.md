@@ -774,6 +774,10 @@ ask = "Write it to the wiki?"        # the question, asked in the bar
 done = "The note is in the wiki."    # said once the command succeeded
 ```
 
+A command with `outcome_codes` ends as done for each of them, also as a background job (`outcome` in its
+answer names the code). `done` may then be a table by that name, `SUCCESS` for a plain end:
+`done = { SUCCESS = "The note is in the wiki.", HELD = "It waits for a second person." }`.
+
 ```python
 from kdx_core.kernel.ui_reader import document, item, items_payload
 

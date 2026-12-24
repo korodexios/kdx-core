@@ -160,10 +160,30 @@ def _detail(raw: Any, build: Any, ident: str) -> dict[str, Any] | None:
     return {"source": detail["source"], "path": detail["path"], "kind": kind}
 
 
+def _said(action: Mapping[str, Any], name: str, build: Any, ident: str) -> dict[str, Any]:
+    """Return ``ask`` and ``done`` in the reader's language.
+
+    ``done`` is one sentence, or a table: one for each result code by its name
+    (``CliCommand.outcome_codes``), ``SUCCESS`` for a plain end.
+    """
+    said: dict[str, Any] = {key: build.say(action[key]) for key in ("ask",) if action.get(key)}
+    done = action.get("done")
+    if isinstance(done, Mapping):
+        said["done"] = {}
+        for code, text in done.items():
+            if isinstance(text, str) and text.strip():
+                said["done"][str(code)] = build.say(text)
+            else:
+                build.issue(f"action {name!r}: done.{code} must be a sentence", ident)
+    elif done:
+        said["done"] = build.say(done)
+    return said
+
+
 def _actions(raw: Any, build: Any, ident: str) -> list[dict[str, Any]]:
     from . import ui_manifest  # late: ui_manifest imports this module
 
-    words: dict[str, dict[str, str]] = {}
+    words: dict[str, dict[str, Any]] = {}
     plain: list[Any] = []
     for action in raw if isinstance(raw, list | tuple) else ():
         if not isinstance(action, Mapping):
@@ -173,8 +193,7 @@ def _actions(raw: Any, build: Any, ident: str) -> list[dict[str, Any]]:
         if action.get("secret") is not None:
             build.issue(f"action {name!r}: secret is not read on a reader; use form", ident)
             continue
-        said = {key: build.say(action[key]) for key in ("ask", "done") if action.get(key)}
-        words.setdefault(name, said)
+        words.setdefault(name, _said(action, name, build, ident))
         plain.append({key: value for key, value in action.items() if key not in ("ask", "done")})
     return [
         {**found, **words[found["id"]]} for found in ui_manifest._row_actions(plain, build, ident)

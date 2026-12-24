@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 
-import { answersFor, argsFrom, filledFrom, filtered, itemInAddress, keyOf, stateOf, textOf, writeItem } from "./reader";
+import { answersFor, argsFrom, doneWords, filledFrom, filtered, itemInAddress, keyOf, stateOf, textOf, writeItem } from "./reader";
 import type { PanelSpec, ReaderAction } from "./types";
 
 const action = (id: string, more: Partial<ReaderAction> = {}): ReaderAction => ({
@@ -50,4 +50,13 @@ test("the open item is part of the address", () => {
   expect(itemInAddress("desk", "rev")).toBe("");
   writeItem("desk", "review", "", false);
   expect(window.location.hash).toBe("#/desk/review");
+});
+
+test("an answer says the sentence of its result, and names a result without one", () => {
+  const byResult = action("yes", { done: { SUCCESS: "Approved.", WAITS: "It waits for a second person." } });
+  expect(doneWords(byResult, "", "Done")).toBe("Approved.");
+  expect(doneWords(byResult, "WAITS", "Done")).toBe("It waits for a second person.");
+  expect(doneWords(byResult, "NO_WORK", "Done")).toBe("Done (NO_WORK)");
+  expect(doneWords(action("yes", { done: "Saved." }), "WAITS", "Done")).toBe("Saved.");
+  expect(doneWords(action("yes"), undefined, "Done")).toBe("Done");
 });

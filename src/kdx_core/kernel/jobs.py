@@ -23,13 +23,17 @@ import io
 import itertools
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from ..exceptions import part_failures
+from .mcp_outcomes import outcomes_on_path
 from .rpc_output import captured_text
 from .users import Caller
+
+if TYPE_CHECKING:
+    from .cli_contract import CliCommand
 
 DEFAULT_MAX_RUNNING: Final[int] = 4
 DEFAULT_KEEP: Final[int] = 50
@@ -61,6 +65,17 @@ class Job:
     error: str | None = None
     cancel: threading.Event = field(default_factory=threading.Event)
     """Set by JobRegistry.cancel; the running command reads it to stop early."""
+    outcomes: dict[int, str] = field(default_factory=dict)
+    """Exit codes the command declared as results (``CliCommand.outcome_codes``) by number."""
+
+    def resolved(self, top: CliCommand, words: Sequence[str]) -> None:
+        """Name the job by the command path *words* below *top* and learn its result codes."""
+        self.command, self.outcomes = " ".join(words), outcomes_on_path(top, words)
+
+    def is_result(self, exit_code: Any) -> bool:
+        """Return True when *exit_code* says the work was done: 0, or a code declared so."""
+        code = int(exit_code or 0)
+        return code == 0 or code in self.outcomes
 
     @classmethod
     def asked_by(cls, caller: Caller | None, command: str) -> Job:
@@ -74,6 +89,7 @@ class Job:
 
     def as_dict(self, *, output: bool = True) -> dict[str, Any]:
         """Return the job as JSON; *output* includes everything written so far."""
+        code = None if self.result is None else self.result.get("exit_code")
         payload: dict[str, Any] = {
             "id": self.id,
             "command": self.command,
@@ -82,7 +98,8 @@ class Job:
             "started_at": round(self.started_at, 3),
             "finished_at": round(self.finished_at, 3) if self.finished_at else None,
             "seconds": round((self.finished_at or time.time()) - self.started_at, 3),
-            "exit_code": None if self.result is None else self.result.get("exit_code"),
+            "exit_code": code,
+            "outcome": None if code is None else self.outcomes.get(int(code or 0)),
             "error": self.error,
             "cancel_requested": self.cancel.is_set(),
         }
@@ -206,7 +223,7 @@ class JobRegistry:
         if job.cancel.is_set():
             job.state = "cancelled"
         else:
-            job.state = "done" if int(result.get("exit_code", 0) or 0) == 0 else "failed"
+            job.state = "done" if job.is_result(result.get("exit_code")) else "failed"
 
     def _forget_old(self) -> None:
         finished = [job for job in self._jobs.values() if job.state not in ACTIVE_STATES]

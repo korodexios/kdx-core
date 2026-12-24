@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import {
-  answersFor, api, argsFrom, argvFrom, askedIn, drawMarkdown, field, filledFrom, filtered, firstOpen, itemInAddress, keyOf, lastQuestion,
+  answersFor, api, argsFrom, doneWords, argvFrom, askedIn, drawMarkdown, field, filledFrom, filtered, firstOpen, itemInAddress, keyOf, lastQuestion,
   marked, openedByStep, outline, pathTo, PAUSE, runCommand, shownPages, STATE_WORDS, stateOf, textOf, writeItem,
 } from "../kdx";
 import type { PanelSpec, ReaderAction, ReaderText, Row } from "../kdx";
@@ -144,7 +144,7 @@ async function answer(action: ReaderAction) {
   asking.value = null;
   const result = await runCommand(command.path, argvFrom(command, argsFrom(action, row.value)));
   const last = result.output.split("\n").map((line) => line.trim()).filter(Boolean).slice(-3).join(" ");
-  said.value = { ok: result.ok, words: result.ok ? action.done || t("Done") : `${t("Not done.")} ${last}`, output: result.output };
+  said.value = { ok: result.ok, words: result.ok ? doneWords(action, result.outcome, t("Done")) : `${t("Not done.")} ${last}`, output: result.output };
   busy.value = false;
   reload(); // the item may have changed, or left the list
 }

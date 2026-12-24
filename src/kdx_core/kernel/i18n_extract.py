@@ -217,6 +217,13 @@ UI_TEXT_KEYS: Final[frozenset[str]] = frozenset(
 """The keys of a ``[ui]`` table whose values the manifest translates."""
 
 
+def _said_by_action(action: dict[str, object]) -> list[str]:
+    """Return the question of an action and what it says when done: a text, or one per result."""
+    done = action.get("done")
+    said = [action.get("ask"), *(done.values() if isinstance(done, dict) else [done])]
+    return [text.strip() for text in said if isinstance(text, str) and text.strip()]
+
+
 def scan_ui_table(path: Path, domain: str) -> list[str]:
     """Return the visible texts of *path*'s ``[ui]`` table when it names *domain*."""
     try:
@@ -233,6 +240,8 @@ def scan_ui_table(path: Path, domain: str) -> list[str]:
                 walk(value, str(name))
         elif isinstance(node, list):
             for item in node:
+                if key == "actions" and isinstance(item, dict):
+                    found.extend(_said_by_action(item))
                 walk(item, "label" if key == "columns" else "")
         elif isinstance(node, str) and key in UI_TEXT_KEYS and node.strip():
             found.append(node.strip())

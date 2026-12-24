@@ -3,6 +3,7 @@ import { api, ApiError } from "./api";
 export interface RunResult {
   ok: boolean;
   output: string;
+  outcome?: string; // the name of a result code the command declares ("WAITS"); empty after a plain success
 }
 
 interface Job {
@@ -10,6 +11,7 @@ interface Job {
   output?: string;
   error?: string;
   exit_code?: number | null;
+  outcome?: string | null;
 }
 
 const RETRY_MS = 2000; // the job runs on while the daemon does not answer
@@ -51,7 +53,7 @@ async function followed(
       continue;
     }
     const text = `${job.output ?? ""}${job.error ?? ""}` || "(no output)";
-    return { ok: job.state === "done", output: text };
+    return { ok: job.state === "done", output: text, outcome: job.outcome ?? "" };
   }
 }
 

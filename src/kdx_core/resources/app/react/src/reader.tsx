@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 
 import {
-  answersFor, api, argsFrom, argvFrom, drawMarkdown, field, filledFrom, filtered, firstOpen, formatted, itemInAddress, keyOf, marked, openedByStep,
+  answersFor, api, argsFrom, doneWords, argvFrom, drawMarkdown, field, filledFrom, filtered, firstOpen, formatted, itemInAddress, keyOf, marked, openedByStep,
   outline, pathTo, PAUSE, runCommand, shownPages, STATE_WORDS, stateOf, textOf, writeItem,
 } from "./kdx";
 import type { PanelSpec, ReaderAction, ReaderText, Row } from "./kdx";
@@ -175,7 +175,7 @@ export function Reader({ module, panel, data, error, reload, question = "", ask:
     setAsking(null);
     const result = await runCommand(command.path, argvFrom(command, argsFrom(action, row)));
     const last = result.output.split("\n").map((line) => line.trim()).filter(Boolean).slice(-3).join(" ");
-    setSaid({ ok: result.ok, words: result.ok ? action.done || t("Done") : `${t("Not done.")} ${last}`, output: result.output });
+    setSaid({ ok: result.ok, words: result.ok ? doneWords(action, result.outcome, t("Done")) : `${t("Not done.")} ${last}`, output: result.output });
     setBusy(false);
     reload(); // the item may have changed, or left the list
   };

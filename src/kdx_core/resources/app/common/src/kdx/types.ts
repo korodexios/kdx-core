@@ -42,7 +42,7 @@ export interface ReaderAction extends ButtonSpec {
   fields?: PanelSpec["fields"];
   /** The question before it runs, and the sentence after. */
   ask?: string;
-  done?: string;
+  done?: string | Record<string, string>; // one sentence, or one per result code by its name
 }
 
 export interface ColumnSpec {

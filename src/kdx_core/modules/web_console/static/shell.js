@@ -1523,7 +1523,8 @@
         continue;
       }
       const text = job.error ? `${job.output || ""}${job.error}` : (job.output || "(no output)");
-      finishCard(card, text, `${id} · ${t(job.state)} · exit ${job.exit_code ?? "-"} · ${job.seconds}s`, job.state !== "done");
+      card.dataset.outcome = job.outcome || ""; // the name of a result code (31 "WAITS"), for a reader's `done`
+      finishCard(card, text, `${id} · ${t(job.state)} · ${job.outcome || `exit ${job.exit_code ?? "-"}`} · ${job.seconds}s`, job.state !== "done");
       return;
     }
   }
