@@ -15,7 +15,13 @@ from typing import Any
 from ...config.layered import ConfigSource
 from ...kernel import accept_language
 from ...kernel.context import CoreContext
-from ...kernel.i18n import AUTO_LOCALE, I18n, accepted_locale, normalize_locale, parse_po
+from ...kernel.i18n import (
+    AUTO_LOCALE,
+    I18n,
+    accepted_locale,
+    normalize_locale,
+    parse_po,
+)
 
 WEB_DOMAIN = "kdx-web"
 WEB_LOCALES_DIR = Path(__file__).resolve().parent / "locales"

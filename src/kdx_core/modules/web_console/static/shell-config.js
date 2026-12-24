@@ -15,14 +15,14 @@
   }
 
   function changeLine(item, value, prefix) {
-    const name = prefix && item.key.startsWith(prefix) ? item.key.slice(prefix.length) : item.key;
+    const name = item.label || (prefix && item.key.startsWith(prefix) ? item.key.slice(prefix.length) : item.key);
     return el("li", { "data-change": item.key }, [el("code", { plain: name }), " ", el("del", { plain: words(item, item.value) }), " → ", el("ins", { plain: words(item, value) }),
       ...(item.live ? [] : [" ", el("small", { class: "muted", text: "after a restart" })])]);
   }
 
   // typed form of the declared config keys; one admin-only POST saves them to the local layer
   async function renderSettings(content, panel, area) {
-    const query = new URLSearchParams();
+    const query = new URLSearchParams({ locale: (K.state.manifest || {}).locale || "" });
     if (panel.module) query.set("module", panel.module);
     if (panel.group) query.set("group", panel.group);
     const payload = await api(`${panel.source}?${query}`);
@@ -42,13 +42,13 @@
       input.disabled = !mayEdit || !item.editable;
       inputs.set(item.key, { input, item });
       const badges = el("span", { class: "row" }, [
-        el("span", { class: "chip", plain: item.layer }),
+        el("span", { class: "chip", text: item.layer }),
         el("span", { class: `chip state-${item.live ? "ok" : "warning"}`, text: item.live ? "applies live" : "needs restart" }),
         ...(item.overridden ? [el("span", { class: "chip state-error", text: "overridden by environment or CLI" })] : []),
         ...(item.secret ? [el("span", { class: `chip state-${item.sealed ? "ok" : "error"}`, text: item.sealed ? "secret: kept encrypted" : "secret: set it in .env" })] : []),
       ]);
       const unset = el("button", { type: "button", class: "plain", text: "Reset", hidden: !String(item.layer).startsWith("local") || !mayEdit, onclick: () => submit({}, [item.key]) });
-      return el("div", { class: "field" }, [el("label", { for: id, text: name }), input, el("small", { class: "muted", text: item.description || "" }), badges, unset]);
+      return el("div", { class: "field" }, [el("label", { for: id, plain: item.label || name, title: item.key }), input, el("small", { class: "muted", plain: item.description || "" }), badges, unset]);
     });
     const changes = () => {
       const set = {};

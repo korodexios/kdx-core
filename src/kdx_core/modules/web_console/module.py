@@ -23,7 +23,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
-from ...cli.config_edit import apply_edits, schema_view
+from ...cli.config_edit import apply_edits
 from ...cli.render import dump_json, print_section, print_table, write_line
 from ...cli.ui_test import run_gui_tests
 from ...config.editor import ConfigEditError
@@ -65,6 +65,7 @@ from .login_link import LoginCodes
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
 from .password_login import SignInLimiter, sign_in_routes
 from .personal_commands import PREFS_ARGS, personal_commands
+from .settings_words import settings_payload
 from .themes import THEME_FIELDS, ThemeDesk
 from .tier_commands import tier_commands
 from .token_session import token_routes
@@ -562,12 +563,7 @@ class WebConsoleModule(Module):
 
     def _config_schema_route(self, request: IpcRequest) -> Any:
         """Return the declared settings with value and layer, so a form can be typed."""
-        chassis = self.context.chassis if self.context is not None else None
-        if chassis is None:
-            return {"keys": []}
-        module = request.query.get("module", [""])[0]
-        group = request.query.get("group", [""])[0]
-        return {"keys": schema_view(chassis, module=module, group=group)}
+        return settings_payload(self.context, request)
 
     def _config_edit_route(self, request: IpcRequest) -> Any:
         """Apply a validated change to the local layer and reload; admin only, audited."""

@@ -10,7 +10,7 @@ registration made after the scope closed is undone at once instead of leaking.
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
 from ..events.bus import EventHandler, Subscription
@@ -22,6 +22,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from .context import CoreContext
     from .ipc import IpcRoute, IpcStaticMount
     from .scheduler import ScheduledTask
+    from .users import Caller
 
 Disposer = Callable[[], Any]
 
@@ -178,6 +179,24 @@ class ModuleScope:
         if mount is not None:
             self.disposables.add(lambda: self._withdraw_mount(mount), f"mount {mount.prefix}")
         return mount
+
+    def save_settings(
+        self,
+        sets: Mapping[str, Any] | None = None,
+        *,
+        unset: Iterable[str] = (),
+        caller: Caller | None = None,
+    ) -> dict[str, Any]:
+        """Change this module's own settings: checked, sealed, audited and applied.
+
+        *sets* and *unset* name keys of the module (``"pace"``), declared by its
+        ``config_schema()``. A refused key raises ``ConfigEditError`` and writes nothing. In a
+        command beside the daemon, the daemon is told; the report says ``reloaded``. Pass the
+        *caller* of a route or a command, so the audit names the person.
+        """
+        from .module_settings import save_settings  # the editor is slow to import
+
+        return save_settings(self._context.chassis, self.name, sets or {}, unset, caller)
 
     def close(self) -> list[str]:
         """Undo everything, newest first; return one line per failed disposer."""

@@ -96,6 +96,9 @@ class ConfigField:
     None: not declared (the editor then asks whether the module reacts to a reload at all)."""
     minimum: float | None = None
     maximum: float | None = None
+    label: str = ""
+    """What a person calls it, shown instead of the key; translated like ``description`` through
+    the ``i18n`` domain of the module's ``[ui]``."""
 
     def __post_init__(self) -> None:
         if not str(self.key).strip():
@@ -150,6 +153,7 @@ class ConfigField:
             "default": self.default,
             "required": self.required,
             "secret": self.secret,
+            "label": self.label,
             "description": self.description,
             "choices": list(self.choices),
             "sentinel": self.sentinel,

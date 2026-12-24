@@ -154,6 +154,10 @@ def _first_strings(call: ast.Call) -> Iterator[ast.expr]:
         and (_name(call.func.value) in ("ux", "_ux"))
     ):
         yield from args[:1]
+    if name == "ConfigField":
+        for keyword in call.keywords:
+            if keyword.arg in ("label", "description"):
+                yield keyword.value
     if name in _HELP_OWNERS:
         for keyword in call.keywords:
             if keyword.arg == "help":

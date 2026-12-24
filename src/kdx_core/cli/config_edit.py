@@ -26,6 +26,7 @@ from ..exceptions import KdxError
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.contract import Module
 from ..kernel.ipc import RELOAD_PATH
+from ..kernel.module_settings import fresh_schemas, full_names
 from ..kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
 from ..kernel.reload import RELOAD_LOCK
 from ..kernel.users import Caller
@@ -101,7 +102,14 @@ def editable_keys(chassis: Chassis) -> dict[str, Declared]:
     reloadable = [
         record.spec.name for record in chassis.registry.ordered() if _reacts(record.module)
     ]
-    return declared_keys(chassis.registry.schemas(), reloadable)
+    return declared_keys(fresh_schemas(chassis), reloadable)
+
+
+def _keys_for(chassis: Chassis, names: list[str]) -> dict[str, Declared]:
+    """Return the keys an edit of *names* may use; keys made of stored rows need the context."""
+    declared = editable_keys(chassis)
+    known = all(name in declared for name in names)
+    return declared if known else editable_keys(chassis.ensure_initialized())
 
 
 def local_file(chassis: Chassis) -> Path:
@@ -195,7 +203,7 @@ def apply_edits(
     """
     refuse_limited(caller)
     plan = plan_edits(
-        editable_keys(chassis),
+        _keys_for(chassis, full_names(module, sets, unsets)),
         sets=sets,
         unsets=unsets or (),
         module=module,
@@ -361,7 +369,7 @@ def _unset_command(request: CliRequest) -> int:
 
 
 def _schema_command(request: CliRequest) -> int:
-    chassis = _chassis(request)
+    chassis = _chassis(request).ensure_initialized()
     module = str(request.option("module") or "").strip()
     group = str(request.option("group") or "").strip()
     rows = schema_view(chassis, module=module, group=group)
