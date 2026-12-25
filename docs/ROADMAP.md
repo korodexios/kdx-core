@@ -251,12 +251,12 @@ harness also caught a real cross-platform defect - Windows' `mimetypes` answerin
 ## Release cadence
 
 **Open: macOS as a release bar.** Since 2026-11-30 a release waits for Linux and the package audit
-only, because GitHub repeatedly had no macOS machine and the packages were held back. macOS still
-runs on every push and tag (job `portability`). It is to come back as a release bar once a machine
+only, because GitHub repeatedly had no macOS machine and the packages were held back. macOS
+runs on every push to main and every pull request (job `portability`), not on a tag. It is to come back as a release bar once a machine
 is reliably available (GitHub capacity, or a Mac of our own): add it to a job in `release.needs`
 in `.github/workflows/ci.yml` and update `tests/test_ci_workflow.py`.
 
-A `v*` tag is the release trigger: the tag runs the full matrix, the package audit, and
+A `v*` tag is the release trigger: the tag runs Linux, Windows, the package audit, and
 then the `release` job, which builds `uv build` artifacts and attaches the wheel and
 sdist to a GitHub Release. PyPI never takes the same version twice, so a published
 tag is never moved: a mistake is fixed by the next version (and the broken one is yanked on PyPI). A patch on the `0.2` line ships under the

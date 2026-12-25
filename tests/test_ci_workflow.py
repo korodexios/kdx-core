@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -71,7 +76,34 @@ def test_matrix_is_planned_by_the_prepare_job() -> None:
     assert "matrix" in prepare["outputs"]
     body = str(prepare)
     assert "full_matrix=" in body and "trimmed_matrix=" in body
-    assert "refs/tags/v*" in body  # a tag runs the full matrix, a branch push the trimmed one
+    assert "refs/tags/v*" in body
+
+
+def planned(ref: str, event: str) -> set[tuple[str, str]]:
+    """Return what the plan step itself answers for a push of *ref*, run as the runner would."""
+    script = next(step for step in jobs(parsed())["prepare"]["steps"] if step.get("id") == "pick")
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / "out"
+        env = {**os.environ, "GITHUB_REF": ref, "GITHUB_EVENT_NAME": event}
+        env["GITHUB_OUTPUT"] = str(out)
+        subprocess.run(["bash", "-c", script["run"]], env=env, check=True, capture_output=True)
+        matrix = json.loads(out.read_text(encoding="utf-8").removeprefix("matrix="))
+    return {(leg["os"], leg["python"]) for leg in matrix["include"]}
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the plan step runs in the bash of an Ubuntu runner")
+def test_a_tag_does_not_wait_for_a_mac() -> None:
+    """The same commit met macOS on main; a missing machine must not paint a release red."""
+    pythons = ("3.11", "3.12", "3.13")
+    windows = {("windows-latest", python) for python in pythons}
+    assert planned("refs/tags/v1.2.3", "push") == windows
+    assert planned("refs/heads/main", "push") == {
+        ("macos-latest", "3.13"),
+        ("windows-latest", "3.13"),
+    }
+    everything = windows | {("macos-latest", python) for python in pythons}
+    assert planned("refs/pull/7/merge", "pull_request") == everything
+    assert planned("refs/heads/main", "workflow_dispatch") == everything
 
 
 def test_portability_legs_report_without_blocking_the_release() -> None:

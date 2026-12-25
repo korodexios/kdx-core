@@ -32,8 +32,9 @@ jobs:
           set -euo pipefail
           full_matrix='{"include":[{"os":"macos-latest","python":"3.11"},{"os":"macos-latest","python":"3.12"},{"os":"macos-latest","python":"3.13"},{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.12"},{"os":"windows-latest","python":"3.13"}]}'
           trimmed_matrix='{"include":[{"os":"macos-latest","python":"3.13"},{"os":"windows-latest","python":"3.13"}]}'
+          release_matrix='{"include":[{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.12"},{"os":"windows-latest","python":"3.13"}]}'
           case "${GITHUB_REF}" in
-            refs/tags/v*) matrix="${full_matrix}" ;;
+            refs/tags/v*) matrix="${release_matrix}" ;;
             *)
               if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
                 matrix="${trimmed_matrix}"
@@ -161,8 +162,9 @@ jobs:
   # macOS and Windows run the same steps in a job of their own, and the release does not
   # wait for it. `continue-on-error` alone was not enough: a macOS leg that GitHub never
   # gave a machine counted as cancelled and the release was skipped. A branch push runs a
-  # trimmed matrix; pull requests and release tags run every combination. The matrix is
-  # planned by the prepare job because a job-level if cannot see the matrix context.
+  # trimmed matrix, a pull request or a run started by hand every combination, a release tag
+  # Windows alone: its commit met macOS on main, and a Mac that never came painted the
+  # release red. The matrix is planned by the prepare job because a job-level if cannot see the matrix context.
   portability:
     name: portability (${{ matrix.os }} / Python ${{ matrix.python }})
     needs: [prepare]
