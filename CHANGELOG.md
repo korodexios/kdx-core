@@ -5,6 +5,11 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- With `core.async.enabled`, a stop that did not wait for blocking work left the asyncio loop open, and a stop right after
+  the start could leave its thread running. The thread now closes its own loop.
+
 ## [0.24.0] - 2026-12-25
 
 Statistics of use that belong to the person who runs the application, and a way to write to its author. Both are off

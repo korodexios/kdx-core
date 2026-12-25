@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -91,7 +92,9 @@ def planned(ref: str, event: str) -> set[tuple[str, str]]:
     return {(leg["os"], leg["python"]) for leg in matrix["include"]}
 
 
-@pytest.mark.skipif(os.name == "nt", reason="the plan step runs in the bash of an Ubuntu runner")
+@pytest.mark.skipif(
+    os.name == "nt" or shutil.which("bash") is None, reason="the plan step is a bash script"
+)
 def test_a_tag_does_not_wait_for_a_mac() -> None:
     """The same commit met macOS on main; a missing machine must not paint a release red."""
     pythons = ("3.11", "3.12", "3.13")

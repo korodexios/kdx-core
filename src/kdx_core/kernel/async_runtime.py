@@ -9,6 +9,7 @@ inside the lifecycle stop budget.
 
 from __future__ import annotations
 
+import contextlib
 import threading
 import time
 from collections.abc import Callable
@@ -22,6 +23,8 @@ if TYPE_CHECKING:
 __all__ = ["DEFAULT_SHUTDOWN_TIMEOUT", "AsyncRuntime"]
 
 DEFAULT_SHUTDOWN_TIMEOUT = 2.0
+LEFTOVER_SECONDS = 0.05
+"""How long a closing loop waits for tasks that do not take their cancellation."""
 
 
 class AsyncRuntime:
@@ -57,21 +60,32 @@ class AsyncRuntime:
             loop = asyncio.new_event_loop()
             self._loop = loop
             self._started_at = time.time()
-            self._thread = threading.Thread(target=self._serve, name=self._name, daemon=True)
+            self._thread = threading.Thread(
+                target=self._serve, args=(loop,), name=self._name, daemon=True
+            )
             self._thread.start()
         if self._logger is not None:
             self._logger.debug("async loop started", thread=self._name)
         return self
 
-    def _serve(self) -> None:
-        """Run the loop until stop() asks it to exit."""
+    @staticmethod
+    def _serve(loop: asyncio.AbstractEventLoop) -> None:
+        """Run the loop until stop() asks it to exit, then close it.
+
+        Its own thread closes it: a stop that gave up on blocking work could not.
+        """
         import asyncio
 
-        loop = self._loop
-        if loop is None:  # pragma: no cover - start() always sets the loop
-            return
         asyncio.set_event_loop(loop)
-        loop.run_forever()
+        try:
+            loop.run_forever()
+            left = asyncio.all_tasks(loop)
+            for task in left:
+                task.cancel()
+            if left:
+                loop.run_until_complete(asyncio.wait(left, timeout=LEFTOVER_SECONDS))
+        finally:
+            loop.close()
 
     def stop(self, timeout: float | None = None) -> None:
         """Cancel pending work, stop the loop, join the thread, close the loop."""
@@ -86,7 +100,7 @@ class AsyncRuntime:
             return
         limit = self._shutdown_timeout if timeout is None else max(0.0, float(timeout))
         deadline = time.monotonic() + limit  # one for the tasks and the thread together
-        if thread is not None and thread.is_alive() and loop.is_running():
+        if thread is not None and thread.is_alive():
             try:
                 drained = asyncio.run_coroutine_threadsafe(self._drain(), loop)
                 drained.result(timeout=limit)
@@ -98,12 +112,10 @@ class AsyncRuntime:
                         seconds=round(limit, 3),
                         error=self._last_error,
                     )
-            loop.call_soon_threadsafe(loop.stop)
+            with contextlib.suppress(RuntimeError):  # it closed meanwhile
+                loop.call_soon_threadsafe(loop.stop)
         if thread is not None and thread.is_alive():
             thread.join(timeout=max(0.05, deadline - time.monotonic()))
-        stuck = thread is not None and thread.is_alive()
-        if not loop.is_closed() and not stuck:  # closing a loop that still runs raises
-            loop.close()
         if self._logger is not None:
             self._logger.debug(
                 "async loop stopped",

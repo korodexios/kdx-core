@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import threading
 import time
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -124,6 +127,56 @@ def test_async_runtime_cancels_pending_tasks_on_stop() -> None:
     assert time.monotonic() - started < 1.0
     assert runtime.running is False
     assert runtime.stats()["pending"] == 0
+
+
+def until(says: Callable[[], bool], limit: float = 5.0) -> bool:
+    """Wait until *says* answers yes."""
+    deadline = time.monotonic() + limit
+    while not says() and time.monotonic() < deadline:
+        time.sleep(0.01)
+    return says()
+
+
+def test_a_loop_left_busy_is_closed_once_its_work_ends(
+    recwarn: pytest.WarningsRecorder,
+) -> None:
+    """The stop does not wait for blocking work; the loop's thread tidies up after it."""
+    runtime = AsyncRuntime(shutdown_timeout=0.05)
+    runtime.start()
+    loop, going, release = runtime.loop, threading.Event(), threading.Event()
+    assert loop is not None
+
+    async def blocks() -> None:
+        going.set()
+        release.wait(5)
+
+    runtime.submit(blocks())
+    assert going.wait(5)
+    runtime.stop()
+    assert not loop.is_closed()
+    release.set()
+    assert until(loop.is_closed)
+    gc.collect()
+    assert [str(seen.message) for seen in recwarn] == []
+
+
+def test_a_stop_right_after_the_start_ends_the_thread(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The thread may not have reached its loop yet when the stop comes."""
+    late, serve = threading.Event(), AsyncRuntime._serve
+
+    def slow(*args: Any) -> None:
+        late.wait(5)
+        serve(*args)
+
+    monkeypatch.setattr(AsyncRuntime, "_serve", staticmethod(slow))
+    runtime = AsyncRuntime(shutdown_timeout=0.05)
+    runtime.start()
+    loop, thread = runtime.loop, runtime._thread
+    assert loop is not None and thread is not None
+    runtime.stop()
+    late.set()
+    thread.join(5)
+    assert not thread.is_alive() and loop.is_closed()
 
 
 def test_worker_supervisor_tracks_live_and_dead_threads() -> None:
