@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import logging
+import time
 from pathlib import Path
 
+import pytest
+
+from kdx_core.kernel.http_files import with_security_headers
 from kdx_core.kernel.log_redact import redacted
 
 from .test_console_token import build, call
@@ -32,3 +36,31 @@ def test_a_debug_request_with_a_password_in_the_query_is_not_logged_in_clear(
         for name in ("kdx", "kdx.audit"):
             logging.getLogger(name).removeHandler(tap)
         built.shutdown()
+
+
+@pytest.mark.parametrize("piece", ["?!", "?", "&a", ";", "?a?b", "%3F", "=?"])
+def test_a_long_address_costs_no_time(piece: str) -> None:
+    """A stranger's address of 64 KiB held the daemon for half a minute, before any sign-in."""
+    address = "/x&" + piece * (64_000 // len(piece))
+    started = time.perf_counter()
+    redacted(address)
+    assert time.perf_counter() - started < 1.0
+
+
+@pytest.mark.parametrize(
+    ("said", "kept"),
+    [
+        ("/x?a?password=one", "/x?a?password=***"),
+        ("/x?password?x=one", "/x?password?x=***"),
+        ("/x?token=a=b&n=1", "/x?token=***&n=1"),
+        ("/x?!?token&code=one", "/x?!?token&code=***"),
+    ],
+)
+def test_a_name_with_a_question_mark_is_masked_as_before(said: str, kept: str) -> None:
+    assert redacted(said) == kept
+
+
+def test_a_header_value_never_starts_another_header() -> None:
+    """A module may hand on what a stranger sent; a line break in it must not end the header."""
+    sent = dict(with_security_headers([("X-Name", "a\r\nSet-Cookie: b=1")], None))
+    assert sent["X-Name"] == "aSet-Cookie: b=1"

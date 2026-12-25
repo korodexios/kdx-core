@@ -52,11 +52,16 @@ def page_headers(http_server: Any) -> tuple[tuple[str, str], ...]:
     )
 
 
+def _unbroken(text: Any) -> str:
+    return str(text).replace("\r", "").replace("\n", "")
+
+
 def with_security_headers(
     headers: Iterable[tuple[str, str]], http_server: Any
 ) -> list[tuple[str, str]]:
     """Return *headers* plus every page safety header (page_headers) not set."""
-    merged = [(str(key), str(value)) for key, value in headers]
+    # a line break would end the header and let its value begin another one
+    merged = [(_unbroken(key), _unbroken(value)) for key, value in headers]
     present = {key.lower() for key, _ in merged}
     merged.extend(item for item in page_headers(http_server) if item[0].lower() not in present)
     return merged

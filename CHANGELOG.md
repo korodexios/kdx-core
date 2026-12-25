@@ -5,6 +5,21 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-25
+
+A security fix; update when other machines can reach the daemon.
+
+### Security
+
+- One request with a very long address could keep the daemon busy for about half a minute, without signing in. Masking
+  secrets for the request log took quadratic time. It now takes the same few milliseconds as any other request, and
+  masks the same things.
+- A line break in a header value that a module hands on is removed, so it can never begin another header.
+
+### For existing projects
+
+- Nothing to change: `uv lock --upgrade-package kdx-core && uv sync`, then restart the daemon.
+
 ## [0.23.0] - 2026-12-25
 
 What a person sees after a click says what happened: words for each result, links between items, a task that stops
