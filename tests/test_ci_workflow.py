@@ -16,6 +16,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
+MACOS = WORKFLOW.with_name("macos.yml")
 
 
 def raw() -> str:
@@ -49,7 +50,7 @@ def test_workflow_is_valid_yaml_and_named() -> None:
 
 def test_no_escaped_expression_survives_in_the_source() -> None:
     """A backslashed expression parses as YAML and renders as a literal."""
-    assert "\\${{" not in raw()
+    assert "\\${{" not in raw() + MACOS.read_text(encoding="utf-8")
 
 
 def test_triggers_cover_branch_pull_and_tag_release() -> None:
@@ -100,13 +101,31 @@ def test_a_tag_does_not_wait_for_a_mac() -> None:
     pythons = ("3.11", "3.12", "3.13")
     windows = {("windows-latest", python) for python in pythons}
     assert planned("refs/tags/v1.2.3", "push") == windows
-    assert planned("refs/heads/main", "push") == {
-        ("macos-latest", "3.13"),
-        ("windows-latest", "3.13"),
-    }
-    everything = windows | {("macos-latest", python) for python in pythons}
-    assert planned("refs/pull/7/merge", "pull_request") == everything
-    assert planned("refs/heads/main", "workflow_dispatch") == everything
+    assert planned("refs/heads/main", "push") == {("windows-latest", "3.13")}
+    assert planned("refs/pull/7/merge", "pull_request") == windows
+    assert planned("refs/heads/main", "workflow_dispatch") == windows
+
+
+def test_macos_is_a_run_of_its_own_with_the_same_checks() -> None:
+    """GitHub often has no Mac; its absence must not paint the CI of the project red."""
+    assert "macos" not in str(jobs(parsed())).lower()
+    data = yaml.safe_load(MACOS.read_text(encoding="utf-8"))
+    block = triggers(data)
+    assert data["name"] == "macOS" and data["permissions"] == {"contents": "read"}
+    assert block["push"] == {"branches": ["main"]}
+    assert {"pull_request", "workflow_dispatch"} <= set(block)
+    job = jobs(data)["check"]
+    assert job["runs-on"] == "macos-latest"
+    pythons = job["strategy"]["matrix"]["python"]
+    assert '["3.13"]' in pythons and '["3.11","3.12","3.13"]' in pythons
+
+    def same(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Return the steps of a Unix machine without what names a platform."""
+        kept = [step for step in steps if "runner.os == 'Windows'" not in str(step.get("if"))]
+        kept = [step for step in kept if "lo0" not in str(step.get("run"))]
+        return [{key: value for key, value in step.items() if key != "if"} for step in kept]
+
+    assert same(job["steps"]) == same(jobs(parsed())["check"]["steps"])
 
 
 def test_portability_legs_report_without_blocking_the_release() -> None:
@@ -124,7 +143,7 @@ def test_portability_legs_report_without_blocking_the_release() -> None:
     assert portability["continue-on-error"] is True
     assert portability["steps"] == check["steps"], "every platform runs the same checks"
     plan = str(data["prepare"])
-    assert "macos-latest" in plan and "windows-latest" in plan and 'ubuntu-latest",' not in plan
+    assert "windows-latest" in plan and 'ubuntu-latest",' not in plan
 
 
 def test_no_job_condition_reads_the_matrix() -> None:
@@ -171,7 +190,7 @@ def test_only_the_release_may_write_and_it_runs_no_project_code() -> None:
 
 def test_every_action_is_pinned_to_a_commit_and_a_bot_proposes_the_next() -> None:
     """A tag can be moved to other code; the comment says which release the commit is."""
-    used = re.findall(r"uses: (.+)", raw())
+    used = re.findall(r"uses: (.+)", raw() + MACOS.read_text(encoding="utf-8"))
     assert used
     for line in used:
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", line), line
@@ -180,7 +199,8 @@ def test_every_action_is_pinned_to_a_commit_and_a_bot_proposes_the_next() -> Non
 
 
 def test_no_checkout_leaves_its_token_for_the_code_that_runs_next() -> None:
-    for name, job in jobs(parsed()).items():
+    macos = jobs(yaml.safe_load(MACOS.read_text(encoding="utf-8")))["check"]
+    for name, job in [*jobs(parsed()).items(), ("macos", macos)]:
         for step in job.get("steps", []):
             if str(step.get("uses", "")).startswith("actions/checkout@"):
                 assert step["with"]["persist-credentials"] is False, name
@@ -229,9 +249,9 @@ def test_distribution_legs_run_the_shared_script_without_gating_the_release() ->
 
 def test_macos_gets_every_loopback_alias_the_attack_tests_send_from() -> None:
     """macOS lo0 holds 127.0.0.1 alone; a test whose address is missing skips, not runs."""
-    steps = jobs(parsed())["check"]["steps"]
+    steps = jobs(yaml.safe_load(MACOS.read_text(encoding="utf-8")))["check"]["steps"]
     found = [step for step in steps if "lo0 alias" in str(step.get("run", ""))]
-    assert len(found) == 1 and found[0]["if"] == "runner.os == 'macOS'", found
+    assert len(found) == 1, found
     names = [str(step.get("name", "")) for step in steps]
     assert names.index(found[0]["name"]) < names.index("Verify the chassis (make check)")
     given = set(re.search(r"for n in ([\d ]+);", found[0]["run"]).group(1).split())  # type: ignore[union-attr]

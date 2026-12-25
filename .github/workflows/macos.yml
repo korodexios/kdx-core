@@ -1,0 +1,73 @@
+name: macOS
+
+# Apart from ci.yml, so that its colour says something about the code: GitHub often has no Mac for
+# hours, and a job that never got a machine is cancelled and paints its whole run red. A cancelled
+# job here means "not tried", not "broken". A release does not wait for this run.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  check:
+    name: check (macos-latest / Python ${{ matrix.python }})
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ${{ fromJson(github.event_name == 'push' && '["3.13"]' || '["3.11","3.12","3.13"]') }}
+    # The same steps as the job "check" of ci.yml (tests/test_ci_workflow.py compares them).
+    steps:
+      - name: Check out the chassis
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install uv and Python ${{ matrix.python }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --extra dev --frozen
+
+      # macOS lo0 holds 127.0.0.1 alone. The attack tests send from their own loopback
+      # addresses so one test's limiter waits stay its own; without them they skip.
+      - name: Give lo0 the loopback aliases the attack tests use
+        run: for n in 9 12 13 14 15 16 17; do sudo ifconfig lo0 alias "127.0.0.$n" up; done
+
+      - name: Verify the chassis (make check)
+        run: make check PYTHON="$PWD/.venv/bin/python"
+
+      - name: Boot the chassis
+        shell: bash
+        run: |
+          uv run kdx --version --no-log-file
+          uv run kdx doctor --no-log-file --no-color
+          uv run kdx run --once --no-log-file --no-color
+          uv run kdx logs -n 5 --raw --no-log-file --no-color
+
+      - name: Seed a project with kdx init
+        shell: bash
+        run: |
+          rm -rf build/ci_probe
+          uv run kdx init ci_probe --path build/ci_probe --yes --no-log-file --no-color
+
+      - name: Verify the seeded project
+        working-directory: build/ci_probe
+        run: make check PYTHON="$GITHUB_WORKSPACE/.venv/bin/python"

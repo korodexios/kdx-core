@@ -30,18 +30,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          full_matrix='{"include":[{"os":"macos-latest","python":"3.11"},{"os":"macos-latest","python":"3.12"},{"os":"macos-latest","python":"3.13"},{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.12"},{"os":"windows-latest","python":"3.13"}]}'
-          trimmed_matrix='{"include":[{"os":"macos-latest","python":"3.13"},{"os":"windows-latest","python":"3.13"}]}'
-          release_matrix='{"include":[{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.12"},{"os":"windows-latest","python":"3.13"}]}'
-          case "${GITHUB_REF}" in
-            refs/tags/v*) matrix="${release_matrix}" ;;
-            *)
-              if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
-                matrix="${trimmed_matrix}"
-              else
-                matrix="${full_matrix}"
-              fi
-              ;;
+          trimmed_matrix='{"include":[{"os":"windows-latest","python":"3.13"}]}'
+          full_matrix='{"include":[{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.12"},{"os":"windows-latest","python":"3.13"}]}'
+          matrix="${full_matrix}"
+          case "${GITHUB_EVENT_NAME}:${GITHUB_REF}" in
+            push:refs/tags/v*) ;;
+            push:*) matrix="${trimmed_matrix}" ;;
           esac
           echo "matrix=${matrix}" >> "${GITHUB_OUTPUT}"
           echo "planned 3 Linux and $(printf '%s' "${matrix}" | grep -o '"os"' | wc -l) portability combinations"
@@ -70,12 +64,6 @@ jobs:
 
       - name: Sync dependencies
         run: uv sync --extra dev --frozen
-
-      # macOS lo0 holds 127.0.0.1 alone. The attack tests send from their own loopback
-      # addresses so one test's limiter waits stay its own; without them they skip.
-      - name: Give lo0 the loopback aliases the attack tests use (macOS)
-        if: runner.os == 'macOS'
-        run: for n in 9 12 13 14 15 16 17; do sudo ifconfig lo0 alias "127.0.0.$n" up; done
 
       - name: Verify the chassis (make check)
         if: runner.os != 'Windows'
@@ -157,14 +145,11 @@ jobs:
           uv run --project ../.. mypy
           uv run --project ../.. pytest -q
 
-  # To be restored later (owner, 2026-11-30): macOS is to hold a release again once a machine is
-  # reliably available; see docs/ROADMAP.md, "Open".
-  # macOS and Windows run the same steps in a job of their own, and the release does not
-  # wait for it. `continue-on-error` alone was not enough: a macOS leg that GitHub never
-  # gave a machine counted as cancelled and the release was skipped. A branch push runs a
-  # trimmed matrix, a pull request or a run started by hand every combination, a release tag
-  # Windows alone: its commit met macOS on main, and a Mac that never came painted the
-  # release red. The matrix is planned by the prepare job because a job-level if cannot see the matrix context.
+  # Windows runs the same steps in a job of its own, and the release does not wait for it: a
+  # leg that GitHub never gives a machine counts as cancelled, which `continue-on-error` does
+  # not cover. A branch push runs one Python; pull requests and release tags run all of them.
+  # The matrix is planned by the prepare job because a job-level if cannot see the matrix context.
+  # macOS is a run of its own (macos.yml): GitHub often has no Mac, and that is no fault here.
   portability:
     name: portability (${{ matrix.os }} / Python ${{ matrix.python }})
     needs: [prepare]
