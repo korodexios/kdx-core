@@ -46,7 +46,7 @@
     content.replaceChildren(
       el("p", { text: "The strip on the left lists the areas. Pick one, then pick a screen in the list next to it. Every screen also works from a terminal." }),
       el("div", { class: "area-list" }, rows),
-      el("div", { class: "row" }, [el("button", { type: "button", text: "Show the tour again", onclick: startTour })]));
+      el("div", { class: "row" }, [el("button", { type: "button", text: "Show the tour again", onclick: startTour })]), ...K.insights.helpLine());
   }
 
   function renderTerminal(content) {

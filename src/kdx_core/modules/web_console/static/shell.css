@@ -733,3 +733,10 @@ th > .sort:hover { color: var(--kdx-accent); }
 .settings-bar li { padding: 2px 0; overflow-wrap: anywhere; }
 .settings-bar ins { text-decoration: none; font-weight: 600; }
 @media (max-width: 899px) { .sort-pick { display: block; } .sort-pick select { min-height: 44px; } }
+
+/* Settings, "Statistics and feedback" (shell-insights.js) */
+.insights-told { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.insights-told li { display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; }
+.insights-told svg { flex: none; margin-top: 2px; }
+.insights-out { margin-top: 12px; }
+.insights-line { margin-top: 24px; }

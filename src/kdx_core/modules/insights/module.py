@@ -17,6 +17,8 @@ from ...config.schema import ConfigSchema
 from ...kernel.cli_contract import CliSurface
 from ...kernel.contract import Module
 from ...kernel.ipc import IpcRoute
+from ...kernel.ipc_client import IpcDiscovery
+from ...kernel.ipc_wire import DISCOVERY_NAME
 from ...kernel.project import project_identity
 from ...validate import parse_duration
 from ...version import __version__
@@ -25,7 +27,7 @@ from .counts import Counts, Event, EventError, declare, week_of
 from .debug import StepHandler, Steps
 from .page_events import command_words, read_events, screen_names
 from .places import groups, message_of, places, schema, security_facts, switch_key, writers
-from .routes import insights_routes
+from .routes import INSIGHTS_PATH, insights_routes
 from .sentences import sentences
 from .sharing import Share, body_of, post_json
 
@@ -260,6 +262,20 @@ class InsightsModule(Module):
             "sent": self._share().log(),
             "writers": writers(self.config),
         }
+
+    def live(self) -> dict[str, Any]:
+        """Return the view of the running daemon, whose sums are newer than its file; else ours."""
+        if self._counts is None:
+            state = Path(self.require_context().paths.state_dir)
+            found = IpcDiscovery.load(state / DISCOVERY_NAME)
+            if found is not None and found.is_process_alive():
+                try:
+                    code, payload = found.request(INSIGHTS_PATH, timeout=5.0)
+                except OSError:
+                    code, payload = 0, None
+                if code == 200 and isinstance(payload, dict):
+                    return payload
+        return self.view()
 
     def message(self, said: Any) -> dict[str, Any]:
         """Return the preview of a message, or with ``send`` hand it to the author's address."""

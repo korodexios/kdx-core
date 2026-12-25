@@ -602,7 +602,8 @@
     return [{ id: "appearance", type: "appearance", title: t("Appearance") }, { id: "menu", type: "menu", title: t("Menu") },
       { id: "home", type: "home-items", title: t("Home: favourites and buttons") }, { id: "layout", type: "layout", title: t("Layout") },
       // a stored user has a password to change; the shared owner token has none
-      ...(state.me && state.me.name !== "owner" ? [{ id: "account", type: "account", title: t("Account") }] : [])];
+      ...(state.me && state.me.name !== "owner" ? [{ id: "account", type: "account", title: t("Account") }] : []),
+      ...(K.insights.available() ? [{ id: "insights", type: "insights", title: t("Statistics and feedback") }] : [])];
   }
 
   function panelsOf(area) {
@@ -1145,9 +1146,10 @@
     // the same screen from a terminal, when the module says which command it is
     if (panel.terminal) card.append(el("p", { class: "muted terminal-line" }, [el("span", { text: "Same in a terminal:" }), el("code", { plain: panel.terminal })]));
     const slow = setTimeout(() => { if (!content.firstChild) content.append(el("p", { class: "muted", text: "Loading…" })); }, SLOW_MS);
+    const shown = K.seen.screen(area, panel);
     const draw = async () => {
       if (KEEPS_INPUT.has(panel.type) && content.querySelector("form, .row")) return; // nothing to read again, much to lose
-      try { await keepFocus(content, () => fill(content, panel, area)); } catch (error) {
+      try { await keepFocus(content, () => fill(content, panel, area)); shown(); } catch (error) {
         if (error instanceof AuthError) { showGate(error.message); return; }
         (content.tableParts ? content.tableParts.top : content).replaceChildren(problem(error, draw));
       } finally { clearTimeout(slow); }
@@ -1525,6 +1527,7 @@
       }
       const text = job.error ? `${job.output || ""}${job.error}` : (job.output || "(no output)");
       card.dataset.outcome = job.outcome || ""; // the name of a result code (31 "WAITS"), for a reader's `done`
+      card.dataset.ended = job.state;
       finishCard(card, text, `${id} · ${t(job.state)} · ${job.outcome || `exit ${job.exit_code ?? "-"}`} · ${job.seconds}s`, job.state !== "done");
       return;
     }
@@ -1569,13 +1572,18 @@
     const argv = argvFrom(command, values || {});
     if (twice(host, JSON.stringify([path, argv]))) return;
     const card = runCard(["kdx", ...path.split(" "), ...argv].map(shellQuote).join(" "), host);
+    const seen = K.seen.order(path);
+    let ended = "failed";
     try {
       const { status, payload } = await call("/api/v1/rpc", { method: "POST", body: { command: path, args: Object.assign({ argv }, secrets || {}), background: true } });
-      if (!payload.ok) { finishCard(card, payload.error || `HTTP ${status}`, `refused · HTTP ${status}`, true); return; }
+      seen.answered();
+      if (!payload.ok) { ended = "refused"; finishCard(card, payload.error || `HTTP ${status}`, `refused · HTTP ${status}`, true); return; }
       await followJob(payload.job.id, card);
+      ended = ["done", "cancelled"].includes(card.dataset.ended) ? card.dataset.ended : "failed";
     } catch (error) {
       if (error instanceof AuthError) showGate(error.message); else finishCard(card, error.message, "failed", true);
     } finally {
+      seen.ended(ended);
       refreshCounts().catch(() => {}); // the bubbles follow a command at once, success or failure
     }
   }
@@ -1708,6 +1716,7 @@
       ...(notice ? [el("p", { class: `notice${allowed ? " warning" : ""}`, plain: notice })] : []), ...visible, ...(fold ? [fold] : []),
       problem, el("div", { class: "preview-row" }, [el("span", { class: "muted", text: "Same in a terminal:" }), preview]),
       el("div", { class: "row" }, [run, ...(rowPlan ? close : personal)])]);
+    const seen = K.seen.form(form, command.path);
     form.addEventListener("input", () => { problem.textContent = ""; showPreview(); });
     form.addEventListener("change", showPreview);
     showPreview();
@@ -1716,6 +1725,7 @@
       if (!allowed || Date.now() - (form.sentAt || 0) < TWICE_MS) return; // a double click
       const missing = firstMissing();
       if (missing) {
+        seen.stopped(missing.entry.arg.dest);
         if (fold && fold.contains(missing.entry.input)) fold.open = true;
         problem.textContent = tf("{field} is required.", { field: missing.entry.label });
         missing.entry.input.focus();
@@ -1723,6 +1733,7 @@
       }
       if ((command.danger || (rowPlan && options.confirm)) && !armed(run, t("Click again to run"))) return; // a row action's confirm/danger survives the form
       form.sentAt = Date.now();
+      seen.sent();
       const values = collect();
       if (!rowPlan) savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
       runCommand(runs, panel.command, values, secrets()).then(() => { if (rowPlan && options.after) options.after(); });

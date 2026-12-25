@@ -27,7 +27,7 @@ _LEVEL = CliArgument(
 
 
 def _show(module: InsightsModule, request: CliRequest) -> int:
-    view = module.view()
+    view = module.live()
     if request.flag("as_json"):
         dump_json(view)
         return int(ExitCode.SUCCESS)

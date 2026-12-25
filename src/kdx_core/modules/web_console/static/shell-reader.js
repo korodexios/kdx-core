@@ -336,6 +336,7 @@
     reader.rows = (Array.isArray(found) ? found : []).filter((row) => row !== null && typeof row === "object" && keyOf(reader, row));
     if (inPages(reader)) K.pages.settle(reader, (row) => keyOf(reader, row), (row) => word(dig(row, reader.panel.item.parent)));
     reader.problem.replaceChildren();
+    if (isSearch(reader)) K.seen.search(reader.area, reader.panel, K.search.questionOf(reader), reader.rows.length > 0);
     drawList(reader);
   }
 

@@ -147,3 +147,18 @@ def test_off_deletes_what_was_counted(started: Any, root: Path) -> None:
     assert list(root.rglob("insights/*.json"))
     main(["--home", str(root), "--no-log-file", "insights", "off"])
     assert not list(root.rglob("insights/*.json"))
+
+
+def test_a_terminal_beside_the_daemon_shows_what_it_counts_now(
+    started: Any, root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    chassis = started("full")
+    chassis.context.scope("shelf").count("export", format="pdf")
+    module: Any = chassis.registry.get("insights").module
+    kept, module._counts = module._counts, None  # one process plays both: the terminal has no sums
+    answer = {"level": "full", "rows": [{"event": "from-the-daemon"}], "sentences": []}
+    module.view, before = lambda: answer, module.view
+    try:
+        assert module.live()["rows"] == answer["rows"]
+    finally:
+        module.view, module._counts = before, kept

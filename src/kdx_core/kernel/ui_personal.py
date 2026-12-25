@@ -61,6 +61,7 @@ SETTING_KEYS = (
     "density",
     "start_area",
     "tour",
+    "insights_line",
     "accent",
     "font_size",
     "technical",
