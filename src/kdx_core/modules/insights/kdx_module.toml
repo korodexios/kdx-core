@@ -1,0 +1,13 @@
+# Built-in module manifest, read by kdx_core.kernel.discovery.
+[module]
+name = "insights"
+description = "Counts what is used, how long it takes and how it ends, for the person who runs it (off until turned on)."
+version = "0.1.0"
+entrypoint = "MODULE"
+enabled = true
+priority = 97
+requires_core = ">=0.6"
+
+[metadata]
+tags = ["insights", "statistics"]
+owner = "kdx"

@@ -65,6 +65,9 @@ class CoreContext:
     metrics: MetricsRegistry = field(default_factory=MetricsRegistry)
     """Counters, gauges, summaries and collectors; served by the 'metrics' module."""
 
+    count_event: Callable[..., None] | None = None
+    """Takes the counted events of the modules while 'insights' runs; see ``ModuleScope.count``."""
+
     scopes: dict[str, ModuleScope] = field(default_factory=dict)
     """One scope per module that asked for one; closed after that module's stop()."""
 

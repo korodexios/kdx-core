@@ -180,6 +180,17 @@ class ModuleScope:
             self.disposables.add(lambda: self._withdraw_mount(mount), f"mount {mount.prefix}")
         return mount
 
+    def count(
+        self, event: str, *, seconds: float | None = None, ended: str = "done", **words: str
+    ) -> None:
+        """Count one *event* the manifest declares in ``[events.NAME]``, for the statistics of use.
+
+        *words* are properties with a listed word (``format="pdf"``), never free text. Nothing
+        happens while the statistics are off, and nothing is ever raised.
+        """
+        if self._context.count_event is not None:
+            self._context.count_event(self.name, str(event), seconds, ended, words)
+
     def save_settings(
         self,
         sets: Mapping[str, Any] | None = None,
