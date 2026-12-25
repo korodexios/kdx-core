@@ -109,7 +109,7 @@ FUNCTIONS: dict[str, int] = {
     "kernel/chassis.py::_chassis_diagnostics": 134,
     "kernel/chassis.py::create": 156,
     "kernel/chassis.py::health_report": 69,
-    "kernel/chassis.py::prepare_rpc": 98,
+    "kernel/chassis.py::prepare_rpc": 97,
     "kernel/chassis.py::start_ipc": 81,
     "kernel/chassis.py::submit_job": 53,
     "kernel/cli_contract.py::add_command_arguments": 44,

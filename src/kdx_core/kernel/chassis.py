@@ -43,6 +43,7 @@ from .audit import AUDIT_FILE_NAME, AuditLog, mask_argv
 from .browser_features import requested
 from .cli_contract import CliCommand, CliRequest, CliSurface, rpc_parse_error
 from .cli_numbers import whole_number
+from .command_count import counted
 from .console_access import command_refusal, may_know_job, reads_console
 from .context import CoreContext
 from .contracts import (
@@ -1056,7 +1057,6 @@ class Chassis:
             walked.append(child.name)
             local_only = local_only or not child.remote
             required = max(required, _required_role(child), key=role_rank)
-        trailing = pending
         payload["argv"] = pending_argv
         args = payload
         if job is not None:
@@ -1073,7 +1073,7 @@ class Chassis:
         path = " ".join(walked)
         if refusal := rpc_refusal(caller, required, path) or command_refusal(self, top, path):
             raise PermissionError(refusal)
-        namespace = self._rpc_namespace(target, args, trailing, words)
+        namespace = self._rpc_namespace(target, args, pending, words)
         request = CliRequest(
             context=self.context,
             command=cleaned,
@@ -1095,7 +1095,7 @@ class Chassis:
                 "depth": len(walked),
             }
 
-        return run
+        return counted(self.context, run, walked, top, (args or {}, cancel))
 
     def _rpc_namespace(
         self,

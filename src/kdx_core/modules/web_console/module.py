@@ -495,9 +495,9 @@ class WebConsoleModule(Module):
         return technical_fields.annotate(manifest, self.config)
 
     def _manifest_route(self, request: IpcRequest) -> dict[str, Any]:
-        requested = request.query.get("locale", [""])[0]
         caller = request.caller or current_caller()
-        manifest = self.manifest(requested or None, accept_language(request))
+        manifest = self.manifest(request.query.get("locale", [""])[0], accept_language(request))
+        manifest["counting"] = self.require_context().count_event is not None
         return users_screen.visible_to(manifest, caller.role if caller else None)
 
     @property

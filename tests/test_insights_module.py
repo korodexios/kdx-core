@@ -136,7 +136,8 @@ def test_on_and_off_in_a_terminal(root: Path, capsys: pytest.CaptureFixture[str]
     assert json.loads(run("show", "--json")[1])["level"] == "full"
     assert run("on", "everything")[0] != 0
     assert run("off")[0] == 0
-    assert json.loads(run("show", "--json")[1]) == {"level": "off", "rows": [], "dropped": 0}
+    view = json.loads(run("show", "--json")[1])
+    assert (view["level"], view["rows"]) == ("off", [])
 
 
 def test_off_deletes_what_was_counted(started: Any, root: Path) -> None:

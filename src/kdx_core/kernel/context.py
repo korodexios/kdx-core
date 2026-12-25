@@ -68,6 +68,9 @@ class CoreContext:
     count_event: Callable[..., None] | None = None
     """Takes the counted events of the modules while 'insights' runs; see ``ModuleScope.count``."""
 
+    note_step: Callable[..., None] | None = None
+    """Takes single steps for the debug record of 'insights'; None unless it is on."""
+
     scopes: dict[str, ModuleScope] = field(default_factory=dict)
     """One scope per module that asked for one; closed after that module's stop()."""
 

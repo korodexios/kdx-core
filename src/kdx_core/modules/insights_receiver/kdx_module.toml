@@ -1,0 +1,13 @@
+# Built-in module manifest, read by kdx_core.kernel.discovery.
+[module]
+name = "insights_receiver"
+description = "Takes statistics and messages of your applications' installations (off until turned on)."
+version = "0.1.0"
+entrypoint = "MODULE"
+enabled = true
+priority = 98
+requires_core = ">=0.6"
+
+[metadata]
+tags = ["insights", "statistics"]
+owner = "kdx"

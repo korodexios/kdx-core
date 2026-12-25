@@ -7,27 +7,36 @@ in code: the commands there are, and the ``[events.NAME]`` tables of the modules
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from ...cli.render import dump_json, tr, write_line
-from ...config.schema import ConfigField, ConfigSchema
-from ...constants import TAG_NOTE, TAG_OK, ExitCode
-from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
+from ...config.schema import ConfigSchema
+from ...kernel.cli_contract import CliSurface
 from ...kernel.contract import Module
-from ...kernel.ipc import IpcRequest, IpcRoute
+from ...kernel.ipc import IpcRoute
 from ...kernel.project import project_identity
-from .counts import Counts, Event, EventError, declare
+from ...validate import parse_duration
+from ...version import __version__
+from .commands import insights_command
+from .counts import Counts, Event, EventError, declare, week_of
+from .debug import StepHandler, Steps
+from .page_events import command_words, read_events, screen_names
+from .places import groups, message_of, places, schema, security_facts, switch_key, writers
+from .routes import insights_routes
+from .sentences import sentences
+from .sharing import Share, body_of, post_json
 
-INSIGHTS_PATH = "/api/v1/insights"
-LEVELS = ("off", "basic", "full")
+LEVELS = ("off", "basic", "full", "debug")
+TIMED = ("full", "debug")
+STEPS_NAME = "steps.jsonl"
+SENT_NAME = "sent.json"
+TICK = 60.0
+SCREENS_FOR = 10.0
 COMMANDS = "commands"
 FILE_NAME = "counts.json"
-SAVE_EVERY = 300.0
-MAX_OPEN = 256
-"""Jobs whose start is remembered; a job that never ended must not be kept for ever."""
 
 
 class InsightsModule(Module):
@@ -41,29 +50,22 @@ class InsightsModule(Module):
         super().__init__()
         self._counts: Counts | None = None
         self._texts: dict[tuple[str, str], str] = {}
-        self._open: dict[str, float] = {}
+        self._steps: Steps | None = None
+        self._handler: StepHandler | None = None
+        self._screens: tuple[float, frozenset[str]] = (0.0, frozenset())
         self._warned: set[tuple[str, str]] = set()
 
     def config_schema(self) -> ConfigSchema:
-        """Declare the one key this module reads."""
-        return ConfigSchema(
-            module=self.name,
-            fields=(
-                ConfigField(
-                    "level",
-                    default="off",
-                    label="Statistics of use",
-                    description="off, basic (how commands end) or full (and how long they take). "
-                    "The sums stay on this machine.",
-                ),
-            ),
-        )
+        """Declare the settings: the level, the places, the groups."""
+        return schema(self.name)
 
     # -- counting ---------------------------------------------------------------------
 
     def level(self) -> str:
-        """Return the level that applies; anything unknown counts as off."""
+        """Return the level that applies: an unknown one is off, debug that ended is full."""
         said = self.config.get_str("level", "off").strip().lower() if self.context else "off"
+        if said == "debug" and self._steps is not None and not self._steps.left():
+            return "full"
         return said if said in LEVELS else "off"
 
     def _path(self) -> Path:
@@ -96,27 +98,66 @@ class InsightsModule(Module):
         """Begin or end counting, as the level says; off forgets what was counted."""
         if self.level() != "off":
             self._counts = self._counts or self._open_counts()
+            self.require_context().count_event = self.count
         else:
+            self.require_context().count_event = None
             counts, self._counts = self._counts, None
             if counts is not None:
                 counts.clear()
+            self._steps_file().clear()
+        self._apply_debug()
+
+    def _steps_file(self) -> Steps:
+        return Steps(self._path().with_name(STEPS_NAME))
+
+    def _apply_debug(self) -> None:
+        """Record steps while the level is debug and its time is not over."""
+        wanted = self.config.get_str("level", "off").strip().lower() == "debug"
+        if wanted and self._steps is None:
+            self._steps = self._steps_file()
+            if not self._steps.begun:
+                self._steps.begin(self._debug_seconds())
+        elif not wanted:
+            self._steps = None
+        on = self._steps is not None and self._steps.left() > 0
+        self.require_context().note_step = self._steps.note if self._steps and on else None
+        log = logging.getLogger("kdx")
+        if self._handler is not None and not on:
+            log.removeHandler(self._handler)
+            self._handler = None
+        elif self._handler is None and self._steps is not None and on:
+            self._handler = StepHandler(self._steps)
+            log.addHandler(self._handler)
+
+    def _debug_seconds(self) -> float:
+        try:
+            return parse_duration(self.config.get_str("debug_for", "1h"))
+        except ValueError:
+            return 3600.0
+
+    def tick(self) -> None:
+        """Save the sums, end a debug record whose time is over, send the finished weeks."""
+        self._save()
+        self._apply_debug()
+        on = {item["id"]: item["address"] for item in places(self.config) if item["on"]}
+        if on and self.level() != "off":
+            week = week_of(time.time())
+            self._share().send_due(on, self.rows(), this_week=week, build=self._body)
 
     def start(self) -> None:
-        """Listen to the commands; the listeners do nothing while the level is off."""
+        """Count from now on, when the level says so."""
         super().start()
-        context = self.require_context()
-        scope = context.scope(self.name)
-        scope.subscribe("core.job.started", self._job_started)
-        scope.subscribe("core.job.finished", self._job_finished)
-        scope.schedule(SAVE_EVERY, self._save, name="insights")
-        context.count_event = self.count
+        self.require_context().scope(self.name).schedule(TICK, self.tick, name="insights")
         self._apply()
 
     def stop(self) -> None:
         """Keep the sums for the next start."""
-        self.require_context().count_event = None
+        context = self.require_context()
+        context.count_event = context.note_step = None
+        if self._handler is not None:
+            logging.getLogger("kdx").removeHandler(self._handler)
         self._save()
-        self._counts = None
+        self._counts = self._steps = self._handler = None
         super().stop()
 
     def on_config_reload(self, config: Any) -> None:
@@ -140,7 +181,9 @@ class InsightsModule(Module):
         counts = self._counts
         if counts is None:
             return
-        timed = seconds if self.level() == "full" else None
+        timed = seconds if self.level() in TIMED else None
+        if module == COMMANDS:  # the path of a command written in code
+            counts.allow([Event(COMMANDS, name, "", {})])
         try:
             counts.add(module, name, seconds=timed, ended=ended, words=words)
         except EventError as exc:
@@ -148,20 +191,32 @@ class InsightsModule(Module):
                 self._warned.add((module, name))
                 self.logger.warning("an event was not counted", source=module, reason=str(exc))
 
-    def _job_started(self, event: Any) -> None:
-        if self._counts is not None and len(self._open) < MAX_OPEN:
-            self._open[str(event.payload["id"])] = time.monotonic()
+    def page(self, payload: Any) -> int:
+        """Count what a page reports; return how many of its events named something known."""
+        counts, note = self._counts, self.require_context().note_step
+        reported = read_events(payload, self._commands, self._known_screens)
+        for event, words, seconds, ended in reported if counts is not None else ():
+            if counts is not None:
+                counts.allow([event])
+                timed = seconds if self.level() in TIMED else None
+                counts.add(event.module, event.name, seconds=timed, ended=ended, words=words)
+            if note is not None:
+                more = {"ended": ended, "seconds": seconds, **words}
+                note(f"page {event.module}", text=event.name, **more)
+        return len(reported) if counts is not None else 0
 
-    def _job_finished(self, event: Any) -> None:
-        said, counts = event.payload, self._counts
-        began = self._open.pop(str(said["id"]), None)
-        if counts is None:
-            return
-        name = str(said["command"]).replace(" ", ".")
-        ended = "cancelled" if said.get("cancelled") else "done" if said.get("ok") else "failed"
-        counts.allow([Event(COMMANDS, name, "", {})])  # the path of a command written in code
-        seconds = None if began is None else time.monotonic() - began
-        self.count(COMMANDS, name, seconds, ended, {})
+    def _commands(self) -> dict[str, frozenset[str]]:
+        return command_words(self.require_context().chassis.registry.commands())
+
+    def _known_screens(self) -> frozenset[str]:
+        """Return the names of the screens, asked of the console at most every few seconds."""
+        at, names = self._screens
+        if time.monotonic() - at > SCREENS_FOR or not names:
+            console: Any = self.require_context().chassis.registry.get("web_console")
+            manifest = console.module.manifest() if console is not None else {}
+            names = screen_names(manifest)
+            self._screens = (time.monotonic(), names)
+        return names
 
     # -- telling ----------------------------------------------------------------------
 
@@ -179,90 +234,72 @@ class InsightsModule(Module):
             return self._counts
         return self._open_counts()
 
+    def _share(self) -> Share:
+        return Share(self._path().with_name(SENT_NAME))
+
+    def _body(self, rows: list[dict[str, Any]]) -> dict[str, Any]:
+        """Return the exact JSON *rows* are sent as; the preview shows this very body."""
+        config = self.config
+        allowed = frozenset(name for name, on in groups(config).items() if on)
+        facts = security_facts(self.require_context().config)
+        app = config.get_str("app", "")
+        return body_of(rows, groups=allowed, app=app, core=__version__, facts=facts)
+
     def view(self) -> dict[str, Any]:
-        """Return the level and the sums."""
+        """Return the level, the sums and what they say, and what would leave to where."""
+        rows, week, context = self.rows(), week_of(time.time()), self.require_context()
         dropped = self._counts.dropped if self._counts is not None else 0
-        return {"level": self.level(), "rows": self.rows(), "dropped": dropped}
+        return {
+            "level": self.level(),
+            "sentences": sentences(rows, week, context.translate) if rows else [],
+            "rows": rows,
+            "dropped": dropped,
+            "places": places(self.config),
+            "groups": groups(self.config),
+            "preview": self._body(rows),
+            "sent": self._share().log(),
+            "writers": writers(self.config),
+        }
+
+    def message(self, said: Any) -> dict[str, Any]:
+        """Return the preview of a message, or with ``send`` hand it to the author's address."""
+        if not isinstance(said, Mapping):
+            raise ValueError("a message is an object with a text")
+        made = message_of(self.require_context(), self.config, said)
+        address = made["to"].get("address")
+        if said.get("send") is True and address:
+            made["sent"] = post_json(address, made["body"])
+            if made["sent"]:
+                self._share().keep(address, made["body"], [])
+        return made
+
+    def steps(self) -> list[dict[str, Any]]:
+        """Return the debug record; it stays readable after its time is over."""
+        return (self._steps or self._steps_file()).read()
 
     def ipc_routes(self) -> tuple[IpcRoute, ...]:
         """Answer the console and the terminal."""
-
-        def answer(_request: IpcRequest) -> dict[str, Any]:
-            return self.view()
-
-        return (
-            IpcRoute(
-                path=INSIGHTS_PATH,
-                handler=answer,
-                module=self.name,
-                summary="what was used, how long it took and how it ended, by week",
-            ),
-        )
-
-    # -- CLI --------------------------------------------------------------------------
+        return insights_routes(self)
 
     def register_cli(self, surface: CliSurface) -> None:
-        """Contribute 'kdx insights show|on|off'."""
-        as_json = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
-        level = CliArgument(
-            ("level",), nargs="?", default="basic", choices=LEVELS[1:], help="basic or full."
-        )
-        surface.add_command(
-            CliCommand(
-                name="insights",
-                help="Statistics of use, kept on this machine; off until turned on.",
-                module_name=self.name,
-                subcommands=(
-                    CliCommand(
-                        name="show",
-                        help="Show what was used, how long it took and how it ended.",
-                        module_name=self.name,
-                        handler=self._show,
-                        args=(as_json,),
-                    ),
-                    CliCommand(
-                        name="on",
-                        help="Start counting.",
-                        module_name=self.name,
-                        handler=self._on,
-                        args=(level,),
-                    ),
-                    CliCommand(
-                        name="off",
-                        help="Stop counting and delete the sums.",
-                        module_name=self.name,
-                        handler=self._off,
-                    ),
-                ),
-            )
-        )
+        """Contribute 'kdx insights show|on|off|steps'."""
+        surface.add_command(insights_command(self))
 
-    def _show(self, request: CliRequest) -> int:
-        view = self.view()
-        if request.flag("as_json"):
-            dump_json(view)
-            return int(ExitCode.SUCCESS)
-        if view["level"] == "off":
-            write_line(f"{TAG_NOTE} " + tr("statistics of use are off, nothing is counted"))
-            write_line(f"{TAG_NOTE} kdx insights on")
-        for row in view["rows"]:
-            ended = ", ".join(f"{name} {count}" for name, count in sorted(row["ended"].items()))
-            took = "" if row["median"] is None else f"  <= {row['median']:g} s"
-            what = " ".join((row["module"], row["event"], *row["words"].values()))
-            write_line(f"{row['week']}  {what}  {ended}{took}", raw=True)
-        return int(ExitCode.SUCCESS)
+    def switch(self, what: str, on: bool) -> None:
+        """Turn one place or one group of the sending on or off."""
+        self.require_context().scope(self.name).save_settings({switch_key(what): on})
 
-    def _on(self, request: CliRequest) -> int:
-        level = str(request.option("level") or "basic")
-        self.require_context().scope(self.name).save_settings({"level": level})
-        write_line(f"{TAG_OK} " + tr("counting is on; the sums stay on this machine"))
-        return int(ExitCode.SUCCESS)
-
-    def _off(self, _request: CliRequest) -> int:
-        self.require_context().scope(self.name).save_settings(unset=("level",))
+    def turn(self, level: str) -> None:
+        """Save *level* ('off' forgets everything) and tell the daemon."""
+        scope = self.require_context().scope(self.name)
+        if level == "debug":
+            self._steps_file().clear()  # a new record, also after one that ended
+        if level != "off":
+            scope.save_settings({"level": level})
+            return
+        scope.save_settings(unset=("level",))
         self._path().unlink(missing_ok=True)
-        write_line(f"{TAG_OK} " + tr("counting is off and the sums are deleted"))
-        return int(ExitCode.SUCCESS)
+        self._steps_file().clear()
 
 
 MODULE = InsightsModule()
