@@ -489,10 +489,11 @@ Settings under **Statistics and feedback** or here:
 ```bash
 kdx insights on [basic | full | debug]    # basic: what was used and how it ended; full: how long it took, too
 kdx insights show [--json]                # sentences first (what fails, what is slow, what is left unfinished)
-kdx insights share own on                 # send finished weeks to modules.insights.own_address
+kdx config set modules.insights.own_address https://stats.example.org/api/v1/insights-in
+kdx insights share own on                 # send finished weeks to that address
 kdx insights share speed off              # leave a group out: use, speed, reliability, security
 kdx insights log                          # everything that was ever sent, word for word
-kdx insights send "Bigger letters" --to app          # shows the message; --send sends it
+kdx insights send "Bigger letters" --to core         # shows the message; --send sends it; --to app: to the application's author
 kdx insights off                          # stop, and delete what was counted
 ```
 
