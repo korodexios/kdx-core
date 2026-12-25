@@ -52,7 +52,7 @@ def _steps(module: InsightsModule, _request: CliRequest) -> int:
 
 def _on(module: InsightsModule, request: CliRequest) -> int:
     module.turn(str(request.option("level") or "basic"))
-    write_line(f"{TAG_OK} " + tr("counting is on; everything stays on this machine"))
+    write_line(f"{TAG_OK} " + tr("counting is on; nothing is sent until you choose a place"))
     return int(ExitCode.SUCCESS)
 
 
@@ -98,7 +98,7 @@ def _send(module: InsightsModule, request: CliRequest) -> int:
         write_line(f"{TAG_NOTE} " + tr("this is what would be sent; add --send to send it"))
         return int(ExitCode.SUCCESS)
     if not made["sent"]:
-        write_line(f"{TAG_ERROR} " + tr("the message was not taken; nothing was sent"))
+        write_line(f"{TAG_ERROR} " + tr("the other side did not take the message"))
         return int(ExitCode.ERROR)
     write_line(f"{TAG_OK} " + tr("the message was sent"))
     return int(ExitCode.SUCCESS)
@@ -172,7 +172,7 @@ def insights_command(module: InsightsModule) -> CliCommand:
 
     return CliCommand(
         name="insights",
-        help="Statistics of use, kept on this machine; off until turned on.",
+        help="Statistics of use and messages to the author; off until turned on.",
         module_name=module.name,
         subcommands=tuple(leaf(*row) for row in _LEAVES),
     )

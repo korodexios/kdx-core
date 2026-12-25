@@ -46,7 +46,9 @@ def insights_routes(module: InsightsModule) -> tuple[IpcRoute, ...]:
         ),
         IpcRoute(
             path=f"{INSIGHTS_PATH}/page",
-            handler=_checked(lambda payload: {"counted": module.page(payload)}),
+            handler=_checked(
+                lambda payload: {"counted": module.page(payload), "on": module.counting}
+            ),
             methods=POST,
             role="viewer",
             module=name,

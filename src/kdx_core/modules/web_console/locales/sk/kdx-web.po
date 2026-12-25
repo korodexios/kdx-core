@@ -2364,3 +2364,203 @@ msgstr "argument príkazu"
 
 msgid "inherit sentinel"
 msgstr "dedí sa z nižšej vrstvy"
+
+#: static/shell-insights.js
+msgid "Off: nothing is counted"
+msgstr "Vypnuté: nič sa nepočíta"
+
+#: static/shell-insights.js
+msgid "Basic: what is used and how it ends"
+msgstr "Základné: čo sa používa a ako sa to skončí"
+
+#: static/shell-insights.js
+msgid "Full: how long it takes, too"
+msgstr "Úplné: aj ako dlho to trvá"
+
+#: static/shell-insights.js
+msgid "Debug: every step, for one hour, only on this machine"
+msgstr "Debug: každý krok, na hodinu, len na tomto stroji"
+
+#: static/shell-insights.js
+msgid "The author of this application"
+msgstr "Autor tejto aplikácie"
+
+#: static/shell-insights.js
+msgid "What is used"
+msgstr "Čo sa používa"
+
+#: static/shell-insights.js
+msgid "How long it takes"
+msgstr "Ako dlho to trvá"
+
+#: static/shell-insights.js
+msgid "How it ends"
+msgstr "Ako sa to skončí"
+
+#: static/shell-insights.js
+msgid "Security settings, only yes or no"
+msgstr "Nastavenia bezpečnosti, len áno alebo nie"
+
+#: static/shell-insights.js
+msgid "The change was not saved."
+msgstr "Zmena sa neuložila."
+
+#: static/shell-insights.js
+msgid "This also deletes everything that was counted."
+msgstr "Zmaže sa aj všetko, čo sa napočítalo."
+
+#: static/shell-insights.js
+msgid "Turn off and delete"
+msgstr "Vypnúť a zmazať"
+
+#: static/shell-insights.js
+msgid "The numbers are kept on this machine. They hold no names, no paths and nothing that you write."
+msgstr "Čísla sa ukladajú na tomto stroji. Nie sú v nich mená, cesty ani nič z toho, čo píšete."
+
+#: static/shell-insights.js
+msgid "Nothing was counted yet."
+msgstr "Zatiaľ sa nič nenapočítalo."
+
+#: static/shell-insights.js
+msgid "All numbers"
+msgstr "Všetky čísla"
+
+#: static/shell-insights.js
+msgid "The debug record may hold what commands were given. It is never sent. Read it before you give it to anybody."
+msgstr "V zázname debug môže byť aj to, čo ste príkazom zadali. Nikdy sa neposiela. Skôr než ho niekomu dáte, prečítajte si ho."
+
+#: static/shell-insights.js
+msgid "Save the debug record as a file"
+msgstr "Uložiť záznam debug do súboru"
+
+#: static/shell-insights.js
+msgid "Send the numbers"
+msgstr "Posielanie čísel"
+
+#: static/shell-insights.js
+msgid "Finished weeks are sent once a week."
+msgstr "Skončené týždne sa posielajú raz za týždeň."
+
+#: static/shell-insights.js
+msgid "Nothing is sent until you choose a place."
+msgstr "Nič sa neposiela, kým nevyberiete miesto."
+
+#: static/shell-insights.js
+msgid "The other side sees the address of your internet connection, as every website does."
+msgstr "Druhá strana vidí adresu vášho internetového pripojenia, ako každá webová stránka."
+
+#: static/shell-insights.js
+msgid "Exactly this would be sent"
+msgstr "Odoslalo by sa presne toto"
+
+#: static/shell-insights.js
+msgid "Everything that was sent"
+msgstr "Všetko, čo sa odoslalo"
+
+#: static/shell-insights.js
+msgid "The author of kdx-core"
+msgstr "Autor kdx-core"
+
+#: static/shell-insights.js
+msgid "An idea"
+msgstr "Nápad"
+
+#: static/shell-insights.js
+msgid "A problem"
+msgstr "Problém"
+
+#: static/shell-insights.js
+msgid "GitHub opens with this text filled in. It is sent only when you confirm it there. It will be public, under your account."
+msgstr "Otvorí sa GitHub s týmto textom. Odošle sa, až keď to tam potvrdíte. Bude verejný, pod vaším účtom."
+
+#: static/shell-insights.js
+msgid "Open GitHub"
+msgstr "Otvoriť GitHub"
+
+#: static/shell-insights.js
+msgid "It goes to {address}."
+msgstr "Odíde na {address}."
+
+#: static/shell-insights.js
+msgid "Send"
+msgstr "Odoslať"
+
+#: static/shell-insights.js
+msgid "This is what will be sent"
+msgstr "Toto sa odošle"
+
+#: static/shell-insights.js
+msgid "Sent. Thank you."
+msgstr "Odoslané. Ďakujeme."
+
+#: static/shell-insights.js
+msgid "The other side did not take it. Try again later."
+msgstr "Druhá strana správu neprijala. Skúste to neskôr."
+
+#: static/shell-insights.js
+msgid "Write an idea or a problem"
+msgstr "Napísať nápad alebo problém"
+
+#: static/shell-insights.js
+msgid "Your words"
+msgstr "Vaše slová"
+
+#: static/shell-insights.js
+msgid "To"
+msgstr "Komu"
+
+#: static/shell-insights.js
+msgid "It is"
+msgstr "Je to"
+
+#: static/shell-insights.js
+msgid "Add the versions of the application and the system"
+msgstr "Pridať verzie aplikácie a systému"
+
+#: static/shell-insights.js
+msgid "Do not write passwords or names of other people."
+msgstr "Nepíšte heslá ani mená iných ľudí."
+
+#: static/shell-insights.js
+msgid "Show what will be sent"
+msgstr "Ukázať, čo sa odošle"
+
+#: static/shell-insights.js
+msgid "Something missing, or does not work?"
+msgstr "Niečo chýba alebo nefunguje?"
+
+#: static/shell-insights.js
+msgid "Statistics and feedback"
+msgstr "Štatistiky a spätná väzba"
+
+#: static/shell-insights.js
+msgid "Do not show again"
+msgstr "Už neukazovať"
+
+#: static/shell-insights.js
+msgid "My own address"
+msgstr "Moja vlastná adresa"
+
+#: static/shell-insights.js
+msgid "Statistics of use"
+msgstr "Štatistiky používania"
+
+#: static/shell-insights.js
+msgid "Week"
+msgstr "Týždeň"
+
+#: static/shell-insights.js
+msgid "What"
+msgstr "Čo"
+
+#: static/shell-insights.js
+msgid "How often"
+msgstr "Koľkokrát"
+
+#: static/shell-insights.js
+msgid "Usual time (s)"
+msgstr "Bežný čas (s)"
+
+#: static/shell-insights.js
+msgid "Longest time (s)"
+msgstr "Najdlhší čas (s)"

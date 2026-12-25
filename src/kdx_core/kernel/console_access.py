@@ -60,7 +60,11 @@ APPLICATION_ROUTES: Final[frozenset[str]] = frozenset(
         "/api/v1/mcp",
         "/api/v1/ui/events",
         "/api/v1/ws",
+        # any page counts its events, any person may write to the author
+        "/api/v1/insights/message",
+        "/api/v1/insights/page",
         # other systems post here
+        "/api/v1/insights-in",
         "/api/v1/webhooks/inbound",
     }
 )

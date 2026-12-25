@@ -11,7 +11,8 @@ from collections.abc import Callable, Iterable, Mapping
 from typing import Any, Final
 
 from ...kernel.cli_contract import CliCommand
-from .counts import ENDINGS, Event
+from ...kernel.insights_wire import ENDINGS
+from .counts import Event
 
 MAX_EVENTS: Final[int] = 100
 LONGEST: Final[float] = 86_400.0
@@ -24,6 +25,7 @@ OWN_AREAS: Final[tuple[str, ...]] = (
     "help",
 )
 """The areas the console draws by itself; their panels are counted together."""
+OWN_KINDS: Final[frozenset[str]] = frozenset({"commands", "clicks", "forms", "screens", "searches"})
 YES_NO: Final[frozenset[str]] = frozenset({"yes", "no"})
 
 
@@ -52,12 +54,24 @@ def screen_names(manifest: Mapping[str, Any]) -> frozenset[str]:
     return frozenset(names)
 
 
+def _declared(said: Mapping[str, Any]) -> tuple[Event, dict[str, str]] | None:
+    """Return an event of a module as the page names it; the counts know whether it exists."""
+    module, name, words = said.get("module"), said.get("name"), said.get("words") or {}
+    if not (isinstance(module, str) and isinstance(name, str) and isinstance(words, Mapping)):
+        return None
+    if module in OWN_KINDS:  # those names are given by the daemon alone
+        return None
+    return Event(module, name, "", {}), {str(key): str(value) for key, value in words.items()}
+
+
 def _event(
     said: Mapping[str, Any],
     commands: Callable[[], Mapping[str, frozenset[str]]],
     screens: Callable[[], frozenset[str]],
 ) -> tuple[Event, dict[str, str]] | None:
     kind, name = said.get("kind"), str(said.get("name") or "")
+    if kind == "events":
+        return _declared(said)
     if kind in ("clicks", "forms"):
         fields = commands().get(name)
         if fields is None:
@@ -104,4 +118,4 @@ def read_events(
     return found
 
 
-__all__ = ["MAX_EVENTS", "command_words", "read_events", "screen_names"]
+__all__ = ["MAX_EVENTS", "OWN_KINDS", "command_words", "read_events", "screen_names"]

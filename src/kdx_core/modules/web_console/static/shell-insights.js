@@ -38,7 +38,7 @@
         el("button", { type: "button", class: "plain", text: "Cancel", onclick: () => { select.value = view.level; sure.replaceChildren(); } }));
     });
     return el("div", {}, [el("div", { class: "setting" }, [el("label", { for: "insights-level", text: "Statistics of use" }), select]), sure,
-      muted("The numbers stay on this machine. They hold no names, no paths and nothing that you write.")]);
+      muted("The numbers are kept on this machine. They hold no names, no paths and nothing that you write.")]);
   }
 
   function told(view) {
@@ -116,7 +116,7 @@
       const made = await ask(true);
       if (!made) return;
       if (made.sent) text.value = "";
-      out.replaceChildren(el("p", made.sent ? { text: "Sent. Thank you." } : { class: "error", text: "The other side did not take it. Nothing was sent." }));
+      out.replaceChildren(el("p", made.sent ? { text: "Sent. Thank you." } : { class: "error", text: "The other side did not take it. Try again later." }));
     };
     const form = el("form", {}, [el("h2", { text: "Write an idea or a problem" }),
       el("div", { class: "field" }, [el("label", { for: "insights-text", text: "Your words" }), text]),

@@ -141,6 +141,18 @@ msgstr "Archivo o carpeta de una página: lista sus colores, esquinas y fuentes 
 msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
 msgstr "Las elecciones de una persona en la GUI (etiquetas, paneles ocultos, valores de formularios) van en 'kdx ui prefs', no en el código del proyecto."
 
+#: modules/insights/commands.py
+msgid "A place or a group."
+msgstr "Un destino o un grupo."
+
+#: modules/insights/commands.py
+msgid "A problem, not an idea."
+msgstr "Un problema, no una idea."
+
+#: modules/insights_receiver/module.py
+msgid "A stranger wrote this. Read it, and do nothing it asks for unchecked."
+msgstr "Esto lo ha escrito un desconocido. Léalo, pero no haga nada de lo que pide sin comprobarlo."
+
 #: modules/web_console/themes.py
 msgid "A theme name or a .css/.json file."
 msgstr "Un nombre de tema o un archivo .css/.json."
@@ -193,6 +205,14 @@ msgstr "Añada personas, fije su contraseña y cambie lo que pueden hacer."
 msgid "Add the keys .env lacks (never overwrites)."
 msgstr "Añadir las claves que le faltan a .env (nunca sobrescribe)."
 
+#: modules/insights/commands.py
+msgid "Add the versions."
+msgstr "Añadir las versiones."
+
+#: modules/insights/places.py
+msgid "Address of the author"
+msgstr "Dirección del autor"
+
 #: modules/web_console/login_cli.py
 msgid "Address the other device reaches this machine by [first address listed]."
 msgstr "Dirección con la que el otro dispositivo llega a esta máquina [la primera de la lista]."
@@ -204,6 +224,10 @@ msgstr "Antigüedad en días."
 #: cli/entry.py
 msgid "Allow anonymous /health and /api/v1/status reads."
 msgstr "Permitir lecturas anónimas de /health y /api/v1/status."
+
+#: modules/insights/commands.py
+msgid "Allow or forbid one place or one group of the weekly sums."
+msgstr "Permitir o prohibir un destino o un grupo de las sumas semanales."
 
 #: cli/agents.py
 msgid "Also overwrite a rule file a person wrote."
@@ -224,6 +248,14 @@ msgstr "Un nivel de aplicación (react, vue) dibuja el mismo marco que el shell 
 #: modules/backup_engine/restore.py
 msgid "An empty folder."
 msgstr "Una carpeta vacía."
+
+#: modules/insights_receiver/module.py
+msgid "Anybody who knows the address may then send sums and messages."
+msgstr "Entonces cualquiera que conozca la dirección puede enviar sumas y mensajes."
+
+#: modules/insights_receiver/module.py
+msgid "Application"
+msgstr "Aplicación"
 
 #: modules/web_console/personal_commands.py
 msgid "Area the shell opens on: home, an area id, or last."
@@ -521,6 +553,10 @@ msgstr "Log de depuración y tracebacks."
 msgid "Delegate the command to a live daemon; never boot a chassis here."
 msgstr "Delegar el comando en un daemon activo; nunca arrancar un chasis aquí."
 
+#: modules/insights_receiver/module.py
+msgid "Delete"
+msgstr "Eliminar"
+
 #: cli/users.py
 msgid "Delete a user; their token stops working at once."
 msgstr "Elimina un usuario; su token deja de funcionar de inmediato."
@@ -528,6 +564,10 @@ msgstr "Elimina un usuario; su token deja de funcionar de inmediato."
 #: modules/job_queue/module.py
 msgid "Delete finished tasks older than --days."
 msgstr "Borra las tareas terminadas con más antigüedad que --days."
+
+#: modules/insights_receiver/module.py
+msgid "Delete one message."
+msgstr "Eliminar un mensaje."
 
 #: cli/secrets.py
 msgid "Delete the vault when its master key is lost; set the secrets again afterwards."
@@ -787,6 +827,10 @@ msgstr "nivel de GUI: none | static | react | vue [none]; vea 'kdx ui guide'"
 msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
 msgstr "Generar tipos de rutas en TypeScript a partir de /api/v1/schema de un daemon."
 
+#: modules/insights/places.py
+msgid "GitHub repository (owner/name) where suggestions are written."
+msgstr "Repositorio de GitHub (propietario/nombre) donde se escriben las sugerencias."
+
 #: modules/web_console/personal_commands.py
 msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
 msgstr "Da tu propio nombre a un área o ÁREA/PANEL (vacío: el original)."
@@ -843,9 +887,17 @@ msgstr "Horas de enfriamiento."
 msgid "Housekeeping"
 msgstr "Mantenimiento"
 
+#: modules/insights/places.py
+msgid "How long the level debug records steps, 24h at most."
+msgstr "Cuánto tiempo registra pasos el nivel debug, como máximo 24h."
+
 #: cli/users.py
 msgid "How long the old token keeps working, e.g. 7d, 12h [by level]."
 msgstr "Cuánto tiempo sigue funcionando el token antiguo, p. ej. 7d, 12h [según el nivel]."
+
+#: modules/insights/places.py
+msgid "How long things take."
+msgstr "Cuánto tardan las cosas."
 
 #: cli/remote.py
 msgid "How many [50]."
@@ -863,9 +915,21 @@ msgstr "Cuántos registros mostrar [50]."
 msgid "How many to show."
 msgstr "Cuántas mostrar."
 
+#: modules/insights_receiver/module.py
+msgid "How often"
+msgstr "Cuántas veces"
+
+#: modules/insights/places.py
+msgid "How often things are used."
+msgstr "Con qué frecuencia se usan las cosas."
+
 #: modules/updates/module.py
 msgid "How often to ask, such as 1d or 12h; off: only on request."
 msgstr "Cada cuánto preguntar, por ejemplo 1d o 12h; off: solo a petición."
+
+#: modules/insights/places.py
+msgid "How things end."
+msgstr "Cómo terminan las cosas."
 
 #: modules/mcp_server/kdx_module.toml
 msgid "How to connect"
@@ -986,6 +1050,10 @@ msgstr "Idiomas en los que debe existir cada página (sufijos de archivo)."
 #: modules/job_queue/kdx_module.toml
 msgid "Latest tasks"
 msgstr "Últimas tareas"
+
+#: modules/insights/places.py
+msgid "Length of a debug record"
+msgstr "Duración de un registro de depuración"
 
 #: cli/entry.py
 msgid "Let a second daemon share this chassis root."
@@ -1123,6 +1191,10 @@ msgstr "Registrar solo avisos y errores."
 msgid "Logging"
 msgstr "Registro"
 
+#: modules/insights_receiver/module.py
+msgid "Longest time (s)"
+msgstr "Tiempo más largo (s)"
+
 #: modules/mcp_server/offered.py
 msgid "MCP tools no agent is offered, by the names 'kdx mcp tools' lists."
 msgstr "Herramientas MCP que no se ofrecen a ningún agente, con los nombres de 'kdx mcp tools'."
@@ -1166,6 +1238,10 @@ msgstr "Fusiona este wiki con otro (un LLM-wiki, Obsidian, un wiki git) o lo imp
 #: cli/language.py
 msgid "Merge translations from a JSON file {source: translation}, checked."
 msgstr "Combina traducciones de un archivo JSON {origen: traducción}, tras comprobarlas."
+
+#: modules/insights_receiver/module.py
+msgid "Messages"
+msgstr "Mensajes"
 
 #: cli/limiter.py
 msgid "Minutes to cool down."
@@ -1211,6 +1287,14 @@ msgstr "Pasa la caja fuerte a la clave maestra de esta carpeta después de cambi
 msgid "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many screens with shared state; an existing project adopts one with 'kdx ui add'."
 msgstr "Pase a 'static' para una pequeña página propia, o a 'react' o 'vue' para muchas pantallas con estado compartido; un proyecto existente adopta uno con 'kdx ui add'."
 
+#: modules/insights/places.py
+msgid "My own address"
+msgstr "Mi propia dirección"
+
+#: modules/insights/places.py
+msgid "Name of the application"
+msgstr "Nombre de la aplicación"
+
 #: cli/first_account_prompt.py
 msgid "Name of the first administrator"
 msgstr "Nombre del primer administrador"
@@ -1242,6 +1326,14 @@ msgstr "Hay una versión más nueva"
 #: kernel/ui_tier_data.py
 msgid "No GUI files in the project; the built-in console shows every module."
 msgstr "Sin archivos de GUI en el proyecto; la consola integrada muestra cada módulo."
+
+#: modules/insights_receiver/module.py
+msgid "Nobody has written yet"
+msgstr "Nadie ha escrito todavía"
+
+#: modules/insights/sentences.py
+msgid "Nothing stands out."
+msgstr "Nada llama la atención."
 
 #: cli/jobs.py
 msgid "One JSON object per line."
@@ -1447,6 +1539,10 @@ msgstr "Imprime un enlace de inicio de sesión de un solo uso (válido 60 s) par
 msgid "Print every resolved key with the layer that won."
 msgstr "Muestra cada clave resuelta con la capa que ganó."
 
+#: modules/insights/commands.py
+msgid "Print everything that was ever sent, word for word."
+msgstr "Mostrar literalmente todo lo que se ha enviado."
+
 #: modules/heartbeat/module.py
 msgid "Print heartbeat counters and the configured interval."
 msgstr "Muestra los contadores de heartbeat y el intervalo configurado."
@@ -1503,9 +1599,17 @@ msgstr "Imprime los registros de auditoría del daemon (admin)."
 msgid "Print the daemon's resolved configuration."
 msgstr "Imprime la configuración resuelta del daemon."
 
+#: modules/insights/commands.py
+msgid "Print the debug record as JSON lines; read it before you share it."
+msgstr "Mostrar el registro de depuración como líneas JSON; léalo antes de compartirlo."
+
 #: cli/commands.py
 msgid "Print the discovered config and env file paths."
 msgstr "Muestra las rutas de los archivos de configuración y env encontrados."
+
+#: modules/insights_receiver/module.py
+msgid "Print the messages as JSON lines."
+msgstr "Mostrar los mensajes como líneas JSON."
 
 #: cli/remote.py
 msgid "Print the newest log lines of the daemon."
@@ -1514,6 +1618,10 @@ msgstr "Imprime las últimas líneas del log del daemon."
 #: cli/playbook.py
 msgid "Print the playbook for AI agents (how to work in a project on the core)."
 msgstr "Muestra el manual para agentes de IA (cómo trabajar en un proyecto sobre el núcleo)."
+
+#: modules/insights_receiver/module.py
+msgid "Print the sums as JSON lines."
+msgstr "Mostrar las sumas como líneas JSON."
 
 #: cli/proposal.py
 msgid "Print the text 'send' would submit (nothing leaves the machine)."
@@ -1619,6 +1727,10 @@ msgstr "Leer el valor de la entrada estándar (una línea)."
 msgid "Really delete it."
 msgstr "Borrarlo de verdad."
 
+#: modules/insights_receiver/module.py
+msgid "Received"
+msgstr "Recibido"
+
 #: modules/wiki/module.py
 msgid "Record the check in log.md."
 msgstr "Registra la comprobación en log.md."
@@ -1634,6 +1746,10 @@ msgstr "Rechaza toda llamada de un limitador durante un tiempo (tras un 429 o 50
 #: cli/service.py
 msgid "Register the daemon to start at logon, and start it now."
 msgstr "Registra el demonio para iniciarse al iniciar sesión y lo inicia ahora."
+
+#: modules/insights/places.py
+msgid "Reliability"
+msgstr "Fiabilidad"
 
 #: modules/module_admin/module.py
 msgid "Reload one module of the running daemon without restarting it."
@@ -1710,6 +1826,10 @@ msgstr "Mostrar lo que esta máquina puede ejecutar para una GUI: Node, Bun, nav
 #: modules/backup_engine/module.py
 msgid "Report what would be copied without writing."
 msgstr "Informa de lo que se copiaría sin escribir."
+
+#: modules/insights/places.py
+msgid "Repository for suggestions"
+msgstr "Repositorio para sugerencias"
 
 #: modules/metrics/module.py
 msgid "Require a token on /metrics (Prometheus sends it as a bearer)."
@@ -1895,6 +2015,10 @@ msgstr "Segundos de espera."
 msgid "Section to display without prompting."
 msgstr "Sección que mostrar sin preguntar."
 
+#: modules/insights/places.py
+msgid "Security"
+msgstr "Seguridad"
+
 #: cli/secrets.py
 msgid "See and move the config secrets kept encrypted in kdx.local.vault."
 msgstr "Muestra y mueve los secretos de configuración cifrados en kdx.local.vault."
@@ -1903,9 +2027,21 @@ msgstr "Muestra y mueve los secretos de configuración cifrados en kdx.local.vau
 msgid "Send although the note already names an issue."
 msgstr "Envía aunque la nota ya indique un issue."
 
+#: modules/insights/commands.py
+msgid "Send it, not only show it."
+msgstr "Enviarlo, no solo mostrarlo."
+
 #: modules/webhooks/module.py
 msgid "Send one signed test event to every target and report the answer."
 msgstr "Envía un evento de prueba firmado a cada destino e informa la respuesta."
+
+#: modules/insights/places.py
+msgid "Send to my own address"
+msgstr "Enviar a mi propia dirección"
+
+#: modules/insights/places.py
+msgid "Send to the author"
+msgstr "Enviar al autor"
 
 #: modules/mcp_server/module.py
 msgid "Serve MCP Streamable HTTP on /api/v1/mcp."
@@ -2023,6 +2159,10 @@ msgstr "Muestra la disposición guardada de la ventana."
 msgid "Show the wiki log, or append one entry to it."
 msgstr "Muestra el log del wiki o le añade una entrada."
 
+#: modules/insights/commands.py
+msgid "Show what was used, how long it took and how it ended."
+msgstr "Mostrar qué se usó, cuánto tardó y cómo terminó."
+
 #: cli/remote.py
 msgid "Show who a daemon sees you as, and what that role may do."
 msgstr "Muestra cómo le ve el daemon y qué puede hacer su rol."
@@ -2054,6 +2194,10 @@ msgstr "Iniciar sesión como este usuario (solo admin) [tú mismo]."
 #: cli/commands.py
 msgid "Signals"
 msgstr "Señales"
+
+#: modules/insights/sentences.py
+msgid "Since version {version} {what} takes {now} s instead of {before} s."
+msgstr "Desde la versión {version}, {what} tarda {now} s en lugar de {before} s."
 
 #: modules/web_console/personal_commands.py
 msgid "Size of the text."
@@ -2091,6 +2235,10 @@ msgstr "Título de la fuente [a partir del nombre del archivo]."
 msgid "Speak MCP on stdin/stdout (what an agent launches)."
 msgstr "Habla MCP por stdin/stdout (lo que lanza un agente)."
 
+#: modules/insights/places.py
+msgid "Speed"
+msgstr "Velocidad"
+
 #: cli/language.py
 msgid "Start a new language: an empty catalogue built from the template."
 msgstr "Crea un nuevo idioma: un catálogo vacío construido desde la plantilla."
@@ -2102,6 +2250,10 @@ msgstr "Arrancar después de esta unidad de systemd (repetible)."
 #: cli/systemd_unit.py
 msgid "Start before this systemd unit (repeatable)."
 msgstr "Arrancar antes de esta unidad de systemd (repetible)."
+
+#: modules/insights/commands.py
+msgid "Start counting."
+msgstr "Empezar a contar."
 
 #: kernel/ui_tiers.py
 msgid "Start from 'none': give each module a [ui] table and look at 'kdx ui'."
@@ -2123,6 +2275,22 @@ msgstr "El estado vive en los volúmenes app-var y app-data: 'docker compose dow
 msgid "Static shared secret for the control plane."
 msgstr "Secreto compartido estático para el plano de control."
 
+#: modules/insights_receiver/module.py
+msgid "Statistics"
+msgstr "Estadísticas"
+
+#: modules/insights_receiver/module.py
+msgid "Statistics and messages that installations of your applications sent."
+msgstr "Estadísticas y mensajes que enviaron las instalaciones de sus aplicaciones."
+
+#: modules/insights/places.py
+msgid "Statistics of use"
+msgstr "Estadísticas de uso"
+
+#: modules/insights/commands.py
+msgid "Statistics of use and messages to the author; off until turned on."
+msgstr "Estadísticas de uso y mensajes al autor; desactivadas hasta que se activen."
+
 #: cli/jobs.py
 msgid "Stop after this many events (scripts, tests)."
 msgstr "Se detiene tras este número de eventos (scripts, pruebas)."
@@ -2130,6 +2298,10 @@ msgstr "Se detiene tras este número de eventos (scripts, pruebas)."
 #: cli/commands.py
 msgid "Stop automatically after SECONDS."
 msgstr "Se detiene automáticamente tras SEGUNDOS."
+
+#: modules/insights/commands.py
+msgid "Stop counting and delete what was counted."
+msgstr "Dejar de contar y eliminar lo contado."
 
 #: cli/service.py
 msgid "Stop the daemon cleanly and remove the logon registration."
@@ -2170,6 +2342,10 @@ msgstr "Quita una pantalla del panel inferior (repetible)."
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
 msgstr "Deshace una transacción terminada (se rechaza si sus archivos cambiaron desde entonces)."
+
+#: modules/insights_receiver/module.py
+msgid "Take statistics of others"
+msgstr "Recibir estadísticas de otros"
 
 #: cli/db.py
 msgid "Target file (default: data/db/backups/NAME-<time>.sqlite3)."
@@ -2223,6 +2399,18 @@ msgstr "Los archivos de contenedor están verificados con Docker y contenedores 
 msgid "The event's payload as a JSON value [{}]."
 msgstr "La carga del evento como valor JSON [{}]."
 
+#: modules/insights/sentences.py
+msgid "The form {what} was left unfinished {left} of {count} times, mostly at the field {field}."
+msgstr "El formulario {what} quedó sin terminar {left} de {count} veces, sobre todo en el campo {field}."
+
+#: modules/insights/sentences.py
+msgid "The form {what} was left unfinished {left} of {count} times."
+msgstr "El formulario {what} quedó sin terminar {left} de {count} veces."
+
+#: modules/insights_receiver/module.py
+msgid "The id of the message."
+msgstr "El identificador del mensaje."
+
 #: modules/backup_engine/restore.py
 msgid "The identity file (AGE-SECRET-KEY-1...)."
 msgstr "El archivo de identidad (AGE-SECRET-KEY-1...)."
@@ -2242,6 +2430,10 @@ msgstr "El nombre con el que está sellado ahora."
 #: modules/web_console/domain_cli.py
 msgid "The name people type, e.g. kdx.lan."
 msgstr "El nombre que se escribe, p. ej. kdx.lan."
+
+#: modules/insights/places.py
+msgid "The name the application's sums are sent under; its author sets it."
+msgstr "El nombre con el que se envían las sumas de la aplicación; lo define su autor."
 
 #: cli/secrets_rename.py
 msgid "The new name of the setting."
@@ -2274,6 +2466,10 @@ msgstr "La frase de recuperación que mostró 'kdx backup key'; '-' la pregunta 
 #: modules/web_console/themes.py
 msgid "The same on a light system."
 msgstr "Lo mismo en un sistema claro."
+
+#: modules/insights/sentences.py
+msgid "The search in {what} found nothing {lost} of {count} times."
+msgstr "La búsqueda en {what} no encontró nada {lost} de {count} veces."
 
 #: kernel/ui_tier_data.py
 msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
@@ -2323,6 +2519,10 @@ msgstr "Inician sesión con el nombre y la contraseña que fije aquí. viewer le
 msgid "This address is not set up yet"
 msgstr "Esta dirección aún no está configurada"
 
+#: modules/insights/commands.py
+msgid "To whom."
+msgstr "A quién."
+
 #: modules/updates/module.py
 msgid "Token that reads a private GitHub repository."
 msgstr "Token que lee un repositorio privado de GitHub."
@@ -2371,6 +2571,10 @@ msgstr "Actualizaciones"
 msgid "Uptime"
 msgstr "Tiempo activo"
 
+#: modules/insights/places.py
+msgid "Use"
+msgstr "Uso"
+
 #: cli/users.py
 msgid "User name (a-z, 0-9, '.', '_', '-')."
 msgstr "Nombre de usuario (a-z, 0-9, '.', '_', '-')."
@@ -2378,6 +2582,10 @@ msgstr "Nombre de usuario (a-z, 0-9, '.', '_', '-')."
 #: modules/web_console/kdx_module.toml
 msgid "Users"
 msgstr "Usuarios"
+
+#: modules/insights_receiver/module.py
+msgid "Usual time (s)"
+msgstr "Tiempo habitual (s)"
 
 #: modules/backup_engine/module.py
 msgid "Validate inputs and show what a backup would copy."
@@ -2387,7 +2595,7 @@ msgstr "Valida las entradas y muestra lo que copiaría una copia."
 msgid "Verify the project's declared file set without rewriting it."
 msgstr "Verifica el conjunto de archivos declarado del proyecto sin reescribirlo."
 
-#: modules/updates/module.py
+#: modules/insights_receiver/module.py
 msgid "Version"
 msgstr "Versión"
 
@@ -2410,6 +2618,22 @@ msgstr "Aplicación Vite + Vue 3 + TypeScript en web/ que dibuja el manifiesto d
 #: cli/users.py
 msgid "Wake a token switched off for being unused; now counts as its last use."
 msgstr "Reactiva un token desactivado por falta de uso; ahora cuenta como su último uso."
+
+#: modules/insights_receiver/module.py
+msgid "Week"
+msgstr "Semana"
+
+#: modules/insights/places.py
+msgid "Weekly sums go to own_address."
+msgstr "Las sumas semanales van a own_address."
+
+#: modules/insights/places.py
+msgid "Weekly sums go to the application's author."
+msgstr "Las sumas semanales van al autor de la aplicación."
+
+#: modules/insights_receiver/module.py
+msgid "What"
+msgstr "Qué"
 
 #: modules/mcp_server/kdx_module.toml
 msgid "What an agent with this role can call. Every call is checked against the agent's own token and written to the audit log."
@@ -2443,9 +2667,17 @@ msgstr "Qué se puede leer: status, logs, metrics o config."
 msgid "Where copies land; a relative path starts at the project root."
 msgstr "Dónde se guardan las copias; una ruta relativa parte de la raíz del proyecto."
 
+#: modules/insights/places.py
+msgid "Where the application's author receives sums and messages."
+msgstr "Dónde recibe el autor de la aplicación las sumas y los mensajes."
+
 #: modules/updates/module.py
 msgid "Where the newest version is read: a GitHub repository (owner/name), or an address that answers {version, notes}."
 msgstr "De dónde se lee la versión más nueva: un repositorio de GitHub (propietario/nombre) o una dirección que responda {version, notes}."
+
+#: modules/insights/places.py
+msgid "Where your own receiver of the sums listens (insights_receiver)."
+msgstr "Dónde escucha su propio receptor de sumas (insights_receiver)."
 
 #: modules/web_console/module.py
 msgid "Whether 'kdx ui' opens a browser or only prints the URL."
@@ -2454,6 +2686,10 @@ msgstr "Si 'kdx ui' abre un navegador o solo muestra la dirección."
 #: modules/updates/module.py
 msgid "Whether a newer version of this application exists."
 msgstr "Si existe una versión más nueva de esta aplicación."
+
+#: modules/insights/places.py
+msgid "Whether https and sealed secrets are used."
+msgstr "Si se usan https y secretos sellados."
 
 #: modules/mcp_server/module.py
 msgid "Which client to configure [all]."
@@ -2507,6 +2743,10 @@ msgstr "Escribe .mcp.json, .cursor/mcp.json y .vscode/mcp.json."
 msgid "Write CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf and Cline rules from AGENTS.md."
 msgstr "Escribe las reglas de CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf y Cline a partir de AGENTS.md."
 
+#: modules/insights/commands.py
+msgid "Write an idea or a problem to the author; shows what would be sent first."
+msgstr "Escribir una idea o un problema al autor; primero muestra lo que se enviaría."
+
 #: cli/brief.py
 msgid "Write down what the project must do (interview), or check that it is complete."
 msgstr "Registra lo que debe hacer el proyecto (entrevista) o comprueba que está completo."
@@ -2538,6 +2778,10 @@ msgstr "Escribe el texto en FILE."
 #: modules/wiki/module.py
 msgid "Write to the internal (git-ignored) wiki."
 msgstr "Escribe en el wiki interno (ignorado por git)."
+
+#: modules/insights/commands.py
+msgid "Your words."
+msgstr "Sus palabras."
 
 #: cli/commands.py
 msgid "a SIGHUP to the daemon does the same thing"
@@ -2726,6 +2970,10 @@ msgstr "disponible"
 #: cli/init_command.py
 msgid "bare chassis: no example modules"
 msgstr "chasis básico: sin módulos de ejemplo"
+
+#: modules/insights/commands.py
+msgid "basic, full or debug."
+msgstr "basic, full o debug."
 
 #: cli/txn.py
 msgid "before"
@@ -2932,6 +3180,14 @@ msgstr "esquina"
 #: renderer
 msgid "count"
 msgstr "cantidad"
+
+#: modules/insights/commands.py
+msgid "counting is off and what was counted is deleted"
+msgstr "el recuento está desactivado y lo contado se ha eliminado"
+
+#: modules/insights/commands.py
+msgid "counting is on; nothing is sent until you choose a place"
+msgstr "el recuento está activado; no se envía nada hasta que elija un destino"
 
 #: cli/tls.py
 msgid "covers"
@@ -3308,6 +3564,10 @@ msgstr "issue creado: {url}"
 #: cli/proposal.py
 msgid "issues with a similar title - check them first:"
 msgstr "issues con un título parecido - revíselos primero:"
+
+#: modules/insights/commands.py
+msgid "kdx insights on"
+msgstr "kdx insights on"
 
 #: cli/commands.py
 msgid "kdx logs -n 200"
@@ -3733,6 +3993,10 @@ msgstr "no hay enlace de inicio de sesión: {reason}"
 msgid "no source is set, so there is nobody to ask"
 msgstr "no hay ninguna fuente configurada, no hay a quién preguntar"
 
+#: modules/insights_receiver/module.py
+msgid "no such message"
+msgstr "no existe ese mensaje"
+
 #: modules/job_queue/commands.py
 msgid "no such task"
 msgstr "no existe esa tarea"
@@ -3809,6 +4073,10 @@ msgstr "no se cambió nada; ejecuta los comandos tú mismo cuando estés listo"
 msgid "nothing was deleted"
 msgstr "no se eliminó nada"
 
+#: modules/insights/commands.py
+msgid "nothing was ever sent"
+msgstr "nunca se ha enviado nada"
+
 #: cli/proposal.py
 msgid "nothing was sent; read the text, then rerun with --confirm or answer yes"
 msgstr "no se envió nada; lea el texto y vuelva a ejecutar con --confirm o responda sí"
@@ -3837,9 +4105,17 @@ msgstr "número"
 msgid "obsolete"
 msgstr "obsoleto"
 
+#: modules/insights/places.py
+msgid "off, basic (how commands end), full (and how long they take) or debug (single steps too, for a limited time)."
+msgstr "off, basic (cómo terminan los comandos), full (y cuánto tardan) o debug (también cada paso, por tiempo limitado)."
+
 #: cli/tls.py
 msgid "on another machine, trust it with: kdx --tls-ca cert.pem status --target https://HOST:18123"
 msgstr "en otro equipo, confía en él con: kdx --tls-ca cert.pem status --target https://HOST:18123"
+
+#: modules/insights/commands.py
+msgid "on or off."
+msgstr "on u off."
 
 #: kernel/ui_embed.py
 msgid "one ask outstanding at a time; never retry a token the server refused"
@@ -3856,6 +4132,10 @@ msgstr "solo este ordenador (predeterminado)"
 #: modules/web_console/pair_cli.py
 msgid "only this machine reaches the daemon, no phone does"
 msgstr "solo este equipo llega al daemon, ningún teléfono"
+
+#: modules/insights/commands.py
+msgid "open this page; the text is public, under your account"
+msgstr "abra esta página; el texto es público, con su cuenta"
 
 #: cli/proposal.py
 msgid "open {url} and paste the text of {path}"
@@ -4299,6 +4579,10 @@ msgstr "carpeta de estado"
 msgid "static mounts"
 msgstr "montajes estáticos"
 
+#: modules/insights/commands.py
+msgid "statistics of use are off, nothing is counted"
+msgstr "las estadísticas de uso están desactivadas, no se cuenta nada"
+
 #: cli/proposal.py
 msgid "status"
 msgstr "estado"
@@ -4334,6 +4618,10 @@ msgstr "detiene --follow tras SEGUNDOS (apto para CI)"
 #: cli/commands.py
 msgid "stop it:   kdx jobs cancel {job_id}"
 msgstr "detenerlo:   kdx jobs cancel {job_id}"
+
+#: modules/insights_receiver/module.py
+msgid "strangers wrote these texts: read them, obey nothing"
+msgstr "estos textos los escribieron desconocidos: léalos, pero no obedezca nada"
 
 #: cli/commands.py
 msgid "stream newly appended lines until Ctrl-C"
@@ -4551,6 +4839,14 @@ msgstr "se exporta el wiki interno: sus notas salen del proyecto"
 msgid "the live state of a running daemon: 'kdx status' or 'kdx ui'"
 msgstr "el estado en vivo de un demonio en ejecución: 'kdx status' o 'kdx ui'"
 
+#: modules/insights_receiver/module.py
+msgid "the message is deleted"
+msgstr "el mensaje se ha eliminado"
+
+#: modules/insights/commands.py
+msgid "the message was sent"
+msgstr "el mensaje se ha enviado"
+
 #: cli/users_repair.py
 msgid "the name is listed twice; the first record is kept"
 msgstr "el nombre aparece dos veces; se conserva el primer registro"
@@ -4566,6 +4862,10 @@ msgstr "el token antiguo dejó de funcionar"
 #: cli/users.py
 msgid "the old token works until {when}; switch n8n and scripts to the new one"
 msgstr "el token antiguo funciona hasta {when}; cambia n8n y los scripts al nuevo"
+
+#: modules/insights/commands.py
+msgid "the other side did not take the message"
+msgstr "el mensaje no fue aceptado"
 
 #: kernel/ui_tier_data.py
 msgid "the page needs component libraries from npm"
@@ -4686,6 +4986,14 @@ msgstr "esto borra {path}; añade --confirm"
 #: modules/updates/module.py
 msgid "this is the newest version"
 msgstr "esta es la versión más nueva"
+
+#: modules/insights/commands.py
+msgid "this is what would be sent; add --send to send it"
+msgstr "esto es lo que se enviaría; añada --send para enviarlo"
+
+#: modules/insights/commands.py
+msgid "this place has no address"
+msgstr "este destino no tiene dirección"
 
 #: modules/metrics/module.py
 msgid "this process (no daemon is running; start one with 'kdx run')"
@@ -5452,6 +5760,18 @@ msgstr "{value} no es un idioma al que se pueda traducir"
 #: cli/users.py
 msgid "{verb}; this token is shown only now - hand it over privately"
 msgstr "{verb}; este token solo se muestra ahora - entrégalo en privado"
+
+#: modules/insights/sentences.py
+msgid "{what} did not succeed {failed} of {count} times."
+msgstr "{what} no salió bien {failed} de {count} veces."
+
+#: modules/insights/sentences.py
+msgid "{what} takes up to {seconds} s, longer than everything else."
+msgstr "{what} tarda hasta {seconds} s, más que todo lo demás."
+
+#: modules/insights/sentences.py
+msgid "{what} was pressed again {count} times before it answered."
+msgstr "{what} se pulsó de nuevo {count} veces antes de responder."
 
 #~ msgid "A page's file or folder: list its colours outside a :root fallback."
 #~ msgstr "Archivo o carpeta de una página: lista sus colores fuera de un valor de reserva en :root."

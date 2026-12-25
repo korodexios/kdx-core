@@ -229,6 +229,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 92 | `v0.22.0`: Home says first what needs a person; the `overview` screen; a project puts a screen of its own first on Home (`core.ui.console_home`); `kdx guide` prints the core's contract and command reference from the installed package; the `reader`, `pages`, `search` and `run` screens, tables that sort and draw small charts, settings that list what changed; the templates draw what the console draws; `kdx ui pair`, the `updates` module, one right to read (`kdx users grant`), sealed secrets that move; counted sentences in every language | **delivered** |
 | 93 | `v0.23.0`: words for each result of an action, links between items of a reader, a running queue task that stops when asked, `kdx ui domain` and a page for a refused name, settings with names in the reader's language and from stored rows, `file()` in `client.js`, the words of the modules in the templates, backup folders read against the project | **delivered** |
 | 94 | `v0.23.1`: a long address no longer keeps the daemon busy, line breaks in header values are removed | **delivered** |
+| 95 | `v0.24.0`: statistics of use that a person turns on, sees and may share, messages to the authors, a receiver for the author of an application, `[events.NAME]`, `scope.count`, `count()` and `timed()` for pages | **delivered** |
 
 ## Next
 

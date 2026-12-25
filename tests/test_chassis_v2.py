@@ -365,7 +365,7 @@ def test_builtins_schedule_and_supervise_their_own_workers(project_root: Path) -
         assert chassis.health_report()["supervision"]["watched"] == expected
         assert chassis.supervise() == [], "a live worker is not a loss"
         tasks = chassis.context.scheduler.tasks()
-        assert [task.name for task in tasks] == ["ticker"]
+        assert [task.name for task in tasks] == ["ticker", "insights", "insights_receiver"]
         assert tasks[0].module == "heartbeat"
     finally:
         chassis.shutdown()
@@ -481,6 +481,8 @@ def test_commands_exist_without_a_cli_surface(project_root: Path) -> None:
             "wiki",
             "module-reload",
             "updates",
+            "insights",
+            "received",
         ]
         result = chassis.dispatch_rpc("heartbeat status")
         assert result["exit_code"] == 0

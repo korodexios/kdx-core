@@ -15,7 +15,7 @@
 
 set -eu
 
-RELEASE_SOURCE="kdx-core==0.23.1"
+RELEASE_SOURCE="kdx-core==0.24.0"
 SOURCE=""
 LANGUAGE=""
 YES=0

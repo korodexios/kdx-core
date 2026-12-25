@@ -33,7 +33,10 @@ def test_a_page_counts_clicks_forms_screens_and_searches(started: Any) -> None: 
         {"kind": "screens", "name": "home", "seconds": 0.1},
         {"kind": "searches", "name": "home", "found": False},
     )
-    assert (status, body) == (200, {"counted": 4})  # 'users' is the core's, not a module's
+    assert (status, body) == (
+        200,
+        {"counted": 4, "on": True},
+    )  # 'users' is the core's, not a module's
     told = {(row["module"], row["event"]): row["words"] for row in rows(chassis)}
     assert told[("searches", "home")] == {"found": "no"}
     assert ("screens", "home") in told and ("clicks", "updates.check") in told
@@ -48,20 +51,34 @@ def test_a_page_counts_clicks_forms_screens_and_searches(started: Any) -> None: 
         {"kind": "people", "name": "home"},
         {"kind": "screens", "name": "home", "ended": "at /home/jana"},
         {"kind": "screens", "name": "home", "seconds": "jana"},
+        {"kind": "events", "module": "commands", "name": "jana"},
+        {"kind": "events", "module": "shelf", "name": "export", "words": {"format": "jana"}},
+        {"kind": "events", "module": "shelf", "name": "jana"},
+        {"kind": "events", "module": ["shelf"], "name": "export"},
         "jana",
     ],
 )
 def test_words_a_page_makes_up_are_dropped(started: Any, event: Any) -> None:  # noqa: F811
     chassis = started("full")
-    assert report(chassis, event) == (200, {"counted": 0})
+    assert report(chassis, event) == (200, {"counted": 0, "on": True})
     assert rows(chassis) == []
+
+
+def test_a_page_counts_an_event_its_module_declares(started: Any) -> None:  # noqa: F811
+    chassis = started("full")
+    event = {"kind": "events", "module": "shelf", "name": "export", "words": {"format": "pdf"}}
+    assert report(chassis, event) == (200, {"counted": 1, "on": True})
+    assert rows(chassis)[0]["text"] == "A list was exported"
 
 
 def test_a_page_reports_nothing_while_it_is_off_and_never_without_a_sign_in(
     started: Any,  # noqa: F811
 ) -> None:
     chassis = started()
-    assert report(chassis, {"kind": "screens", "name": "home"}) == (200, {"counted": 0})
+    assert report(chassis, {"kind": "screens", "name": "home"}) == (
+        200,
+        {"counted": 0, "on": False},
+    )
     assert report(chassis, {"kind": "screens", "name": "home"}, token="")[0] == 401
     assert report(chassis, *[{}] * 101)[0] == 400
 

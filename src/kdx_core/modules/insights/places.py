@@ -12,13 +12,14 @@ from collections.abc import Mapping
 from typing import Any, Final
 
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
+from ...kernel.i18n import N_
+from ...kernel.insights_wire import MAX_MESSAGE, SCHEMA
 from ...kernel.project import project_identity
 from ...security.level import policy_for
 from ...version import __version__
-from .sharing import GROUPS, SCHEMA, web_address
+from .sharing import GROUPS, web_address
 
 CORE_ISSUES: Final[str] = "korodexios/kdx-core"
-MAX_MESSAGE: Final[int] = 4000
 SWITCHES: Final[tuple[str, ...]] = ("author", "own", *GROUPS)
 """What ``kdx insights share`` turns on and off: two places and four groups."""
 
@@ -42,12 +43,14 @@ _FIELDS: Final[tuple[ConfigField, ...]] = (
         label="Length of a debug record",
         description="How long the level debug records steps, 24h at most.",
     ),
-    _switch("author", False, "Send to the author", "Weekly sums go to the application."),
-    _switch("own", False, "Send to my own address", "Weekly sums go to own_address."),
-    _switch("use", True, "Use", "How often things are used."),
-    _switch("speed", True, "Speed", "How long things take."),
-    _switch("reliability", True, "Reliability", "How things end."),
-    _switch("security", False, "Security", "Whether https and sealed secrets are used."),
+    _switch(
+        "author", False, N_("Send to the author"), N_("Weekly sums go to the application's author.")
+    ),
+    _switch("own", False, N_("Send to my own address"), N_("Weekly sums go to own_address.")),
+    _switch("use", True, N_("Use"), N_("How often things are used.")),
+    _switch("speed", True, N_("Speed"), N_("How long things take.")),
+    _switch("reliability", True, N_("Reliability"), N_("How things end.")),
+    _switch("security", False, N_("Security"), N_("Whether https and sealed secrets are used.")),
     ConfigField(
         "own_address",
         default="",

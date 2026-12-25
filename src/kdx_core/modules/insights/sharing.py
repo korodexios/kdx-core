@@ -18,11 +18,10 @@ from typing import Any, Final
 
 from ... import jsonio
 from ...fsio import atomic_write_text
+from ...kernel.insights_wire import A_FEW, SCHEMA
 from ...kernel.outbound import open_url
 
-SCHEMA: Final[int] = 1
 FEW: Final[int] = 5
-A_FEW: Final[str] = "a few"
 GROUPS: Final[tuple[str, ...]] = ("use", "speed", "reliability", "security")
 KEEP_LOG: Final[int] = 200
 TIMEOUT: Final[float] = 10.0

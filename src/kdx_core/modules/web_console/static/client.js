@@ -138,5 +138,42 @@ export async function run(command, args = [], { secrets = {}, onOutput = () => {
   }
 }
 
+// ---- the project's own statistics of use (kdx insights) -------------------------------------
+const seen = { queue: [], timer: 0, off: false };
+
+async function sendSeen() {
+  seen.timer = 0;
+  const events = seen.queue.splice(0, 100);
+  if (seen.off || !events.length) return;
+  try {
+    const answer = await request("/api/v1/insights/page", { method: "POST", body: { events } });
+    const said = await answer.json().catch(() => ({}));
+    seen.off = answer.status === 404 || said.on === false; // the statistics are off: ask no more
+  } catch { /* a lost report is not worth a word */ }
+}
+
+/**
+ * Count one event that *module* declares in [events.NAME] of its kdx_module.toml. *words* are
+ * properties with a listed word, never what a person wrote. It never throws and never waits.
+ */
+export function count(module, event, { seconds, ended, words } = {}) {
+  if (seen.off || seen.queue.length >= 100) return;
+  seen.queue.push({ kind: "events", module, name: event, seconds, ended, words });
+  if (!seen.timer) seen.timer = setTimeout(sendSeen, 2000);
+}
+
+/** Run *work* and count how long it took and whether it failed; its result or error is yours. */
+export async function timed(module, event, work, words = {}) {
+  const start = performance.now();
+  let ended = "failed";
+  try {
+    const result = await work();
+    ended = "done";
+    return result;
+  } finally {
+    count(module, event, { seconds: Math.round(performance.now() - start) / 1000, ended, words });
+  }
+}
+
 /** Markdown as DOM nodes: never HTML of the text, nothing loaded from outside, only http(s) links and *links* of the answer. */
 export const markdown = (text, title = "", links = null) => globalThis.kdxMarkdown.draw(text, title, links);

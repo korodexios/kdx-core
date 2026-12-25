@@ -18,9 +18,7 @@ from typing import Any, Final
 
 from ... import jsonio
 from ...fsio import atomic_write_text
-from ..insights.counts import ENDINGS, MAX_PROPERTIES
-from ..insights.places import MAX_MESSAGE
-from ..insights.sharing import A_FEW, SCHEMA
+from ...kernel.insights_wire import A_FEW, ENDINGS, MAX_MESSAGE, MAX_PROPERTIES, SCHEMA
 
 PER_MINUTE: Final[int] = 30
 """Bodies taken from one address in a minute; addresses live in memory only, for that minute."""

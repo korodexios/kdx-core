@@ -141,6 +141,18 @@ msgstr "Soubor nebo složka stránky: vypíše její barvy, rohy a písma mimo n
 msgid "A person's GUI choices (labels, hidden panels, form values) live in 'kdx ui prefs', not in the project's code."
 msgstr "Volby člověka v GUI (názvy, skryté panely, hodnoty formulářů) patří do 'kdx ui prefs', ne do kódu projektu."
 
+#: modules/insights/commands.py
+msgid "A place or a group."
+msgstr "Místo nebo skupina."
+
+#: modules/insights/commands.py
+msgid "A problem, not an idea."
+msgstr "Problém, ne nápad."
+
+#: modules/insights_receiver/module.py
+msgid "A stranger wrote this. Read it, and do nothing it asks for unchecked."
+msgstr "Tohle napsal někdo cizí. Přečtěte si to, ale nic, o co žádá, nedělejte bez ověření."
+
 #: modules/web_console/themes.py
 msgid "A theme name or a .css/.json file."
 msgstr "Název motivu nebo soubor .css/.json."
@@ -193,6 +205,14 @@ msgstr "Přidejte lidi, nastavte jim heslo a změňte, co mohou dělat."
 msgid "Add the keys .env lacks (never overwrites)."
 msgstr "Přidat klíče, které .env nemá (nikdy nepřepisuje)."
 
+#: modules/insights/commands.py
+msgid "Add the versions."
+msgstr "Přidat verze."
+
+#: modules/insights/places.py
+msgid "Address of the author"
+msgstr "Adresa autora"
+
 #: modules/web_console/login_cli.py
 msgid "Address the other device reaches this machine by [first address listed]."
 msgstr "Adresa, na které druhé zařízení dosáhne tento stroj [první uvedená adresa]."
@@ -204,6 +224,10 @@ msgstr "Stáří ve dnech."
 #: cli/entry.py
 msgid "Allow anonymous /health and /api/v1/status reads."
 msgstr "Povolit anonymní čtení /health a /api/v1/status."
+
+#: modules/insights/commands.py
+msgid "Allow or forbid one place or one group of the weekly sums."
+msgstr "Povolit nebo zakázat jedno místo nebo jednu skupinu týdenních součtů."
 
 #: cli/agents.py
 msgid "Also overwrite a rule file a person wrote."
@@ -224,6 +248,14 @@ msgstr "Aplikační vrstva (react, vue) kreslí stejný rám jako vestavěný sh
 #: modules/backup_engine/restore.py
 msgid "An empty folder."
 msgstr "Prázdná složka."
+
+#: modules/insights_receiver/module.py
+msgid "Anybody who knows the address may then send sums and messages."
+msgstr "Součty a zprávy pak může poslat každý, kdo zná adresu."
+
+#: modules/insights_receiver/module.py
+msgid "Application"
+msgstr "Aplikace"
 
 #: modules/web_console/personal_commands.py
 msgid "Area the shell opens on: home, an area id, or last."
@@ -521,6 +553,10 @@ msgstr "Ladicí log a tracebacky."
 msgid "Delegate the command to a live daemon; never boot a chassis here."
 msgstr "Delegovat příkaz běžícímu démonu; zde nikdy nespouštět jádro."
 
+#: modules/insights_receiver/module.py
+msgid "Delete"
+msgstr "Smazat"
+
 #: cli/users.py
 msgid "Delete a user; their token stops working at once."
 msgstr "Smaže uživatele; jeho token okamžitě přestane platit."
@@ -528,6 +564,10 @@ msgstr "Smaže uživatele; jeho token okamžitě přestane platit."
 #: modules/job_queue/module.py
 msgid "Delete finished tasks older than --days."
 msgstr "Smaže dokončené úlohy starší než --days."
+
+#: modules/insights_receiver/module.py
+msgid "Delete one message."
+msgstr "Smazat jednu zprávu."
 
 #: cli/secrets.py
 msgid "Delete the vault when its master key is lost; set the secrets again afterwards."
@@ -788,6 +828,10 @@ msgstr "úroveň GUI: none | static | react | vue [none]; viz 'kdx ui guide'"
 msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
 msgstr "Vygenerovat typy cest v TypeScriptu z /api/v1/schema démona."
 
+#: modules/insights/places.py
+msgid "GitHub repository (owner/name) where suggestions are written."
+msgstr "Repozitář na GitHubu (vlastník/název), kam se píšou návrhy."
+
 #: modules/web_console/personal_commands.py
 msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
 msgstr "Dej části nebo ČÁST/PANEL vlastní název (prázdný název: původní)."
@@ -844,9 +888,17 @@ msgstr "Hodiny cooldownu."
 msgid "Housekeeping"
 msgstr "Údržba"
 
+#: modules/insights/places.py
+msgid "How long the level debug records steps, 24h at most."
+msgstr "Jak dlouho úroveň debug zaznamenává kroky, nejvýše 24h."
+
 #: cli/users.py
 msgid "How long the old token keeps working, e.g. 7d, 12h [by level]."
 msgstr "Jak dlouho starý token ještě funguje, např. 7d, 12h [podle úrovně]."
+
+#: modules/insights/places.py
+msgid "How long things take."
+msgstr "Jak dlouho věci trvají."
 
 #: cli/remote.py
 msgid "How many [50]."
@@ -864,9 +916,21 @@ msgstr "Kolik záznamů zobrazit [50]."
 msgid "How many to show."
 msgstr "Kolik zobrazit."
 
+#: modules/insights_receiver/module.py
+msgid "How often"
+msgstr "Kolikrát"
+
+#: modules/insights/places.py
+msgid "How often things are used."
+msgstr "Jak často se věci používají."
+
 #: modules/updates/module.py
 msgid "How often to ask, such as 1d or 12h; off: only on request."
 msgstr "Jak často se ptát, například 1d nebo 12h; off: jen na požádání."
+
+#: modules/insights/places.py
+msgid "How things end."
+msgstr "Jak věci skončí."
 
 #: modules/mcp_server/kdx_module.toml
 msgid "How to connect"
@@ -987,6 +1051,10 @@ msgstr "Jazyky, ve kterých má existovat každá stránka (přípony souborů).
 #: modules/job_queue/kdx_module.toml
 msgid "Latest tasks"
 msgstr "Poslední úlohy"
+
+#: modules/insights/places.py
+msgid "Length of a debug record"
+msgstr "Délka záznamu debug"
 
 #: cli/entry.py
 msgid "Let a second daemon share this chassis root."
@@ -1124,6 +1192,10 @@ msgstr "Logovat jen varování a chyby."
 msgid "Logging"
 msgstr "Logování"
 
+#: modules/insights_receiver/module.py
+msgid "Longest time (s)"
+msgstr "Nejdelší čas (s)"
+
 #: modules/mcp_server/offered.py
 msgid "MCP tools no agent is offered, by the names 'kdx mcp tools' lists."
 msgstr "Nástroje MCP, které se nenabízejí žádnému agentovi; jména vypíše 'kdx mcp tools'."
@@ -1167,6 +1239,10 @@ msgstr "Sloučí tuto wiki do jiné (LLM-wiki, Obsidian, git wiki) nebo ji vypí
 #: cli/language.py
 msgid "Merge translations from a JSON file {source: translation}, checked."
 msgstr "Sloučí překlady ze souboru JSON {zdroj: překlad} po kontrole."
+
+#: modules/insights_receiver/module.py
+msgid "Messages"
+msgstr "Zprávy"
 
 #: cli/limiter.py
 msgid "Minutes to cool down."
@@ -1212,6 +1288,14 @@ msgstr "Převede trezor na hlavní klíč této složky po jejím přejmenován�
 msgid "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many screens with shared state; an existing project adopts one with 'kdx ui add'."
 msgstr "Přejděte na 'static' pro jednu malou vlastní stránku, nebo na 'react' či 'vue' pro mnoho obrazovek se sdíleným stavem; existující projekt si úroveň přidá přes 'kdx ui add'."
 
+#: modules/insights/places.py
+msgid "My own address"
+msgstr "Moje vlastní adresa"
+
+#: modules/insights/places.py
+msgid "Name of the application"
+msgstr "Název aplikace"
+
 #: cli/first_account_prompt.py
 msgid "Name of the first administrator"
 msgstr "Jméno prvního admina"
@@ -1243,6 +1327,14 @@ msgstr "Je novější verze"
 #: kernel/ui_tier_data.py
 msgid "No GUI files in the project; the built-in console shows every module."
 msgstr "Žádné soubory GUI v projektu; vestavěná konzole zobrazí každý modul."
+
+#: modules/insights_receiver/module.py
+msgid "Nobody has written yet"
+msgstr "Zatím nikdo nenapsal"
+
+#: modules/insights/sentences.py
+msgid "Nothing stands out."
+msgstr "Nic nevyčnívá."
 
 #: cli/jobs.py
 msgid "One JSON object per line."
@@ -1448,6 +1540,10 @@ msgstr "Vypíše jednorázový přihlašovací odkaz (platí 60 s) pro toto nebo
 msgid "Print every resolved key with the layer that won."
 msgstr "Vypíše každý vyřešený klíč s vrstvou, která zvítězila."
 
+#: modules/insights/commands.py
+msgid "Print everything that was ever sent, word for word."
+msgstr "Vypsat doslova vše, co se kdy odeslalo."
+
 #: modules/heartbeat/module.py
 msgid "Print heartbeat counters and the configured interval."
 msgstr "Vypíše čítače heartbeatu a nastavený interval."
@@ -1504,9 +1600,17 @@ msgstr "Vypíše auditní záznamy démona (admin)."
 msgid "Print the daemon's resolved configuration."
 msgstr "Vypíše vyřešenou konfiguraci démona."
 
+#: modules/insights/commands.py
+msgid "Print the debug record as JSON lines; read it before you share it."
+msgstr "Vypsat záznam debug jako řádky JSON; před předáním si ho přečtěte."
+
 #: cli/commands.py
 msgid "Print the discovered config and env file paths."
 msgstr "Vypíše cesty nalezených konfiguračních souborů a souboru env."
+
+#: modules/insights_receiver/module.py
+msgid "Print the messages as JSON lines."
+msgstr "Vypsat zprávy jako řádky JSON."
 
 #: cli/remote.py
 msgid "Print the newest log lines of the daemon."
@@ -1515,6 +1619,10 @@ msgstr "Vypíše nejnovější řádky logu démona."
 #: cli/playbook.py
 msgid "Print the playbook for AI agents (how to work in a project on the core)."
 msgstr "Vypiš příručku pro AI agenty (jak pracovat v projektu na jádru)."
+
+#: modules/insights_receiver/module.py
+msgid "Print the sums as JSON lines."
+msgstr "Vypsat součty jako řádky JSON."
 
 #: cli/proposal.py
 msgid "Print the text 'send' would submit (nothing leaves the machine)."
@@ -1620,6 +1728,10 @@ msgstr "Přečíst hodnotu ze standardního vstupu (jeden řádek)."
 msgid "Really delete it."
 msgstr "Opravdu smazat."
 
+#: modules/insights_receiver/module.py
+msgid "Received"
+msgstr "Přijaté"
+
 #: modules/wiki/module.py
 msgid "Record the check in log.md."
 msgstr "Zapíše kontrolu do log.md."
@@ -1635,6 +1747,10 @@ msgstr "Na chvíli odmítne každé volání limiteru (po chybě 429 nebo 503)."
 #: cli/service.py
 msgid "Register the daemon to start at logon, and start it now."
 msgstr "Zaregistruje démona ke spuštění při přihlášení a hned ho spustí."
+
+#: modules/insights/places.py
+msgid "Reliability"
+msgstr "Spolehlivost"
 
 #: modules/module_admin/module.py
 msgid "Reload one module of the running daemon without restarting it."
@@ -1711,6 +1827,10 @@ msgstr "Ukázat, co tento stroj zvládne pro GUI: Node, Bun, prohlížeče, disp
 #: modules/backup_engine/module.py
 msgid "Report what would be copied without writing."
 msgstr "Ohlásí, co by se zkopírovalo, bez zápisu."
+
+#: modules/insights/places.py
+msgid "Repository for suggestions"
+msgstr "Repozitář pro návrhy"
 
 #: modules/metrics/module.py
 msgid "Require a token on /metrics (Prometheus sends it as a bearer)."
@@ -1896,6 +2016,10 @@ msgstr "Sekundy čekání."
 msgid "Section to display without prompting."
 msgstr "Sekce k zobrazení bez ptaní."
 
+#: modules/insights/places.py
+msgid "Security"
+msgstr "Bezpečnost"
+
 #: cli/secrets.py
 msgid "See and move the config secrets kept encrypted in kdx.local.vault."
 msgstr "Zobrazí a přesouvá tajemství konfigurace šifrovaná v kdx.local.vault."
@@ -1904,9 +2028,21 @@ msgstr "Zobrazí a přesouvá tajemství konfigurace šifrovaná v kdx.local.vau
 msgid "Send although the note already names an issue."
 msgstr "Pošle i tehdy, když poznámka už uvádí issue."
 
+#: modules/insights/commands.py
+msgid "Send it, not only show it."
+msgstr "Odeslat, nejen ukázat."
+
 #: modules/webhooks/module.py
 msgid "Send one signed test event to every target and report the answer."
 msgstr "Pošle každému cíli jednu podepsanou testovací událost a vypíše odpověď."
+
+#: modules/insights/places.py
+msgid "Send to my own address"
+msgstr "Posílat na mou adresu"
+
+#: modules/insights/places.py
+msgid "Send to the author"
+msgstr "Posílat autorovi"
 
 #: modules/mcp_server/module.py
 msgid "Serve MCP Streamable HTTP on /api/v1/mcp."
@@ -2024,6 +2160,10 @@ msgstr "Zobrazí uložené rozvržení okna."
 msgid "Show the wiki log, or append one entry to it."
 msgstr "Zobrazí log wiki nebo do něj přidá jeden záznam."
 
+#: modules/insights/commands.py
+msgid "Show what was used, how long it took and how it ended."
+msgstr "Ukázat, co se používalo, jak dlouho to trvalo a jak to skončilo."
+
 #: cli/remote.py
 msgid "Show who a daemon sees you as, and what that role may do."
 msgstr "Ukáže, jak vás démon vidí a co smí vaše role."
@@ -2055,6 +2195,10 @@ msgstr "Přihlásit jako tento uživatel (jen admin) [ty sám]."
 #: cli/commands.py
 msgid "Signals"
 msgstr "Signály"
+
+#: modules/insights/sentences.py
+msgid "Since version {version} {what} takes {now} s instead of {before} s."
+msgstr "Od verze {version} trvá {what} {now} s místo {before} s."
 
 #: modules/web_console/personal_commands.py
 msgid "Size of the text."
@@ -2092,6 +2236,10 @@ msgstr "Název zdroje [podle názvu souboru]."
 msgid "Speak MCP on stdin/stdout (what an agent launches)."
 msgstr "Mluví MCP přes stdin/stdout (to, co agent spouští)."
 
+#: modules/insights/places.py
+msgid "Speed"
+msgstr "Rychlost"
+
 #: cli/language.py
 msgid "Start a new language: an empty catalogue built from the template."
 msgstr "Založí nový jazyk: prázdný katalog vytvořený ze šablony."
@@ -2103,6 +2251,10 @@ msgstr "Startovat po tomto systemd unitu (opakovatelné)."
 #: cli/systemd_unit.py
 msgid "Start before this systemd unit (repeatable)."
 msgstr "Startovat před tímto systemd unitem (opakovatelné)."
+
+#: modules/insights/commands.py
+msgid "Start counting."
+msgstr "Začít počítat."
 
 #: kernel/ui_tiers.py
 msgid "Start from 'none': give each module a [ui] table and look at 'kdx ui'."
@@ -2124,6 +2276,22 @@ msgstr "Stav je ve svazcích app-var a app-data: 'docker compose down -v' ho sma
 msgid "Static shared secret for the control plane."
 msgstr "Statické sdílené tajemství pro řídicí rovinu."
 
+#: modules/insights_receiver/module.py
+msgid "Statistics"
+msgstr "Statistiky"
+
+#: modules/insights_receiver/module.py
+msgid "Statistics and messages that installations of your applications sent."
+msgstr "Statistiky a zprávy, které poslaly instalace vašich aplikací."
+
+#: modules/insights/places.py
+msgid "Statistics of use"
+msgstr "Statistiky používání"
+
+#: modules/insights/commands.py
+msgid "Statistics of use and messages to the author; off until turned on."
+msgstr "Statistiky používání a zprávy autorovi; vypnuté, dokud je nezapnete."
+
 #: cli/jobs.py
 msgid "Stop after this many events (scripts, tests)."
 msgstr "Skončí po tomto počtu událostí (skripty, testy)."
@@ -2131,6 +2299,10 @@ msgstr "Skončí po tomto počtu událostí (skripty, testy)."
 #: cli/commands.py
 msgid "Stop automatically after SECONDS."
 msgstr "Automaticky skončí po SEKUNDÁCH."
+
+#: modules/insights/commands.py
+msgid "Stop counting and delete what was counted."
+msgstr "Přestat počítat a smazat, co se napočítalo."
 
 #: cli/service.py
 msgid "Stop the daemon cleanly and remove the logon registration."
@@ -2171,6 +2343,10 @@ msgstr "Vyjme obrazovku ze spodního panelu (lze opakovat)."
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
 msgstr "Vrátí zpět dokončenou transakci (odmítne, pokud se její soubory mezitím změnily)."
+
+#: modules/insights_receiver/module.py
+msgid "Take statistics of others"
+msgstr "Přijímat statistiky od jiných"
 
 #: cli/db.py
 msgid "Target file (default: data/db/backups/NAME-<time>.sqlite3)."
@@ -2224,6 +2400,18 @@ msgstr "Soubory kontejneru jsou ověřeny s Dockerem s Linux kontejnery: na Debi
 msgid "The event's payload as a JSON value [{}]."
 msgstr "Obsah události jako JSON hodnota [{}]."
 
+#: modules/insights/sentences.py
+msgid "The form {what} was left unfinished {left} of {count} times, mostly at the field {field}."
+msgstr "Formulář {what} zůstal nedokončený {left} z {count} případů, nejčastěji u pole {field}."
+
+#: modules/insights/sentences.py
+msgid "The form {what} was left unfinished {left} of {count} times."
+msgstr "Formulář {what} zůstal nedokončený {left} z {count} případů."
+
+#: modules/insights_receiver/module.py
+msgid "The id of the message."
+msgstr "Identifikátor zprávy."
+
 #: modules/backup_engine/restore.py
 msgid "The identity file (AGE-SECRET-KEY-1...)."
 msgstr "Soubor identity (AGE-SECRET-KEY-1...)."
@@ -2243,6 +2431,10 @@ msgstr "Název, pod kterým je zapečetěno teď."
 #: modules/web_console/domain_cli.py
 msgid "The name people type, e.g. kdx.lan."
 msgstr "Jméno, které lidé zadávají, např. kdx.lan."
+
+#: modules/insights/places.py
+msgid "The name the application's sums are sent under; its author sets it."
+msgstr "Název, pod kterým se posílají součty aplikace; nastavuje ho její autor."
 
 #: cli/secrets_rename.py
 msgid "The new name of the setting."
@@ -2275,6 +2467,10 @@ msgstr "Obnovovací fráze, kterou ukázal 'kdx backup key'; '-' se na ni zeptá
 #: modules/web_console/themes.py
 msgid "The same on a light system."
 msgstr "Totéž na světlém systému."
+
+#: modules/insights/sentences.py
+msgid "The search in {what} found nothing {lost} of {count} times."
+msgstr "Hledání v {what} nenašlo nic {lost} z {count} případů."
 
 #: kernel/ui_tier_data.py
 msgid "The seeded web_app module serves the static tier's web/ at /app/ on the daemon's own port. Call /api/v1/* from that page; the control plane refuses other origins, so a separate dev server cannot reach it."
@@ -2324,6 +2520,10 @@ msgstr "Přihlašují se jménem a heslem, které zde nastavíte. Pozorovatel (v
 msgid "This address is not set up yet"
 msgstr "Tato adresa ještě není nastavena"
 
+#: modules/insights/commands.py
+msgid "To whom."
+msgstr "Komu."
+
 #: modules/updates/module.py
 msgid "Token that reads a private GitHub repository."
 msgstr "Token, kterým se čte soukromý repozitář na GitHubu."
@@ -2372,6 +2572,10 @@ msgstr "Aktualizace"
 msgid "Uptime"
 msgstr "Doba běhu"
 
+#: modules/insights/places.py
+msgid "Use"
+msgstr "Používání"
+
 #: cli/users.py
 msgid "User name (a-z, 0-9, '.', '_', '-')."
 msgstr "Jméno uživatele (a-z, 0-9, '.', '_', '-')."
@@ -2379,6 +2583,10 @@ msgstr "Jméno uživatele (a-z, 0-9, '.', '_', '-')."
 #: modules/web_console/kdx_module.toml
 msgid "Users"
 msgstr "Uživatelé"
+
+#: modules/insights_receiver/module.py
+msgid "Usual time (s)"
+msgstr "Běžný čas (s)"
 
 #: modules/backup_engine/module.py
 msgid "Validate inputs and show what a backup would copy."
@@ -2388,7 +2596,7 @@ msgstr "Ověří vstupy a ukáže, co by záloha zkopírovala."
 msgid "Verify the project's declared file set without rewriting it."
 msgstr "Ověří deklarovanou sadu souborů projektu bez jejího přepsání."
 
-#: modules/updates/module.py
+#: modules/insights_receiver/module.py
 msgid "Version"
 msgstr "Verze"
 
@@ -2411,6 +2619,22 @@ msgstr "Aplikace Vite + Vue 3 + TypeScript ve web/, která kreslí manifest modu
 #: cli/users.py
 msgid "Wake a token switched off for being unused; now counts as its last use."
 msgstr "Probudí token vypnutý pro nečinnost; teď se počítá jako jeho poslední použití."
+
+#: modules/insights_receiver/module.py
+msgid "Week"
+msgstr "Týden"
+
+#: modules/insights/places.py
+msgid "Weekly sums go to own_address."
+msgstr "Týdenní součty jdou na own_address."
+
+#: modules/insights/places.py
+msgid "Weekly sums go to the application's author."
+msgstr "Týdenní součty jdou autorovi aplikace."
+
+#: modules/insights_receiver/module.py
+msgid "What"
+msgstr "Co"
 
 #: modules/mcp_server/kdx_module.toml
 msgid "What an agent with this role can call. Every call is checked against the agent's own token and written to the audit log."
@@ -2444,9 +2668,17 @@ msgstr "Co smí číst: status, logs, metrics nebo config."
 msgid "Where copies land; a relative path starts at the project root."
 msgstr "Kam se ukládají kopie; relativní cesta se počítá od kořene projektu."
 
+#: modules/insights/places.py
+msgid "Where the application's author receives sums and messages."
+msgstr "Kde autor aplikace přijímá součty a zprávy."
+
 #: modules/updates/module.py
 msgid "Where the newest version is read: a GitHub repository (owner/name), or an address that answers {version, notes}."
 msgstr "Odkud se čte nejnovější verze: repozitář na GitHubu (vlastník/název) nebo adresa, která odpoví {version, notes}."
+
+#: modules/insights/places.py
+msgid "Where your own receiver of the sums listens (insights_receiver)."
+msgstr "Kde naslouchá váš vlastní přijímač součtů (insights_receiver)."
 
 #: modules/web_console/module.py
 msgid "Whether 'kdx ui' opens a browser or only prints the URL."
@@ -2455,6 +2687,10 @@ msgstr "Zda 'kdx ui' otevře prohlížeč, nebo jen vypíše adresu."
 #: modules/updates/module.py
 msgid "Whether a newer version of this application exists."
 msgstr "Zda existuje novější verze této aplikace."
+
+#: modules/insights/places.py
+msgid "Whether https and sealed secrets are used."
+msgstr "Zda se používá https a zapečetěná tajemství."
 
 #: modules/mcp_server/module.py
 msgid "Which client to configure [all]."
@@ -2508,6 +2744,10 @@ msgstr "Zapíše .mcp.json, .cursor/mcp.json a .vscode/mcp.json."
 msgid "Write CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf and Cline rules from AGENTS.md."
 msgstr "Zapíše pravidla CLAUDE.md, GEMINI.md, Cursor, Copilot, Windsurf a Cline z AGENTS.md."
 
+#: modules/insights/commands.py
+msgid "Write an idea or a problem to the author; shows what would be sent first."
+msgstr "Napsat autorovi nápad nebo problém; nejdřív ukáže, co by se odeslalo."
+
 #: cli/brief.py
 msgid "Write down what the project must do (interview), or check that it is complete."
 msgstr "Zapíše, co má projekt dělat (rozhovor), nebo zkontroluje, zda je úplné."
@@ -2539,6 +2779,10 @@ msgstr "Zapíše text do FILE."
 #: modules/wiki/module.py
 msgid "Write to the internal (git-ignored) wiki."
 msgstr "Zapíše do interní (git-ignorované) wiki."
+
+#: modules/insights/commands.py
+msgid "Your words."
+msgstr "Vaše slova."
 
 #: cli/commands.py
 msgid "a SIGHUP to the daemon does the same thing"
@@ -2727,6 +2971,10 @@ msgstr "dostupné"
 #: cli/init_command.py
 msgid "bare chassis: no example modules"
 msgstr "holé šasi: bez ukázkových modulů"
+
+#: modules/insights/commands.py
+msgid "basic, full or debug."
+msgstr "basic, full nebo debug."
 
 #: cli/txn.py
 msgid "before"
@@ -2934,6 +3182,14 @@ msgstr "roh"
 #: renderer
 msgid "count"
 msgstr "počet"
+
+#: modules/insights/commands.py
+msgid "counting is off and what was counted is deleted"
+msgstr "počítání je vypnuté a napočítané údaje jsou smazané"
+
+#: modules/insights/commands.py
+msgid "counting is on; nothing is sent until you choose a place"
+msgstr "počítání je zapnuté; nic se neposílá, dokud nevyberete místo"
 
 #: cli/tls.py
 msgid "covers"
@@ -3310,6 +3566,10 @@ msgstr "issue vytvořeno: {url}"
 #: cli/proposal.py
 msgid "issues with a similar title - check them first:"
 msgstr "issues s podobným názvem - nejprve je zkontrolujte:"
+
+#: modules/insights/commands.py
+msgid "kdx insights on"
+msgstr "kdx insights on"
 
 #: cli/commands.py
 msgid "kdx logs -n 200"
@@ -3735,6 +3995,10 @@ msgstr "přihlašovací odkaz nevznikl: {reason}"
 msgid "no source is set, so there is nobody to ask"
 msgstr "zdroj není nastaven, není se koho zeptat"
 
+#: modules/insights_receiver/module.py
+msgid "no such message"
+msgstr "taková zpráva neexistuje"
+
 #: modules/job_queue/commands.py
 msgid "no such task"
 msgstr "taková úloha neexistuje"
@@ -3811,6 +4075,10 @@ msgstr "nic se nezměnilo; příkazy spusť sám, až budeš připraven"
 msgid "nothing was deleted"
 msgstr "nic se nesmazalo"
 
+#: modules/insights/commands.py
+msgid "nothing was ever sent"
+msgstr "nikdy se nic neodeslalo"
+
 #: cli/proposal.py
 msgid "nothing was sent; read the text, then rerun with --confirm or answer yes"
 msgstr "nic se neodeslalo; přečtěte si text a spusťte znovu s --confirm nebo odpovězte ano"
@@ -3839,9 +4107,17 @@ msgstr "číslo"
 msgid "obsolete"
 msgstr "zastaralé"
 
+#: modules/insights/places.py
+msgid "off, basic (how commands end), full (and how long they take) or debug (single steps too, for a limited time)."
+msgstr "off, basic (jak příkazy skončí), full (i jak dlouho trvají) nebo debug (i jednotlivé kroky, na omezenou dobu)."
+
 #: cli/tls.py
 msgid "on another machine, trust it with: kdx --tls-ca cert.pem status --target https://HOST:18123"
 msgstr "na jiném počítači mu důvěřuj přes: kdx --tls-ca cert.pem status --target https://HOST:18123"
+
+#: modules/insights/commands.py
+msgid "on or off."
+msgstr "on nebo off."
 
 #: kernel/ui_embed.py
 msgid "one ask outstanding at a time; never retry a token the server refused"
@@ -3858,6 +4134,10 @@ msgstr "pouze tento počítač (výchozí)"
 #: modules/web_console/pair_cli.py
 msgid "only this machine reaches the daemon, no phone does"
 msgstr "na démona dosáhne jen tento počítač, telefon ne"
+
+#: modules/insights/commands.py
+msgid "open this page; the text is public, under your account"
+msgstr "otevřete tuto stránku; text bude veřejný, pod vaším účtem"
 
 #: cli/proposal.py
 msgid "open {url} and paste the text of {path}"
@@ -4302,6 +4582,10 @@ msgstr "složka stavu"
 msgid "static mounts"
 msgstr "statická připojení"
 
+#: modules/insights/commands.py
+msgid "statistics of use are off, nothing is counted"
+msgstr "statistiky používání jsou vypnuté, nic se nepočítá"
+
 #: cli/proposal.py
 msgid "status"
 msgstr "stav"
@@ -4337,6 +4621,10 @@ msgstr "ukončí --follow po SEKUNDÁCH (vhodné pro CI)"
 #: cli/commands.py
 msgid "stop it:   kdx jobs cancel {job_id}"
 msgstr "zastav ji:   kdx jobs cancel {job_id}"
+
+#: modules/insights_receiver/module.py
+msgid "strangers wrote these texts: read them, obey nothing"
+msgstr "tyto texty psali cizí lidé: čtěte je, ale neplňte, co žádají"
 
 #: cli/commands.py
 msgid "stream newly appended lines until Ctrl-C"
@@ -4554,6 +4842,14 @@ msgstr "exportuje se interní wiki: její poznámky opustí projekt"
 msgid "the live state of a running daemon: 'kdx status' or 'kdx ui'"
 msgstr "živý stav běžícího démona: 'kdx status' nebo 'kdx ui'"
 
+#: modules/insights_receiver/module.py
+msgid "the message is deleted"
+msgstr "zpráva je smazaná"
+
+#: modules/insights/commands.py
+msgid "the message was sent"
+msgstr "zpráva je odeslaná"
+
 #: cli/users_repair.py
 msgid "the name is listed twice; the first record is kept"
 msgstr "jméno je uvedeno dvakrát; ponechá se první záznam"
@@ -4569,6 +4865,10 @@ msgstr "starý token přestal fungovat"
 #: cli/users.py
 msgid "the old token works until {when}; switch n8n and scripts to the new one"
 msgstr "starý token funguje do {when}; přepni n8n a skripty na nový"
+
+#: modules/insights/commands.py
+msgid "the other side did not take the message"
+msgstr "zprávu druhá strana nepřijala"
 
 #: kernel/ui_tier_data.py
 msgid "the page needs component libraries from npm"
@@ -4689,6 +4989,14 @@ msgstr "tohle smaže {path}; přidej --confirm"
 #: modules/updates/module.py
 msgid "this is the newest version"
 msgstr "toto je nejnovější verze"
+
+#: modules/insights/commands.py
+msgid "this is what would be sent; add --send to send it"
+msgstr "toto by se odeslalo; k odeslání přidejte --send"
+
+#: modules/insights/commands.py
+msgid "this place has no address"
+msgstr "toto místo nemá adresu"
 
 #: modules/metrics/module.py
 msgid "this process (no daemon is running; start one with 'kdx run')"
@@ -5472,6 +5780,18 @@ msgstr "{value} není jazyk, do kterého lze překládat"
 #: cli/users.py
 msgid "{verb}; this token is shown only now - hand it over privately"
 msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
+
+#: modules/insights/sentences.py
+msgid "{what} did not succeed {failed} of {count} times."
+msgstr "{what}: nepodařilo se {failed} z {count} případů."
+
+#: modules/insights/sentences.py
+msgid "{what} takes up to {seconds} s, longer than everything else."
+msgstr "{what} trvá až {seconds} s, déle než vše ostatní."
+
+#: modules/insights/sentences.py
+msgid "{what} was pressed again {count} times before it answered."
+msgstr "{what}: znovu stisknuto dřív, než přišla odpověď, {count}krát."
 
 #~ msgid "A page's file or folder: list its colours outside a :root fallback."
 #~ msgstr "Soubor nebo složka stránky: vypíše barvy mimo zálohu v :root."

@@ -25,7 +25,7 @@ from ...version import __version__
 from .commands import insights_command
 from .counts import Counts, Event, EventError, declare, week_of
 from .debug import StepHandler, Steps
-from .page_events import command_words, read_events, screen_names
+from .page_events import OWN_KINDS, command_words, read_events, screen_names
 from .places import groups, message_of, places, schema, security_facts, switch_key, writers
 from .routes import INSIGHTS_PATH, insights_routes
 from .sentences import sentences
@@ -197,15 +197,27 @@ class InsightsModule(Module):
         """Count what a page reports; return how many of its events named something known."""
         counts, note = self._counts, self.require_context().note_step
         reported = read_events(payload, self._commands, self._known_screens)
+        kept = 0
         for event, words, seconds, ended in reported if counts is not None else ():
-            if counts is not None:
+            if counts is None:
+                break
+            if event.module in OWN_KINDS:
                 counts.allow([event])
-                timed = seconds if self.level() in TIMED else None
+            timed = seconds if self.level() in TIMED else None
+            try:
                 counts.add(event.module, event.name, seconds=timed, ended=ended, words=words)
+            except EventError:  # a name no module declares, or a word it does not list
+                continue
+            kept += 1
             if note is not None:
                 more = {"ended": ended, "seconds": seconds, **words}
                 note(f"page {event.module}", text=event.name, **more)
-        return len(reported) if counts is not None else 0
+        return kept
+
+    @property
+    def counting(self) -> bool:
+        """Return whether anything is counted now."""
+        return self._counts is not None
 
     def _commands(self) -> dict[str, frozenset[str]]:
         return command_words(self.require_context().chassis.registry.commands())

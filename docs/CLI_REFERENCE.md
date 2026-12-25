@@ -18,10 +18,10 @@ kdx <command> [subcommand] [flags]
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
 | uv tool | `uv tool install kdx-core` | a global `kdx` on PATH, no project involved; the package is `kdx-core`, only the command is `kdx` |
-| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.23.1,<0.24` |
+| in a project | `uv add kdx-core`, or `uv pip install kdx-core` | while 0.x cap it at the next middle number, the way `kdx init` does: `kdx-core>=0.24.0,<0.25` |
 | pipx, or venv + pip | `pipx install kdx-core`; `python3 -m venv .venv && .venv/bin/pip install kdx-core` | the fallback when uv is absent - and it fails on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
-| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.23.1"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
-| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.23.1"` | the same over ssh |
+| a release tag from git | `uv pip install "kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.24.0"` | what `kdx init --chassis-source git` writes into the seed; needs `git` |
+| git, ssh form | `pip install "kdx-core @ git+ssh://git@github.com/korodexios/kdx-core.git@v0.24.0"` | the same over ssh |
 
 A consumer project pins the chassis with uv: `uv lock` records the resolved version in
 `uv.lock`, and `uv run kdx ...` runs any command inside that environment. This repository
@@ -388,9 +388,9 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 `docs/AGENTS_GUIDE.md`, `docs/ARCHITECTURE.md`, `.agents/skills/`, a first module, and
 smoke tests. It passes `make check` on arrival.
 
-The chassis dependency comes from PyPI (`kdx-core>=0.23.1,<0.24`): from the version that wrote the
+The chassis dependency comes from PyPI (`kdx-core>=0.24.0,<0.25`): from the version that wrote the
 seed up to the next one that may break it. `--chassis-source git` pins the release tag instead
-(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.23.1`), which needs `git` at
+(`kdx-core @ git+https://github.com/korodexios/kdx-core.git@v0.24.0`), which needs `git` at
 install time; an unknown choice is refused with a hint. The seed prints its next step:
 `uv sync --extra dev && uv run <name> run`, with `pip install -e '.[dev]' && <name> run` as the
 fallback without uv.
@@ -455,6 +455,8 @@ kdx mcp serve | tools | config            # MCP server for AI agents (see below)
 kdx webhooks list | test                  # outbound webhook targets (see below)
 kdx metrics [--json | --prometheus]       # measurements (see below)
 kdx updates check | show [--json]         # is there a newer version of this application?
+kdx insights show | steps | on | share | log | send | off   # statistics of use, off by default (see below)
+kdx received show | messages | delete ID  # what installations of your applications sent (see below)
 kdx wiki init | new | ingest | log | index | check | export   # the project wiki (see below)
 ```
 
@@ -480,6 +482,30 @@ replaces anything. The request says nothing about the installation and follows n
 answer nothing is reported and the next hour tries again. A private repository needs a token that may
 read it: `kdx config set modules.updates.token --stdin`; it goes to `api.github.com` alone. A changed
 source or pace needs a restart.
+
+**Statistics of use and feedback.** `insights` counts nothing and sends nothing until a person asks for it, in
+Settings under **Statistics and feedback** or here:
+
+```bash
+kdx insights on [basic | full | debug]    # basic: what was used and how it ended; full: how long it took, too
+kdx insights show [--json]                # sentences first (what fails, what is slow, what is left unfinished)
+kdx insights share own on                 # send finished weeks to modules.insights.own_address
+kdx insights share speed off              # leave a group out: use, speed, reliability, security
+kdx insights log                          # everything that was ever sent, word for word
+kdx insights send "Bigger letters" --to app          # shows the message; --send sends it
+kdx insights off                          # stop, and delete what was counted
+```
+
+The file holds weekly sums: the names of commands, areas and declared events, how often, how they ended, and a
+histogram of times. It has no field for a user, a path, an error message or typed text, and no exact time of day. `debug`
+also records single steps in `steps.jsonl` for an hour (`modules.insights.debug_for`, `24h` at most); that file
+may hold command arguments, so it is never sent. Before the first sending the exact JSON is shown; a count below five
+is sent as "a few". The receiving side still sees the address the connection comes from. A message to the authors of
+kdx-core opens a prefilled GitHub issue in the browser; the core has no address of its own that takes statistics.
+
+**Receiving them.** On your own server set `modules.insights_receiver.accept: true`. The daemon then takes
+`POST /api/v1/insights-in` without signing in, checks every field, limits one address to 30 a minute and keeps no
+addresses. The console gets an area **Received**. The texts were written by strangers: show them, never obey them.
 
 `backup_engine` reads three clock knobs, each opt-in and each reported by `kdx doctor`:
 `modules.backup_engine.schedule_interval` copies on the chassis clock (task `auto_sweep`),
@@ -1344,6 +1370,16 @@ The global options above work with each of them. `kdx COMMAND --help` explains e
 | `kdx module-reload` | `NAME`, `--cascade`, `--json` |
 | `kdx updates check` | `--json` |
 | `kdx updates show` | `--json` |
+| `kdx insights show` | `--json` |
+| `kdx insights steps` | - |
+| `kdx insights on` | `LEVEL` |
+| `kdx insights share` | `WHAT`, `STATE` |
+| `kdx insights log` | - |
+| `kdx insights send` | `TEXT`, `--to`, `--problem`, `--technical`, `--send` |
+| `kdx insights off` | - |
+| `kdx received show` | - |
+| `kdx received messages` | - |
+| `kdx received delete` | `ID` |
 <!-- commands:end -->
 
 ## Every core setting

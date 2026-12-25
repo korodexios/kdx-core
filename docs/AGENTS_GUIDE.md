@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `kdx-core` |
 | Import root | `kdx_core` |
 | Console script | `kdx` |
-| Version | `0.23.1` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.24.0` (beta while 0.x), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface, cryptography for sealed secrets and backups) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` |
 | Env prefix | `KDX_` |
@@ -871,12 +871,14 @@ def find(self, request):             # GET /api/v1/shop/find?q=
 needs from the daemon; inside an `embed` panel it does the handshake by itself:
 
 ```js
-import { connect, api, file, run, signIn, signOut, markdown } from "/api/v1/ui/client.js";
+import { connect, api, file, run, signIn, signOut, markdown, count, timed } from "/api/v1/ui/client.js";
 const me = await connect();                       // { name, role }, or null: show a sign-in form
 const { items } = await api("/api/v1/desk/notes");           // throws an ApiError with .status
 const said = await run("desk decide", ["n1", "yes"]);        // { ok, output }, a refusal too
 const { blob, name } = await file("/api/v1/desk/report");    // a picture or a PDF behind the sign-in
 document.querySelector("main").replaceChildren(markdown("# Hello"));   // DOM nodes, never HTML
+count("desk", "export", { words: { format: "pdf" } });       // a declared event, see 8.3
+const list = await timed("desk", "load", () => api("/api/v1/desk/notes"));   // how long, and how it ended
 ```
 
 `/api/v1/ui/markdown.js` is the Markdown part alone, a plain script that sets `kdxMarkdown.draw(text, title)`.
@@ -1145,6 +1147,39 @@ tokens only and is never kept by a shared cache. Built in are `graphite`, `light
 - `kdx ui theme check --page web/src` lists the colours, corners, text sizes and fonts a page still
   writes by hand. It is a note,
   not an error: a chart or a print sheet may need its own.
+
+### 8.3 Statistics of use: `[events.NAME]` and `scope.count`
+
+`insights` counts for the person who runs the application, and only after they turned it on. Commands, areas, forms
+and searches of the console are counted without any work of yours. Declare what else is worth knowing:
+
+```toml
+[events.export]
+text = "A list was exported"             # the sentence a person reads; needed
+words = { format = ["pdf", "csv"] }      # at most 4 properties, each with 1-24 listed words
+```
+
+```python
+scope.count("export", seconds=2.4, ended="done", format="pdf")
+```
+
+- `ended` is `done`, `refused`, `failed`, `cancelled` or `left`. While the statistics are off the call does nothing,
+  so never ask first. An event nobody declared, or a word that is not listed, is not counted.
+- There is no field for free text. Never work a name, a path, an id or an error message into a listed word.
+- A page uses `count()` and `timed()` of `client.js`, the Vue and React templates the same two of `./kdx`.
+- To let people send you their sums and messages, put your own values into the project's `kdx.yml`. Sending stays off;
+  the person sees the exact JSON and turns it on:
+
+```yaml
+modules:
+  insights:
+    app: desk                                              # the name your sums are sent under
+    author_address: https://stats.example.org/api/v1/insights-in   # a daemon with insights_receiver.accept
+    issues: owner/name                                     # or a GitHub repository, for messages only
+```
+
+- Never turn `level`, `to_author` or `to_own` on for the person, in a template, an installer or a script. If you
+  receive sums, say in your application's privacy notice what comes, for what, how long you keep it and who to ask.
 
 ## 9. Configuration Precedence and Discovery
 

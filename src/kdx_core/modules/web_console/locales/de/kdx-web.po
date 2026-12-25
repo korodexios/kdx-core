@@ -2364,3 +2364,203 @@ msgstr "Befehlsargument"
 
 msgid "inherit sentinel"
 msgstr "von der unteren Ebene geerbt"
+
+#: static/shell-insights.js
+msgid "Off: nothing is counted"
+msgstr "Aus: nichts wird gezählt"
+
+#: static/shell-insights.js
+msgid "Basic: what is used and how it ends"
+msgstr "Einfach: was benutzt wird und wie es ausgeht"
+
+#: static/shell-insights.js
+msgid "Full: how long it takes, too"
+msgstr "Vollständig: auch, wie lange es dauert"
+
+#: static/shell-insights.js
+msgid "Debug: every step, for one hour, only on this machine"
+msgstr "Debug: jeder Schritt, eine Stunde lang, nur auf diesem Rechner"
+
+#: static/shell-insights.js
+msgid "The author of this application"
+msgstr "Der Autor dieser Anwendung"
+
+#: static/shell-insights.js
+msgid "What is used"
+msgstr "Was benutzt wird"
+
+#: static/shell-insights.js
+msgid "How long it takes"
+msgstr "Wie lange es dauert"
+
+#: static/shell-insights.js
+msgid "How it ends"
+msgstr "Wie es ausgeht"
+
+#: static/shell-insights.js
+msgid "Security settings, only yes or no"
+msgstr "Sicherheitseinstellungen, nur ja oder nein"
+
+#: static/shell-insights.js
+msgid "The change was not saved."
+msgstr "Die Änderung wurde nicht gespeichert."
+
+#: static/shell-insights.js
+msgid "This also deletes everything that was counted."
+msgstr "Damit wird auch alles Gezählte gelöscht."
+
+#: static/shell-insights.js
+msgid "Turn off and delete"
+msgstr "Ausschalten und löschen"
+
+#: static/shell-insights.js
+msgid "The numbers are kept on this machine. They hold no names, no paths and nothing that you write."
+msgstr "Die Zahlen liegen auf diesem Rechner. Sie enthalten keine Namen, keine Pfade und nichts, was Sie schreiben."
+
+#: static/shell-insights.js
+msgid "Nothing was counted yet."
+msgstr "Noch wurde nichts gezählt."
+
+#: static/shell-insights.js
+msgid "All numbers"
+msgstr "Alle Zahlen"
+
+#: static/shell-insights.js
+msgid "The debug record may hold what commands were given. It is never sent. Read it before you give it to anybody."
+msgstr "Die Debug-Aufzeichnung kann enthalten, was Befehlen übergeben wurde. Sie wird nie gesendet. Lesen Sie sie, bevor Sie sie weitergeben."
+
+#: static/shell-insights.js
+msgid "Save the debug record as a file"
+msgstr "Debug-Aufzeichnung als Datei speichern"
+
+#: static/shell-insights.js
+msgid "Send the numbers"
+msgstr "Zahlen senden"
+
+#: static/shell-insights.js
+msgid "Finished weeks are sent once a week."
+msgstr "Abgeschlossene Wochen werden einmal pro Woche gesendet."
+
+#: static/shell-insights.js
+msgid "Nothing is sent until you choose a place."
+msgstr "Nichts wird gesendet, bis Sie ein Ziel wählen."
+
+#: static/shell-insights.js
+msgid "The other side sees the address of your internet connection, as every website does."
+msgstr "Die Gegenseite sieht die Adresse Ihres Internetanschlusses, wie jede Website."
+
+#: static/shell-insights.js
+msgid "Exactly this would be sent"
+msgstr "Genau das würde gesendet"
+
+#: static/shell-insights.js
+msgid "Everything that was sent"
+msgstr "Alles, was gesendet wurde"
+
+#: static/shell-insights.js
+msgid "The author of kdx-core"
+msgstr "Der Autor von kdx-core"
+
+#: static/shell-insights.js
+msgid "An idea"
+msgstr "Eine Idee"
+
+#: static/shell-insights.js
+msgid "A problem"
+msgstr "Ein Problem"
+
+#: static/shell-insights.js
+msgid "GitHub opens with this text filled in. It is sent only when you confirm it there. It will be public, under your account."
+msgstr "GitHub öffnet sich mit diesem Text. Gesendet wird er erst, wenn Sie es dort bestätigen. Er ist öffentlich, unter Ihrem Konto."
+
+#: static/shell-insights.js
+msgid "Open GitHub"
+msgstr "GitHub öffnen"
+
+#: static/shell-insights.js
+msgid "It goes to {address}."
+msgstr "Es geht an {address}."
+
+#: static/shell-insights.js
+msgid "Send"
+msgstr "Senden"
+
+#: static/shell-insights.js
+msgid "This is what will be sent"
+msgstr "Das wird gesendet"
+
+#: static/shell-insights.js
+msgid "Sent. Thank you."
+msgstr "Gesendet. Vielen Dank."
+
+#: static/shell-insights.js
+msgid "The other side did not take it. Try again later."
+msgstr "Die Gegenseite hat es nicht angenommen. Versuchen Sie es später."
+
+#: static/shell-insights.js
+msgid "Write an idea or a problem"
+msgstr "Eine Idee oder ein Problem schreiben"
+
+#: static/shell-insights.js
+msgid "Your words"
+msgstr "Ihre Worte"
+
+#: static/shell-insights.js
+msgid "To"
+msgstr "An"
+
+#: static/shell-insights.js
+msgid "It is"
+msgstr "Es ist"
+
+#: static/shell-insights.js
+msgid "Add the versions of the application and the system"
+msgstr "Die Versionen der Anwendung und des Systems hinzufügen"
+
+#: static/shell-insights.js
+msgid "Do not write passwords or names of other people."
+msgstr "Schreiben Sie keine Passwörter und keine Namen anderer Personen."
+
+#: static/shell-insights.js
+msgid "Show what will be sent"
+msgstr "Zeigen, was gesendet wird"
+
+#: static/shell-insights.js
+msgid "Something missing, or does not work?"
+msgstr "Fehlt etwas oder funktioniert etwas nicht?"
+
+#: static/shell-insights.js
+msgid "Statistics and feedback"
+msgstr "Statistik und Rückmeldung"
+
+#: static/shell-insights.js
+msgid "Do not show again"
+msgstr "Nicht mehr anzeigen"
+
+#: static/shell-insights.js
+msgid "My own address"
+msgstr "Meine eigene Adresse"
+
+#: static/shell-insights.js
+msgid "Statistics of use"
+msgstr "Nutzungsstatistik"
+
+#: static/shell-insights.js
+msgid "Week"
+msgstr "Woche"
+
+#: static/shell-insights.js
+msgid "What"
+msgstr "Was"
+
+#: static/shell-insights.js
+msgid "How often"
+msgstr "Wie oft"
+
+#: static/shell-insights.js
+msgid "Usual time (s)"
+msgstr "Übliche Zeit (s)"
+
+#: static/shell-insights.js
+msgid "Longest time (s)"
+msgstr "Längste Zeit (s)"

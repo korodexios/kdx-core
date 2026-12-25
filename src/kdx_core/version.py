@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Final, NamedTuple
 
-__version__: Final[str] = "0.23.1"
+__version__: Final[str] = "0.24.0"
 CORE_API_VERSION: Final[str] = "2"
 
 _VERSION_PATTERN = re.compile(

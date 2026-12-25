@@ -20,13 +20,12 @@ from typing import Any, Final
 
 from ... import jsonio
 from ...fsio import atomic_write_text
+from ...kernel.insights_wire import ENDINGS, MAX_PROPERTIES
 
-ENDINGS: Final[tuple[str, ...]] = ("done", "refused", "failed", "cancelled", "left")
 BOUNDS: Final[tuple[float, ...]] = (0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 300, 3600)
 """Seconds up to which a time falls into a column; the last column takes the rest."""
 KEEP_WEEKS: Final[int] = 52
 MAX_ROWS: Final[int] = 5000
-MAX_PROPERTIES: Final[int] = 4
 MAX_WORDS: Final[int] = 24
 _NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,63}")
 _WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
@@ -176,4 +175,4 @@ class Counts:
         return read
 
 
-__all__ = ["BOUNDS", "ENDINGS", "Counts", "Event", "EventError", "declare", "week_of"]
+__all__ = ["BOUNDS", "Counts", "Event", "EventError", "declare", "week_of"]

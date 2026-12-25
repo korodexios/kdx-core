@@ -5,6 +5,36 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-25
+
+Statistics of use that belong to the person who runs the application, and a way to write to its author. Both are off
+or silent until somebody asks for them.
+
+### Added
+
+- Settings has **Statistics and feedback**. Turned on, it counts per week what was used, how it ended and, if wanted,
+  how long it took, and says in sentences what fails, what is slow and which forms are left unfinished. No names, no
+  paths, no typed text and no error messages are kept. Turning it off deletes the numbers.
+- A person may send finished weeks to the application's author, to their own address, both or neither, and leave out
+  whole groups. The exact JSON is shown first and everything ever sent stays readable.
+- **Write an idea or a problem**: to the application's author, or to kdx-core as a prefilled GitHub issue that the
+  person confirms there. One line in Help points to it and can be hidden.
+- `kdx insights show | steps | on | share | log | send | off`. The level `debug` records single steps for a limited time,
+  on this machine only.
+- Modules declare events in `[events.NAME]` and count them with `scope.count()`; pages use `count()` and `timed()` of
+  `client.js` or of the Vue and React templates.
+- `modules.insights_receiver.accept` lets your own server take what installations of your application send; the area
+  **Received** and `kdx received` show it.
+
+### For existing projects
+
+- Nothing to change: `uv lock --upgrade-package kdx-core && uv sync`, then restart the daemon. A project that caps the
+  version writes `kdx-core>=0.24.0,<0.25`.
+- Two built-in modules are new, `insights` and `insights_receiver`. A module of yours with one of these names needs
+  another one.
+- To receive messages from your users, set `modules.insights.app` with `author_address` or `issues`; see section 8.3 of
+  the agents guide.
+
 ## [0.23.1] - 2026-12-25
 
 A security fix; update when other machines can reach the daemon.

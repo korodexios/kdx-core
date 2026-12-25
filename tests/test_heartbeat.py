@@ -47,7 +47,7 @@ def test_the_ticker_is_declared_on_the_chassis_scheduler(tmp_path: Path) -> None
         module = chassis.registry.require("heartbeat").module
         assert module.state is ModuleState.RUNNING
         assert module.workers() == {}, "the ticker must not leave a thread to supervise"
-        tasks = chassis.context.scheduler.tasks()
+        tasks = [t for t in chassis.context.scheduler.tasks() if t.module == "heartbeat"]
         assert [task.name for task in tasks] == [TICKER_TASK]
         assert tasks[0].interval_seconds == pytest.approx(0.05)
         assert tasks[0].module == "heartbeat"
