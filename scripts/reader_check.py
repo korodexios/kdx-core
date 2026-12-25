@@ -35,6 +35,7 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from frame_check import TOUR_DONE, run_daemon
@@ -398,6 +399,11 @@ def plain_page(report: Report, page: Any, url: str) -> None:
     report.expect(page.locator("main strong").inner_text() == "drawn", "it draws Markdown")
 
 
+def _is_outside(address: str) -> bool:
+    """Return True for the foreign host the test texts link to."""
+    return urlsplit(address).hostname == "example.org"
+
+
 def look(report: Report, browser: Any, url: str, base: str, home: Path, out: Path) -> None:
     for scheme in ("dark", "light"):
         for mode, (width, height) in SIZES.items():
@@ -411,7 +417,7 @@ def look(report: Report, browser: Any, url: str, base: str, home: Path, out: Pat
             page.on("pageerror", lambda error, found=errors: found.append(str(error)))
             page.on(
                 "request",
-                lambda sent, found=outside: "example.org" in sent.url and found.append(sent.url),
+                lambda sent, found=outside: _is_outside(sent.url) and found.append(sent.url),
             )
             page.goto(f"{url}#login={link_code(home)}")
             page.wait_for_function("() => document.getElementById('token-gate').hidden")

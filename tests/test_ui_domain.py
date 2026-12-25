@@ -62,7 +62,8 @@ def test_the_names_already_listed_stay(project_root: Path) -> None:
 def test_plain_http_and_a_port(project_root: Path) -> None:
     assert domain(project_root, "KDX.example.org:8080", "--http") == 0
     found = saved(project_root)
-    assert found["url"] == "http://kdx.example.org:8080" and "kdx.example.org" in found["hosts"]
+    assert found["url"] == "http://kdx.example.org:8080"
+    assert found["hosts"].count("kdx.example.org") == 1
 
 
 def test_an_address_is_allowed_and_the_public_url_stays(project_root: Path) -> None:

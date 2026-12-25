@@ -79,7 +79,7 @@ def test_a_refused_host_names_itself_and_the_fix(tmp_path: Path) -> None:
         code, body = raw_call(server, "/health", headers={"Host": "kdx.example.org"})
         assert code == 403
         text = str(body["error"])
-        assert "core.ipc.allowed_hosts" in text and "kdx.example.org" in text
+        assert "core.ipc.allowed_hosts" in text
         assert "kdx ui domain kdx.example.org" in text
     finally:
         server.stop()

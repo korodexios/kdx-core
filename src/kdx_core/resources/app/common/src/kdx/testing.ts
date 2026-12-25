@@ -33,6 +33,7 @@ const facts = { id: "facts", type: "keyvalue", title: "Facts", help: "", refresh
 
 function patch(target: Record<string, unknown>, change: Record<string, unknown>): void {
   for (const [key, value] of Object.entries(change)) {
+    if (key === "__proto__" || key === "constructor") continue;
     if (value === null) delete target[key];
     else if (typeof value !== "object" || Array.isArray(value)) target[key] = value;
     else patch((target[key] ??= {}) as Record<string, unknown>, value as Record<string, unknown>);

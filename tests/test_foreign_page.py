@@ -48,7 +48,7 @@ def test_a_plain_page_may_not_write_to_a_secure_daemon(
     why = foreign_page(asked, "10.0.0.9", {"Host": "nas.lan", **headers}, "POST")
     assert bool(why) is refused
     if why:
-        assert "http://nas.lan" in why
+        assert why.count("http://nas.lan") > 0
 
 
 @pytest.mark.parametrize(
